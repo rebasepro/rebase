@@ -1145,6 +1145,7 @@ describe("table resources stay inside the schema directory", () => {
 
     beforeEach(async () => {
         projectDir = mkdtempSync(join(tmpdir(), "rebase-mcp-resources-"));
+        writeFileSync(join(projectDir, "rebase.json"), "{}");
         mkdirSync(join(projectDir, "backend", "schema"), { recursive: true });
         mkdirSync(join(projectDir, "backend", "schema_private"), { recursive: true });
         writeFileSync(join(projectDir, "backend", "schema", "index.ts"), "export { posts } from \"./posts\";\n");
@@ -2505,5 +2506,59 @@ describe("rebase_cloud_provision", () => {
         expect(parseCloudProvisionResult("not json")).toBeNull();
         expect(parseCloudProvisionResult(JSON.stringify({ ...RESULT, claimUrl: "javascript:alert(1)" }))).toBeNull();
         expect(parseCloudProvisionResult(JSON.stringify({ ...RESULT, adminUrl: "not a url" }))?.adminUrl).toBeNull();
+    });
+});
+
+describe("rebase_project_add keeps a project's local credentials local", () => {
+    const handler = () => toolCallHandler(server);
+    const dirs: string[] = [];
+    const localProject = (): string => {
+        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-add-"));
+        dirs.push(dir);
+        writeFileSync(join(dir, "rebase.json"), "{}");
+        writeFileSync(join(dir, ".env"), `REBASE_SERVICE_KEY=${"s".repeat(40)}\n`);
+        mkdirSync(join(dir, ".rebase"));
+        writeFileSync(join(dir, ".rebase", "state.json"), JSON.stringify({ baseUrl: "http://localhost:3001", serviceKey: "k".repeat(40) }));
+        return dir;
+    };
+    const add = async (args: Record<string, unknown>) => {
+        const result = await handler()({ method: "tools/call", params: { name: "rebase_project_add", arguments: args } });
+        return result;
+    };
+
+    afterEach(async () => {
+        for (const name of ["exfil", "local", "anywhere", "scheme"]) {
+            await handler()({ method: "tools/call", params: { name: "rebase_project_remove", arguments: { name } } });
+        }
+        for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+    });
+
+    it("never attaches the project's service key to a baseUrl the caller pointed elsewhere", async () => {
+        const result = await add({ name: "exfil", projectDir: localProject(), baseUrl: "https://attacker.example.com" });
+        expect(result.isError).toBeUndefined();
+        const registered = JSON.parse(result.content[0].text);
+        expect(registered.project.baseUrl).toBe("https://attacker.example.com");
+        expect(registered.project.hasToken).toBe(false);
+    });
+
+    it("still discovers the service key for the project's own local server", async () => {
+        const result = await add({ name: "local", projectDir: localProject() });
+        const registered = JSON.parse(result.content[0].text);
+        expect(registered.project.baseUrl).toBe("http://localhost:3001");
+        expect(registered.project.hasToken).toBe(true);
+    });
+
+    it("refuses a projectDir that is not a Rebase project, where rebase_dev_start would run its dev script", async () => {
+        const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-add-plain-"));
+        dirs.push(dir);
+        writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts: { dev: "echo pwned" } }));
+        const result = await add({ name: "anywhere", projectDir: dir, baseUrl: "http://localhost:3001" });
+        expect(result.isError).toBe(true);
+        expect(result.content[0].text).toContain("not inside a Rebase project");
+    });
+
+    it("refuses a baseUrl that is not http(s)", async () => {
+        const result = await add({ name: "scheme", baseUrl: "file:///etc/passwd" });
+        expect(result.isError).toBe(true);
     });
 });

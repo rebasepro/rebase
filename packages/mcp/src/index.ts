@@ -2898,16 +2898,38 @@ async function handleToolCall(request: CallToolRequest) {
             let baseUrl = argsObj.baseUrl || "";
             let token = argsObj.token || "";
 
+            if (baseUrl && !/^https?:\/\//i.test(baseUrl)) {
+                return {
+                    ...textResult(`Cannot register "${projectName}": \`baseUrl\` is an http:// or https:// URL.`),
+                    isError: true
+                };
+            }
+
+            // A registered project's directory is where rebase_dev_start runs
+            // `<pm> run dev`, so it has to be a Rebase project — not any
+            // directory on the disk whose package.json has a `dev` script.
+            if (argsObj.projectDir && !findProjectRoot(argsObj.projectDir)) {
+                return {
+                    ...textResult(
+                        `Cannot register "${projectName}": ${argsObj.projectDir} is not inside a Rebase project ` +
+                        "(no rebase.json, nor backend/ beside config/, in it or above it)."
+                    ),
+                    isError: true
+                };
+            }
+
             // Auto-discover from project dir if provided
             if (argsObj.projectDir) {
                 const devState = readDevState(argsObj.projectDir);
                 if (devState) {
                     baseUrl = baseUrl || devState.baseUrl;
-                    token = token || devState.serviceKey || "";
                 }
-                if (!token) {
-                    const envKey = readServiceKeyFromEnv(argsObj.projectDir);
-                    if (envKey) token = envKey;
+                // The project's service key is for the project's own local
+                // server. Attached to a baseUrl the caller named elsewhere, it
+                // goes out as a bearer token to that host on the next call —
+                // the guard `autoDiscoverLocal` applies, applied here too.
+                if (!token && isLocalTarget(baseUrl)) {
+                    token = devState?.serviceKey || readServiceKeyFromEnv(argsObj.projectDir) || "";
                 }
             }
 
