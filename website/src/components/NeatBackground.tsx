@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as neatModule from "@firecms/neat";
 
 interface NeatGradientConfig {
@@ -700,15 +700,39 @@ function declaredTone(canvas: HTMLCanvasElement): HeroTone {
     return tone && tone in HERO_TONES ? (tone as HeroTone) : "subtle";
 }
 
+const LIGHT_HERO_COLORS = [
+    { color: "#0070F4", enabled: true },
+    { color: "#36CCD6", enabled: true },
+    { color: "#6D4AFF", enabled: true },
+    { color: "#FB5066", enabled: true },
+    { color: "#38BDF8", enabled: true },
+    { color: "#4F46E5", enabled: true },
+];
+
 export function NeatBackground({
     variant = "hero",
+    tone: toneProp,
     poseKey
 }: {
     variant?: "hero" | "a" | "b" | "card" | "glow";
+    /** Explicit register override (`loud` or `subtle`); falls back to `[data-hero-tone]`. */
+    tone?: HeroTone;
     /** Overrides the pathname as the seat's identity: a blog card passes its post's path. */
     poseKey?: string;
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const [isLight, setIsLight] = useState<boolean>(() =>
+        typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light"
+    );
+
+    useEffect(() => {
+        if (typeof document === "undefined") return;
+        const read = () => setIsLight(document.documentElement.getAttribute("data-theme") === "light");
+        read();
+        const obs = new MutationObserver(read);
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        return () => obs.disconnect();
+    }, []);
 
     useEffect(() => {
         if (!canvasRef.current) return;
@@ -725,7 +749,26 @@ export function NeatBackground({
 
         const isHero = variant === "hero";
         const usesPose = isHero;
-        const config = { ...NEAT_BASE_CONFIG, ...(VARIANT_OVERRIDES[variant] ?? {}) };
+        const resolvedTone: HeroTone = toneProp ?? declaredTone(canvasRef.current);
+        const lightHero = isHero && isLight;
+        const config = {
+            ...NEAT_BASE_CONFIG,
+            ...(VARIANT_OVERRIDES[variant] ?? {}),
+            ...(lightHero ? {
+                colors: LIGHT_HERO_COLORS,
+                transparentTextureVoid: true,
+                proceduralBackgroundColor: "#f6f7f9",
+                backgroundColor: "#f6f7f9",
+                backgroundAlpha: 0,
+                shadows: 0,
+                highlights: 7,
+                colorBrightness: 1.15,
+                colorSaturation: 1.35,
+                textureVoidLikelihood: 0.42,
+            } : isHero ? {
+                ...toneColour(resolvedTone),
+            } : {}),
+        };
         if (prefersReducedMotion) config.speed = 0;
         // The heroes' smooth field: its own config and a fixed camera, seated
         // along its travel by page and scroll. See GLOW_CONFIG and GlowPose.
@@ -784,7 +827,7 @@ export function NeatBackground({
         // The register is read at the same three moments as the pose: compile,
         // swap, and — for the A/B dev panel, which flips the assignment on
         // <html> in place — whenever that attribute changes.
-        let tone: HeroTone = isHero ? declaredTone(canvas) : "subtle";
+        let tone: HeroTone = isHero ? resolvedTone : "subtle";
         let pose = poseKey ? poseForKey(poseKey) : poseForPath(window.location.pathname, tone);
 
         // The camera offsets above are composed for a wide canvas. On a phone the
@@ -951,10 +994,14 @@ export function NeatBackground({
                 // the one for the page they are on now. The register likewise.
                 measureFraming();
                 if (isHero) {
-                    tone = declaredTone(canvas);
+                    tone = toneProp ?? declaredTone(canvas);
                     pose = poseKey ? poseForKey(poseKey) : poseForPath(window.location.pathname, tone);
-                    Object.assign(config, toneColour(tone));
-                    canvas.style.opacity = String(HERO_TONES[tone].opacity);
+                    if (!lightHero) {
+                        Object.assign(config, toneColour(tone));
+                        canvas.style.opacity = String(HERO_TONES[tone].opacity);
+                    } else {
+                        canvas.style.opacity = "0.88";
+                    }
                 }
                 Object.assign(config, {
                     cameraX: pose.cameraX * framing,
@@ -993,8 +1040,13 @@ export function NeatBackground({
             // <html>: the canvas persists across navigations and keeps the mark,
             // while a swap strips <html>'s attributes. A browser that never gets
             // a gradient never gets the mark, and the bar keeps the page's ink.
-            if (variant === "glow" || (variant === "hero" && tone === "loud")) {
+            if (isHero) {
+                canvas.style.opacity = String(lightHero ? 0.88 : HERO_TONES[resolvedTone].opacity);
+            }
+            if (variant === "glow" || (isHero && resolvedTone === "loud" && !lightHero)) {
                 canvas.setAttribute("data-painted", "");
+            } else {
+                canvas.removeAttribute("data-painted");
             }
             scrollHandler?.();
         };
@@ -1200,7 +1252,7 @@ export function NeatBackground({
         applyOffset();
 
         return teardown;
-    }, [variant]);
+    }, [variant, toneProp, isLight]);
 
     if (variant === "hero") {
         return (
