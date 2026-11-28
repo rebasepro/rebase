@@ -56,7 +56,9 @@ const orders = defineTable("orders", {
         total: col.numeric()
     },
     // Agents read orders; nothing lets them write one.
-    rls: [{ name: "orders_agents_read", operations: ["select"], roles: ["agent"] }]
+    rls: [{ name: "orders_agents_read",
+operations: ["select"],
+roles: ["agent"] }]
 });
 
 const posts = defineTable("posts", {
@@ -66,7 +68,9 @@ const posts = defineTable("posts", {
         status: col.enum(["draft", "published", "rejected"])
     },
     rls: [
-        { name: "posts_agents_write", operations: ["select", "insert", "update"], roles: ["agent"] },
+        { name: "posts_agents_write",
+operations: ["select", "insert", "update"],
+roles: ["agent"] },
         ...reviewRls("posts", postsReview)
     ]
 });
@@ -238,10 +242,11 @@ total: 100 });
         const count = await call("/api/functions/review/changes/count?collection=orders&status=pending", token.admin);
         expect(count.json).toEqual({ count: 1 });
 
-        // The agent proposes; it does not decide.
+        // The agent proposes; it does not decide, and no key does.
         const [change] = listOf(asOperator.json);
         const selfApproval = await call(`/api/functions/review/changes/${change.id}/approve`, key.stage, { method: "POST" });
         expect(selfApproval.status).toBe(403);
+        expect((selfApproval.json as { error?: { code?: string } }).error?.code).toBe("HUMAN_REVIEW_REQUIRED");
     });
 
     it("applies the change when the operator approves it, once", async () => {
@@ -341,6 +346,9 @@ data: { total: 5 } }
         const { rows: policies } = await admin.query<{ policyname: string; permissive: string; cmd: string }>(
             "SELECT policyname, permissive, cmd FROM pg_policies WHERE tablename = 'posts' AND policyname LIKE 'posts_review_%' ORDER BY policyname");
         expect(policies).toEqual([
+            { policyname: "posts_review_pending_only_delete",
+permissive: "RESTRICTIVE",
+cmd: "DELETE" },
             { policyname: "posts_review_pending_only_insert",
 permissive: "RESTRICTIVE",
 cmd: "INSERT" },

@@ -34,5 +34,6 @@ export const es: ReviewTranslations = {
     review_close: "Cerrar",
     review_pending_rows: "Filas pendientes en “{{value}}”",
     review_proposed_at: "Propuesto el {{date}}",
-    review_reload: "Recargar"
+    review_reload: "Recargar",
+    review_own_change: "Propusiste este cambio; otra persona revisora debe aprobarlo."
 };

@@ -2,7 +2,8 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { SnackbarProvider } from "notistack";
-import { ApiConfigProvider } from "@rebasepro/app";
+import { ApiConfigProvider, AuthControllerContext } from "@rebasepro/app";
+import type { AuthController } from "@rebasepro/cms-types";
 import { ReviewQueueView } from "../src/components/ReviewQueueView";
 import { formatReviewValue } from "../src/components/StagedChangeDiff";
 import type { ReviewConfig, StagedChange } from "../src/config";
@@ -123,7 +124,9 @@ meta: { total: rows.length } });
         // jsdom has no `fetch` (nor `Response`) of its own, and the fake answers
         // only what the queue reads, so it is installed as a property of the
         // global rather than assigned through `fetch`'s own type.
-        Object.defineProperty(globalThis, "fetch", { value: fake, configurable: true, writable: true });
+        Object.defineProperty(globalThis, "fetch", { value: fake,
+configurable: true,
+writable: true });
     });
 
     afterEach(() => {
@@ -206,6 +209,54 @@ ids: [IDS[0], IDS[2]] });
         expect(within(items()[0]).getByText("INSERT")).toBeTruthy();
     });
 
+    it("does not offer a reviewer the approval of a change they proposed, unless the configuration allows it", async () => {
+        pending[2] = { ...pending[2],
+actor_id: "ana-uid" };
+        // The queue reads one thing of the auth controller: who is signed in.
+        const signedIn: AuthController = {
+            user: { uid: "ana-uid",
+displayName: null,
+email: "ana@example.com",
+photoURL: null,
+providerId: "password",
+isAnonymous: false },
+            authLoading: false,
+            signOut: async () => undefined,
+            getAuthToken: async () => "reviewer-token",
+            loginSkipped: false,
+            extra: undefined,
+            setExtra: () => undefined
+        };
+        const view = (allowSelfApproval: boolean) => (
+            <SnackbarProvider>
+                <ApiConfigProvider apiUrl="http://backend.test" getAuthToken={async () => "reviewer-token"}>
+                    <AuthControllerContext.Provider value={signedIn}>
+                        <ReviewQueueView config={{ ...config,
+allowSelfApproval }} slug="orders"/>
+                    </AuthControllerContext.Provider>
+                </ApiConfigProvider>
+            </SnackbarProvider>
+        );
+        const { rerender } = render(view(false));
+        await waitFor(() => expect(items()).toHaveLength(3));
+        const own = items()[2];
+        expect(within(own).getByText("Approve").closest("button")?.disabled).toBe(true);
+        expect(within(own).getByText("You proposed this change; another reviewer approves it.")).toBeTruthy();
+        expect(within(items()[0]).getByText("Approve").closest("button")?.disabled).toBe(false);
+
+        // Selecting everything and approving leaves the own change out of the batch.
+        fireEvent.click(screen.getByLabelText("Select all"));
+        await act(async () => {
+            fireEvent.click(screen.getByText("Approve 3"));
+        });
+        await waitFor(() => expect(items()).toHaveLength(1));
+        expect(calls.find(call => call.url.endsWith("/changes/batch"))?.body).toEqual({ action: "approve",
+ids: [IDS[0], IDS[1]] });
+
+        rerender(view(true));
+        await waitFor(() => expect(within(items()[0]).getByText("Approve").closest("button")?.disabled).toBe(false));
+    });
+
     it("leaves keys typed into the note alone", async () => {
         renderQueue("orders");
         await waitFor(() => expect(items()).toHaveLength(3));
@@ -241,8 +292,11 @@ ids: [IDS[0], IDS[2]] });
 describe("formatReviewValue", () => {
     it("reads the data API's wire encoding as the value it stands for", () => {
         const date = "2026-10-20T10:00:00.000Z";
-        expect(formatReviewValue({ __type: "date", value: date })).toBe(new Date(date).toLocaleString());
-        expect(formatReviewValue({ __type: "relation", id: "42", path: "authors" })).toBe("42");
+        expect(formatReviewValue({ __type: "date",
+value: date })).toBe(new Date(date).toLocaleString());
+        expect(formatReviewValue({ __type: "relation",
+id: "42",
+path: "authors" })).toBe("42");
         expect(formatReviewValue({ a: 1 })).toBe("{\"a\":1}");
         expect(formatReviewValue("")).toBeUndefined();
     });

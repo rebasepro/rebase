@@ -34,5 +34,6 @@ export const de: ReviewTranslations = {
     review_close: "Schließen",
     review_pending_rows: "Wartende Zeilen in „{{value}}“",
     review_proposed_at: "Vorgeschlagen am {{date}}",
-    review_reload: "Neu laden"
+    review_reload: "Neu laden",
+    review_own_change: "Sie haben diese Änderung vorgeschlagen; eine andere Person muss sie freigeben."
 };

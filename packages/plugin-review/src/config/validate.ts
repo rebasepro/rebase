@@ -69,6 +69,14 @@ message: `no table has the slug "${slug}". Declare it with defineTable in backen
             problems.push({ path: `${at}.operations`,
 message: "a non-empty list of \"insert\", \"update\" and \"delete\"." });
         }
+        // The auth table's rows are users: a create hashes a password and
+        // runs the adapter's user creation, an update may not leave the
+        // project without an administrator. An approval applies a change
+        // as a plain row write, which keeps none of that.
+        if (table?.auth !== undefined) {
+            problems.push({ path: `${at}.mode`,
+message: `"${slug}" is the auth table; its rows are users, written through the auth adapter's own rules, so its changes cannot be staged.` });
+        }
         return;
     }
     if (review.mode !== "state-field") {
@@ -132,6 +140,13 @@ export function findReviewConfigProblems(config: ReviewConfig, tables: readonly 
     if (config.functionName !== undefined && !/^[a-z0-9][a-z0-9-]*$/.test(config.functionName)) {
         problems.push({ path: "functionName",
 message: "a function name is lower-case letters, digits and dashes." });
+    }
+    for (const key of ["allowApiKeyDecisions", "allowSelfApproval"] as const) {
+        const value = config[key];
+        if (value !== undefined && typeof value !== "boolean") {
+            problems.push({ path: key,
+message: "true or false." });
+        }
     }
     for (const [slug, review] of Object.entries(config.collections ?? {})) {
         checkTableReview(slug, review, tables.find(table => table.slug === slug), problems);

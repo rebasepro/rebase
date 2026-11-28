@@ -34,7 +34,8 @@ export interface StateFieldReview {
     field: string;
     /**
      * The value a proposed row carries. Callers held to review may only insert
-     * rows with this value, and only update rows that hold it and keep it.
+     * rows with this value, only update rows that hold it and keep it, and only
+     * delete rows that hold it.
      */
     pendingValue: string;
     /** The value a reviewer sets to approve a row. */
@@ -65,6 +66,16 @@ export interface StateFieldReview {
  * security, when a reviewer approves them. Nothing in the collection moves
  * before that. To make proposing the only way an agent can change the
  * collection, give its key `functions:invoke:review` and no `data:write`.
+ *
+ * A proposal is held to the rules a write through the REST API is: a
+ * `.private()`, `.readOnly()` or generated column, a column whose
+ * `access.write` the caller's roles miss, a malformed field operation or an
+ * invalid value is refused when it is proposed (judged with the proposer's
+ * roles) and again when it is approved (with the reviewer's). An update or a
+ * delete is applied only while the row still holds what it held when it was
+ * proposed; otherwise the approval answers `409 STALE_CHANGE` and the change
+ * stays pending. The auth table (`defineAuthTable`) cannot be staged: its rows
+ * are users, written through the auth adapter's own rules.
  *
  * @example
  * ```ts
@@ -112,6 +123,29 @@ export interface ReviewConfig {
      * answers at: `/api/functions/<functionName>`. Defaults to `"review"`.
      */
     functionName?: string;
+    /**
+     * Let an API key approve and reject staged changes. Off by default: a
+     * decision made with a key answers `403 HUMAN_REVIEW_REQUIRED`, so the
+     * queue is decided by people signed in to the admin panel, and an agent's
+     * key, however it is scoped, cannot clear its own proposals. Proposing and
+     * listing with a key are unaffected.
+     *
+     * @default false
+     */
+    allowApiKeyDecisions?: boolean;
+    /**
+     * Let a caller approve a change they proposed themselves (the same user
+     * id, or the same API key). Off by default: such an approval answers
+     * `403 SELF_APPROVAL`, so every applied change was seen by a second
+     * principal. Rejecting, which withdraws a proposal, is always allowed.
+     *
+     * A personal API key acts as its owner, so a change proposed with a
+     * personal key is recorded under the key's id, and its owner signed in to
+     * the panel may approve it.
+     *
+     * @default false
+     */
+    allowSelfApproval?: boolean;
 }
 
 /** The write a staged change proposes. @group Review */

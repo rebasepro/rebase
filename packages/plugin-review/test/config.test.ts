@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable } from "@rebasepro/types";
 import { compileTableRulePolicies, compileTables, policyTableFromDescriptor } from "@rebasepro/common";
 import {
     assertReviewConfig,
@@ -19,7 +19,8 @@ const POSTS_COLUMNS = {
     views: col.integer(),
     status: col.enum(["draft", "published", "rejected"])
 };
-const postsDef = defineTable("posts", { columns: POSTS_COLUMNS, rls: "admin-only" });
+const postsDef = defineTable("posts", { columns: POSTS_COLUMNS,
+rls: "admin-only" });
 const ordersDef = defineTable("orders", {
     columns: {
         id: col.serial().primaryKey(),
@@ -56,7 +57,8 @@ reviewerRoles: ["ops"] }
 
     it("accepts a plain text column, with no value set to check against", () => {
         const [plain] = compileTables([defineTable("posts", {
-            columns: { id: col.uuid().primaryKey().defaultRandom(), status: col.text() },
+            columns: { id: col.uuid().primaryKey().defaultRandom(),
+status: col.text() },
             rls: "admin-only"
         })]);
         expect(findReviewConfigProblems({ collections: { posts: { ...stateField,
@@ -65,10 +67,12 @@ pendingValue: "anything" } } }, [plain])).toEqual([]);
 
     it("checks the values against a `.oneOf([...])` text column too", () => {
         const [closed] = compileTables([defineTable("posts", {
-            columns: { id: col.uuid().primaryKey().defaultRandom(), status: col.text({ enum: ["draft", "published"] }) },
+            columns: { id: col.uuid().primaryKey().defaultRandom(),
+status: col.text({ enum: ["draft", "published"] }) },
             rls: "admin-only"
         })]);
-        expect(findReviewConfigProblems({ collections: { posts: { ...stateField, rejectedValue: undefined } } }, [closed])).toEqual([]);
+        expect(findReviewConfigProblems({ collections: { posts: { ...stateField,
+rejectedValue: undefined } } }, [closed])).toEqual([]);
         expect(findReviewConfigProblems({ collections: { posts: stateField } }, [closed]).map(problem => problem.path))
             .toEqual(["collections.posts.rejectedValue"]);
     });
@@ -111,6 +115,25 @@ reviewerRoles: ["ok"] } }
         })).toEqual(["collections.orders.agentRoles", "collections.orders.operations"]);
     });
 
+    it("refuses staging the auth table, whose rows are users", () => {
+        const [users] = compileTables([defineAuthTable("users", {
+            columns: { id: col.uuid().primaryKey().defaultRandom(),
+email: col.text() },
+            rls: "admin-only"
+        })]);
+        const found = findReviewConfigProblems({ collections: { users: { mode: "staged-table" } } }, [users]);
+        expect(found.map(problem => problem.path)).toEqual(["collections.users.mode"]);
+        expect(found[0].message).toContain("auth table");
+    });
+
+    it("takes the decision opt-ins as booleans only", () => {
+        expect(problems({ collections: {},
+allowApiKeyDecisions: true,
+allowSelfApproval: false })).toEqual([]);
+        expect(findReviewConfigProblems(JSON.parse("{\"collections\":{},\"allowSelfApproval\":\"yes\"}"), [])
+            .map(problem => problem.path)).toEqual(["allowSelfApproval"]);
+    });
+
     it("throws every problem at once from assertReviewConfig", () => {
         expect(() => assertReviewConfig({ collections: { comments: { mode: "staged-table" } },
 functionName: "Bad Name" }, [posts]))
@@ -142,13 +165,14 @@ reviewerRoles: ["ops"] };
 describe("reviewRls", () => {
     /** The policies the rules compile to on the table they are spread into, as the backend compiles them. */
     const compile = (review: StateFieldReview) => {
-        const table = defineTable("posts", { columns: POSTS_COLUMNS, rls: reviewRls("posts", review) });
+        const table = defineTable("posts", { columns: POSTS_COLUMNS,
+rls: reviewRls("posts", review) });
         const [descriptor] = compileTables([table]);
         const policyTable = policyTableFromDescriptor(descriptor);
         return descriptor.rls.rules.flatMap(rule => compileTableRulePolicies(policyTable, rule));
     };
 
-    it("compiles to one restrictive policy per write, named after the slug, the same every time", () => {
+    it("compiles to one restrictive policy per write, delete included, named after the slug, the same every time", () => {
         const policies = compile(stateField);
         expect(policies.map(policy => ({ name: policy.name,
 operation: policy.operation,
@@ -158,6 +182,9 @@ operation: "insert",
 mode: "restrictive" },
             { name: "posts_review_pending_only_update",
 operation: "update",
+mode: "restrictive" },
+            { name: "posts_review_pending_only_delete",
+operation: "delete",
 mode: "restrictive" }
         ]);
         expect(compile(stateField)).toEqual(policies);
@@ -172,6 +199,13 @@ mode: "restrictive" }
         );
         expect(update.using).toBe(insert.withCheck);
         expect(update.withCheck).toBe(insert.withCheck);
+    });
+
+    it("lets an agent role delete only a row still pending: USING, and no WITH CHECK", () => {
+        const [insert, , remove] = compile(stateField);
+        expect(remove.operation).toBe("delete");
+        expect(remove.using).toBe(insert.withCheck);
+        expect(remove.withCheck).toBeNull();
     });
 
     it("holds every caller but the reviewers when no agent roles are named", () => {

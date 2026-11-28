@@ -32,7 +32,8 @@ export const en = {
     review_close: "Close",
     review_pending_rows: "Rows waiting in “{{value}}”",
     review_proposed_at: "Proposed {{date}}",
-    review_reload: "Reload"
+    review_reload: "Reload",
+    review_own_change: "You proposed this change; another reviewer approves it."
 };
 
 /** Every key the review plugin translates. */

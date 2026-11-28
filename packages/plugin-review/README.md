@@ -43,9 +43,19 @@ const reviewPlugin = useReviewPlugin(review);
   under the reviewer's own row-level security. Give an agent's key
   `functions:invoke:review` and no `data:write`, and proposing is the only way
   it can change the table.
+  A proposal is held to the rules a REST write is held to (private, read-only
+  and generated columns, `access.write`, column validation, field operations),
+  with the proposer's roles when it is proposed and the reviewer's when it is
+  approved. An update or delete is applied only while its row still holds what
+  the proposer saw; otherwise the approval answers `409 STALE_CHANGE` and the
+  change stays pending. The auth table cannot be staged.
+- **Who decides:** a signed-in person. A decision made with an API key answers
+  `403 HUMAN_REVIEW_REQUIRED` (opt in with `allowApiKeyDecisions: true`), and
+  approving a change you proposed answers `403 SELF_APPROVAL` (opt in with
+  `allowSelfApproval: true`). Rejecting needs the same data scope approving does.
 - **State field:** spread `reviewRls("posts", review.collections.posts)` into
   the table's `rls`; Postgres then refuses an agent role that moves a row out of
-  the pending state. The field is a text or enum column of the table:
+  the pending state, or deletes a row that has left it. The field is a text or enum column of the table:
 
   ```ts
   // backend/schema/posts.ts

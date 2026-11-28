@@ -7,7 +7,9 @@ import type { StateFieldReview } from "./types";
  * Restrictive policies are ANDed with every other policy on the table, so this
  * narrows what the table's own `rls` grants and never widens it:
  * a caller held to review may insert a row only with `field = pendingValue`,
- * and may update a row only while it holds `pendingValue` and keeps it. The
+ * may update a row only while it holds `pendingValue` and keeps it, and may
+ * delete a row only while it holds `pendingValue` — never one a reviewer has
+ * approved or rejected. The
  * trusted server context, the `admin` role and every reviewer role pass
  * untouched; with `agentRoles` set, so does every caller holding none of them.
  *
@@ -33,8 +35,11 @@ import type { StateFieldReview } from "./types";
  * });
  * ```
  *
- * The policy's name is derived from the slug, `<slug>_review_pending_only`
- * (`-` written `_`), so it is the same on every push and every machine.
+ * The rule's name is derived from the slug, `<slug>_review_pending_only`
+ * (`-` written `_`), and compiles to one policy per operation
+ * (`<slug>_review_pending_only_insert`, `_update`, `_delete`), so it is the
+ * same on every push and every machine. A delete policy takes no `WITH
+ * CHECK`; the compiler keeps its `USING` clause only.
  * The list is never empty, so it can also stand as a table's whole `rls`.
  *
  * @group Review
@@ -52,7 +57,7 @@ export function reviewRls(slug: string, review: StateFieldReview): [SecurityRule
     return [{
         name: `${slug.replace(/-/g, "_")}_review_pending_only`,
         mode: "restrictive",
-        operations: ["insert", "update"],
+        operations: ["insert", "update", "delete"],
         condition: held,
         check: held
     }];

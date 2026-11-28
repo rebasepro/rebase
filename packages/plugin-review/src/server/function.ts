@@ -13,6 +13,9 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { scopeGrants, type BatchWriteOperation, type DataDriver, type TableDescriptor } from "@rebasepro/types";
 import { ApiError, getApiKey, getScopes, getUser, rebase, requireDriver, type HonoEnv } from "@rebasepro/server/functions";
+// The API boundary's write rules, the ones REST, the socket and MCP apply to a
+// body before it reaches the driver. `batchWrite` applies none of them.
+import { assertFieldOpsValid, assertNoFieldOpsOnCreate, assertWriteRequestValid } from "@rebasepro/server";
 import { isReviewer, mayPropose, scopeForOperation } from "../config/access";
 import { findReviewConfigProblems } from "../config/validate";
 import {
@@ -75,6 +78,26 @@ async function jsonBody(c: ReviewContext): Promise<Record<string, unknown>> {
     return Object.fromEntries(Object.entries(parsed));
 }
 
+/**
+ * A value as it reads after a trip through JSON: how a snapshot is stored
+ * (`before_data` is JSONB), so a stored snapshot and a fresh read compare by
+ * content — a `Date` as its ISO string, object keys in any order.
+ */
+function canonical(value: unknown): string {
+    const plain: unknown = value === undefined
+        ? null
+        : JSON.parse(JSON.stringify(value, (_key, item: unknown) => typeof item === "bigint" ? item.toString() : item) ?? "null");
+    const render = (item: unknown): string => {
+        if (item === null || typeof item !== "object") return JSON.stringify(item);
+        if (Array.isArray(item)) return `[${item.map(render).join(",")}]`;
+        return `{${Object.entries(item)
+            .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+            .map(([key, entry]) => `${JSON.stringify(key)}:${render(entry)}`)
+            .join(",")}}`;
+    };
+    return render(plain);
+}
+
 /** A trimmed, capped string, or null. */
 function optionalText(value: unknown): string | null {
     return typeof value === "string" && value.trim() !== "" ? value.trim().slice(0, MAX_TEXT_LENGTH) : null;
@@ -123,6 +146,61 @@ export function reviewFunction(config: ReviewConfig, options: ReviewFunctionOpti
     const tableOf = (c: ReviewContext, slug: string): TableDescriptor | undefined =>
         c.get("services")?.tables().find(table => table.slug === slug);
 
+    /** Any table this backend serves, by slug or SQL name: what a relation in a write names. */
+    const relatedTables = (c: ReviewContext) => (name: string): TableDescriptor | undefined => {
+        const tables = c.get("services")?.tables() ?? [];
+        return tables.find(table => table.slug === name) ?? tables.find(table => table.table === name);
+    };
+
+    /**
+     * The table a staged change writes, as the backend serving the request
+     * describes it. Without its descriptor no write rule can be checked, so
+     * the change is refused rather than applied unchecked. The auth table is
+     * refused too: its rows are users, and a staged change would write one
+     * as a plain row, past the password hashing and the last-admin guard.
+     */
+    const servedTable = (c: ReviewContext, slug: string): TableDescriptor => {
+        const table = tableOf(c, slug);
+        if (!table) {
+            throw new ApiError(500, "REVIEW_TABLE_UNKNOWN",
+                `This backend describes no table "${slug}", so a change to it cannot be checked against the table's write rules.`);
+        }
+        if (table.auth !== undefined) {
+            throw new ApiError(403, "AUTH_TABLE_NOT_REVIEWABLE",
+                `"${slug}" is the auth table. Its rows are users, written through the auth adapter's rules, so its changes cannot be staged.`);
+        }
+        return table;
+    };
+
+    /**
+     * Hold proposed values to the write rules REST holds a body to, judged
+     * with `roles`: unknown, private, read-only and generated columns,
+     * per-column `access.write`, values against their column's rules, and
+     * field operations (refused on an insert, type-checked on an update).
+     * Run with the proposer's roles when a change is proposed and with the
+     * reviewer's when it is applied.
+     */
+    const assertWritable = (
+        c: ReviewContext,
+        table: TableDescriptor,
+        operation: StagedChangeOperation,
+        values: Record<string, unknown> | null,
+        roles: readonly string[]
+    ) => {
+        if (operation === "delete") return;
+        const data = values ?? {};
+        const options = { viewer: { roles },
+relatedTables: relatedTables(c) };
+        if (operation === "insert") {
+            assertWriteRequestValid(data, table, { ...options,
+status: "new" });
+            assertNoFieldOpsOnCreate(data, "A proposed insert", table);
+        } else {
+            assertWriteRequestValid(data, table, options);
+            assertFieldOpsValid(data, table);
+        }
+    };
+
     /** The caller, or a 401; and the configuration checked once against the backend's tables. */
     const prepare = async (c: ReviewContext) => {
         const user = getUser(c);
@@ -162,17 +240,33 @@ before_data: null };
     /**
      * Check that the caller may decide every change, and that each is still
      * pending — before anything is written.
+     *
+     * Deciding a change needs the data scope applying it needs, whichever
+     * way it is decided. Approving a change the caller proposed is refused
+     * unless `allowSelfApproval` is set; `ids` are every id the caller could
+     * have proposed under (their user id, and the key they call with).
      */
-    const decidable = (roles: string[], scopes: string[] | undefined, changes: StagedChange[], action: "approve" | "reject") => {
+    const decidable = (
+        caller: { roles: string[]; ids: readonly string[] },
+        scopes: string[] | undefined,
+        changes: StagedChange[],
+        action: "approve" | "reject"
+    ) => {
         for (const change of changes) {
             const review = reviews.get(change.collection_slug);
-            if (!review || !isReviewer(roles, review)) {
+            if (!review || !isReviewer(caller.roles, review)) {
                 throw new ApiError(403, "NOT_A_REVIEWER", `You do not review "${change.collection_slug}".`);
             }
-            if (action === "approve" && !grants(scopes, scopeForOperation(change.operation), change.collection_slug)) {
+            if (!grants(scopes, scopeForOperation(change.operation), change.collection_slug)) {
                 const wanted = `${scopeForOperation(change.operation)}:${change.collection_slug}`;
-                throw new ApiError(403, "SCOPE_MISSING", `Approving writes to "${change.collection_slug}", and this credential does not hold "${wanted}".`,
+                const verb = action === "approve" ? "Approving" : "Rejecting";
+                throw new ApiError(403, "SCOPE_MISSING", `${verb} decides a write to "${change.collection_slug}", and this credential does not hold "${wanted}".`,
                     { requiredScope: wanted });
+            }
+            if (action === "approve" && config.allowSelfApproval !== true &&
+                change.actor_id !== null && caller.ids.includes(change.actor_id)) {
+                throw new ApiError(403, "SELF_APPROVAL",
+                    `You proposed change ${change.id}; another reviewer approves it.`);
             }
             if (change.status !== "pending") {
                 throw new ApiError(409, "ALREADY_DECIDED", `Change ${change.id} was already ${change.status}.`);
@@ -180,10 +274,51 @@ before_data: null };
         }
     };
 
-    /** Apply approved changes in one transaction, under the reviewer's own driver. */
-    const apply = async (driver: DataDriver, changes: StagedChange[]) => {
+    /**
+     * Refuse a change whose row has moved on since it was proposed: an update
+     * or a delete is applied to the row its proposer saw, or not at all.
+     *
+     * The row is read as the reviewer reads it, and compared with the snapshot
+     * on every column both reads hold. A change with no snapshot addresses a
+     * row its proposer could not read when proposing, so it has nothing to be
+     * compared with and is refused too.
+     */
+    const assertCurrent = async (driver: DataDriver, table: TableDescriptor, change: StagedChange) => {
+        if (change.operation === "insert") return;
+        const id = change.target_record_id;
+        const stored = id === null ? null : await driver.fetchOne({ path: change.collection_slug,
+id });
+        const before = change.before_data;
+        if (!stored || !before) {
+            throw new ApiError(409, "STALE_CHANGE",
+                `Change ${change.id} addresses row "${id}" in "${change.collection_slug}", which ${stored ? "its proposer could not read when proposing it" : "is no longer there"}. Reject it, or ask for a new proposal.`,
+                { changeId: change.id });
+        }
+        const moved = table.columns
+            .map(column => column.key)
+            .filter(key => key in before && key in stored && canonical(before[key]) !== canonical(stored[key]));
+        if (moved.length > 0) {
+            throw new ApiError(409, "STALE_CHANGE",
+                `Row "${id}" in "${change.collection_slug}" has changed since change ${change.id} was proposed ` +
+                `(${moved.map(key => `'${key}'`).join(", ")}). Reject it, or ask for a new proposal.`,
+                { changeId: change.id,
+fields: moved });
+        }
+    };
+
+    /**
+     * Apply approved changes in one transaction, under the reviewer's own
+     * driver: each held to the write rules with the reviewer's roles, and to
+     * its row being as it was proposed.
+     */
+    const apply = async (c: ReviewContext, driver: DataDriver, roles: readonly string[], changes: StagedChange[]) => {
         if (!driver.batchWrite) {
             throw new ApiError(501, "BATCH_UNSUPPORTED", "This backend's data driver cannot apply changes as one transaction.");
+        }
+        for (const change of changes) {
+            const table = servedTable(c, change.collection_slug);
+            assertWritable(c, table, change.operation, change.proposed_data, roles);
+            await assertCurrent(driver, table, change);
         }
         // A table's data path is its slug; the driver resolves the table from it.
         const operations = changes.map((change): BatchWriteOperation => {
@@ -213,12 +348,20 @@ values };
      */
     const decide = async (c: ReviewContext, ids: string[], action: "approve" | "reject", note: string | null) => {
         const { user, scopes } = await prepare(c);
+        // A key is how an agent calls; the queue exists so a person decides.
+        const apiKey = getApiKey(c);
+        if (apiKey && config.allowApiKeyDecisions !== true) {
+            throw new ApiError(403, "HUMAN_REVIEW_REQUIRED",
+                "Staged changes are approved and rejected by a signed-in person, not with an API key. " +
+                "Set `allowApiKeyDecisions` in the review configuration to let keys decide.");
+        }
         const changes = await store.getMany(ids);
         if (changes.length !== ids.length) {
             const found = new Set(changes.map(change => change.id));
             throw new ApiError(404, "NOT_FOUND", `No staged change ${ids.find(id => !found.has(id.toLowerCase()))}.`);
         }
-        decidable(user.roles, scopes, changes, action);
+        decidable({ roles: user.roles,
+ids: apiKey ? [user.uid, apiKey.id] : [user.uid] }, scopes, changes, action);
         const driver = requireDriver(c);
         const claimed = await store.decide(ids, {
             status: action === "approve" ? "approved" : "rejected",
@@ -231,7 +374,7 @@ values };
         }
         if (action === "approve") {
             try {
-                await apply(driver, changes);
+                await apply(c, driver, user.roles, changes);
             } catch (error) {
                 await store.reopen(claimed.map(change => change.id));
                 throw error;
@@ -268,23 +411,35 @@ values };
                 throw new ApiError(400, "INVALID_STAGED_CHANGE", `A proposed ${op} carries the values it writes: \`data\`, an object.`);
             }
             data = Object.fromEntries(Object.entries(body.data));
-            const table = tableOf(c, slug);
+        }
+        const table = servedTable(c, slug);
+        if (data) {
             // A write names a column by its key, or a relation by its name (a
             // belongsTo takes the target's id), as REST takes it.
-            const known = table ? new Set([...table.columns.map(column => column.key), ...table.relations.map(relation => relation.name)]) : undefined;
-            const unknown = known ? Object.keys(data).filter(key => !known.has(key)) : [];
+            const known = new Set([...table.columns.map(column => column.key), ...table.relations.map(relation => relation.name)]);
+            const unknown = Object.keys(data).filter(key => !known.has(key));
             if (unknown.length > 0) {
                 throw new ApiError(400, "UNKNOWN_FIELD", `"${slug}" has no column ${unknown.map(key => `"${key}"`).join(", ")}.`, { fields: unknown });
             }
         }
+        // What the proposer may write, by the rules REST would hold them to:
+        // a proposal is not a way to set a column their own write could not.
+        assertWritable(c, table, op, data, user.roles);
 
-        // The row as the proposer can read it: through their own row-level
-        // security, so nobody proposes a change to a row they cannot see.
+        // The row as the proposer can read it, through their own row-level
+        // security: the snapshot an approval compares the row with.
+        //
+        // A credential without `data:read` on the table is answered the same
+        // whether the row exists or not — its answer never carries the
+        // snapshot — so proposing is no way to probe for rows. A change
+        // whose row it could not read stays without a snapshot, and its
+        // approval answers `STALE_CHANGE`.
         let before: Record<string, unknown> | null = null;
         if (op !== "insert" && recordId) {
-            const row = await requireDriver(c).fetchOne({ path: slug, id: recordId });
-            if (!row) throw new ApiError(404, "NOT_FOUND", `No row "${recordId}" in "${slug}".`);
-            before = row;
+            const row = await requireDriver(c).fetchOne({ path: slug,
+id: recordId });
+            if (row) before = row;
+            else if (grants(scopes, "data:read", slug)) throw new ApiError(404, "NOT_FOUND", `No row "${recordId}" in "${slug}".`);
         }
 
         const apiKey = getApiKey(c);

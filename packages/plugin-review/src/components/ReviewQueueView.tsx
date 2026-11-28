@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
     Button,
     Checkbox,
@@ -9,7 +9,7 @@ import {
     Tooltip,
     Typography
 } from "@rebasepro/ui";
-import { useSnackbarController } from "@rebasepro/app";
+import { AuthControllerContext, useSnackbarController } from "@rebasepro/app";
 import type { ReviewConfig, StagedChange, StagedChangeOperation, StagedTableReview, StateFieldReview } from "../config/types";
 import { useReviewApi, type ReviewApi, type ReviewRow } from "../hooks/useReviewApi";
 import { useReviewTranslation, type ReviewTranslationKey } from "../i18n";
@@ -22,6 +22,12 @@ export interface ReviewQueueItem {
     header: React.ReactNode;
     /** What the reviewer judges: the diff, or the row. */
     body: React.ReactNode;
+    /**
+     * Whether this reviewer may approve the entry. False for a change they
+     * proposed themselves, which the server refuses to let them approve; it
+     * can still be rejected. Defaults to true.
+     */
+    approvable?: boolean;
 }
 
 const OPERATION_COLORS: Record<StagedChangeOperation, "emerald" | "yellow" | "red"> = {
@@ -98,7 +104,11 @@ export function ReviewQueueList({
         });
     }, []);
 
-    const decide = useCallback(async (action: "approve" | "reject", ids: string[]) => {
+    const decide = useCallback(async (action: "approve" | "reject", requested: string[]) => {
+        // Entries this reviewer may not approve are left out of an approval,
+        // and stay in the queue for someone else.
+        const blocked = new Set(items.filter(item => item.approvable === false).map(item => item.id));
+        const ids = action === "approve" ? requested.filter(id => !blocked.has(id)) : requested;
         if (ids.length === 0 || busy) return;
         if (action === "reject" && !allowReject) return;
         setBusy(true);
@@ -109,7 +119,7 @@ export function ReviewQueueList({
         } finally {
             setBusy(false);
         }
-    }, [allowReject, busy, note, onDecide]);
+    }, [allowReject, busy, items, note, onDecide]);
 
     const targets = useCallback((): string[] => {
         if (selected.size > 0) return items.filter(item => selected.has(item.id)).map(item => item.id);
@@ -206,8 +216,8 @@ export function ReviewQueueList({
                             <div className="flex-grow min-w-0 flex flex-col gap-2">
                                 {item.header}
                                 {item.body}
-                                <div className="flex gap-2">
-                                    <Button size="small" variant="outlined" color="neutral" disabled={busy}
+                                <div className="flex items-center gap-2">
+                                    <Button size="small" variant="outlined" color="neutral" disabled={busy || item.approvable === false}
                                             onClick={() => void decide("approve", [item.id])}>
                                         {t("review_approve")}
                                     </Button>
@@ -216,6 +226,9 @@ export function ReviewQueueList({
                                                 onClick={() => void decide("reject", [item.id])}>
                                             {t("review_reject")}
                                         </Button>
+                                    )}
+                                    {item.approvable === false && (
+                                        <Typography variant="caption" color="secondary">{t("review_own_change")}</Typography>
                                     )}
                                 </div>
                             </div>
@@ -315,7 +328,16 @@ error,
 reload };
 }
 
-function StagedChangesQueue({ api, slug, onCountChange }: { api: ReviewApi; slug: string; review: StagedTableReview; onCountChange?: (count: number) => void }) {
+function StagedChangesQueue({ api, slug, allowSelfApproval, onCountChange }: {
+    api: ReviewApi;
+    slug: string;
+    review: StagedTableReview;
+    allowSelfApproval: boolean;
+    onCountChange?: (count: number) => void;
+}) {
+    // The signed-in reviewer, whose own proposals they may not approve.
+    const signedIn: unknown = useContext(AuthControllerContext)?.user?.uid;
+    const uid = typeof signedIn === "string" ? signedIn : undefined;
     const load = useCallback(() => api.listChanges({ collection: slug,
 status: "pending",
 limit: 100 }), [api, slug]);
@@ -331,8 +353,9 @@ hasMore: false } });
     const items = useMemo(() => value.data.map((change): ReviewQueueItem => ({
         id: change.id,
         header: <StagedChangeHeader change={change}/>,
-        body: <StagedChangeDiff change={change}/>
-    })), [value.data]);
+        body: <StagedChangeDiff change={change}/>,
+        approvable: allowSelfApproval || uid === undefined || change.actor_id !== uid
+    })), [allowSelfApproval, uid, value.data]);
     const onDecide = useCallback((action: "approve" | "reject", ids: string[], note?: string) =>
         settle(action, async () => (await api.decide(action, ids, note)).length), [api, settle]);
     return <ReviewQueueList items={items} loading={loading} error={error} onDecide={onDecide} onReload={() => void reload()} allowReject/>;
@@ -414,6 +437,6 @@ export function ReviewQueueView({ config, slug, onCountChange }: {
     const review = config.collections[slug];
     if (!review) return null;
     return review.mode === "staged-table"
-        ? <StagedChangesQueue api={api} slug={slug} review={review} onCountChange={onCountChange}/>
+        ? <StagedChangesQueue api={api} slug={slug} review={review} allowSelfApproval={config.allowSelfApproval === true} onCountChange={onCountChange}/>
         : <StateFieldQueue api={api} slug={slug} review={review} onCountChange={onCountChange}/>;
 }
