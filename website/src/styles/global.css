@@ -2121,14 +2121,13 @@ html[data-theme]:not([data-scrolled], [data-menu-open]):has(.hero-under-nav .her
    the viewport because the hero's top padding does: 6rem on a phone, 13rem
    at desktop width. */
 [data-theme="light"] .hero-glow {
-    /* Revised 2026-11-23: the field was gone a hand's width under the bar and
-       read as a strip, not a hero. It now holds full strength behind the bar,
-       is down to a pastel wash by the headline (45% at the old end point) and
-       fades out across it, so the dark ink still sits on a light ground. */
+    /* Holds crisp facet saturation through the header and upper hero band,
+       then eases cleanly out behind the dark display headline. */
     --glow-fade-a: calc(var(--header-h) + clamp(6rem, 2rem + 12vw, 13rem));
-    --glow-fade-b: calc(var(--header-h) + clamp(10rem, 4rem + 20vw, 24rem));
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--header-h), rgb(0 0 0 / 0.45) var(--glow-fade-a), transparent var(--glow-fade-b));
-    mask-image: linear-gradient(to bottom, #000 0, #000 var(--header-h), rgb(0 0 0 / 0.45) var(--glow-fade-a), transparent var(--glow-fade-b));
+    --glow-fade-b: calc(var(--header-h) + clamp(11rem, 4.5rem + 20vw, 25rem));
+    filter: saturate(1.18) contrast(1.08);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--header-h) + 3rem), rgb(0 0 0 / 0.62) var(--glow-fade-a), transparent var(--glow-fade-b));
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--header-h) + 3rem), rgb(0 0 0 / 0.62) var(--glow-fade-a), transparent var(--glow-fade-b));
 }
 
 /* An island's own lift. `--ground-lift` is resolved where it is declared (the

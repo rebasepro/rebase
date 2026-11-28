@@ -90,7 +90,7 @@ const NEAT_BASE_CONFIG = {
         { color: "#36CCD6", enabled: true },
         { color: "#6D4AFF", enabled: true },
         { color: "#FB5066", enabled: true },
-        { color: "#12183A", enabled: true },
+        { color: "#1E2B7A", enabled: true },
     ],
     speed: 0.22,
     horizontalPressure: 3,
@@ -98,8 +98,8 @@ const NEAT_BASE_CONFIG = {
     waveFrequencyX: 3,
     waveFrequencyY: 5,
     waveAmplitude: 9,
-    shadows: 3,
-    highlights: 5,
+    shadows: 2,
+    highlights: 6,
     colorBrightness: 0.25,
     colorSaturation: 1,
     wireframe: false,
@@ -122,7 +122,7 @@ const NEAT_BASE_CONFIG = {
     flowEnabled: true,
     enableProceduralTexture: true,
     transparentTextureVoid: false,
-    textureVoidLikelihood: 0.54,
+    textureVoidLikelihood: 0.46,
     textureVoidWidthMin: 120,
     textureVoidWidthMax: 320,
     textureBandDensity: 0.12,
@@ -213,7 +213,7 @@ function frustumHalfWidth(aspect: number, zoom: number) {
 // ribbon into curves; a register changes the light, never the shape.
 const HERO_TONES = {
     subtle: { colorBrightness: 0.25, colorSaturation: 1, opacity: 0.55 },
-    loud: { colorBrightness: 0.72, colorSaturation: 1.08, opacity: 0.92 },
+    loud: { colorBrightness: 0.88, colorSaturation: 1.18, opacity: 0.96 },
 } as const;
 export type HeroTone = keyof typeof HERO_TONES;
 
