@@ -22,7 +22,10 @@
  * - never calling `set_config` or naming `pg_settings`, the two ways a query
  *   can write a setting;
  * - never calling a function of the `rebase` schema but the identity readers
- *   (`uid`, `roles`, `jwt`, `is_anonymous`) — the rest are the server's doors.
+ *   (`uid`, `roles`, `jwt`, `is_anonymous`) — the rest are the server's doors;
+ * - never calling a built-in that runs a string as SQL (`query_to_xml` and its
+ *   kin, `ts_stat`, `ts_rewrite`, `crosstab`, `dblink`): the string is a
+ *   literal, which the masking below blanks, so the SQL inside it is never read.
  *
  * Read after masking string literals, dollar-quoted bodies and comments, so a
  * value that merely contains `;` or `set_config` is not refused, and
@@ -45,6 +48,14 @@ const NAMES_PG_SETTINGS = /(?:^|[^\w$])"?pg_settings"?(?:[^\w$]|$)/i;
  */
 const CALLER_REBASE_FUNCTIONS = new Set(["uid", "roles", "jwt", "is_anonymous"]);
 const REBASE_FUNCTION_CALL = /(?:^|[^\w$])"?rebase"?\s*\.\s*"?([A-Za-z_][\w$]*)"?\s*\(/gi;
+/**
+ * Functions that execute a string argument as a query in the same transaction:
+ * `SELECT query_to_xml('select set_config(''app.uid'', …)', …)` reads, after
+ * masking, as a call with a blank argument. Postgres's own (`query_to_xml*`,
+ * `cursor_to_xml*`, `ts_stat`, `ts_rewrite`) are executable by PUBLIC; the
+ * others come with the `tablefunc` and `dblink` extensions.
+ */
+const RUNS_A_STRING_AS_SQL = /(?:^|[^\w$])"?(query_to_xml(?:schema|_and_xmlschema)?|cursor_to_xml(?:schema)?|ts_stat|ts_rewrite|crosstab\d?|connectby|dblink(?:_\w+)?)"?\s*\(/i;
 /** The doors by their bare names, for a `search_path` that reaches `rebase`. */
 const NAMES_A_SERVER_DOOR = /(?:^|[^\w$.])"?(record_history|enqueue_job)"?\s*\(/i;
 
@@ -133,6 +144,8 @@ export function assertCallerSql(text: string): void {
     for (const call of code.matchAll(REBASE_FUNCTION_CALL)) {
         if (!CALLER_REBASE_FUNCTIONS.has(call[1].toLowerCase())) refuse(`The query calls rebase.${call[1]}, which is the server's.`);
     }
+    const dynamic = RUNS_A_STRING_AS_SQL.exec(code);
+    if (dynamic) refuse(`The query calls ${dynamic[1]}, which runs a string as SQL.`);
     const door = NAMES_A_SERVER_DOOR.exec(code);
     if (door) refuse(`The query calls ${door[1]}, which is the server's.`);
 }

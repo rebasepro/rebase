@@ -68,6 +68,20 @@ describe("assertCallerSql", () => {
         refused("SELECT rebase . set_updated_at()");
     });
 
+    it("refuses the built-ins that run a string as SQL, whose text the masking hides", () => {
+        refused("SELECT query_to_xml('select set_config(''app.uid'',''bob'',true)', false, true, '')");
+        refused("SELECT pg_catalog.query_to_xml('select rebase.enqueue_job(1)', false, true, '')");
+        refused("SELECT \"query_to_xml_and_xmlschema\"($1, false, true, '')");
+        refused("SELECT query_to_xmlschema('select 1', false, true, '')");
+        refused("SELECT cursor_to_xml('c', 1, false, true, '')");
+        refused("SELECT * FROM ts_stat('select set_config(''app.uid'',''bob'',true)::tsvector')");
+        refused("SELECT ts_rewrite(to_tsquery('a'), 'select 1')");
+        refused("SELECT * FROM crosstab('select 1') AS t(a int)");
+        refused("SELECT * FROM public.dblink('dbname=x', 'select 1') AS t(a int)");
+        refused("SELECT dblink_exec('select 1')");
+        allowed("SELECT my_query_to_xml, ts_stats FROM songs");
+    });
+
     it("does not take a column that merely contains the name for it", () => {
         allowed("SELECT my_set_config, pg_settings_copy FROM songs");
     });
