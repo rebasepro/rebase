@@ -283,11 +283,9 @@ before_data: null };
      * row its proposer could not read when proposing, so it has nothing to be
      * compared with and is refused too.
      */
-    const assertCurrent = async (driver: DataDriver, table: TableDescriptor, change: StagedChange) => {
-        if (change.operation === "insert") return;
+    /** Refuse a change whose row is not, column for column, the row its proposer saw. */
+    const assertRowCurrent = (table: TableDescriptor, change: StagedChange, stored: Record<string, unknown> | null | undefined) => {
         const id = change.target_record_id;
-        const stored = id === null ? null : await driver.fetchOne({ path: change.collection_slug,
-id });
         const before = change.before_data;
         if (!stored || !before) {
             throw new ApiError(409, "STALE_CHANGE",
@@ -306,6 +304,14 @@ fields: moved });
         }
     };
 
+    /** The same check before the batch opens, so a stale batch fails before any write is attempted. */
+    const assertCurrent = async (driver: DataDriver, table: TableDescriptor, change: StagedChange) => {
+        if (change.operation === "insert") return;
+        const id = change.target_record_id;
+        assertRowCurrent(table, change, id === null ? null : await driver.fetchOne({ path: change.collection_slug,
+id }));
+    };
+
     /**
      * Apply approved changes in one transaction, under the reviewer's own
      * driver: each held to the write rules with the reviewer's roles, and to
@@ -321,9 +327,17 @@ fields: moved });
             await assertCurrent(driver, table, change);
         }
         // A table's data path is its slug; the driver resolves the table from it.
+        // The check above reads before the batch opens; a driver that honours
+        // row preconditions runs it again on the locked row inside the batch,
+        // so no write can land between the check and the approved write.
+        const atomic = driver.checksRowPreconditions === true;
         const operations = changes.map((change): BatchWriteOperation => {
             const values = change.proposed_data ?? undefined;
-            const base = { path: change.collection_slug };
+            const table = servedTable(c, change.collection_slug);
+            const precondition = atomic && change.operation !== "insert"
+                ? { lock: true, check: (stored: Record<string, unknown> | undefined) => assertRowCurrent(table, change, stored) }
+                : undefined;
+            const base = { path: change.collection_slug, ...(precondition ? { precondition } : {}) };
             if (change.operation === "insert") {
                 return { ...base,
 op: "create",
@@ -338,7 +352,14 @@ op: "update",
 id: change.target_record_id,
 values };
         });
-        await driver.batchWrite({ operations });
+        try {
+            await driver.batchWrite({ operations });
+        } catch (error) {
+            // The batch names the failing operation in a wrapper; a stale row
+            // is answered as the 409 the check threw, not as a batch failure.
+            if (error instanceof Error && error.cause instanceof ApiError && error.cause.code === "STALE_CHANGE") throw error.cause;
+            throw error;
+        }
     };
 
     /**

@@ -98,10 +98,17 @@ review_note: null });
 rows };
 }
 
-/** A driver over one table's rows, recording what `batchWrite` was handed. */
-function fakeDriver(table: Map<string, Record<string, unknown>>, writes: BatchWriteProps[]): DataDriver {
+/**
+ * A driver over one table's rows, recording what `batchWrite` was handed. It
+ * honours row preconditions as the Postgres driver does: each operation's
+ * check sees the row as it is inside the batch, and a refusal comes out
+ * wrapped, naming the operation, with the cause, status and code kept.
+ * `duringBatch` is a write that lands after the pre-check and before the batch.
+ */
+function fakeDriver(table: Map<string, Record<string, unknown>>, writes: BatchWriteProps[], duringBatch?: () => void): DataDriver {
     const driver: DataDriver = {
         key: "fake",
+        checksRowPreconditions: true,
         fetchCollection: async () => [],
         fetchOne: async ({ id }) => {
             const row = table.get(String(id));
@@ -111,6 +118,20 @@ function fakeDriver(table: Map<string, Record<string, unknown>>, writes: BatchWr
         delete: async () => undefined,
         checkUniqueField: async () => true,
         batchWrite: async (props) => {
+            duringBatch?.();
+            for (const [index, operation] of props.operations.entries()) {
+                if (!operation.precondition) continue;
+                const stored = table.get(String(operation.id));
+                try {
+                    await operation.precondition.check(stored ? { ...stored } : undefined);
+                } catch (error) {
+                    const failure = error instanceof Error ? error : new Error(String(error));
+                    throw Object.assign(new Error(`Operation ${index} failed: ${failure.message}`, { cause: failure }), {
+                        statusCode: "statusCode" in failure ? failure.statusCode : undefined,
+                        code: "code" in failure ? failure.code : undefined
+                    });
+                }
+            }
             writes.push({ operations: props.operations });
             return props.operations.map(() => null);
         }
@@ -140,6 +161,8 @@ describe("reviewFunction", () => {
     let store: ReturnType<typeof memoryStore>;
     let table: Map<string, Record<string, unknown>>;
     let writes: BatchWriteProps[];
+    /** A write that lands between the approval's pre-check and its batch, when a test sets one. */
+    let duringBatch: (() => void) | undefined;
 
     const config: ReviewConfig = {
         collections: {
@@ -182,7 +205,7 @@ roles: caller.roles });
             if (caller.scopes) c.set("scopes", caller.scopes);
             if (caller.apiKey) c.set("apiKey", caller.apiKey);
             c.set("services", { tables: () => tables });
-            c.set("driver", fakeDriver(table, writes));
+            c.set("driver", fakeDriver(table, writes, duringBatch));
             await next();
         });
         app.route("/", reviewFunction(review, { sql: store.sql }));
@@ -212,6 +235,7 @@ roles: caller.roles });
     beforeEach(() => {
         store = memoryStore();
         writes = [];
+        duringBatch = undefined;
         table = new Map([[ROW, { id: ROW,
 total: 10,
 secret: "s",
@@ -315,6 +339,30 @@ code: "STALE_CHANGE" });
             expect(store.rows.get(staged.data!.id)!.status).toBe("pending");
         });
 
+        it("answers 409 when the row moves between the check and the write, and writes nothing", async () => {
+            const app = appFor();
+            const staged = await propose(app, agent, { operation: "update",
+recordId: ROW,
+data: { total: 12 } });
+            duringBatch = () => table.set(ROW, { ...table.get(ROW)!,
+total: 99 });
+            const approved = await app.as(ops).call(`/changes/${staged.data!.id}/approve`, {});
+            duringBatch = undefined;
+            expect(approved).toMatchObject({ status: 409,
+code: "STALE_CHANGE" });
+            expect(writes).toHaveLength(0);
+            expect(store.rows.get(staged.data!.id)!.status).toBe("pending");
+        });
+
+        it("hands the batch a locking precondition for an update", async () => {
+            const app = appFor();
+            const update = await propose(app, agent, { operation: "update",
+recordId: ROW,
+data: { total: 12 } });
+            expect((await app.as(ops).call(`/changes/${update.data!.id}/approve`, {})).status).toBe(200);
+            expect(writes[0].operations[0].precondition?.lock).toBe(true);
+        });
+
         it("answers 409 for a delete whose row is gone", async () => {
             const app = appFor();
             const staged = await propose(app, agent, { operation: "delete",
@@ -333,10 +381,10 @@ data: { total: 12 } });
             const approved = await app.as(ops).call(`/changes/${staged.data!.id}/approve`, {});
             expect(approved).toMatchObject({ status: 200,
 data: { status: "approved" } });
-            expect(writes).toEqual([{ operations: [{ path: "orders",
+            expect(writes).toEqual([{ operations: [expect.objectContaining({ path: "orders",
 op: "update",
 id: ROW,
-values: { total: 12 } }] }]);
+values: { total: 12 } })] }]);
         });
     });
 

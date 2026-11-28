@@ -2475,14 +2475,22 @@ export class PostgresBackendDriver implements DataDriver {
                                 id: id!,
                                 values: values ?? ({} as Partial<M>),
                                 status: "existing",
-                                precondition: { check: stored => assertBatchRowFound(stored, id) }
+                                precondition: {
+                                    lock: operation.precondition?.lock,
+                                    check: async stored => {
+                                        await operation.precondition?.check(stored);
+                                        assertBatchRowFound(stored, id);
+                                    }
+                                }
                             });
                             break;
                         }
                         case "delete":
-                            // `delete` reads the row itself and 404s on a miss.
+                            // `delete` reads the row itself and 404s on a miss,
+                            // after a caller's precondition has judged that read.
                             await txDriver.delete<M>({
-                                row: { id: id!, path: operation.path }
+                                row: { id: id!, path: operation.path },
+                                ...(operation.precondition ? { precondition: operation.precondition } : {})
                             });
                             row = null;
                             break;

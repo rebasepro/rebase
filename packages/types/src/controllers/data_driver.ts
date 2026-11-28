@@ -491,6 +491,14 @@ export interface BatchWriteOperation<M extends Record<string, unknown> = Record<
     onConflict?: readonly string[];
     /** Names this operation's result, for a later `$ref`. */
     ref?: string;
+    /**
+     * `update` and `delete` only: judge the row inside the batch's transaction,
+     * read as this caller reads it, before it is written — locked first when
+     * `lock` is set, so no other write lands between the check and the write.
+     * Throw to refuse; the whole batch rolls back. A row that is not there
+     * still answers 404 after the check has seen `undefined`.
+     */
+    precondition?: RowPrecondition;
 }
 
 /**
