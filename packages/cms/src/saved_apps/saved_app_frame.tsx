@@ -9,8 +9,13 @@
  * endpoint as the person signed in, where it runs under their RLS — so stored
  * code someone else wrote can do nothing the viewer could not, and cannot
  * send their session anywhere.
+ *
+ * Nor anything outside the app itself: every call names the app
+ * (`client.forApp`), and the server confines that session to the tables the
+ * app declared. This page refuses the rest before it is sent: a call to a
+ * tool that manages saved apps, or one naming a table the app did not declare.
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, CircularProgress, Typography } from "@rebasepro/ui";
 import { isRecord, toolText, type AdminAppsClient, type AdminToolResult } from "./admin_apps_client";
 
@@ -21,13 +26,25 @@ const VIEW_URI = "ui://rebase/app.html";
 const FRAME_POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; "
     + "font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'";
 
+/** Tools an app's code never calls through this page: they manage saved apps, not the app's data. */
+const NOT_RELAYED = new Set(["save_app", "delete_app", "list_apps", "open_app"]);
+
+/** The tables open_app says the app reads. */
+function tablesOf(opened: AdminToolResult): string[] {
+    const content = opened.structuredContent;
+    const tables = isRecord(content) && Array.isArray(content.tables) ? content.tables : [];
+    return tables.filter((table): table is string => typeof table === "string");
+}
+
 /** The view document with the frame's policy at the top of its head. */
 export function sandboxedViewDocument(html: string): string {
     const meta = `<meta http-equiv="Content-Security-Policy" content="${FRAME_POLICY}">`;
     return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, match => `${match}${meta}`) : `${meta}${html}`;
 }
 
-export function SavedAppFrame({ client, appId }: { client: AdminAppsClient; appId: string }) {
+export function SavedAppFrame({ client: panelClient, appId }: { client: AdminAppsClient; appId: string }) {
+    // Every call this frame makes, its own open_app included, is the app's.
+    const client = useMemo(() => panelClient.forApp(appId), [panelClient, appId]);
     const frame = useRef<HTMLIFrameElement>(null);
     const [document, setDocument] = useState<string>();
     const [opened, setOpened] = useState<AdminToolResult>();
@@ -63,6 +80,7 @@ export function SavedAppFrame({ client, appId }: { client: AdminAppsClient; appI
         const target = () => frame.current?.contentWindow ?? null;
         const send = (message: Record<string, unknown>) => target()?.postMessage({ jsonrpc: "2.0", ...message }, "*");
         const theme = () => window.document.documentElement.classList.contains("dark") ? "dark" : "light";
+        const tables = new Set(tablesOf(opened));
 
         const receive = (event: MessageEvent) => {
             // Only the frame speaks to this host; its origin is opaque, so the window is the check.
@@ -89,6 +107,14 @@ export function SavedAppFrame({ client, appId }: { client: AdminAppsClient; appI
                 case "tools/call": {
                     const name = typeof params.name === "string" ? params.name : "";
                     const args = isRecord(params.arguments) ? params.arguments : {};
+                    if (NOT_RELAYED.has(name)) {
+                        refuse(`A saved app cannot call ${name}.`);
+                        return;
+                    }
+                    if ("table" in args && (typeof args.table !== "string" || !tables.has(args.table))) {
+                        refuse(`This app reads only the tables it was saved with: ${[...tables].join(", ")}.`);
+                        return;
+                    }
                     client.callTool(name, args).then(answer, (reason: unknown) => refuse(reason instanceof Error ? reason.message : String(reason)));
                     return;
                 }

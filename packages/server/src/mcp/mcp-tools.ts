@@ -35,6 +35,7 @@ import { ApiError } from "../api/errors.js";
 import { assertWriteRequestValid } from "../api/rest/write-validation.js";
 import { assertFieldOpsValid, assertNoFieldOpsOnCreate } from "../api/rest/field-ops.js";
 import { parseQueryOptions } from "../api/rest/query-parser.js";
+import { missingRelationReadScope, missingRelationWriteScope, type MissingRelationScope } from "../api/rest/relation-scopes.js";
 import { RestApiGenerator, type RowAddress } from "../api/rest/api-generator.js";
 import type { ServedTable } from "../api/rest/served-table.js";
 import type { QueryOptions } from "../api/types.js";
@@ -144,6 +145,14 @@ export interface McpToolDefinition {
      * A scope of the vocabulary the surface issues (see `McpScopeVocabulary`).
      */
     requiredScope: string;
+    /**
+     * The tool needs {@link requiredScope} unqualified — on every table, not
+     * on one. For a tool whose effect is not confined to a table: a saved
+     * app's code runs later with whoever opens it, so a grant of `data:write`
+     * on one table must not be enough to plant it. Checked in the listing
+     * (`toolsForScopes`) and again when the tool runs.
+     */
+    wholeScope?: true;
     annotations?: McpToolAnnotations;
     /**
      * Whether the reply carries the result a second time, as
@@ -258,24 +267,38 @@ function lookupOf(ctx: McpToolContext): (slug: string) => TableDescriptor | unde
  */
 function resolveTable(ctx: McpToolContext, raw: unknown, scope: McpScope): ResolvedTable {
     const slug = String(raw ?? "");
-    const exists = servedOf(ctx, slug) !== undefined;
-    if (!exists) {
-        throw new McpToolError(`Unknown table "${slug}". Call list_tables to see the tables you can use.`);
-    }
+    const unknownTable = () => new McpToolError(`Unknown table "${slug}". Call list_tables to see the tables you can use.`);
+    const served = servedOf(ctx, slug);
+    if (!served) throw unknownTable();
     // The scope narrows which tables this connection reaches; RLS then
-    // narrows the rows. A table outside the grant is named as such, so the
-    // model can tell the person what to reconnect with.
+    // narrows the rows. A table outside the grant is named as such only to a
+    // caller that may know it exists — one list_tables shows it to — so the
+    // model can tell the person what to reconnect with. To any other caller
+    // it is answered exactly as a table that does not exist: otherwise a
+    // narrowed connection could probe which table names the project has.
     if (!reaches(ctx, scope, slug)) {
+        if (!listed(ctx, slug)) throw unknownTable();
         throw new McpToolError(
             `This connection was not granted "${scope}" on "${slug}". ` +
             `Reconnect with "${scope}" or "${scope}:${slug}" to use it.`);
     }
     const descriptor = servedSchema(ctx).tables.find(table => table.slug === slug);
-    const served = servedOf(ctx, slug);
-    if (!descriptor || !served) {
-        throw new McpToolError(`Unknown table "${slug}". Call list_tables to see the tables you can use.`);
-    }
+    if (!descriptor) throw unknownTable();
     return { descriptor, served };
+}
+
+/** Whether list_tables shows this connection the table `slug`: the one answer to "may it know the table exists". */
+function listed(ctx: McpToolContext, slug: string): boolean {
+    return reaches(ctx, SCHEMA_SCOPE, slug)
+        && servedOf(ctx, slug) !== undefined
+        && servedSchema(ctx).tables.some(table => table.slug === slug);
+}
+
+/** Refuse a {@link McpToolDefinition.wholeScope} tool to a grant that holds its scope on some tables only. */
+function assertWholeScope(ctx: McpToolContext, scope: McpScope, tool: string): void {
+    if (!scopeGrants(ctx.caller.scopes, scope)) {
+        throw new McpToolError(`${tool} needs "${scope}" on every table; this connection holds it on some tables only.`);
+    }
 }
 
 /** Whether this connection's grant covers `scope` on the table `slug`. Every scope check on a table is this one. */
@@ -363,6 +386,9 @@ function writableValues(
     status: "new" | "existing"
 ): Record<string, unknown> {
     const values = valuesObject(raw);
+    // A relation key that writes the target's rows or links (`tags: [1]`,
+    // `comments: [7]`) needs `data:write` on the target, as on REST.
+    refuseMissingScope(missingRelationWriteScope(ctx.caller.scopes, values, table, relatedTablesOf(ctx)));
     asToolError(() => {
         assertWriteRequestValid(values, table, { status, viewer: viewerOf(ctx), relatedTables: relatedTablesOf(ctx) });
         if (status === "new") assertNoFieldOpsOnCreate(values, "A create", table);
@@ -404,6 +430,7 @@ async function createUser(
     if (!createsUsers(adapter, served.table)) return undefined;
 
     const body = valuesObject(args.data);
+    refuseMissingScope(missingRelationWriteScope(ctx.caller.scopes, body, served.table, relatedTablesOf(ctx)));
     asToolError(() => {
         assertUserCreationBodyValid(adapter, served, body, viewerOf(ctx), undefined, relatedTablesOf(ctx));
         assertNoFieldOpsOnCreate(body, "A create", served.table);
@@ -464,7 +491,23 @@ function readOptions(args: Record<string, unknown>, table: TableDescriptor, ctx:
         }
         query.deleted = args.deleted;
     }
-    return parseQueryOptions(query, {}, { table, lookup: lookupOf(ctx), viewer: viewerOf(ctx) });
+    const options = parseQueryOptions(query, {}, { table, lookup: lookupOf(ctx), viewer: viewerOf(ctx) });
+    // A relation path in `where` (`author.email`) or a relation aggregate in
+    // `orderBy` (`count(comments)`) reads the relation's target, so this
+    // connection needs `data:read` there too, as REST requires.
+    refuseMissingScope(missingRelationReadScope(ctx.caller.scopes, options, table, lookupOf(ctx)));
+    return options;
+}
+
+/**
+ * Refuse a call that reaches, through a relation, a table this connection was
+ * not granted — the rule REST and the socket apply, in the tool's words.
+ */
+function refuseMissingScope(found: MissingRelationScope | undefined): void {
+    if (!found) return;
+    throw new McpToolError(
+        `This connection was not granted "${found.requiredScope}", which this call needs: it reaches that table ` +
+        `through the relation '${found.relation}'. Reconnect with it to use that relation.`);
 }
 
 /** REST's `?searchString=`: text search across the table's text columns. */
@@ -948,7 +991,7 @@ const TOOLS: McpToolDefinition[] = [
             // use is describe_table's, ~0.7k each.
             return {
                 tables: servedSchema(ctx).tables
-                    .filter(table => reaches(ctx, SCHEMA_SCOPE, table.slug) && servedOf(ctx, table.slug) !== undefined)
+                    .filter(table => listed(ctx, table.slug))
                     .map(table => ({
                         name: table.slug,
                         description: table.description ?? null,
@@ -1153,6 +1196,9 @@ const TOOLS: McpToolDefinition[] = [
             + "is compiled first, as show_app compiles it. With `id`, replaces that app (its owner or an admin only). "
             + "Save only when the person asks to keep or share the app.",
         requiredScope: "data:write",
+        // The code runs later with whoever opens it, on the tables it names:
+        // a grant of write on one table must not plant it.
+        wholeScope: true,
         annotations: CREATES,
         offeredWithView: MCP_APP_URI,
         inputSchema: {
@@ -1169,6 +1215,7 @@ const TOOLS: McpToolDefinition[] = [
             additionalProperties: false
         },
         async run(args, ctx) {
+            assertWholeScope(ctx, "data:write", "save_app");
             const title = optionalString(args.title, "`title`");
             if (!title) throw new McpToolError("`title` names the app.");
             const { tables } = await appBlock(args, ctx);
@@ -1239,6 +1286,7 @@ const TOOLS: McpToolDefinition[] = [
         title: "Delete a saved app",
         description: "Delete an app saved to the project: its owner, or an admin. The project's data is untouched.",
         requiredScope: "data:write",
+        wholeScope: true,
         annotations: CHANGES,
         offeredWithView: MCP_APP_URI,
         inputSchema: {
@@ -1248,6 +1296,7 @@ const TOOLS: McpToolDefinition[] = [
             additionalProperties: false
         },
         async run(args, ctx) {
+            assertWholeScope(ctx, "data:write", "delete_app");
             const id = optionalString(args.id, "`id`");
             if (!id) throw new McpToolError("`id` is the saved app, from list_apps.");
             const deleted = await withApps(ctx, store => store.remove(id, appViewerOf(ctx)));
@@ -1349,7 +1398,8 @@ const TOOLS: McpToolDefinition[] = [
                     + "Use count_rows to count, or query_table to read the rows.");
             }
             const { rows, meta } = await RestApiGenerator.aggregate(
-                driver, served, options, select, groupBy, viewerOf(ctx), lookupOf(ctx), searchStringOf(args)
+                driver, served, options, select, groupBy, viewerOf(ctx), lookupOf(ctx), searchStringOf(args),
+                ctx.caller.scopes
             );
             return meta ? { data: rows, meta } : { data: rows };
         }
@@ -1563,12 +1613,17 @@ function assertDeclaredArguments(tool: McpToolDefinition, args: Record<string, u
     }
 }
 
-/** The tools a caller holding `scopes` may see and call: each needs its scope on at least one table. */
+/**
+ * The tools a caller holding `scopes` may see and call: each needs its scope
+ * on at least one table, or on every table where it says `wholeScope`.
+ */
 export function toolsForScopes(
     scopes: readonly string[],
     tools: readonly McpToolDefinition[] = MCP_TOOLS
 ): McpToolDefinition[] {
-    return tools.filter(tool => scopeGrantsAny(scopes, tool.requiredScope));
+    return tools.filter(tool => tool.wholeScope
+        ? scopeGrants(scopes, tool.requiredScope)
+        : scopeGrantsAny(scopes, tool.requiredScope));
 }
 
 /** Look up a tool by name, honouring scope — an unlisted tool is not callable. */

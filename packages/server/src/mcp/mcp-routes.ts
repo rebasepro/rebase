@@ -157,14 +157,35 @@ export const DEFAULT_MCP_INSTRUCTIONS =
 /**
  * The most messages one JSON-RPC batch may carry.
  *
- * A batch is many tool calls behind one request: one body, one tick of the
- * rate limiter, run one after another. Uncapped, a single POST was a thousand
- * queries for the price of one. Twenty is far above what a client batches —
- * the 2025-06-18 revision dropped batching altogether — and a batch over it is
+ * A batch is many tool calls behind one request: one body, run one after
+ * another. The rate limiter charges it one request per message
+ * ({@link mcpRateLimitCost}), so batching saves round trips, not allowance;
+ * a batch the caller's bucket cannot cover is refused with the usual 429
+ * before any of it runs. Uncapped, a single POST was a thousand queries
+ * behind one parse. Twenty is far above what a client batches — the
+ * 2025-06-18 revision dropped batching altogether — and a batch over it is
  * refused whole rather than truncated, so nothing runs that the client will
  * not hear about.
  */
 export const MAX_BATCH_MESSAGES = 20;
+
+/**
+ * What one request to `/mcp` counts as for the rate limiter: a JSON-RPC batch
+ * its message count (at most {@link MAX_BATCH_MESSAGES}, past which it is
+ * refused anyway), anything else one. Charged at one tick, a batch ran twenty
+ * tool calls for the price of one. Read before the route runs (the limiter is
+ * ahead of it); the body is parsed once, and the route reads Hono's cached copy.
+ */
+export async function mcpRateLimitCost(c: { req: { method: string; json(): Promise<unknown> } }): Promise<number> {
+    if (c.req.method !== "POST") return 1;
+    let body: unknown;
+    try {
+        body = await c.req.json();
+    } catch {
+        return 1;
+    }
+    return Array.isArray(body) ? Math.max(1, Math.min(body.length, MAX_BATCH_MESSAGES)) : 1;
+}
 
 export interface McpRoutesConfig {
     /**
@@ -426,7 +447,7 @@ export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
     }
 
     const rateLimited = config.rateLimit
-        ? createDataRateLimiter(config.rateLimit)
+        ? createDataRateLimiter(config.rateLimit, { cost: mcpRateLimitCost })
         : createMiddleware<HonoEnv>((_c, next) => next());
 
     /**

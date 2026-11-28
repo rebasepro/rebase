@@ -75,7 +75,7 @@ describe("a grant narrowed to tables", () => {
         }
     });
 
-    it("reads its table and refuses another, naming the grant that would reach it", async () => {
+    it("reads its table and refuses another it does not list as a table that does not exist", async () => {
         const { driver, calls } = stubDriver();
         const { app } = buildApp({ driver, collections: BOTH });
         const bearer = await token("data:read:candidates");
@@ -84,9 +84,36 @@ describe("a grant narrowed to tables", () => {
         expect(JSON.stringify(await ok.json())).toContain("Ada");
 
         const before = calls.length;
-        const refused = JSON.stringify(await (await callTool(app, bearer, "query_table", { table: "secrets" })).json());
-        expect(refused).toContain('not granted \\"data:read\\" on \\"secrets\\"');
+        const text = async (table: string) => {
+            const body = await (await callTool(app, bearer, "query_table", { table })).json() as { result: { content: { text: string }[] } };
+            return body.result.content[0].text;
+        };
+        // The same answer for a table outside the grant as for one that does
+        // not exist: a narrowed connection cannot probe which names exist.
+        expect(await text("secrets")).toBe('Unknown table "secrets". Call list_tables to see the tables you can use.');
+        expect(await text("nope")).toBe('Unknown table "nope". Call list_tables to see the tables you can use.');
         expect(calls.length).toBe(before);
+    });
+
+    it("names the grant that would reach a table it lists", async () => {
+        const { driver, calls } = stubDriver();
+        const { app } = buildApp({ driver, collections: BOTH });
+        const bearer = await token("data:read data:write:candidates");
+        const before = calls.length;
+        const refused = JSON.stringify(await (await callTool(app, bearer, "create_row", { table: "secrets", data: { value: "x" } })).json());
+        expect(refused).toContain('not granted \\"data:write\\" on \\"secrets\\"');
+        expect(calls.length).toBe(before);
+    });
+
+    it("still writes to a table it may write but not read", async () => {
+        const { driver } = stubDriver();
+        const { app } = buildApp({ driver, collections: BOTH });
+        const bearer = await token("data:read:candidates data:write:secrets");
+        const body = await (await callTool(app, bearer, "create_row", { table: "secrets", data: { value: "x" } })).json() as {
+            result: { isError?: boolean; content: { text: string }[] }
+        };
+        expect(body.result.content[0].text).not.toContain("Unknown table");
+        expect(body.result.isError).toBeUndefined();
     });
 
     it("offers the write tools only when write is granted somewhere", async () => {
@@ -142,7 +169,7 @@ describe("describe_table, as the serializer serves the credential", () => {
     it("a token scoped to one table sees that table alone", async () => {
         const { listed, error } = await describe_("data:read:staff", ["staff"], "notes");
         expect(listed).toEqual(["staff"]);
-        expect(error).toContain("not granted");
+        expect(error).toContain('Unknown table "notes"');
     });
 
     it("leaves out the columns the caller's roles may not read, and every private one", async () => {

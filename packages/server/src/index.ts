@@ -279,6 +279,10 @@ export { assertWriteRequestValid } from "./api/rest/write-validation";
 // not read is refused at the socket for the reason it is refused at `GET` — it
 // reads the withheld value one predicate at a time.
 export { assertQueryFieldsReadable } from "./api/rest/field-access-query";
+// And the scope twin of both: a narrowed credential's `data:*` scopes held
+// against every table a request reaches through a relation, on the socket as
+// on REST.
+export { assertRelationReadScopes, assertRelationWriteScopes, tablesReachedByRead, tablesReachedByWrite, type RelationReach, type RelationReadRequest, type RelationWriteReach } from "./api/rest/relation-scopes";
 // Same exception, same reason: a field operation arrives on the socket exactly
 // as it arrives on `PATCH`, and the driver that compiles it to SQL needs the
 // one definition of what the operators are rather than a second copy.

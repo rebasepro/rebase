@@ -7,6 +7,7 @@ import { parseQueryOptions, orderByEntriesToTuples, parseAggregateSelect, parseG
 import { apiHiddenKeys, COMPOSITE_ID_SEPARATOR, cursorToStartAfter, isSoftDeleteRestore, pivotTable, relationOf } from "@rebasepro/common";
 import { isObject } from "@rebasepro/utils";
 import { assertNoHiddenAggregateNames, assertQueryFieldsReadable, assertReadableFields, requestViewer } from "./field-access-query";
+import { assertRelationReadScopes, assertRelationWriteScopes, narrowedScopes } from "./relation-scopes";
 import { assertJunctionWritable, assertKnownWriteFields, assertWriteRequestValid, assertWriteValuesValid, projectResponseFields } from "./write-validation";
 import { assertFieldOpsValid, assertNoFieldOpsOnCreate } from "./field-ops";
 import { resolveConflictTarget } from "./conflict-target";
@@ -280,11 +281,34 @@ export class RestApiGenerator {
          */
         access?: { table: TableDescriptor; c: Context<HonoEnv> }
     ): QueryOptions {
-        return parseQueryOptions(queryDict, this.listLimits, access && {
+        const options = parseQueryOptions(queryDict, this.listLimits, access && {
             table: access.table,
             lookup: this.lookup,
             viewer: requestViewer(access.c)
         });
+        // Every table the read reaches through a relation — an include, a
+        // filter path, a relation-aggregate sort — is a table a narrowed
+        // credential must hold `data:read` for, as the nested routes require
+        // of every table on their path.
+        if (access) {
+            assertRelationReadScopes(narrowedScopes(access.c), options, access.table, this.lookup);
+        }
+        return options;
+    }
+
+    /**
+     * `parseWriteFilter`, plus the narrowed-credential check of every table
+     * the filter reaches through a relation path (`author.email`): a filtered
+     * write reads the rows it matches, so its filter is a read.
+     */
+    private parseScopedWriteFilter(
+        c: Context<HonoEnv>,
+        body: { where?: unknown; logical?: unknown },
+        table: TableDescriptor
+    ): ReturnType<typeof parseWriteFilter> {
+        const parsed = parseWriteFilter(body, { table, lookup: this.lookup, viewer: requestViewer(c) });
+        assertRelationReadScopes(narrowedScopes(c), { where: parsed.filter, logical: parsed.logical }, table, this.lookup);
+        return parsed;
     }
 
 
@@ -384,6 +408,7 @@ export class RestApiGenerator {
                 if (operation.op === "upsert") assertNoUserUpsert(this.authAdapter, table, `Operation ${index}`);
                 this.assertNoUserAdministrationRef(table, operation, index);
                 if (!operation.values) return;
+                assertRelationWriteScopes(narrowedScopes(c), operation.values, table, this.lookup);
                 if (operation.op === "create" && createsUsers(this.authAdapter, table)) {
                     // A user creation, as on `POST /users`: what it consumes,
                     // `password` included, is the adapter's to say.
@@ -1192,6 +1217,11 @@ export class RestApiGenerator {
         );
         if (onConflict) assertNoUserUpsert(this.authAdapter, table);
 
+        // A relation in the body writes (or, for a `belongsTo` key, reads)
+        // the table it targets, so a narrowed credential needs that table's
+        // scope too.
+        assertRelationWriteScopes(narrowedScopes(c), body, table, this.lookup);
+
         // Auth signups carry credential fields (`password`, provider
         // bits) that the users collection does not declare as columns —
         // `prepareUserCreation` turns them into what the table has. The
@@ -1253,6 +1283,7 @@ export class RestApiGenerator {
         const { path } = address;
         const table = address.served.table;
 
+        assertRelationWriteScopes(narrowedScopes(c), body, table, this.lookup);
         assertKnownWriteFields(body, table, { viewer: requestViewer(c), relatedTables: this.lookup });
         assertWriteValuesValid(body, table);
         // `{ views: { $inc: 1 } }` and the rest. Validated here, against the
@@ -1549,7 +1580,8 @@ export class RestApiGenerator {
                 queryDict.groupBy,
                 requestViewer(c),
                 this.lookup,
-                searchString
+                searchString,
+                narrowedScopes(c)
             );
             return c.json(meta ? { data: rows, meta } : { data: rows });
         });
@@ -1693,7 +1725,7 @@ export class RestApiGenerator {
                 throw ApiError.badRequest("`ignoreDuplicates` must be a boolean.", "INVALID_BULK_BODY");
             }
             const conflictWhere = body.where !== undefined
-                ? parseWriteFilter({ where: body.where }, { table, lookup: this.lookup, viewer: requestViewer(c) }).filter
+                ? this.parseScopedWriteFilter(c, { where: body.where }, table).filter
                 : undefined;
             if ((conflictWhere || body.ignoreDuplicates === true) && body.upsert !== true) {
                 throw ApiError.badRequest(
@@ -1719,7 +1751,9 @@ export class RestApiGenerator {
             // Checked before the transaction opens, and named by row index: a
             // batch is all-or-nothing, so one bad field in ten thousand rows
             // should not be found by rolling the other 9,999 back.
+            const bulkScopes = narrowedScopes(c);
             rows.forEach((row, rowIndex) => {
+                assertRelationWriteScopes(bulkScopes, row, table, this.lookup);
                 if (userAdapter) {
                     // What a user creation consumes, `password` included.
                     assertUserCreationBodyValid(userAdapter, served, row, requestViewer(c), rowIndex, this.lookup);
@@ -1774,11 +1808,12 @@ export class RestApiGenerator {
             // statement — `updateWhere`.
             if (body?.updates === undefined && (body?.where !== undefined || body?.logical !== undefined)) {
                 this.assertNoFilteredUserWrite(table);
-                const { filter, logical } = parseWriteFilter(body, { table, lookup: this.lookup, viewer: requestViewer(c) });
+                const { filter, logical } = this.parseScopedWriteFilter(c, body, table);
                 if (typeof body.data !== "object" || body.data === null || Array.isArray(body.data)) {
                     throw ApiError.badRequest("A filtered update needs `data`: an object of the fields to set.", "INVALID_BULK_BODY");
                 }
                 const data = body.data as Record<string, unknown>;
+                assertRelationWriteScopes(narrowedScopes(c), data, table, this.lookup);
                 assertKnownWriteFields(data, table, { viewer: requestViewer(c), relatedTables: this.lookup });
                 assertWriteValuesValid(data, table, {});
                 assertFieldOpsValid(data, table, {});
@@ -1820,6 +1855,7 @@ export class RestApiGenerator {
                         "INVALID_BULK_BODY"
                     );
                 }
+                assertRelationWriteScopes(narrowedScopes(c), entry.data as Record<string, unknown>, table, this.lookup);
                 assertKnownWriteFields(entry.data as Record<string, unknown>, table, { rowIndex, viewer: requestViewer(c), relatedTables: this.lookup });
                 assertWriteValuesValid(entry.data as Record<string, unknown>, table, { rowIndex });
                 assertFieldOpsValid(entry.data as Record<string, unknown>, table, { rowIndex });
@@ -1865,7 +1901,7 @@ export class RestApiGenerator {
             // statement — `deleteWhere`.
             if (body?.ids === undefined && (body?.where !== undefined || body?.logical !== undefined)) {
                 this.assertNoFilteredUserWrite(table);
-                const { filter, logical } = parseWriteFilter(body, { table, lookup: this.lookup, viewer: requestViewer(c) });
+                const { filter, logical } = this.parseScopedWriteFilter(c, body, table);
                 if (!driver.deleteWhere) {
                     throw ApiError.badRequest("This table's data source does not support filtered deletes.", "BULK_UNSUPPORTED");
                 }
@@ -2487,7 +2523,9 @@ id };
         groupBy: unknown,
         viewer: FieldViewer,
         lookup: TableLookup,
-        searchString?: string
+        searchString?: string,
+        /** A narrowed credential's scopes, held against every table an aggregate's filter reaches; `undefined` when not narrowed. */
+        scopes?: readonly string[]
     ): Promise<{ rows: Record<string, unknown>[]; meta?: { limit: number; offset: number; hasMore: boolean } }> {
         const aggregates = parseAggregateSelect(select);
         if (!aggregates) {
@@ -2523,7 +2561,10 @@ id };
         assertNoHiddenAggregateNames(selected, groupFields, table);
         // An aggregate's own filter reads what it filters on, as `where` does.
         for (const aggregate of aggregates) {
-            if (aggregate.filter) assertQueryFieldsReadable({ where: aggregate.filter }, table, viewer, lookup);
+            if (aggregate.filter) {
+                assertQueryFieldsReadable({ where: aggregate.filter }, table, viewer, lookup);
+                assertRelationReadScopes(scopes, { where: aggregate.filter }, table, lookup);
+            }
         }
 
         // The groups are paged like a listing's rows: `limit` bounds them,

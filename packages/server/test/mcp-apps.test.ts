@@ -20,7 +20,7 @@ import { describe, it, expect, beforeAll, jest } from "@jest/globals";
 import { col, defineTable, rel, type TableDescriptor, type UiPreferences } from "@rebasepro/types";
 import { configureJwt, generateMcpAccessToken } from "../src/auth/jwt";
 import { MCP_APP_MIME_TYPE, mcpAppBaseUri, versionedMcpAppUri, withProjectView, type McpAppResource } from "../src/mcp/mcp-apps";
-import { MCP_APP_URI, SHOW_APP_CODE_GUIDE, SHOW_APP_GUIDE_TOOL, type McpCaller } from "../src/mcp/mcp-tools";
+import { MCP_APP_URI, MCP_TOOLS, SHOW_APP_CODE_GUIDE, SHOW_APP_GUIDE_TOOL, toolsForScopes, type McpCaller } from "../src/mcp/mcp-tools";
 import type { McpViewPreferences } from "../src/mcp/mcp-view";
 import { buildApp, rpc, schemaOf, stubDriver, PUBLIC_URL } from "./helpers/mcp-harness";
 import { DEFAULT_LIST_LIMIT } from "@rebasepro/types";
@@ -515,8 +515,9 @@ describe("show_app", () => {
     });
 
     it("refuses an app on a table the connection cannot read, or none", async () => {
+        // A table outside the grant is answered as one that does not exist.
         expect((await app("data:read:candidates", { tables: ["interviews"], code: CODE })).error)
-            .toContain("was not granted \"data:read\" on \"interviews\"");
+            .toContain("Unknown table \"interviews\"");
         expect((await app("data:read", { tables: [], code: CODE })).error).toContain("`tables`");
         expect((await app("data:read", { tables: ["nope"], code: CODE })).error).toContain("Unknown table");
         // The argument of before the rename is refused by name, not ignored.
@@ -526,6 +527,55 @@ describe("show_app", () => {
     it("says so where the server has no compiler", async () => {
         const { error } = await app("data:read", { tables: ["candidates"], code: CODE }, null);
         expect(error).toContain("cannot compile apps");
+    });
+});
+
+describe("save_app and delete_app", () => {
+    // A saved app's code runs later, in the admin panel, with whoever opens it:
+    // write on one table must not be enough to plant or remove one.
+    const compiler = async () => (source: string) => ({ ok: true as const, code: `compiled:${source}` });
+    const CODE = "export default function App() { return null; }";
+
+    async function tools(scope: string) {
+        const { app: server } = buildApp({ apps: withViews, appCompiler: compiler, ...SCHEMA });
+        const bearer = await token(scope);
+        const listed = await call(server, bearer, "tools/list");
+        const names = (listed.result?.tools as { name: string }[] | undefined)?.map(tool => tool.name) ?? [];
+        const run = (name: string, args: Record<string, unknown>) => call(server, bearer, "tools/call", { name, arguments: args });
+        return { names, run };
+    }
+
+    it("are neither offered nor callable with write on some tables only", async () => {
+        const { names, run } = await tools("data:read data:write:candidates");
+        expect(names).toContain("create_row");
+        expect(names).toContain("list_apps");
+        expect(names).not.toContain("save_app");
+        expect(names).not.toContain("delete_app");
+        const saved = await run("save_app", { title: "Desk", tables: ["candidates"], code: CODE });
+        expect(saved.error?.message).toContain("requires the data:write scope");
+        const deleted = await run("delete_app", { id: "0b6f3c1e-8a52-4d1f-9a0e-2f4b7c9d1e3a" });
+        expect(deleted.error?.message).toContain("requires the data:write scope");
+    });
+
+    it("are offered with write on every table", async () => {
+        const { names, run } = await tools("data:read data:write");
+        expect(names).toEqual(expect.arrayContaining(["save_app", "delete_app"]));
+        // Past the scope: this stub database has no SQL to keep apps in.
+        const saved = await run("save_app", { title: "Desk", tables: ["candidates"], code: CODE });
+        expect(JSON.stringify(saved.result)).toContain("Saved apps need a SQL database");
+    });
+
+    it("refuse a narrowed grant when run, not only when listed", async () => {
+        for (const name of ["save_app", "delete_app"]) {
+            const tool = MCP_TOOLS.find(candidate => candidate.name === name);
+            if (!tool) throw new Error(`no ${name}`);
+            expect(toolsForScopes(["data:read", "data:write:candidates"], [tool])).toEqual([]);
+            const caller: McpCaller = { uid: "user-1", roles: [], scopes: ["data:read", "data:write:candidates"], clientId: "c" };
+            await expect(tool.run(
+                name === "save_app" ? { title: "Desk", tables: ["candidates"], code: CODE } : { id: "x" },
+                { driver: stubDriver().driver, tables: SCHEMA.tables, caller }
+            )).rejects.toThrow(`${name} needs "data:write" on every table`);
+        }
     });
 });
 

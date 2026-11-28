@@ -6,7 +6,7 @@ import { assertReadRequestReadable } from "./services/read-field-access";
 import { isNestedPath, resolveNestedPath } from "./services/nested-path";
 import type { PostgresTableRegistry } from "./model/PostgresTableRegistry";
 import type { RuntimeTable } from "./model/runtime-table";
-import type { DataDriver, DeleteProps, FetchCollectionProps, FetchOneProps, SaveProps, TableMetadata, BranchInfo, AuthAdapter, DataRateLimitCaller, RealtimeProvider, RealtimeSocketOptions, WebSocketMessage } from "@rebasepro/types";
+import type { DataDriver, DeleteProps, FetchCollectionProps, TableDescriptor, FetchOneProps, SaveProps, TableMetadata, BranchInfo, AuthAdapter, DataRateLimitCaller, RealtimeProvider, RealtimeSocketOptions, WebSocketMessage } from "@rebasepro/types";
 import type { SqlScriptResult, SqlStatementResult } from "@rebasepro/types";
 import { deserializeFilter, redactSqlLiterals, relationOf, UnknownFilterOperatorError } from "@rebasepro/common";
 import { budgetSendBuffers, reapSilentSockets, terminateIfBacklogged } from "./services/socket-liveness";
@@ -19,7 +19,7 @@ import { WebSocketServer, WebSocket, type RawData } from "ws";
 import type { Server, IncomingMessage } from "http";
 import type { Duplex } from "stream";
 import { inspect } from "util";
-import { extractUserFromToken, AccessTokenPayload, safeCompare, resolveRequireAuth, assertWriteRequestValid, assertFieldOpsValid, assertNoFieldOpsOnCreate, declaredErrorAnswer, RUNTIME_DEFAULT_MAX_BODY_SIZE, ApiError, resolveConflictTarget, assertNestedWriteAllowed, assertNoUserUpsert, assertUserCreationBodyValid, createUserThroughAuthTable, isAuthTable, type NestedWriteKind, type ServedTable } from "@rebasepro/server";
+import { extractUserFromToken, AccessTokenPayload, safeCompare, resolveRequireAuth, assertWriteRequestValid, assertFieldOpsValid, assertNoFieldOpsOnCreate, declaredErrorAnswer, RUNTIME_DEFAULT_MAX_BODY_SIZE, ApiError, resolveConflictTarget, assertNestedWriteAllowed, assertNoUserUpsert, assertUserCreationBodyValid, createUserThroughAuthTable, isAuthTable, assertRelationReadScopes, assertRelationWriteScopes, type NestedWriteKind, type ServedTable } from "@rebasepro/server";
 import { logger, getAccessModel, decideImpersonation, isDatabaseUnreachable, DATABASE_UNAVAILABLE_MESSAGE, type ImpersonationCredential } from "@rebasepro/server";
 
 /**
@@ -1447,6 +1447,50 @@ roles: verifiedUser.roles }
                         return;
                     }
                 }
+                /**
+                 * A narrowed session's scopes, held against every table a data
+                 * frame reaches through a relation: an `include`, a filter
+                 * path or a relation-aggregate sort on a read, a relation key
+                 * in a SAVE's values. The rule REST applies, from the same
+                 * functions. Silent when the path names no served table: the
+                 * driver answers that.
+                 */
+                const assertFrameRelationScopes = (
+                    held: readonly string[],
+                    frameType: string,
+                    // The frame's JSON as the client sent it, read defensively.
+                    frame: (Partial<Pick<FetchCollectionProps, "path" | "filter" | "logical" | "orderBy" | "include">> & { values?: unknown; name?: unknown }) | undefined
+                ): void => {
+                    if (typeof frame !== "object" || frame === null || typeof frame.path !== "string") return;
+                    const registry = driver.registry;
+                    if (!registry) return;
+                    let table: TableDescriptor | undefined;
+                    try {
+                        table = registry.tableAt(frame.path)?.descriptor;
+                    } catch {
+                        // A malformed nested path: the driver refuses it with its own message.
+                        return;
+                    }
+                    if (!table) return;
+                    const lookup = registry.relatedTables();
+                    if (frameType === "SAVE") {
+                        const values = frame.values;
+                        if (typeof values === "object" && values !== null && !Array.isArray(values)) {
+                            assertRelationWriteScopes(held, { ...values }, table, lookup);
+                        }
+                        return;
+                    }
+                    if (frameType === "CHECK_UNIQUE_FIELD") {
+                        if (typeof frame.name === "string") assertRelationReadScopes(held, { where: { [frame.name]: true } }, table, lookup);
+                        return;
+                    }
+                    assertRelationReadScopes(held, {
+                        where: typeof frame.filter === "object" && frame.filter !== null ? frame.filter : undefined,
+                        logical: frame.logical,
+                        orderBy: frame.orderBy,
+                        include: frame.include
+                    }, table, lookup);
+                };
                 const narrowedScopes = clientSessions.get(clientId)?.user?.scopes;
                 if (narrowedScopes) {
                     const dataScope = DATA_VERB_SCOPES.get(type);
@@ -1457,6 +1501,7 @@ roles: verifiedUser.roles }
                             sendError("ERROR", "SCOPE_MISSING", `This API key does not hold the "${wanted}" scope`);
                             return;
                         }
+                        assertFrameRelationScopes(narrowedScopes, type, payload);
                     } else if (CHANNEL_MESSAGE_TYPES.has(type)) {
                         sendError("ERROR", "SCOPE_MISSING", "An API key cannot use channels");
                         return;

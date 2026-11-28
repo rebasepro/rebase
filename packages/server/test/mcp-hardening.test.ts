@@ -693,6 +693,26 @@ describe("the endpoint carries its own body limit and rate limit", () => {
         expect((await rpc(app, accessToken, ping)).status).toBe(429);
     });
 
+    it("charges a batch one request per message, and refuses one the bucket cannot cover", async () => {
+        // A batch of MAX_BATCH_MESSAGES tool calls was one tick of the limiter.
+        const { driver, calls } = stubDriver();
+        const { app } = buildApp({ driver, rateLimit: { user: 5 } });
+        const { accessToken } = await connectedClient(app);
+        const batch = (size: number) => Array.from({ length: size }, (_, i) => ({
+            jsonrpc: "2.0", id: i, method: "tools/call", params: { name: "query_table", arguments: { table: "candidates" } }
+        }));
+
+        const first = await rpc(app, accessToken, batch(3));
+        expect(first.status).toBe(200);
+        expect(first.headers.get("X-RateLimit-Remaining")).toBe("2");
+        const ran = calls.length;
+
+        // Two left: a batch of three is refused whole, before any of it runs.
+        const refused = await rpc(app, accessToken, batch(3));
+        expect(refused.status).toBe(429);
+        expect(calls.length).toBe(ran);
+    });
+
     it("buckets by the person, not the address every hosted client shares", async () => {
         // Every Claude.ai user of a deployment arrives from the same few egress
         // addresses. Bucketed by IP — which is where an MCP token lands with a

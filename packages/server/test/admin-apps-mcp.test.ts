@@ -5,12 +5,16 @@
  *   token, an unverified one, an anonymous session, no adapter.
  * - The person's live roles are the caller's, with the `data:*` scopes, so
  *   the data tools and the saved-app tools are offered.
+ * - A saved app's own calls (the frame names it in `x-rebase-saved-app`)
+ *   reach the tables the app declared and no other, and none of the tools
+ *   that manage saved apps; an app the viewer may not open opens no session.
  */
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
 import type { AuthAdapter, AuthenticatedUser } from "@rebasepro/types";
-import { createAdminAppsMcpRoutes } from "../src/mcp/admin-apps-mcp";
-import { stubDriver } from "./helpers/mcp-harness";
+import { createAdminAppsMcpRoutes, SAVED_APP_HEADER, savedAppScopes } from "../src/mcp/admin-apps-mcp";
+import { COLLECTIONS, stubDriver, tablesOf } from "./helpers/mcp-harness";
+import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
 
 function adapter(users: Record<string, { uid: string; roles: string[]; isAnonymous?: boolean }>): AuthAdapter {
     return {
@@ -28,26 +32,63 @@ function adapter(users: Record<string, { uid: string; roles: string[]; isAnonymo
     };
 }
 
-function app(auth?: AuthAdapter) {
+function app(auth?: AuthAdapter, driver = stubDriver().driver) {
     const router = new Hono();
     router.route("/api/admin/apps/mcp", createAdminAppsMcpRoutes({
         publicUrl: "http://localhost",
         mcpPath: "/api/admin/apps/mcp",
         oauthBasePath: "/api/oauth",
-        getDriver: () => stubDriver().driver,
+        getDriver: () => driver,
+        getTables: () => tablesOf([...COLLECTIONS, SECRETS]),
         getAuthAdapter: () => auth,
         serverInfo: { name: "rebase", version: "test" }
     }));
     return router;
 }
 
-async function call(router: Hono, token: string | undefined, method: string) {
+const SECRETS: LegacyCollectionConfig = { slug: "secrets", name: "Secrets", properties: { value: { type: "string", name: "Value" } } };
+
+async function call(router: Hono, token: string | undefined, method: string, params: Record<string, unknown> = {}, savedApp?: string) {
     const res = await router.request("/api/admin/apps/mcp", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: {} })
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+            ...(savedApp !== undefined && { [SAVED_APP_HEADER]: savedApp })
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
     });
-    return { status: res.status, body: await res.json().catch(() => undefined) as { result?: { tools?: { name: string }[] } } | undefined };
+    return {
+        status: res.status,
+        body: await res.json().catch(() => undefined) as {
+            result?: { tools?: { name: string }[]; isError?: boolean; content?: { text: string }[] }
+        } | undefined
+    };
+}
+
+const APP_ID = "0b6f3c1e-8a52-4d1f-9a0e-2f4b7c9d1e3a";
+
+/**
+ * A driver whose database holds one saved app, `u1`'s, reading `candidates`:
+ * the store's DDL answers nothing, and its one-app read answers the app to its
+ * owner alone, as `rebase.saved_apps`' visibility filter would.
+ */
+function withSavedApp() {
+    const stub = stubDriver();
+    stub.driver.admin = {
+        async executeSql(sql: string, options?: { params?: unknown[] }) {
+            const params = options?.params ?? [];
+            if (/FROM rebase\.saved_apps WHERE id = \$3/.test(sql) && params[0] === "u1" && params[2] === APP_ID) {
+                return [{
+                    id: APP_ID, title: "Pipeline", code: "export default () => null;", collections: ["candidates"],
+                    visibility: "personal", roles: [], owner_id: "u1",
+                    created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z"
+                }];
+            }
+            return [];
+        }
+    };
+    return stub;
 }
 
 describe("the admin panel's MCP endpoint", () => {
@@ -67,5 +108,44 @@ describe("the admin panel's MCP endpoint", () => {
         expect(names).toEqual(expect.arrayContaining(["query_table", "create_row", "delete_row"]));
         // Offered only where the view is served; this test serves none.
         expect(names).not.toContain("open_app");
+    });
+
+    it("confines a saved app's session to the tables the app declared", async () => {
+        const { driver, calls } = withSavedApp();
+        const router = app(users, driver);
+        const tool = (name: string, args: Record<string, unknown>) =>
+            call(router, "good", "tools/call", { name, arguments: args }, APP_ID);
+
+        const own = await tool("query_table", { table: "candidates" });
+        expect(own.status).toBe(200);
+        expect(own.body?.result?.isError).toBeUndefined();
+
+        // The panel's session reaches secrets; the app's does not, nor knows it exists.
+        const before = calls.length;
+        const other = await tool("query_table", { table: "secrets" });
+        expect(other.body?.result?.isError).toBe(true);
+        expect(other.body?.result?.content?.[0].text).toContain('Unknown table "secrets"');
+        expect(calls.length).toBe(before);
+        expect((await call(router, "good", "tools/call", { name: "query_table", arguments: { table: "secrets" } })).body?.result?.isError)
+            .toBeUndefined();
+
+        // Nor may it save or delete apps of the viewer's.
+        const names = (await call(router, "good", "tools/list", {}, APP_ID)).body?.result?.tools?.map(entry => entry.name) ?? [];
+        expect(names).toEqual(expect.arrayContaining(["query_table", "create_row", "delete_row"]));
+        expect(names).not.toContain("save_app");
+        expect(names).not.toContain("delete_app");
+    });
+
+    it("opens no session for an app the viewer may not open, or that does not exist", async () => {
+        const { driver } = withSavedApp();
+        const router = app(adapter({ other: { uid: "u2", roles: ["editor"] } }), driver);
+        expect((await call(router, "other", "tools/list", {}, APP_ID)).status).toBe(401);
+        expect((await call(app(users, driver), "good", "tools/list", {}, "not-an-app")).status).toBe(401);
+    });
+
+    it("scopes an app to read, write and delete on each declared table, nothing unqualified", () => {
+        expect(savedAppScopes(["a", "b", "a"])).toEqual([
+            "data:read:a", "data:write:a", "data:delete:a", "data:read:b", "data:write:b", "data:delete:b"
+        ]);
     });
 });

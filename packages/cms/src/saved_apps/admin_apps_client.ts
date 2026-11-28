@@ -16,15 +16,32 @@ export interface AdminAppsClient {
     request(method: string, params: Record<string, unknown>): Promise<unknown>;
     /** A tool's whole answer, a refusal included: the view shows its reason. */
     callTool(name: string, args: Record<string, unknown>): Promise<AdminToolResult>;
+    /**
+     * The client a saved app's calls go through: every request names the app
+     * (`SAVED_APP_HEADER` in `@rebasepro/server`), so the server confines the
+     * session to the tables the app declared.
+     */
+    forApp(appId: string): AdminAppsClient;
 }
 
-export function createAdminAppsClient(apiBase: string, getAuthToken?: () => Promise<string | null | undefined>): AdminAppsClient {
+/** The header naming the saved app a request is relayed for (`SAVED_APP_HEADER` in `@rebasepro/server`). */
+export const SAVED_APP_HEADER = "x-rebase-saved-app";
+
+export function createAdminAppsClient(
+    apiBase: string,
+    getAuthToken?: () => Promise<string | null | undefined>,
+    savedApp?: string
+): AdminAppsClient {
     let nextId = 1;
     const request = async (method: string, params: Record<string, unknown>): Promise<unknown> => {
         const token = await getAuthToken?.();
         const response = await fetch(`${apiBase}/admin/apps/mcp`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+            headers: {
+                "Content-Type": "application/json",
+                ...(token && { Authorization: `Bearer ${token}` }),
+                ...(savedApp !== undefined && { [SAVED_APP_HEADER]: savedApp })
+            },
             body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params })
         });
         const body: unknown = await response.json().catch(() => undefined);
@@ -38,6 +55,9 @@ export function createAdminAppsClient(apiBase: string, getAuthToken?: () => Prom
         async callTool(name, args) {
             const result = await request("tools/call", { name, arguments: args });
             return isRecord(result) ? result : {};
+        },
+        forApp(appId) {
+            return createAdminAppsClient(apiBase, getAuthToken, appId);
         }
     };
 }
