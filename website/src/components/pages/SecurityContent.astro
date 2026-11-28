@@ -1,5 +1,5 @@
 ---
-import { offerKey } from "../../data/cloud-offer";
+import { CLOUD_FLAGS, offerKey } from "../../data/cloud-offer";
 const { lang, t } = Astro.props;
 
 import { languages, defaultLang, useTranslations } from '../../i18n/ui';
@@ -316,7 +316,7 @@ import ChapterRule from "../ChapterRule.astro";
                     <div class="relative overflow-hidden rounded-2xl bg-tone-900/50 p-8 ring-1 ring-inset ring-tone-800">
                         <div class="inline-flex items-center gap-2 py-1.5 px-3 mb-4 text-xs rounded-full bg-blue-500/10 text-blue-400 ring-1 ring-inset ring-blue-500/20 font-medium">
                             <svg class="lucide lucide-cloud" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></svg>
-                            Rebase Cloud · Private beta
+                            {CLOUD_FLAGS.selfServe ? "Rebase Cloud" : "Rebase Cloud · Private beta"}
                         </div>
                         <h3 class="text-2xl text-tone-max mb-4">{t("securitypage.51")}</h3>
                         <p class="text-tone-400 mb-4" set:html={t(offerKey("securitypage.52"))}></p>
@@ -332,7 +332,7 @@ import ChapterRule from "../ChapterRule.astro";
                 <div class="mx-auto max-w-3xl text-center mb-16">
                     <div class="inline-flex items-center gap-2 py-1.5 px-3 mb-4 text-xs rounded-full bg-blue-500/10 text-blue-400 ring-1 ring-inset ring-blue-500/20 font-medium mx-auto">
                         <svg class="lucide lucide-cloud" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></svg>
-                        Rebase Cloud · Private beta
+                        {CLOUD_FLAGS.selfServe ? "Rebase Cloud" : "Rebase Cloud · Private beta"}
                     </div>
                     <h2 class="text-3xl sm:text-4xl text-tone-max">{t("securitypage.54")}</h2>
                     <p class="mt-lead text-lg leading-8 text-tone-400" set:html={t(offerKey("securitypage.55"))}></p>

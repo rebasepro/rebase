@@ -66,9 +66,8 @@ export const REGION_FACTS: Record<RegionId, {
         place: "Falkenstein, Germany",
         country: "Germany",
         provider: "Hetzner Online GmbH",
-        // Not bought yet (saas docs/offer-proposal.md §5, rank 6). Set it here
-        // when it exists, and in docs/deployment/managed-runtime.md.
-        outboundIp: null,
+        // Live Falkenstein egress IPv4 (`egress.eu-central-1.rebase.pro`).
+        outboundIp: "5.75.215.67",
         // Hetzner blocks 465 (saas docs/hetzner-fleet-readiness.md item 10).
         mailPorts: "587 and 993",
         // saas provider-profile.ts `fixedNodeBurst`: CPU limit 10x the request,
