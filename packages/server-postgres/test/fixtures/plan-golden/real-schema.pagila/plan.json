@@ -101,6 +101,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "actor_default_admin_read",
@@ -263,6 +264,7 @@
         }
       ],
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "film_actor_default_admin_read",
@@ -524,6 +526,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "address_default_admin_read",
@@ -668,6 +671,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "category_default_admin_read",
@@ -857,6 +861,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "city_default_admin_read",
@@ -1001,6 +1006,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "country_default_admin_read",
@@ -1338,6 +1344,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "customer_default_admin_read",
@@ -1758,6 +1765,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "film_default_admin_read",
@@ -1919,6 +1927,7 @@
         }
       ],
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "film_category_default_admin_read",
@@ -2149,6 +2158,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "inventory_default_admin_read",
@@ -2293,6 +2303,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "language_default_admin_read",
@@ -2604,6 +2615,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "rental_default_admin_read",
@@ -2933,6 +2945,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "staff_default_admin_read",
@@ -3123,6 +3136,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "store_default_admin_read",

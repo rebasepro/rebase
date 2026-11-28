@@ -100,6 +100,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "authors_select_841c287",
@@ -377,6 +378,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "posts_select_f2fe10c",
@@ -616,6 +618,7 @@
         }
       ],
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "posts_tags_default_admin_read",
@@ -792,6 +795,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "tags_select_841c287",
@@ -1261,6 +1265,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "users_select_5f32f06",

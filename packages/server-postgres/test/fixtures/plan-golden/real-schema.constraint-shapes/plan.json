@@ -507,6 +507,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "constraint_shapes_default_admin_read",
@@ -677,6 +678,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "constraint_shapes_child_default_admin_read",

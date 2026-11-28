@@ -332,6 +332,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "authors_select_841c287",
@@ -731,6 +732,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "customers_select_841c287",
@@ -1258,6 +1260,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "exercises_select_841c287",
@@ -1609,6 +1612,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "order_items_select_841c287",
@@ -2174,6 +2178,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "orders_select_841c287",
@@ -2683,6 +2688,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "posts_select_841c287",
@@ -2918,6 +2924,7 @@
         }
       ],
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "posts_tags_default_admin_read",
@@ -3180,6 +3187,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "product_locales_select_841c287",
@@ -3706,6 +3714,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "products_select_841c287",
@@ -3908,6 +3917,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "tags_select_841c287",
@@ -4347,6 +4357,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "tickets_select_841c287",
@@ -4819,6 +4830,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "users_read_policy",

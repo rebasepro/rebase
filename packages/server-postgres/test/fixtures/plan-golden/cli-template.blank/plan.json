@@ -333,6 +333,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "users_select_5f32f06",

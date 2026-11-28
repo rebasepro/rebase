@@ -297,6 +297,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "accounts_update_0eba17e",
@@ -458,6 +459,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "articles_select_841c287",
@@ -631,6 +633,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "boards_select_eb2b93c",
@@ -780,6 +783,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "docs_default_admin_read",
@@ -905,6 +909,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "flags_select_50cd14c",
@@ -1078,6 +1083,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "jobs_all_85fdfe6",
@@ -1159,6 +1165,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "memberships_select_8baab12",
@@ -1311,6 +1318,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "notes_all_23c62de",
@@ -1463,6 +1471,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "posts_select_841c287",
@@ -1648,6 +1657,7 @@
         }
       ],
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "posts_tags_default_admin_read",
@@ -1854,6 +1864,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "projects_all_d087a01",
@@ -2029,6 +2040,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "secrets_select_15c9aec",
@@ -2227,6 +2239,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "tags_select_29d0af3",
@@ -2397,6 +2410,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "tasks_select_841c287",
@@ -2612,6 +2626,7 @@
         "skipped": []
       },
       "vectorColumns": [],
+      "rlsMode": "managed",
       "policies": [
         {
           "name": "wiki_select_ad5ed8f",
