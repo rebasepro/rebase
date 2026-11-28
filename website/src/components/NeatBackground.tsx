@@ -85,26 +85,26 @@ const NEAT_BASE_CONFIG = {
     textureMode: "baked" as const,
     licenseKey: "NEAT-eyJkb21haW4iOiJyZWJhc2UucHJvIiwiZW1haWwiOiJmcmFuY2VzY29AZmlyZWNtcy5jbyIsImlhdCI6MTc4MTQ4MTE5NX0.0gblm3vGqyk_e9WJ8OTO5SHQ8qF8HmgJQkt_qElKskW5YqOiHPc24ppKmpI6utufEtqbyJ58Vt_uAB2HNtprFQ",
     colors: [
-        { color: "#FB5066", enabled: true },
-        { color: "#36CCD6", enabled: true },
-        { color: "#FFC600", enabled: true },
-        { color: "#8B6AE6", enabled: true },
         { color: "#2E0EC7", enabled: true },
-        { color: "#FF9A9E", enabled: true },
+        { color: "#0070F4", enabled: true },
+        { color: "#36CCD6", enabled: true },
+        { color: "#6D4AFF", enabled: true },
+        { color: "#FB5066", enabled: true },
+        { color: "#12183A", enabled: true },
     ],
-    speed: 0.3,
+    speed: 0.22,
     horizontalPressure: 3,
     verticalPressure: 3,
     waveFrequencyX: 3,
     waveFrequencyY: 5,
-    waveAmplitude: 10,
-    shadows: 2,
-    highlights: 6,
+    waveAmplitude: 9,
+    shadows: 3,
+    highlights: 5,
     colorBrightness: 0.25,
     colorSaturation: 1,
     wireframe: false,
-    colorBlending: 3,
-    backgroundColor: "#000000",
+    colorBlending: 4,
+    backgroundColor: "#08090A",
     backgroundAlpha: 0,
     grainScale: 0,
     grainSparsity: 0,
@@ -116,23 +116,23 @@ const NEAT_BASE_CONFIG = {
     yOffsetColorMultiplier: 6.8,
     yOffsetFlowMultiplier: 7.7,
     flowDistortionA: 0.4,
-    flowDistortionB: 2.6,
-    flowScale: 1.9,
+    flowDistortionB: 2.4,
+    flowScale: 1.8,
     flowEase: 0.94,
     flowEnabled: true,
     enableProceduralTexture: true,
     transparentTextureVoid: false,
-    textureVoidLikelihood: 0.59,
+    textureVoidLikelihood: 0.54,
     textureVoidWidthMin: 120,
-    textureVoidWidthMax: 330,
-    textureBandDensity: 0.1,
+    textureVoidWidthMax: 320,
+    textureBandDensity: 0.12,
     textureColorBlending: 0,
     textureSeed: 478,
     textureEase: 0.86,
-    proceduralBackgroundColor: "#000000",
-    textureShapeTriangles: 51,
+    proceduralBackgroundColor: "#08090A",
+    textureShapeTriangles: 42,
     textureShapeCircles: 0,
-    textureShapeBars: 15,
+    textureShapeBars: 18,
     textureShapeSquiggles: 0,
     domainWarpEnabled: false,
     domainWarpIntensity: 0,
@@ -213,7 +213,7 @@ function frustumHalfWidth(aspect: number, zoom: number) {
 // ribbon into curves; a register changes the light, never the shape.
 const HERO_TONES = {
     subtle: { colorBrightness: 0.25, colorSaturation: 1, opacity: 0.55 },
-    loud: { colorBrightness: 0.85, colorSaturation: 1.2, opacity: 1 },
+    loud: { colorBrightness: 0.72, colorSaturation: 1.08, opacity: 0.92 },
 } as const;
 export type HeroTone = keyof typeof HERO_TONES;
 
@@ -993,7 +993,9 @@ export function NeatBackground({
             // <html>: the canvas persists across navigations and keeps the mark,
             // while a swap strips <html>'s attributes. A browser that never gets
             // a gradient never gets the mark, and the bar keeps the page's ink.
-            if (variant === "glow") canvas.setAttribute("data-painted", "");
+            if (variant === "glow" || (variant === "hero" && tone === "loud")) {
+                canvas.setAttribute("data-painted", "");
+            }
             scrollHandler?.();
         };
 
