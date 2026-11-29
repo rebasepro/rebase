@@ -2,7 +2,7 @@
  * The built entry point for `generate-postgres-ddl`.
  *
  * `generate-postgres-ddl.ts` guards its own `main()` with
- * `import.meta.url.endsWith(process.argv[1])`, because `src/index.ts` re-exports
+ * `isProcessEntry(import.meta.url)`, because `src/index.ts` re-exports
  * the module and importing the driver must not run the generator. That guard is
  * correct when the file IS the process entry — which is how it runs from source
  * under tsx — and silently false once the module is bundled: the executed file

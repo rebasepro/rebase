@@ -139,7 +139,7 @@ export function checkPortableImports(root = DEFAULT_ROOT) {
     return { findings, scanned };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const { findings, scanned } = checkPortableImports();
     if (findings.length === 0) {
         console.log(`${GREEN}✓ ${scanned} page(s) mention ${HELPER}; all of them import it from ${SUBPATH}.${NC}`);

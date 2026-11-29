@@ -70,7 +70,7 @@ test("every spawned script is built beside the CLI", () => {
 
 /**
  * The two generators guard their own `main()` with
- * `import.meta.url.endsWith(process.argv[1])`, which is false once the module is
+ * `isProcessEntry(import.meta.url)`, which is false once the module is
  * a shared chunk rather than the process entry — the script then exits 0 having
  * done nothing, and the caller reports success over an unwritten schema. Their
  * build entries go through `src/schema/bin/*`, which calls `main` outright.
@@ -79,7 +79,7 @@ test("a guarded generator is built from its bin entry, not from the module", () 
     const config = readFileSync(path.join(PKG, "vite.config.ts"), "utf8");
     for (const name of ["generate-drizzle-schema", "generate-postgres-ddl"]) {
         const source = readFileSync(path.join(PKG, "src", "schema", `${name}.ts`), "utf8");
-        if (!source.includes("import.meta.url.endsWith")) continue;
+        if (!source.includes("isProcessEntry(import.meta.url)")) continue;
         assert.ok(
             config.includes(`src/schema/bin/${name}.ts`),
             `${name}.ts only runs main() when it is the process entry, which a bundled chunk ` +

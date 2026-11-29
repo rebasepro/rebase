@@ -101,6 +101,7 @@ import { loadDeclaredResources } from "./schema/declared-resources";
 import { assertNoCollectionsFlag, assertSchemaDirExists, DEFAULT_SCHEMA_DIR } from "./cli-schema-dir";
 import { DESIRED_STATE_URL, GENERATED_SQL_DIR, generatedSqlDir, prepareGeneratedSqlDir } from "./generated-sql";
 import { backupActionOf } from "./backup-argv";
+import { isProcessEntry } from "./process-entry";
 import { DRIVER_DB_SUBCOMMANDS, isDriverDbSubcommand } from "./db-subcommands";
 import type { TableLockResult } from "./schema/ensure-policies";
 import type { PolicyRef } from "./security/policy-drift";
@@ -3255,9 +3256,10 @@ async function doctorPluginCommand(rawArgs: string[]): Promise<void> {
 }
 
 
-// Entry point when called directly
-const argv1Real = process.argv[1] ? fs.realpathSync(process.argv[1]) : "";
-if (import.meta.url === `file://${argv1Real}`) {
+// Entry point when called directly. Two paths compared, not a URL with a
+// path: see `isProcessEntry` — the template-string version never matched in a
+// project whose path holds a space, and every driver command exited 0 unrun.
+if (isProcessEntry(import.meta.url)) {
     // Drop node and script path
     runPluginCommand(process.argv.slice(2)).catch((error: unknown) => {
         reportCommandFailure(error);

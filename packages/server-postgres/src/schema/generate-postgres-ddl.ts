@@ -1,6 +1,7 @@
 import path from "path";
 import { out } from "../cli-output";
 import { writePostgresDdl } from "./generate-files";
+import { isProcessEntry } from "../process-entry";
 
 /**
  * The generator as its own process — what `--watch` runs, because a watch has
@@ -76,7 +77,7 @@ export const main = async () => {
 };
 
 // This check ensures the script only runs when executed directly
-if (import.meta.url.endsWith(process.argv[1])) {
+if (isProcessEntry(import.meta.url)) {
     // `runGeneration` has already printed the cause and set the exit code; the
     // handler is here so the last thing on the terminal is that message rather
     // than Node's unhandled-rejection dump of the same stack.

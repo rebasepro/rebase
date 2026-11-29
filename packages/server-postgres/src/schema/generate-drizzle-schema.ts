@@ -1,6 +1,7 @@
 import path from "path";
 import { out } from "../cli-output";
 import { writeDrizzleSchema } from "./generate-files";
+import { isProcessEntry } from "../process-entry";
 
 
 // --- Execution and Watch Logic ---
@@ -75,7 +76,7 @@ export const main = async () => {
 };
 
 // This check ensures the script only runs when executed directly
-if (import.meta.url.endsWith(process.argv[1])) {
+if (isProcessEntry(import.meta.url)) {
     // The cause is already on stderr with the exit code set; this keeps Node
     // from printing the same stack again as an unhandled rejection.
     main().catch(() => {

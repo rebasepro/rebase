@@ -320,6 +320,14 @@ made grep and ripgrep classify the file as binary and skip it in silence:
 search anyone ran, and an empty result reads exactly like "no matches".`
     },
     {
+        run: "check:entry-guards",
+        why: `The driver CLI ran its command only when its module URL equalled "file://"
+plus argv[1] — a percent-encoded URL against a plain path. In a project under a
+directory with a space in its name, \`rebase db push | generate | migrate\`,
+\`rebase schema\` and \`rebase doctor\` exited 0 having run nothing, and on
+Windows they never ran.`
+    },
+    {
         run: "check:legacy-api-paths",
         why: `The shipped panel called three admin surfaces by the legacy aliases the
 server keeps for old callers — \`/api/schema-editor\`, \`/api/logs\`, and the
