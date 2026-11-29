@@ -135,16 +135,16 @@ RUN mkdir -p /runtime \
     && cd /runtime \
     && npm init -y > /dev/null \
     && npm install --omit=dev --no-audit --no-fund \
-        "hono@^4.12.25" \
-        "@hono/node-server@^2.0.4" \
+        "hono@^4.13.16" \
+        "@hono/node-server@^2.1.6" \
         "drizzle-orm@^0.45.2" \
         "jsonwebtoken@^9.0.3" \
         "ws@^8.21.0" \
-        "zod@^4.4.3" \
+        "zod@^4.6.6" \
         "pg@^8.21.0" \
         "@aws-sdk/client-s3@^3.1068.0" \
         "@aws-sdk/s3-request-presigner@^3.1068.0" \
-        "nodemailer@^9.0.0" \
+        "nodemailer@^10.0.13" \
         "google-auth-library@^10.7.0" \
         "ts-morph@28.0.0" \
         "json-logic-js@^2.0.5" \

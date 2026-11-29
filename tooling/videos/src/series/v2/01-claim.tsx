@@ -705,7 +705,7 @@ const Rotate: React.FC = () => {
 
     return (
         <>
-            <Headline text={ROTATE_HEADLINE} at={2} accent={CORAL} mark={["die"]} />
+            <Headline text={ROTATE_HEADLINE} at={2} accent={ACCENT} mark={["die"]} />
             <At x={x} y={y} w={w}>
                 <div
                     style={{

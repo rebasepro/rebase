@@ -85,7 +85,7 @@ const Blind: React.FC = () => {
 
     return (
         <>
-            <Headline text={H} at={0} accent={CORAL} mark={["blind."]} />
+            <Headline text={H} at={0} accent={ACCENT} mark={["blind."]} />
             <At x={x} y={y} w={w}>
                 <div style={{ display: "flex", flexDirection: tall ? "column" : "row", gap: tall ? 20 : 28, alignItems: "stretch" }}>
                     {/* Left: Blind text hazard */}

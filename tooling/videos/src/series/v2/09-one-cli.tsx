@@ -599,7 +599,7 @@ const Guard: React.FC = () => {
 
     return (
         <>
-            <Headline text={headline} at={0} accent={CORAL} mark={["stop", "cold."]} />
+            <Headline text={headline} at={0} accent={AMBER} mark={["stop", "cold."]} />
             <At x={x} y={y} w={w}>
                 {/* Agent shell card */}
                 <div

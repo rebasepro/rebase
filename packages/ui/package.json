@@ -88,7 +88,7 @@
     "cmdk": "^1.1.1",
     "fast-equals": "6.0.2",
     "lucide-react": "1.27.0",
-    "markdown-it": "^14.3.0",
+    "markdown-it": "^14.3.3",
     "react-dropzone": "^19.1.1",
     "react-use-measure": "^2.1.7",
     "react-window": "^1.8.11",

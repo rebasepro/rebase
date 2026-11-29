@@ -77,7 +77,7 @@ const Problem: React.FC = () => {
 
     return (
         <>
-            <Headline text={H_PROBLEM} at={2} accent={CORAL} mark={["Wide-open", "tables"]} />
+            <Headline text={H_PROBLEM} at={2} accent={CYAN} mark={["Wide-open", "tables"]} />
             <At x={x} y={y} w={w} style={{ opacity: termO }}>
                 <Window title="zsh · rls-check 0.18.1" at={0} accent={CORAL} pad={tall ? "16px 20px" : "20px 26px"}>
                     <Prompt command="npx @rebasepro/rls-check" at={2} size={tall ? 21 : 25} rate={0.45} />
