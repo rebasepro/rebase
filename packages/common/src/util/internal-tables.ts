@@ -83,8 +83,11 @@ export const REBASE_USER_ROLE = "rebase_user";
  * as much as in `rebase`. `jobs` is Rebase's queue at `rebase.jobs` AND a
  * perfectly ordinary collection name, and revoking `public.jobs` from a project
  * that owns it leaves every read failing 42501 with correct policies applied
- * and nothing in the RLS logs to explain it. The `relrowsecurity` guard in
- * `revokeInternalTableSql` is what makes a common noun safe here — it is not a
+ * and nothing in the RLS logs to explain it. Two guards make a common noun
+ * safe here: the `relrowsecurity` guard in `revokeInternalTableSql`, and, in
+ * the boot's sweep (`ensureAppRoleGrants`), the project's declared tables —
+ * since `rls: "unmanaged"` and `rlsRequired: false` a declared table may have
+ * RLS off by design, so RLS alone no longer tells it apart. Neither is a
  * licence to claim more of them.
  */
 export const REBASE_INTERNAL_TABLES: readonly string[] = [
@@ -205,8 +208,10 @@ const SAFE_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_$]*$/;
  * module already relies on. Framework-internal tables carry no RLS — that is the
  * premise stated at the top of this file, and the reason a revoke is needed at
  * all. Every collection table has it enabled, because that is how Rebase
- * enforces `securityRules`. So "RLS is off" is exactly "this is not somebody's
- * collection", and the guard also subsumes the hand-carved `users` exception:
+ * enforces `securityRules`. So "RLS is off" was exactly "this is not somebody's
+ * collection" — until `rls: "unmanaged"` / `rlsRequired: false`, which serve a
+ * declared table with RLS off; the boot's sweep now also skips every declared
+ * table outside `rebase` by name. The guard also subsumes the hand-carved `users` exception:
  * the auth user table is a collection, has RLS, and would now be skipped on its
  * own merits rather than by being kept off a list.
  *

@@ -1276,7 +1276,7 @@ export async function openPostgresDriver(
                         );
                     }
                     for (const role of rls.roles) {
-                        const exposed = await findExposedInternalTables(runSql, managedSchemas, role);
+                        const exposed = await findExposedInternalTables(runSql, managedSchemas, role, managedTables());
                         if (exposed.length === 0) continue;
                         exposedInternalTables = [...(exposedInternalTables ?? []), ...exposed];
                         logger.warn(

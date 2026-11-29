@@ -663,8 +663,10 @@ export interface EnsureAppRoleOptions {
     provisionRole?: ProvisionRoleMode;
     /** What the grant tier grants — see {@link ensureAppRoleGrants}. */
     grants?: GrantsMode;
-    /** The tables Rebase serves, for `grants: "managed"`. */
+    /** The tables Rebase serves, for `grants: "managed"` — and the default for {@link declaredTables}. */
     managedTables?: readonly ManagedTable[];
+    /** The project's declared tables — see {@link AppRoleGrantOptions.declaredTables}. */
+    declaredTables?: readonly ManagedTable[];
     /** Roles granted to the request role `WITH INHERIT TRUE` (PostgreSQL 16+). */
     inheritRoles?: readonly string[];
 }
@@ -778,7 +780,12 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
     if (options.inheritRoles?.length) await ensureInheritedRoles(run, role, options.inheritRoles);
 
     // Tier 3 — grants.
-    await ensureAppRoleGrants(run, uniqueSchemas, { role, mode: options.grants, managedTables: options.managedTables });
+    await ensureAppRoleGrants(run, uniqueSchemas, {
+        role,
+        mode: options.grants,
+        managedTables: options.managedTables,
+        declaredTables: options.declaredTables
+    });
 
     logger.debug(`🔐 [rls] User role "${role}" provisioned (schemas: ${uniqueSchemas.join(", ")})`);
 }
@@ -786,9 +793,22 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
 /**
  * SQL: whether `c` (in namespace `n`) is a table the request roles are kept
  * off when RLS is off on it — see `withheldTablesIn`.
+ *
+ * The names are bare, and a project may declare a table with any of them in a
+ * schema of its own: a job board's `public.jobs`. RLS on such a table used to
+ * be what told it apart, but `rls: "unmanaged"` and `rlsRequired: false` serve
+ * a declared table with RLS off by design, and withholding it then failed every
+ * request to it with 42501 on every boot. So a table in `declared` is the
+ * project's, never withheld — outside `rebase`, whose tables of these names
+ * are Rebase's whatever a declaration says.
  */
-const isWithheldTable = (c: string, n: string): string =>
-    `(${c}.relname = ANY(${textArray(REBASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ${sqlLiteral(AUTH_USERS_TABLE.table)}))`;
+const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[] = []): string => {
+    const internal = `(${c}.relname = ANY(${textArray(REBASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ${sqlLiteral(AUTH_USERS_TABLE.table)}))`;
+    const projects = declared.filter((t) => t.schema !== REBASE_SCHEMA);
+    if (projects.length === 0) return internal;
+    return `(${internal} AND (${n}.nspname::text, ${c}.relname::text) NOT IN ` +
+        `(SELECT * FROM unnest(${textArray(projects.map((t) => t.schema))}, ${textArray(projects.map((t) => t.table))})))`;
+};
 
 /**
  * The framework's internal tables in `schemas` that the request role can
@@ -805,14 +825,20 @@ const isWithheldTable = (c: string, n: string): string =>
  * role it inherits, or to PUBLIC, on the table or on any of its columns —
  * because that, not how the ACL is spelled, is what a request running as it
  * gets. A table with RLS on is somebody's declared table by that same rule as the
- * sweep's, and is left out.
+ * sweep's, and is left out — and so is one in `declared`, the project's own
+ * tables, whatever their RLS.
  */
-export async function findExposedInternalTables(run: RawSqlRunner, schemas: string[], role: string = REBASE_USER_ROLE): Promise<string[]> {
+export async function findExposedInternalTables(
+    run: RawSqlRunner,
+    schemas: string[],
+    role: string = REBASE_USER_ROLE,
+    declared: readonly ManagedTable[] = []
+): Promise<string[]> {
     const rows = await run(`
         SELECT n.nspname || '.' || c.relname AS name
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = ANY(${textArray(Array.from(new Set(schemas)))})
-          AND ${isWithheldTable("c", "n")}
+          AND ${isWithheldTable("c", "n", declared)}
           AND c.relkind IN ('r', 'p')
           AND NOT c.relrowsecurity
           AND (has_table_privilege(${sqlLiteral(role)}, c.oid, 'SELECT, INSERT, UPDATE, DELETE')
@@ -928,7 +954,8 @@ async function readSchemaGrants(
     run: RawSqlRunner,
     schemas: string[],
     role: string = REBASE_USER_ROLE,
-    managedTables?: readonly ManagedTable[]
+    managedTables?: readonly ManagedTable[],
+    declared: readonly ManagedTable[] = []
 ): Promise<Map<string, SchemaGrants>> {
     // `grants: "managed"`: only the tables Rebase serves, and the sequences
     // those tables own (serial and identity columns).
@@ -960,7 +987,7 @@ async function readSchemaGrants(
                ARRAY(
                    SELECT c.relname::text FROM pg_class c
                    WHERE c.relnamespace = n.oid AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
-                     AND NOT (${isWithheldTable("c", "n")} AND NOT c.relrowsecurity)
+                     AND NOT (${isWithheldTable("c", "n", declared)} AND NOT c.relrowsecurity)
                      AND ${mayGrant("table", "c.oid", "c.relowner", DML)}
                      ${onlyManagedTables}
                      AND NOT ${viewRows("c")}
@@ -989,7 +1016,7 @@ async function readSchemaGrants(
                ) AS default_sequences,
                ARRAY(
                    SELECT c.relname::text FROM pg_class c
-                   WHERE c.relnamespace = n.oid AND ${isWithheldTable("c", "n")} AND NOT c.relrowsecurity
+                   WHERE c.relnamespace = n.oid AND ${isWithheldTable("c", "n", declared)} AND NOT c.relrowsecurity
                      AND (c.relacl IS NULL OR EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee = ${target}))
                    ORDER BY 1
                ) AS internal_granted,
@@ -1031,6 +1058,13 @@ export interface AppRoleGrantOptions {
      */
     mode?: GrantsMode;
     managedTables?: readonly ManagedTable[];
+    /**
+     * The tables the project declares. One named like a Rebase table
+     * (`public.jobs`) is the project's: granted, and never revoked by the
+     * internal-table sweep, whatever its RLS. Defaults to
+     * {@link managedTables}, which at boot is the same set.
+     */
+    declaredTables?: readonly ManagedTable[];
 }
 
 /**
@@ -1485,7 +1519,8 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
     // `none`: grants are the operator's, and so are revokes — nothing here.
     if (mode === "none") return;
     const uniqueSchemas = Array.from(new Set(schemas.filter(Boolean)));
-    const grants = await readSchemaGrants(run, uniqueSchemas, role, mode === "managed" ? options.managedTables ?? [] : undefined);
+    const declared = options.declaredTables ?? options.managedTables ?? [];
+    const grants = await readSchemaGrants(run, uniqueSchemas, role, mode === "managed" ? options.managedTables ?? [] : undefined, declared);
     for (const schema of uniqueSchemas) {
         const state = grants.get(schema);
         // Not there (yet): a later call, once provisioning has created it, grants it.

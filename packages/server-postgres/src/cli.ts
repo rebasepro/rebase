@@ -1224,7 +1224,7 @@ async function dbSchemaCommand(
                     // switch is live, which this sets up as a boot would. After
                     // them, a fresh database got them TO public and its first boot
                     // moved every one.
-                    await ensureRlsUserRole(databaseUrl);
+                    await ensureRlsUserRole(databaseUrl, schemaDir);
                     await applyPolicies(databaseUrl, schemaDir, pruned);
                     await reconcilePolicies(databaseUrl, schemaDir);
                     if (target.isDefault) {
@@ -1302,7 +1302,7 @@ async function dbSchemaCommand(
                 schemaDir
             );
             if (databaseUrl) {
-                await ensureRlsUserRole(databaseUrl);
+                await ensureRlsUserRole(databaseUrl, schemaDir);
                 if (target.isDefault) await retireLegacyAuthSchema(databaseUrl);
                 // As push stamps what it applies, so the first boot after a
                 // migrate does not re-apply every policy once.
@@ -1656,7 +1656,7 @@ async function ensureAuthTables(databaseUrl: string, schemaDir: string): Promise
  * ones). Only needed — and only possible without extra setup — when the
  * connection would bypass RLS (superuser / BYPASSRLS / table owner).
  */
-async function ensureRlsUserRole(databaseUrl: string): Promise<void> {
+async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promise<void> {
     // Every failure in here used to escape uncaught, and `db migrate`'s caller
     // turns that into a bare `process.exit(1)` — so the migration would apply,
     // print `-- ok`, and then the command would die with NO output whatsoever
@@ -1683,6 +1683,21 @@ async function ensureRlsUserRole(databaseUrl: string): Promise<void> {
         return;
     }
 
+    // The project's tables, so one named like a Rebase table (`public.jobs`,
+    // served with `rls: "unmanaged"`) is granted rather than taken back by the
+    // internal-table sweep, as at boot. Unreadable here only means the sweep
+    // falls back to RLS alone to tell them apart: the push has loaded these
+    // tables already, so it is not a new failure to report.
+    let declaredTables: import("./security/rls-enforcement").ManagedTable[] | undefined;
+    try {
+        const { loadTables } = await import("./schema/load-tables");
+        declaredTables = (await loadTables(schemaDir))
+            .filter(({ descriptor }) => descriptor.kind !== "view")
+            .map(({ descriptor }) => ({ schema: descriptor.schema, table: descriptor.table }));
+    } catch {
+        declaredTables = undefined;
+    }
+
     let connectionRole: string | undefined;
     let settings: import("./security/rls-settings").RlsSettings | undefined;
     try {
@@ -1700,7 +1715,7 @@ async function ensureRlsUserRole(databaseUrl: string): Promise<void> {
                     : settings.roles.join(",") !== rls.REBASE_USER_ROLE;
                 if (differs) await rls.recordRequestRoles(runSql, settings.roles);
                 for (const role of settings.roles) {
-                    await rls.ensureAppRole(runSql, schemas, { role, provisionRole: settings.provisionRole, grants: settings.grants });
+                    await rls.ensureAppRole(runSql, schemas, { role, provisionRole: settings.provisionRole, grants: settings.grants, declaredTables });
                 }
                 // The admin request roles and the connection's rebase_admin, as
                 // the boot settles them (`settleAdminSwitch`), so the policies
