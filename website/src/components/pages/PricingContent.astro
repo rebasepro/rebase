@@ -14,7 +14,9 @@
  * Rebase, the receipt what the default project costs and the table what each
  * dial costs, the billing rules how the bill moves, the calculator any other
  * size, the included list what is never charged, the answers what the rest
- * leave open. No claim appears in two of them.
+ * leave open. No rule is explained in two of them: the Cloud card names in
+ * one line each what running it for you means, and the sections below hold
+ * the numbers and the fine print.
  */
 const { lang, t } = Astro.props;
 import { useTranslatedPath } from "../../i18n/ui";
@@ -56,6 +58,19 @@ const burstValues: Record<string, string> = burst ? { times: String(burst.times)
 const cloudCta = CLOUD_FLAGS.selfServe
     ? { href: CLOUD_SIGNUP_URL, label: t("pricing.cloud.cta.open") }
     : { href: translatePath("/contact"), label: t("pricing.cloud.cta") };
+
+// What running it for you means, one line each. The card states what the
+// service does; the sections below hold the numbers and the fine print. The
+// burst line exists only where the region promises one, like the billing rule.
+const cloudFeatures = [
+    t("pricing.cloud.feat.managed"),
+    t("pricing.cloud.feat.updates"),
+    ...(burst ? [fill(t("pricing.cloud.feat.burst"), burstValues)] : []),
+    t("pricing.cloud.feat.backups"),
+    fill(t("pricing.cloud.feat.europe"), { place: facts.place }),
+    t("pricing.cloud.feat.deploy"),
+    t("pricing.cloud.feat.exit")
+];
 
 const lede = [
     fill(t("pricing.hero.lede"), { place: facts.place }),
@@ -224,7 +239,7 @@ const fieldClass = "w-full rounded-lg border border-hairline bg-surface-field px
 
                 <!-- Rebase Cloud. Its rates are the section below; what it
                      includes is the list further down. This card says what it
-                     is and how to start. -->
+                     is, what running it for you means, and how to start. -->
                 <div class="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-tone-900/80 to-tone-950/70 p-8 shadow-[0_18px_44px_rgba(0,112,244,0.12)] flex flex-col">
                     <div class="flex items-center justify-between mb-2">
                         <h2 class="text-xl text-tone-max">{t("pricing.cloud.name")}</h2>
@@ -234,7 +249,15 @@ const fieldClass = "w-full rounded-lg border border-hairline bg-surface-field px
                     </div>
                     <p class="text-3xl text-tone-max mb-1">{fill(t("pricing.cloud.from"), { price: eur(from.amount) })}</p>
                     <p class="text-sm text-tone-500 mb-5">{t("pricing.cloud.priceNote")}</p>
-                    <p class="text-tone-400 leading-relaxed mb-6 flex-1">{t(offerKey("pricing.cloud.desc"))}</p>
+                    <p class="text-tone-400 leading-relaxed mb-6">{t(offerKey("pricing.cloud.desc"))}</p>
+                    <ul class="space-y-3 mb-8 flex-1">
+                        {cloudFeatures.map((feat) => (
+                            <li class="flex items-start gap-3 text-sm text-tone-300">
+                                <svg class="lucide lucide-check mt-0.5 flex-none text-primary-light" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span>{feat}</span>
+                            </li>
+                        ))}
+                    </ul>
                     <a href={cloudCta.href} data-track="pricing-card-cloud"
                        class="inline-flex items-center justify-center gap-x-2 rounded-lg bg-primary px-6 min-h-(--control-large) text-base font-semibold text-white hover:bg-primary-dark transition-all duration-200">
                         {cloudCta.label}
