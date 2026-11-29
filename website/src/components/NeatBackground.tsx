@@ -246,7 +246,7 @@ export const RIBBON_PALETTES_LIGHT: Record<RibbonPalette, readonly string[]> = {
     dawn: ["#36CCD6", "#7DD3FC", "#FFFFFF", "#FFC600", "#FF8A3D", "#38BDF8"],
     ice: ["#A5F3FC", "#7DD3FC", "#FFFFFF", "#E0F2FE", "#38BDF8", "#36CCD6"],
     tide: ["#67E8F9", "#2DD4BF", "#FFFFFF", "#FCD34D", "#0EA5E9", "#99F6E4"],
-    graphite: ["#E2E8F0", "#CBD5E1", "#FFFFFF", "#36CCD6", "#94A3B8", "#F1F5F9"],
+    graphite: ["#CBD5E1", "#64748B", "#FFFFFF", "#22D3EE", "#1E3A8A", "#E2E8F0"],
     origin: ["#0070F4", "#06B6D4", "#7C3AED", "#FB5066", "#60A5FA", "#FBBF24"],
 };
 

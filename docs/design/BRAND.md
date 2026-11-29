@@ -224,7 +224,7 @@ picks one; nothing else may be invented for a campaign, a season or a launch.
 | **Dawn** | `#0B3FA8` `#38BDF8` `#36CCD6` `#FFC600` `#FF9A4D` `#0A2A6E` | `#36CCD6` `#7DD3FC` `#FFFFFF` `#FFC600` `#FF8A3D` `#38BDF8` (Daylight) | deep blue and navy, azure and cyan, yellow shards, broad orange | the product; any page not listed below; the preview cards |
 | **Ice** | `#0A2A6E` `#164E63` `#36CCD6` `#A5F3FC` `#E0F2FE` `#0B3FA8` | `#A5F3FC` `#7DD3FC` `#FFFFFF` `#E0F2FE` `#38BDF8` `#36CCD6` | navy and deep teal under cyan, near-white shards, pale cyan facets. The brightest and coolest | security, the database and where it runs |
 | **Tide** | `#082F49` `#0E7490` `#36CCD6` `#FCD34D` `#0B3FA8` `#0F3D4C` | `#67E8F9` `#2DD4BF` `#FFFFFF` `#FCD34D` `#0EA5E9` `#99F6E4` | deep sea and teal with one warm thread of amber | the tools people work in, and who they are for |
-| **Graphite** | `#1F2937` `#374151` `#0E7490` `#36CCD6` `#111827` `#0B3FA8` | `#E2E8F0` `#CBD5E1` `#FFFFFF` `#36CCD6` `#94A3B8` `#F1F5F9` | graphite with a cyan thread; barely colour | the developer surface, the comparisons and the company |
+| **Graphite** | `#1F2937` `#374151` `#0E7490` `#36CCD6` `#111827` `#0B3FA8` | `#CBD5E1` `#64748B` `#FFFFFF` `#22D3EE` `#1E3A8A` `#E2E8F0` | graphite with a cyan thread; barely colour | the developer surface, the comparisons and the company |
 
 A light version is its dark one by day: the same slot roles, with white and
 sky where the dark one has navy and the deepest tones, since on porcelain a
