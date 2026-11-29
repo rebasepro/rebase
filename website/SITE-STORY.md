@@ -440,8 +440,8 @@ name `src/styles/page-system.css`; no such file has ever existed. Corrected
 the eyebrow, the product frame, the demo well and the accent link are defined
 there once. Do not re-implement any of them inline on a page.
 
-- **Ground is `#08090A`, not pure black.** Pure black kills the shadow system.
-- **Copy is `#B4B8BD`.** `surface-400` read washed at page scale.
+- **Ground is `#090A0C`, not pure black.** Pure black kills the shadow system.
+- **Copy is `#AEB3BA`.** `surface-400` read washed at page scale.
 - **Headings are weight 600 at `-0.025em`, and the tier decides both.** Revised
   2026-08-24 from 500/-0.022em. The ladder is monotonic — 600 for h1-h4, 500 for
   h5/h6, 400 body — and **700 stays banned**; the display end separates itself by
@@ -479,7 +479,7 @@ there once. Do not re-implement any of them inline on a page.
   pinned the horizontal system and left the vertical one to the call site, so
   the home page ran 112, 128 and 144px of section padding at once and framed a
   63px headline with 16px of air. The scale lives in `global.css` as
-  `--spacing-chapter | band | strip | block | lead | label` and is used through
+  `--spacing-chapter | band | strip | content | lead | label` and is used through
   Tailwind — `py-chapter`, `mt-lead`, `mb-label`. Each name is a
   RELATIONSHIP, not a size: a chapter's padding, a short band between two
   chapters, a caption-and-logos strip, a head block to the content it opens, a
@@ -510,34 +510,20 @@ there once. Do not re-implement any of them inline on a page.
 - **Window chrome only on real terminals.** File, browser and panel frames do
   not get traffic lights, and the home hero has no window at all (see above).
 - **Heroes are left-aligned.**
-- **Neat is composition, not wallpaper.** Dividers use the masked, bled pattern
-  (`height: 600px` with `-my-72`, `z-index: -1`, `.neat-divider`) so the canvas
-  passes behind the neighbouring sections and leaves no seam. Every instance
-  shares one palette and `textureSeed`; only the camera differs.
-- **Two registers, and the home hero is under test between them.** The
-  gradient is drawn either *subtle* (a quarter brightness, the canvas at 0.55
-  — every deep page's hero and every divider) or *loud* (full brightness,
-  saturation past 1, full opacity — the blog's artwork). Since 2026-09-10 the
-  home hero runs the `hero-register` experiment (scripts/ab-testing.ts):
-  `control` is the subtle hero as it was, with the multiply pass over the
-  type; `loud` is the blog's register on
-  the home page — the art is the picture and legibility is the page's job: the
-  band above the badge is unobstructed and taller, the headline sits on a half
-  scrim with a shadow, the reading copy and the terminal sit on page ground
-  (`.hero-scrim`, whose stops differ above and below `lg` because the stacked
-  layout moves the copy up the band). Neither arm has a divider under the
-  logo wall any more: it read as a weaker copy of the hero's art.
-  The register is declared on the canvas's wrapper (`data-neat-tone`, or the
-  experiment via `data-neat-tone-experiment`) and, because the hero canvas
-  persists across navigations, the colour tweens between the two on the way
-  to the next page, alongside the camera.
+- **Neat is composition, not wallpaper.** Revised 2026-11-29: the ribbon, its
+  one register (`lit`), its palette on each ground and where it may sit are in
+  `docs/design/BRAND.md`, "The ribbon". That section replaced the two-register
+  description that stood here (subtle and loud, the `hero-register`
+  experiment, `.hero-scrim`, `.neat-divider`), all of which left the code on
+  2026-11-09. In short: one ribbon per page, behind the hero, up and to the
+  right, in blues, cyan, yellow and orange, and the reading copy on ground.
 - **Four grounds, and the ground says what kind of thing you are reading.** Every
   section sits on one of them; nothing is left to look picked.
 
   | | | |
   |---|---|---|
-  | **BASE** `#08090A` | evidence | the logo wall, the panel, the people, the customers, the roadmap. You are being shown, not argued at. |
-  | **RAISED** `#14161B` | mechanism | 01 the collection and what it generates, 02 the running backend, 05 what an agent can reach. The lift says *a machine is being opened*. |
+  | **BASE** `#090A0C` | evidence | the logo wall, the panel, the people, the customers, the roadmap. You are being shown, not argued at. |
+  | **RAISED** `#111316` | mechanism | 01 the collection and what it generates, 02 the running backend, 05 what an agent can reach. The lift says *a machine is being opened*. |
   | **LIT** Neat | transition | the hero and the dividers, where the page changes subject. The only register with the full palette. |
   | **CHROMA** flat hue | remember this | twice, and only twice. |
 
@@ -551,8 +537,9 @@ there once. Do not re-implement any of them inline on a page.
     one claim that survives an expert. It wears the brand colour because this is
     what Rebase *is*.
   - `ground-close` — **the final CTA, coral `#FB5066` with near-black ink.** The
-    ask. The reader arrives having seen colour exactly once before, and the blue
-    primary button is unmissable on it. Before this the section ran a Neat canvas
+    ask. The reader arrives having seen colour exactly once before; the
+    primary button turns near-black on it (`#090A0C`, white label), since the
+    blue would vibrate against coral. Before this the section ran a Neat canvas
     under a gradient ending at `#000`, so the page faded to pure black at the
     moment it asked for the click.
   - **The page opens in art and closes in colour.** Atmosphere while you are
@@ -569,8 +556,8 @@ there once. Do not re-implement any of them inline on a page.
     light hue can only ever be a bright ground with dark ink. The raw brand blue
     is likewise unusable as a ground — white body copy on `#0070F4` is 3.74:1.
   - **A raised ground eats the muted tier's headroom.** `--color-surface-500` is
-    tuned for `#000`/`#0a0a0a` and falls to 4.16:1 on `#14161B`. The eyebrow
-    lifts to `#8a8a8a` there. A muted value is only muted relative to something.
+    tuned for `#000`/`#0a0a0a` and loses contrast on the raised ground. The
+    eyebrow lifts to `#797f87` there (`--tone-muted-raised`). A muted value is only muted relative to something.
 - **A free tool is not a hero.** `rls-check` lives next to the claim it tests.
 - **Nothing sits above the header.** The manifesto banner was the violation:
   it sat above the header on the home page, in raw `#0070F4` (white on it is

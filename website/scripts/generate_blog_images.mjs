@@ -126,7 +126,7 @@ try {
             ? new Date(post.pubDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
             : "Blog";
 
-        const result = await renderer.render({ route: `/blog/${post.slug}`, eyebrow, title: post.title });
+        const result = await renderer.render({ route: `/blog/${post.slug}`, eyebrow, title: post.title, art: "field" });
         if (!result.buffer) {
             failures.push(`${post.slug}: ${result.why}`);
             continue;

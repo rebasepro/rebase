@@ -41,9 +41,12 @@ function copy(key) {
     return JSON.parse(`"${m[1]}"`);
 }
 
-const home = readFileSync(join(site, "src", "components", "pages", "HomeContent.astro"), "utf8");
-const install = /const INSTALL_COMMAND = "([^"]+)"/.exec(home)?.[1];
-if (!install) throw new Error("HomeContent.astro has no INSTALL_COMMAND");
+// The hero's command is `CliInitBar.astro`'s default since the bar replaced the
+// constant `HomeContent.astro` used to carry; this script still looked for the
+// constant and could not run.
+const bar = readFileSync(join(site, "src", "components", "CliInitBar.astro"), "utf8");
+const install = /const DEFAULT_COMMAND = "([^"]+)"/.exec(bar)?.[1];
+if (!install) throw new Error("CliInitBar.astro has no DEFAULT_COMMAND");
 
 const card = {
     route: "/",

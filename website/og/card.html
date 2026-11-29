@@ -59,6 +59,17 @@
     mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 78%);
   }
   .glow canvas { display: block; width: 100vw; height: 100vh; }
+  /* A hero's ribbon (every card but a blog post's): the site's two-axis mask,
+     whole across the top and to the right, held back on the left where the
+     headline starts (a little less held back than on the page: a card is seen
+     at thumbnail size, and the art has to survive that), over the same blue radial the hero has under its canvas. */
+  [data-art="ribbon"] .glow {
+    background: radial-gradient(60% 55% at 78% 6%, rgb(0 112 244 / 0.2), transparent 70%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.6) 58%, transparent 88%), linear-gradient(100deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.35) 20%, #000 62%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.6) 58%, transparent 88%), linear-gradient(100deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.35) 20%, #000 62%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
 
   /* .hero-drafting: rows from the top, columns from the left rail, so the
      rails are the grid's first and thirteenth lines. */
@@ -204,6 +215,8 @@
     h1.style.fontSize = `${size}rem`;
   }
 
+  document.documentElement.dataset.art = card.art;
+  document.querySelector("#c").style.opacity = card.opacity;
   new NeatGradient({ ref: document.querySelector("#c"), ...card.glow });
   // Two frames: the first sizes the drawing buffer, the second draws. Speed 0
   // holds the clock at the seat's seed, so the frame does not move after.

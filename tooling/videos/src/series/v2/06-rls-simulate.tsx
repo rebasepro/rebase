@@ -3,7 +3,7 @@ import { useCurrentFrame } from "remotion";
 import { ENTER, ramp } from "../../components/motion";
 import { CHROMA, FONT, GROUND, INK, RADIUS, SURFACE } from "../../theme";
 import {
-    At,
+    Body,
     checkFilm,
     Editor,
     Headline,
@@ -102,7 +102,7 @@ const Guess: React.FC = () => {
     return (
         <>
             <Headline text={H_GUESS} at={0} accent={ACCENT} mark={["hides", "leaks."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div style={{ position: "relative" }}>
                     <Editor
                         file="migrations/0014_rls_policies.sql"
@@ -174,7 +174,7 @@ const Guess: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -194,7 +194,7 @@ const Sim: React.FC = () => {
     return (
         <>
             <Headline text={H_SIM} at={0} accent={ACCENT} mark={["CLI", "Studio."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "flex",
@@ -334,7 +334,7 @@ const Sim: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -420,7 +420,7 @@ const Matrix: React.FC = () => {
     return (
         <>
             <Headline text={H_MATRIX} at={0} accent={ACCENT} mark={["Every", "identity."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -591,7 +591,7 @@ const Matrix: React.FC = () => {
                         <span style={{ color: ACCENT }}>0 rows modified</span>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -802,7 +802,7 @@ const Loop: React.FC = () => {
     return (
         <>
             <Headline text={H_LOOP} at={0} accent={ACCENT} mark={["recursion"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "flex",
@@ -814,7 +814,7 @@ const Loop: React.FC = () => {
                     {cycleCard}
                     {terminalAndFix}
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -827,6 +827,7 @@ export const RLS_SIMULATE: FilmSpec = checkFilm({
     title: "Prove permissions before prod",
     accent: ACCENT,
     backdrop: "neat",
+    palette: "tide",
     endCommand: "rebase rls simulate",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

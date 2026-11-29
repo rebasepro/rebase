@@ -229,6 +229,10 @@ interface NeatCanvasProps {
      * fragments of a shader that was never the bottleneck.
      */
     supersample?: number;
+    /** The ribbon's colours, in place of the base config's (slot order
+     *  matters: the textured ribbon gives slot 4 the smallest shards and slot
+     *  5 the broad facets). Ignored by the glow. */
+    colors?: readonly string[];
     style?: React.CSSProperties;
 }
 
@@ -242,6 +246,7 @@ export const NeatCanvas: React.FC<NeatCanvasProps> = ({
     yOffset,
     camera,
     supersample = 2,
+    colors,
     style,
 }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -286,7 +291,15 @@ export const NeatCanvas: React.FC<NeatCanvasProps> = ({
         /* The glow is the site's GLOW_CONFIG untouched: no framing (its
            camera is Neat's default, square on to the plane) and no register
            (it has one, full colour). */
-        const base = variant === "glow" ? { ...GLOW_CONFIG } : { ...NEAT_BASE_CONFIG, ...FRAMING[framing], ...(tone ?? {}) };
+        const base =
+            variant === "glow"
+                ? { ...GLOW_CONFIG }
+                : {
+                      ...NEAT_BASE_CONFIG,
+                      ...FRAMING[framing],
+                      ...(tone ?? {}),
+                      ...(colors ? { colors: colors.map((color) => ({ color, enabled: true })) } : {}),
+                  };
         const neat = clock.run(0, () =>
             new NeatGradient({
                 ...base,

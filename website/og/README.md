@@ -1,9 +1,11 @@
 # Preview cards
 
-Every preview image the site serves is a still of a drafted hero: the glow
-`HeroBackdrop.astro` draws (NeatBackground's `GLOW_CONFIG`) lighting the top
-and fading into the `#08090A` ground, the faint drafting grid and the two rails
-over it, a mono uppercase eyebrow with a cyan dot, and the headline in
+Every preview image the site serves is a still of the page it previews. A
+route card and the GitHub social preview are stills of a hero: the faceted
+ribbon `HeroBackdrop.astro` draws (NeatBackground's `NEAT_BASE_CONFIG` in the
+`lit` register), massed up and to the right and masked into the ground. A blog
+card is a still of the blog's artwork: the smooth field (`GLOW_CONFIG`). Over
+either, the faint drafting grid and the two rails, a mono uppercase eyebrow with a cyan dot, and the headline in
 Instrument Sans. No ticks or corner markers, no curves, no panel behind the
 type: the hero has none of them.
 
@@ -40,7 +42,11 @@ missing). `og/render.mjs` also needs ImageMagick's `magick`.
   injected at its `/*CARD*/` marker, and the Neat licence validates through Web
   Crypto, which only exists in a secure context: `http://localhost` is one, a
   `file://` URL is not. `neat.mjs` serves it on a local port.
-- **Keep `GLOW` in step with `GLOW_CONFIG`.** The one deliberate difference is
+- **The ribbon is read from `NeatBackground.tsx`, not copied** (`RIBBON` in
+  `neat.mjs`), so a change to the site's ribbon reaches the cards on the next
+  run. Its seat, `ribbonSeatFor`, mirrors `heroPose` by hand.
+- **Keep `GLOW` in step with `GLOW_CONFIG`.** It is a copy, and it had drifted
+  on six values by 2026-11-29. The one deliberate difference, on both, is
   `speed: 0`, which holds the shader clock at the seat's `seed` so a re-run
   rewrites the same bytes.
 - **One composition, any width.** `1rem` is 1/75 of the width (16px at 1200), and
@@ -51,7 +57,7 @@ missing). `og/render.mjs` also needs ImageMagick's `magick`.
 - **The copy is the page's.** Route cards keep their eyebrow, headline and
   subtitle in `CARDS`; the home card's headline is the hero's H1. The social
   preview reads the hero's badge, headline and subtitle from `src/i18n/en.ts`
-  and the install command from `HomeContent.astro` at render time.
+  and the install command from `CliInitBar.astro` at render time.
 - **The social preview is captured at `deviceScaleFactor: 2` and downsampled with
   Lanczos.** The mark is 64 flat fills meeting along long diagonals, so nearly all
   of its antialiasing is blend colour between two facets. Never put a colour

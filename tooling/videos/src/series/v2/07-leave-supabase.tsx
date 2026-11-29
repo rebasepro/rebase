@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ENTER, ramp } from "../../components/motion";
 import { CHROMA, FONT, GROUND, INK, RADIUS, SURFACE } from "../../theme";
-import { At, checkFilm, Headline, lines, Prompt, useBodyFor, useCue, type FilmSpec } from "../kit";
+import { Body, checkFilm, Headline, lines, Prompt, useBodyFor, useCue, type FilmSpec } from "../kit";
 
 /**
  * 07 — ONE-COMMAND SUPABASE ESCAPE.
@@ -121,7 +121,7 @@ const Why: React.FC = () => {
     return (
         <>
             <Headline text={H_WHY} at={0} accent={ACCENT} mark={["proprietary"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -225,7 +225,7 @@ const Why: React.FC = () => {
                         );
                     })}
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -259,7 +259,7 @@ const Cmd: React.FC = () => {
     return (
         <>
             <Headline text={H_CMD} at={0} accent={ACCENT} mark={["One", "flag"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -327,7 +327,7 @@ const Cmd: React.FC = () => {
                         );
                     })}
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -365,7 +365,7 @@ const Translate: React.FC = () => {
     return (
         <>
             <Headline text={H_TRANSLATE} at={0} accent={ACCENT} mark={["translated."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -493,7 +493,7 @@ const Translate: React.FC = () => {
                     <span style={{ color: ACCENT }}>•</span>
                     <span>User-id columns become text so every policy compares cleanly with rebase.uid().</span>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -532,7 +532,7 @@ const Honest: React.FC = () => {
     return (
         <>
             <Headline text={H_HONEST} at={0} accent={ACCENT} mark={["silently"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "grid",
@@ -837,7 +837,7 @@ const Honest: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -850,6 +850,7 @@ export const LEAVE_SUPABASE: FilmSpec = checkFilm({
     title: "One-command Supabase escape",
     accent: ACCENT,
     backdrop: "neat",
+    palette: "graphite",
     endCommand: "rebase schema introspect --from supabase",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

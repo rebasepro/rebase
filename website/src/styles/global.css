@@ -139,11 +139,11 @@ html[data-theme="light"]:not([data-scrolled], [data-menu-open]):has(.hero-under-
     --surface-field: rgb(255 255 255 / 0.065);
     --surface-field-hover: rgb(255 255 255 / 0.095);
     --surface-hover: rgb(255 255 255 / 0.06);
-    --surface-active: rgb(255 255 255 / 0.09);
+    --surface-active: rgb(255 255 255 / 0.095);
     --surface-scrim: rgb(0 0 0 / 0.6);
     --surface-well: #090a0c;
-    --hairline: rgb(255 255 255 / 0.08);
-    --hairline-strong: rgb(255 255 255 / 0.14);
+    --hairline: rgb(255 255 255 / 0.05);
+    --hairline-strong: rgb(255 255 255 / 0.12);
     --color-primary-light: #359aff;
     color-scheme: dark;
 }
@@ -197,10 +197,12 @@ html[data-theme="light"]:not([data-scrolled], [data-menu-open]):has(.hero-under-
 
     /* Chroma — the six-hue accent set. Added 2026-08-24.
 
-       Not new colours: this is the exact palette `NeatBackground` has been
-       rendering on this site all along, promoted from WebGL wallpaper into real
-       tokens so type, rules and fields can use the same six hues the art
-       already uses. Naming them is what lets a chapter *own* one.
+       Not new colours: these are the hues of the logo's facets, and until
+       2026-11 the palette `NeatBackground` rendered, promoted into real
+       tokens so type, rules and fields can use them. Naming them is what
+       lets a chapter *own* one. The hero ribbon has since narrowed to its
+       own cool family (docs/design/BRAND.md, "The ribbon's colours"); these
+       six are no longer "what Neat draws".
 
        MARKETING ONLY, and deliberately not in @rebasepro/ui. The admin panel,
        the console and every customer app share that system, and none of them
@@ -731,6 +733,15 @@ section:has(> .hero-backdrop) .chapter-index { color: rgb(var(--tone-max-rgb) / 
     height: 6px;
     border-radius: 9999px;
     background: currentColor;
+}
+
+/* The wordmark: the word "Rebase" beside the mark, in the heading face. It
+   was set in Inter in the header and footer and in Instrument Sans on the
+   social card; the card was right (docs/design/BRAND.md, "The logo"). */
+.wordmark {
+    font-family: var(--font-headers);
+    font-weight: 600;
+    letter-spacing: -0.02em;
 }
 
 /* A drafted hero's badge: the mono pill the home hero opens on — a dot, then
@@ -1456,9 +1467,41 @@ section:has(> .hero-backdrop) .chapter-index { color: rgb(var(--tone-max-rgb) / 
     .hero-home h1 {
         text-shadow: 0 2px 30px rgb(var(--shadow-rgb) / calc(0.45 * var(--shadow-k)));
     }
+    /* The ribbon is at full colour (NeatBackground, the `lit` register); this
+       mask is what keeps it from competing with the type. Two fades,
+       intersected. Down the page: whole across the bar and the badge row,
+       half by the middle of the hero, ground by the CTAs. Across it, from
+       the tablet up: held to a fifth on the left, where every hero's
+       headline starts, and whole from two thirds across, where nothing is
+       set. So the art masses up and to the right, and the reading copy sits
+       on ground. A phone has no "beside the headline", so it keeps the
+       vertical fade alone.
+
+       The radial under the canvas is the same light in CSS: a browser with no
+       WebGL, or a software renderer (NeatBackground never builds a gradient
+       on one), still gets a lit corner rather than a flat ground, and with the
+       ribbon over it the voids between facets read as lit air, not as holes. */
     .hero-glow {
-        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 22%, rgb(0 0 0 / 0.55) 52%, transparent 82%);
-        mask-image: linear-gradient(to bottom, #000 0%, #000 22%, rgb(0 0 0 / 0.55) 52%, transparent 82%);
+        --glow-down: linear-gradient(to bottom, #000 0%, #000 18%, rgb(0 0 0 / 0.5) 50%, transparent 80%);
+        --glow-across: linear-gradient(#000, #000);
+        background: radial-gradient(60% 55% at 78% 6%, rgb(0 112 244 / 0.2), transparent 70%);
+        -webkit-mask-image: var(--glow-down), var(--glow-across);
+        mask-image: var(--glow-down), var(--glow-across);
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+    }
+    /* On a phone the hero is taller than the screen, so a fade in percent
+       of the hero ran the ribbon at half strength behind the paragraph. In
+       lengths it ends where the headline does. */
+    @media (max-width: 767.98px) {
+        .hero-glow {
+            --glow-down: linear-gradient(to bottom, #000 0, #000 9rem, rgb(0 0 0 / 0.5) 20rem, transparent 32rem);
+        }
+    }
+    @media (min-width: 768px) {
+        .hero-glow {
+            --glow-across: linear-gradient(100deg, rgb(0 0 0 / 0.22) 0%, rgb(0 0 0 / 0.22) 22%, #000 68%);
+        }
     }
 }
 
@@ -2109,25 +2152,28 @@ html[data-theme]:not([data-scrolled], [data-menu-open]):has(.hero-under-nav .her
     filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.3));
 }
 
-/* ── The hero glow on a light page ───────────────────────────────────────────
-   In dark mode the glow fades into a dark ground over most of the hero, and
-   white type reads on all of it. On a light page that same 30%→78% fade put
-   the headline across the transition: its first lines dark on saturated
-   indigo or coral, its copy and CTA on the light ground, with no single ink
-   right for both. So in light mode the field finishes fading before the copy
-   starts: fully saturated behind the bar (whose white ink is drawn for it,
-   see "The bar over the hero"), gone by the headline, so every line of the
-   hero sits on the light ground in the page's own ink. The fade scales with
-   the viewport because the hero's top padding does: 6rem on a phone, 13rem
-   at desktop width. */
+/* ── The hero ribbon on a light page ─────────────────────────────────────────
+   On porcelain the ribbon is drawn in light colours (cyan, sky, white, a
+   little yellow: HERO_LIGHT in NeatBackground), which dark ink reads on, so
+   it runs behind the bar and the headline as the dark one does and nothing
+   has to hide it early.
+
+   It dissolves along a curve, not a line. A linear fade under a picture is a
+   fog band with a horizon, and it read as cheap (Francesco, 2026-11-29). The
+   mask is one ellipse hung from the top right corner: whole near the corner,
+   thinning outward in every direction at once, so the art has no bottom edge
+   to find, only facets that get fainter the further they are from the light.
+   Sized in percent of the hero from the tablet up, and in lengths on a
+   phone, where the hero is taller than the screen. */
 [data-theme="light"] .hero-glow {
-    /* In light mode the ribbon renders with transparent voids and vivid prism
-       tones, so it fades smoothly into the porcelain ground without any grey
-       washout behind the dark headline ink. */
-    --glow-fade-a: calc(var(--header-h) + clamp(6rem, 2rem + 12vw, 13rem));
-    --glow-fade-b: calc(var(--header-h) + clamp(11rem, 4.5rem + 20vw, 25rem));
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--header-h) + 3rem), rgb(0 0 0 / 0.55) var(--glow-fade-a), transparent var(--glow-fade-b));
-    mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--header-h) + 3rem), rgb(0 0 0 / 0.55) var(--glow-fade-a), transparent var(--glow-fade-b));
+    --glow-down: radial-gradient(150% 34rem at 88% 0%, #000 0, #000 30%, rgb(0 0 0 / 0.55) 52%, transparent 78%);
+    --glow-across: linear-gradient(#000, #000);
+    background: radial-gradient(60% 55% at 78% 6%, rgb(54 204 214 / 0.12), transparent 70%);
+}
+@media (min-width: 768px) {
+    [data-theme="light"] .hero-glow {
+        --glow-down: radial-gradient(125% 100% at 88% 0%, #000 0, #000 30%, rgb(0 0 0 / 0.55) 52%, transparent 78%);
+    }
 }
 
 /* An island's own lift. `--ground-lift` is resolved where it is declared (the

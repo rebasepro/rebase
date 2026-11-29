@@ -54,6 +54,9 @@ export default defineConfig({
                 { tag: "link", attrs: { rel: "icon", href: "/favicon.ico", sizes: "32x32" } },
                 { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" } },
                 { tag: "link", attrs: { rel: "manifest", href: "/site.webmanifest" } },
+                // The brand's mono face, self-hosted; the marketing layout links
+                // the same sheet (starlight.css names the family).
+                { tag: "link", attrs: { rel: "stylesheet", href: "/styles/fonts-mono.css" } },
                 { tag: "meta", attrs: { name: "theme-color", content: "#090A0C" } }
             ],
             locales: { root: { label: "English", lang: "en" }, es: { label: "Español", lang: "es" }, de: { label: "Deutsch", lang: "de" }, fr: { label: "Français", lang: "fr" }, it: { label: "Italiano", lang: "it" }, pt: { label: "Português", lang: "pt" } },

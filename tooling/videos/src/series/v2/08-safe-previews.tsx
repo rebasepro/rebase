@@ -2,7 +2,7 @@ import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { ENTER, ramp } from "../../components/motion";
 import { CHROMA, FONT, GROUND, INK, RADIUS, SURFACE } from "../../theme";
-import { At, checkFilm, Headline, lines, Prompt, useBodyFor, useCue, type FilmSpec } from "../kit";
+import { Body, checkFilm, Headline, lines, Prompt, useBodyFor, useCue, type FilmSpec } from "../kit";
 
 /**
  * 08 — AGENT PREVIEWS THAT CANNOT TOUCH PROD.
@@ -128,7 +128,7 @@ const Deploy: React.FC = () => {
     return (
         <>
             <Headline text={H_DEPLOY} at={0} accent={ACCENT} mark={["preview", "URL."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -238,7 +238,7 @@ const Deploy: React.FC = () => {
                         <span>production: unchanged</span>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -269,7 +269,7 @@ const Isolated: React.FC = () => {
     return (
         <>
             <Headline text={H_ISOLATED} at={0} accent={ACCENT} mark={["Isolated", "Empty"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "flex",
@@ -459,7 +459,7 @@ const Isolated: React.FC = () => {
                         })}
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -500,7 +500,7 @@ const Why: React.FC = () => {
     return (
         <>
             <Headline text={H_WHY} at={0} accent={GREEN} mark={["blocked", "cold."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "flex",
@@ -676,7 +676,7 @@ const Why: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -701,7 +701,7 @@ const Guard: React.FC = () => {
     return (
         <>
             <Headline text={H_GUARD} at={0} accent={ACCENT} mark={["Fail-safe"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* Top: Dangerous /deploy with flag (crossed out) */}
                 <div
                     style={{
@@ -853,7 +853,7 @@ const Guard: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -866,6 +866,7 @@ export const SAFE_PREVIEWS: FilmSpec = checkFilm({
     title: "Agent previews that cannot touch prod",
     accent: ACCENT,
     backdrop: "neat",
+    palette: "dawn",
     endCommand: "rebase cloud deploy --preview",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

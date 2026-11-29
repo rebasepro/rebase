@@ -3,7 +3,7 @@ import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { ENTER, ramp, SHIFT } from "../../components/motion";
 import { Dot } from "../../components/Type";
 import { CHROMA, FONT, FRAME, GROUND, INK, PRIMARY, PRIMARY_LIGHT, RADIUS, SURFACE, TRACKING } from "../../theme";
-import { At, checkFilm, Headline, Label, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
+import { Body, checkFilm, Headline, Label, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
 
 /**
  * 03 — YOUR ADMIN PANEL INSIDE CLAUDE.
@@ -86,7 +86,7 @@ const Blind: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={ACCENT} mark={["blind."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div style={{ display: "flex", flexDirection: tall ? "column" : "row", gap: tall ? 20 : 28, alignItems: "stretch" }}>
                     {/* Left: Blind text hazard */}
                     <div
@@ -263,7 +263,7 @@ const Blind: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -298,7 +298,7 @@ const Open: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={ACCENT} mark={["Claude."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: FRAME.radius,
@@ -463,7 +463,7 @@ const Open: React.FC = () => {
                         )}
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -507,7 +507,7 @@ const AppScene: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={ACCENT} mark={["in", "chat."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* Prompt bar */}
                 <div
                     style={{
@@ -694,7 +694,7 @@ const AppScene: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -821,7 +821,7 @@ const Confirm: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={ACCENT} mark={["waits"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {tall ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                         {screenshotPanel}
@@ -944,7 +944,7 @@ const Confirm: React.FC = () => {
                         </div>
                     </div>
                 )}
-            </At>
+            </Body>
         </>
     );
 };
@@ -960,6 +960,7 @@ export const CLAUDE_PANEL: FilmSpec = checkFilm({
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },
     backdrop: "neat",
+    palette: "graphite",
     endCommand: "rebase cloud connect <url>",
     scenes: [
         { id: "blind", at: { line: "blind", plus: -16 }, render: Blind, roll: 0.24 },

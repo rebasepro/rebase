@@ -1,0 +1,407 @@
+---
+/*
+ * /brand: the public face of docs/design/BRAND.md, for press, partners and
+ * anyone drawing Rebase. English only, like the policies (the footer links it
+ * `plain`). Every value on it is read from, or written to match, the source
+ * the brand book names: the palettes come straight from RIBBON_PALETTES, so
+ * this page cannot show a palette the site does not draw.
+ *
+ * The hero is the real ribbon, and its switcher changes the palette in place
+ * (data-neat-palette on the hero, then a `neat:palette` event NeatBackground
+ * listens for). It is the only page where a palette changes in view.
+ */
+import Layout from "../layouts/Layout.astro";
+import HeroBackdrop from "../components/HeroBackdrop.astro";
+import { RIBBON_PALETTES, DAYLIGHT_PALETTE } from "../components/NeatBackground";
+
+const title = "Brand — Rebase";
+const description =
+    "How Rebase looks: the logo, the colours, the type and the ribbon, with the rules for using them.";
+const breadcrumbs = [
+    { name: "Home", url: "https://rebase.pro" },
+    { name: "Brand", url: "https://rebase.pro/brand" },
+];
+
+const BOOK = "https://github.com/rebasepro/rebase/blob/main/docs/design/BRAND.md";
+
+const palettes = [
+    { key: "dawn", name: "Dawn", note: "The default. Every page hero unless it picks another, and the home page always.", colors: RIBBON_PALETTES.dawn },
+    { key: "ice", name: "Ice", note: "Navy and deep teal under cyan, with near-white shards. The brightest and coolest.", colors: RIBBON_PALETTES.ice },
+    { key: "tide", name: "Tide", note: "Deep sea and teal with one warm thread of amber.", colors: RIBBON_PALETTES.tide },
+    { key: "graphite", name: "Graphite", note: "Graphite with a cyan thread. Barely colour, for a frame that must stay out of the way.", colors: RIBBON_PALETTES.graphite },
+] as const;
+
+const graphite = [
+    { role: "Ground", dark: "#090A0C", light: "#F1F3F6" },
+    { role: "Sheet", dark: "#111316", light: "#F6F7F9" },
+    { role: "Card", dark: "#16181C", light: "#FFFFFF" },
+    { role: "Raised control", dark: "#212429", light: "#EDEFF3" },
+    { role: "Body copy", dark: "#AEB3BA", light: "#4A5057" },
+    { role: "Muted", dark: "#747A81", light: "#646A71" },
+];
+
+const blues = [
+    { name: "Primary", hex: "#0070F4", use: "Filled buttons, selection, focus, the active item" },
+    { name: "Primary text on dark", hex: "#359AFF", use: "Links and accent type on dark grounds" },
+    { name: "Primary text on light", hex: "#0061C2", use: "Links and accent type on light grounds" },
+    { name: "Claim blue", hex: "#0021C1", use: "The one blue slab per page, white ink" },
+];
+
+const accents = [
+    { name: "Cyan dot", hex: "#53EAFD", use: "The dot that opens a badge or eyebrow" },
+    { name: "Coral", hex: "#FB5066", use: "The closing slab, once per page" },
+    { name: "Emerald", hex: "#34D399", use: "Live, running, copied" },
+];
+
+const never = [
+    "Recolour the mark, draw it in one colour, or put it in a container",
+    "Set a headline in two colours or in a gradient",
+    "Use a weight above 600",
+    "Draw the art in the primary blue, or in violet, pink or green",
+    "Invent a palette for a campaign, or show two palettes at once",
+    "Put the ribbon under body copy, a form, a table or a product screen",
+    "Use emoji, stock photography or illustration in place of the product",
+];
+
+const isLightInk = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150;
+};
+---
+
+<Layout title={title} description={description} breadcrumbs={breadcrumbs}>
+    <div class="brand-page drafted-page flex flex-col isolate">
+        <section class="relative isolate overflow-hidden hero-under-nav pb-16 sm:pb-24" data-neat-palette="dawn" id="brand-hero">
+            <HeroBackdrop />
+            <div class="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="hero-badge"><span class="dot text-cyan-300" aria-hidden="true"></span><span>Brand</span></div>
+                <h1 class="mt-lead font-headers text-display-2 text-tone-max text-balance max-w-[42rem]">How Rebase looks</h1>
+                <p class="mt-lead max-w-[34rem] text-lg leading-8 text-tone-300">
+                    A crystal of blue light on graphite. The logo, the colours, the type and the ribbon, and the rules that keep them recognisable.
+                </p>
+                <div class="mt-content flex flex-wrap items-center gap-3">
+                    <a href="/logo.svg" download="rebase-logo.svg" class="inline-flex items-center rounded-lg bg-primary px-4 min-h-(--control-medium) text-sm font-semibold text-white transition-colors hover:bg-primary-light">Download the logo</a>
+                    <a href={BOOK} class="inline-flex items-center rounded-lg border border-tone-max/12 px-4 min-h-(--control-medium) text-sm font-medium text-tone-max transition-colors hover:border-tone-max/25">Read the full brand book</a>
+                </div>
+                <div class="mt-content">
+                    <p class="font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Ribbon palette</p>
+                    <div class="palette-switch mt-3" role="radiogroup" aria-label="Ribbon palette">
+                        {palettes.map((p, i) => (
+                            <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-palette={p.key}>
+                                <span class="palette-switch__chips" aria-hidden="true">
+                                    {p.colors.slice(0, 5).map((c) => <span style={`background:${c}`}></span>)}
+                                </span>
+                                {p.name}
+                            </button>
+                        ))}
+                    </div>
+                    <p class="palette-switch__light mt-3 text-sm text-tone-400">On the light ground every hero shows Daylight.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 01 The idea -->
+        <section class="chapter relative border-t border-tone-max/8 py-chapter">
+            <div class="relative mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="chapter-rule">
+                    <p class="eyebrow flex items-center gap-2.5"><span class="dot text-primary-light" aria-hidden="true"></span>The idea</p>
+                    <span class="chapter-index">01 / 06</span>
+                </div>
+                <div class="mt-lead max-w-[42rem]">
+                    <h2 class="font-headers text-display-2 text-balance">Three words decide every visual question</h2>
+                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">Cover the logo. If a screen could belong to another developer tool, it is missing one of them.</p>
+                </div>
+                <div class="mt-content grid gap-px overflow-hidden rounded-[13px] border border-tone-max/8 bg-tone-max/8 md:grid-cols-3">
+                    <div class="bg-surface-frame p-8">
+                        <h3 class="font-headers text-2xl text-tone-max">Exact</h3>
+                        <p class="mt-3 text-page-copy leading-relaxed">Hard edges, hairlines, a visible grid, monospace for anything measured. The ribbon is faceted, not smooth.</p>
+                    </div>
+                    <div class="bg-surface-frame p-8">
+                        <h3 class="font-headers text-2xl text-tone-max">Lit</h3>
+                        <p class="mt-3 text-page-copy leading-relaxed">Colour arrives as light on a quiet ground: one blue, used sparingly, and one piece of art per page.</p>
+                    </div>
+                    <div class="bg-surface-frame p-8">
+                        <h3 class="font-headers text-2xl text-tone-max">Calm</h3>
+                        <p class="mt-3 text-page-copy leading-relaxed">Large quiet type, generous space, almost no accent. When something is loud, it is the only loud thing in view.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02 The logo -->
+        <section class="chapter relative border-t border-tone-max/8 py-chapter">
+            <div class="relative mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="chapter-rule">
+                    <p class="eyebrow flex items-center gap-2.5"><span class="dot text-primary-light" aria-hidden="true"></span>The logo</p>
+                    <span class="chapter-index">02 / 06</span>
+                </div>
+                <div class="mt-lead max-w-[42rem]">
+                    <h2 class="font-headers text-display-2 text-balance">One mark, in full colour, on every ground</h2>
+                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">An isometric cube of flat facets, and the word Rebase set live in Instrument Sans 600. There is no one-colour, white or inverted version.</p>
+                </div>
+                <div class="mt-content grid gap-4 md:grid-cols-2">
+                    <div class="logo-tile" style="background:#090A0C">
+                        <img src="/logo.svg" width="48" height="48" alt="" />
+                        <span class="wordmark" style="color:#FFFFFF">Rebase</span>
+                    </div>
+                    <div class="logo-tile" style="background:#F1F3F6">
+                        <img src="/logo.svg" width="48" height="48" alt="" />
+                        <span class="wordmark" style="color:#090A0C">Rebase</span>
+                    </div>
+                </div>
+                <dl class="mt-content grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+                    <div><dt class="font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Lockup</dt><dd class="mt-2 text-page-copy">Mark, then wordmark, gap half the mark's width</dd></div>
+                    <div><dt class="font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Clear space</dt><dd class="mt-2 text-page-copy">Half the mark's width on every side</dd></div>
+                    <div><dt class="font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Minimum</dt><dd class="mt-2 text-page-copy">16px. Under 24px, the mark alone</dd></div>
+                    <div><dt class="font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">File</dt><dd class="mt-2 text-page-copy"><a class="text-primary-light hover:underline" href="/logo.svg" download="rebase-logo.svg">logo.svg</a>, one file everywhere</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- 03 Colour -->
+        <section class="chapter relative border-t border-tone-max/8 py-chapter">
+            <div class="relative mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="chapter-rule">
+                    <p class="eyebrow flex items-center gap-2.5"><span class="dot text-primary-light" aria-hidden="true"></span>Colour</p>
+                    <span class="chapter-index">03 / 06</span>
+                </div>
+                <div class="mt-lead max-w-[42rem]">
+                    <h2 class="font-headers text-display-2 text-balance">Mostly graphite, one blue, one accent</h2>
+                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">By area a Rebase page is about 90% graphite and type, under 8% blue, and one accent. Every neutral sits on one cool hue; the ground is never pure black or pure white.</p>
+                </div>
+
+                <p class="mt-content font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">The blue</p>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {blues.map((b) => (
+                        <div class="swatch">
+                            <div class="swatch__chip" style={`background:${b.hex}`}></div>
+                            <p class="mt-3 text-sm font-medium text-tone-max">{b.name}</p>
+                            <p class="font-mono text-xs text-tone-400 tabular-nums">{b.hex}</p>
+                            <p class="mt-1 text-sm text-tone-400">{b.use}</p>
+                        </div>
+                    ))}
+                </div>
+
+                <p class="mt-content font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Graphite, dark and light</p>
+                <div class="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                    {graphite.map((g) => (
+                        <div class="swatch">
+                            <div class="swatch__chip swatch__chip--split"><span style={`background:${g.dark}`}></span><span style={`background:${g.light}`}></span></div>
+                            <p class="mt-3 text-sm font-medium text-tone-max">{g.role}</p>
+                            <p class="font-mono text-xs text-tone-400 tabular-nums">{g.dark} / {g.light}</p>
+                        </div>
+                    ))}
+                </div>
+
+                <p class="mt-content font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Accents, one job each</p>
+                <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                    {accents.map((a) => (
+                        <div class="swatch">
+                            <div class="swatch__chip" style={`background:${a.hex}`}></div>
+                            <p class="mt-3 text-sm font-medium text-tone-max">{a.name}</p>
+                            <p class="font-mono text-xs text-tone-400 tabular-nums">{a.hex}</p>
+                            <p class="mt-1 text-sm text-tone-400">{a.use}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        <!-- 04 The ribbon -->
+        <section class="chapter relative border-t border-tone-max/8 py-chapter">
+            <div class="relative mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="chapter-rule">
+                    <p class="eyebrow flex items-center gap-2.5"><span class="dot text-primary-light" aria-hidden="true"></span>The ribbon</p>
+                    <span class="chapter-index">04 / 06</span>
+                </div>
+                <div class="mt-lead max-w-[42rem]">
+                    <h2 class="font-headers text-display-2 text-balance">One shape, five palettes</h2>
+                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">A faceted band of light, rendered live behind every hero. It is never drawn in the primary blue: its colours are the blue's neighbours (azure, cyan, white) and its complement (orange, yellow). Cyan runs through all five.</p>
+                </div>
+                <div class="mt-content grid gap-4 md:grid-cols-2">
+                    {palettes.map((p) => (
+                        <div class="palette-card">
+                            <div class="palette-card__strip">
+                                {p.colors.map((c) => <span style={`background:${c};color:${isLightInk(c) ? "#090A0C" : "#FFFFFF"}`}>{c}</span>)}
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-headers text-xl text-tone-max">{p.name}</h3>
+                                <p class="mt-2 text-page-copy leading-relaxed">{p.note}</p>
+                            </div>
+                        </div>
+                    ))}
+                    <div class="palette-card md:col-span-2">
+                        <div class="palette-card__strip">
+                            {DAYLIGHT_PALETTE.map((c) => <span style={`background:${c};color:${isLightInk(c) ? "#090A0C" : "#FFFFFF"}`}>{c}</span>)}
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-headers text-xl text-tone-max">Daylight</h3>
+                            <p class="mt-2 text-page-copy leading-relaxed">The light ground's palette, and Dawn's daytime: white and sky where Dawn has deep blue and navy. Every hero on the light ground uses it.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-content grid gap-px overflow-hidden rounded-[13px] border border-tone-max/8 bg-tone-max/8 md:grid-cols-2">
+                    <div class="bg-surface-frame p-8">
+                        <p class="font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Full strength</p>
+                        <p class="mt-3 text-page-copy leading-relaxed">When nothing but a headline sits over it: a hero, a title card, an end card, a person speaking to camera.</p>
+                    </div>
+                    <div class="bg-surface-frame p-8">
+                        <p class="font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Barely there</p>
+                        <p class="mt-3 text-page-copy leading-relaxed">Behind content of any kind: cards, code, a table, a product screen. 7% in a film; on a page the reading copy sits on plain ground.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05 Type -->
+        <section class="chapter relative border-t border-tone-max/8 py-chapter">
+            <div class="relative mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="chapter-rule">
+                    <p class="eyebrow flex items-center gap-2.5"><span class="dot text-primary-light" aria-hidden="true"></span>Type</p>
+                    <span class="chapter-index">05 / 06</span>
+                </div>
+                <div class="mt-lead max-w-[42rem]">
+                    <h2 class="font-headers text-display-2 text-balance">Three faces, and 600 is the ceiling</h2>
+                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">Display type stands apart by size and tracking, never by weight. Headlines are one colour and left-aligned.</p>
+                </div>
+                <div class="mt-content grid gap-px overflow-hidden rounded-[13px] border border-tone-max/8 bg-tone-max/8">
+                    <div class="bg-surface-frame p-8 md:flex md:items-baseline md:gap-10">
+                        <p class="w-48 shrink-0 font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Instrument Sans</p>
+                        <p class="mt-3 md:mt-0 font-headers text-4xl sm:text-5xl text-tone-max" style="letter-spacing:-0.028em">Your database, your rules</p>
+                    </div>
+                    <div class="bg-surface-frame p-8 md:flex md:items-baseline md:gap-10">
+                        <p class="w-48 shrink-0 font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">Inter</p>
+                        <p class="mt-3 md:mt-0 text-lg text-page-copy leading-relaxed">Body copy and every control in the product, at 400 and 500.</p>
+                    </div>
+                    <div class="bg-surface-frame p-8 md:flex md:items-baseline md:gap-10">
+                        <p class="w-48 shrink-0 font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">JetBrains Mono</p>
+                        <p class="mt-3 md:mt-0 font-mono text-base text-tone-max">rebase cloud deploy · 42 ms · €3.00</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 06 Never -->
+        <section class="chapter relative border-t border-tone-max/8 py-chapter">
+            <div class="relative mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="chapter-rule">
+                    <p class="eyebrow flex items-center gap-2.5"><span class="dot text-primary-light" aria-hidden="true"></span>Never</p>
+                    <span class="chapter-index">06 / 06</span>
+                </div>
+                <div class="mt-lead max-w-[42rem]">
+                    <h2 class="font-headers text-display-2 text-balance">What Rebase never looks like</h2>
+                </div>
+                <ul class="mt-content grid gap-x-10 gap-y-4 md:grid-cols-2">
+                    {never.map((n) => (
+                        <li class="flex gap-3 text-page-copy leading-relaxed"><span class="mt-[0.6em] h-px w-3 shrink-0 bg-tone-max/30" aria-hidden="true"></span>{n}</li>
+                    ))}
+                </ul>
+                <p class="mt-content text-page-copy">Everything else, with every value and the file that holds it, is in the <a class="text-primary-light hover:underline" href={BOOK}>full brand book</a>.</p>
+            </div>
+        </section>
+    </div>
+</Layout>
+
+<style>
+    .palette-switch {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .palette-switch button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        border-radius: 9px;
+        border: 1px solid rgb(var(--tone-max-rgb) / 0.12);
+        background: color-mix(in srgb, var(--surface-frame) 75%, transparent);
+        backdrop-filter: blur(4px);
+        padding: 0.5rem 0.875rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--tone-100);
+        transition: border-color 150ms, color 150ms;
+    }
+    .palette-switch button:hover { border-color: rgb(var(--tone-max-rgb) / 0.25); }
+    .palette-switch button[aria-checked="true"] {
+        border-color: rgb(var(--tone-max-rgb) / 0.45);
+        color: var(--tone-max);
+    }
+    .palette-switch button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .palette-switch__chips { display: inline-flex; }
+    .palette-switch__chips span {
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 9999px;
+        margin-left: -0.1875rem;
+        box-shadow: 0 0 0 1.5px var(--surface-frame);
+    }
+    .palette-switch__chips span:first-child { margin-left: 0; }
+    /* The switcher drives the dark ground's palette; on light, say why
+       nothing changes rather than show buttons that do nothing. */
+    .palette-switch__light { display: none; }
+    :global([data-theme="light"]) .palette-switch { opacity: 0.5; pointer-events: none; }
+    :global([data-theme="light"]) .palette-switch__light { display: block; }
+
+    .logo-tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        min-height: 14rem;
+        border-radius: 13px;
+        border: 1px solid rgb(var(--tone-max-rgb) / 0.08);
+    }
+    .logo-tile img { width: 3rem; height: 3rem; }
+    .logo-tile .wordmark { font-size: 2.25rem; }
+
+    .swatch__chip {
+        height: 5rem;
+        border-radius: 9px;
+        border: 1px solid rgb(var(--tone-max-rgb) / 0.08);
+    }
+    .swatch__chip--split { display: flex; overflow: hidden; }
+    .swatch__chip--split span { flex: 1; }
+
+    .palette-card {
+        overflow: hidden;
+        border-radius: 13px;
+        border: 1px solid rgb(var(--tone-max-rgb) / 0.08);
+        background: var(--surface-frame);
+    }
+    /* Six chips across; on a phone two rows of three, so every hex fits. */
+    .palette-card__strip { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 6rem; }
+    @media (max-width: 40rem) {
+        .palette-card__strip { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 3.5rem; }
+    }
+    .palette-card__strip span {
+        display: flex;
+        align-items: flex-end;
+        padding: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+    }
+</style>
+
+<script>
+    /* Re-run on every visit: the page can be reached by a client-side
+       navigation, which does not run a module script twice. */
+    const wire = () => {
+        const hero = document.getElementById("brand-hero");
+        if (!hero) return;
+        const buttons = hero.querySelectorAll<HTMLButtonElement>(".palette-switch [data-palette]");
+        buttons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const palette = button.dataset.palette;
+                if (!palette) return;
+                hero.dataset.neatPalette = palette;
+                buttons.forEach((b) => b.setAttribute("aria-checked", b === button ? "true" : "false"));
+                document.dispatchEvent(new CustomEvent("neat:palette"));
+            });
+        });
+    };
+    document.addEventListener("astro:page-load", wire);
+</script>

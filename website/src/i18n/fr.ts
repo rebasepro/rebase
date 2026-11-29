@@ -327,6 +327,7 @@ export const fr = {
   "footer.vsHasura": "vs Hasura",
   "footer.vsDjango": "vs Django",
   "footer.about": "À propos",
+  "footer.brand": "Marque",
   "footer.blog": "Blog",
   "footer.contact": "Contact",
   "footer.kitDigital": "Kit Digital",

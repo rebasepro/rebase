@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ENTER, ramp } from "../../components/motion";
 import { CHROMA, FONT, FRAME, GROUND, INK, PRIMARY_LIGHT, RADIUS, SURFACE, TRACKING } from "../../theme";
-import { At, checkFilm, Headline, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
+import { Body, checkFilm, Headline, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
 
 /**
  * 09 — ONE AGENT-SAFE CLI FOR EVERYTHING.
@@ -141,7 +141,7 @@ const Reach: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={AMBER} mark={["whole", "app."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: FRAME.radius,
@@ -265,7 +265,7 @@ const Reach: React.FC = () => {
                         })}
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -326,7 +326,7 @@ const Proxy: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={EMERALD} mark={["Cloud."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {tall ? (
                     /* Vertical 3-step pipeline for 9:16 */
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -575,7 +575,7 @@ const Proxy: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -600,7 +600,7 @@ const Guard: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={AMBER} mark={["stop", "cold."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* Agent shell card */}
                 <div
                     style={{
@@ -778,7 +778,7 @@ const Guard: React.FC = () => {
                         safe by default
                     </span>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -820,7 +820,7 @@ const Token: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={EMERALD} mark={["Scoped", "tokens."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* Token creation terminal */}
                 <div
                     style={{
@@ -986,7 +986,7 @@ const Token: React.FC = () => {
                         rebase cloud login
                     </span>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -999,6 +999,7 @@ export const ONE_CLI: FilmSpec = checkFilm({
     title: "One agent-safe CLI",
     accent: AMBER,
     backdrop: "neat",
+    palette: "ice",
     endCommand: "pnpm dlx @rebasepro/cli init",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
