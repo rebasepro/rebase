@@ -1105,8 +1105,8 @@ export function NeatBackground({
             // Not skipped under reduced motion: a colour cross-fade moves
             // nothing, and without it a reader with the preference on (Windows'
             // "Animation effects" off sends it) saw every page change as a cut
-            // (Francesco, 2026-11-29: "yes, keep the fade"). The camera still
-            // jumps for them, and the ribbon still holds still.
+            // (Francesco, 2026-11-29: "yes, keep the fade"). The camera travels
+            // with it (see onAfterSwap); only the ambient flow holds still.
             const from = liveColors;
             let startedAt = 0;
             const step = () => {
@@ -1467,16 +1467,21 @@ export function NeatBackground({
         // running shader clock — to the next page. Nothing here is torn down and
         // nothing is recompiled; the camera simply travels to the next page's seat
         // while the content swaps underneath it.
+        // A navigation travels even under reduced motion. Those viewers keep a
+        // still field (speed 0, no parallax), but a 700ms eased move from one
+        // page's seat to the next is a transition, not ambient motion, and a
+        // hard cut of the whole backdrop read as broken on Windows, where
+        // turning off "Animation effects" sets the media query.
         const onAfterSwap = () => {
             if (cancelled || isCard) return;
             if (isGlow) {
-                goToGlowPose(glowPoseForPath(window.location.pathname), !prefersReducedMotion);
+                goToGlowPose(glowPoseForPath(window.location.pathname), true);
                 return;
             }
             if (!isHero) return;
             const next = declaredTone(canvas);
-            goToPose(poseForPath(window.location.pathname, next), !prefersReducedMotion);
-            applyTone(next, !prefersReducedMotion);
+            goToPose(poseForPath(window.location.pathname, next), true);
+            applyTone(next, true);
             applyPalette();
             // The new page starts at the top, so the parallax offset the old page
             // left behind is stale by exactly its scroll depth.
@@ -1495,8 +1500,8 @@ export function NeatBackground({
                 if (cancelled) return;
                 const next = declaredTone(canvas);
                 if (next === tone) return;
-                goToPose(poseForPath(window.location.pathname, next), !prefersReducedMotion);
-                applyTone(next, !prefersReducedMotion);
+                goToPose(poseForPath(window.location.pathname, next), true);
+                applyTone(next, true);
             });
             assignmentObserver.observe(document.documentElement, { attributes: true });
         }
