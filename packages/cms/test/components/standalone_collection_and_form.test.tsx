@@ -437,6 +437,54 @@ describe("one record's form in a page of the host app", () => {
         expect(saves).toEqual([expect.objectContaining({ path: "posts", values: expect.objectContaining({ title: "A new post" }) })]);
     });
 
+    it("with autosave, creates the record once, updates it after, and never takes an autosave for a Save", async () => {
+        // The binding ran `onSaved` on every autosave, and a layout reads
+        // `onSaved` as the user's Save: the side panel left the editor for the
+        // read-only view, the route moved to the record's page. And the form
+        // never learned the record its autosave created, so the next one
+        // created it again.
+        const onSaved = jest.fn();
+        // A database that assigns the key of a row it creates.
+        const numbering: DataDriver = {
+            ...driver,
+            save: (params) => driver.save(params.id === undefined && params.values.id === undefined
+                ? { ...params, values: { ...params.values, id: `p${rows.posts.length + 1}` } }
+                : params)
+        };
+        render(<Page dataDriver={numbering}>
+            <RecordForm collection={{ ...posts, formAutoSave: true } as AdminCollection} onSaved={onSaved}/>
+        </Page>);
+
+        const title = await screen.findByRole("textbox", { name: "Title" });
+        await act(async () => {
+            fireEvent.change(title, { target: { value: "A" } });
+        });
+        await waitFor(() => expect(saves).toHaveLength(1), { timeout: 5000 });
+        await act(async () => {
+            fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "AB" } });
+        });
+        await waitFor(() => expect(saves).toHaveLength(2), { timeout: 5000 });
+
+        expect(rows.posts.map(row => row.title)).toEqual(["Hello world", "Second post", "AB"]);
+        expect(saves[1]).toEqual({ path: "posts", id: "p3", values: { title: "AB" } });
+        expect(onSaved).not.toHaveBeenCalled();
+    });
+
+    it("with autosave, writes a Save at once and reports it", async () => {
+        const onSaved = jest.fn();
+        render(<Page><RecordForm collection={{ ...posts, formAutoSave: true } as AdminCollection} id={"p1"} onSaved={onSaved}/></Page>);
+
+        const title = await screen.findByDisplayValue("Hello world");
+        await act(async () => {
+            fireEvent.change(title, { target: { value: "Saved by hand" } });
+        });
+        fireEvent.click(screen.getByRole("button", { name: /save/i }));
+
+        // Well inside the autosave's two seconds.
+        await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1), { timeout: 1000 });
+        expect(saves).toEqual([expect.objectContaining({ path: "posts", id: "p1", values: { title: "Saved by hand" } })]);
+    });
+
     it("says when its record was deleted elsewhere, keeps what was typed, and saves it as a new record", async () => {
         // The live read stopped delivering the record. The form used to carry
         // on as if nothing happened: Save answered 404 and nothing said why.

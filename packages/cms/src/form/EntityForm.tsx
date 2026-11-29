@@ -16,7 +16,7 @@ import { getFormFieldKeys, resolveFormLayout } from "@rebasepro/app";
 import type { ResolvedFormField, ResolvedFormLayout } from "@rebasepro/app";
 import type { AdminCollection, Properties, Property } from "@rebasepro/cms-types";
 import { Alert, Button, CircularProgressCenter, cls, defaultBorderMixin, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@rebasepro/ui";
-import { Formex, FormexController, useCreateFormex } from "@rebasepro/forms";
+import { Formex, FormexController, rebaseEdits, useCreateFormex } from "@rebasepro/forms";
 
 import { FormRail, RecordMeta } from "./components/FormRail";
 import { FormSections } from "./components/FormSections";
@@ -134,24 +134,49 @@ export function EntityForm<M extends Record<string, unknown>>({
     };
 
     /**
-     * The autosave due: what it writes, and the whole form it was taken from
-     * — which is what validation judges.
+     * The autosave due: the whole form it was taken from — which is what
+     * validation judges. What it writes is worked out when it fires: by then
+     * an earlier autosave may have created the record, and this one is an
+     * update of it, not another create.
      */
-    const [valuesToBeSaved, setValuesToBeSaved] = useState<{ toSave: EntityValues<M>, values: M } | undefined>(undefined);
+    const [valuesToBeSaved, setValuesToBeSaved] = useState<{ values: M } | undefined>(undefined);
+    const autoSaveInFlight = useRef(false);
     useDebouncedCallback(valuesToBeSaved, () => {
         if (!valuesToBeSaved || !onSubmitProp) return;
-        const pending = valuesToBeSaved;
+        if (autoSaveInFlight.current) {
+            // The write before this one has not landed, and what it returns
+            // decides whether this one creates or updates: try again later.
+            setValuesToBeSaved({ ...valuesToBeSaved });
+            return;
+        }
+        const pending = valuesToBeSaved.values;
+        const toSave = payloadFor(pending);
+        // A Save the user asked for has written it already.
+        if (status === "existing" && Object.keys(toSave).length === 0) return;
+        autoSaveInFlight.current = true;
         setIsSavingAutoSave(true);
         // An autosave is a save, and is held to what Save is held to. It
         // wrote every edit unchecked; a form that does not validate now shows
         // why, and writes nothing until it does.
-        validateForSave(pending.values)
+        validateForSave(pending)
             .then((errors) => {
                 if (Object.keys(errors).length > 0) {
                     formex.validate();
                     return;
                 }
-                return onSubmitProp(pending.toSave, formex);
+                return onSubmitProp(toSave as M, formex);
+            })
+            .then((result) => {
+                if (!result) return;
+                // ...and the form learns what it saved, as it does after a
+                // Save: it is now the editor of that record. It threw the
+                // result away, so a New form stayed "new" and every later
+                // autosave created the record again. Not reported through
+                // `onSaved`, which is the user's Save: a layout closes the
+                // editor or moves to the record's page on it.
+                const saved = entityOfRow(result.row, result.id, path, collection) as Entity<M>;
+                afterSave(saved, { auto: true });
+                followSaved(pending, saved);
             })
             .catch((e) => {
                 console.error(e);
@@ -164,8 +189,28 @@ export function EntityForm<M extends Record<string, unknown>>({
                     formex.setSubmitCount(formex.submitCount + 1);
                 }
             })
-            .finally(() => setIsSavingAutoSave(false));
+            .finally(() => {
+                autoSaveInFlight.current = false;
+                setIsSavingAutoSave(false);
+            });
     }, false, 2000);
+
+    /**
+     * After an autosave of `sent`: the saved record is the form's baseline,
+     * and what the user typed while it was being written stays in the form,
+     * still to be saved. Resetting to the saved values alone would drop those
+     * keystrokes; following them only through the baseline would mark each
+     * one as changed elsewhere.
+     */
+    const followSaved = (sent: M, saved: Entity<M>) => {
+        const live = formexRef.current;
+        const savedValues = (saved.values ?? sent) as M;
+        const typedSince = !equal(live.values, sent);
+        const current = typedSince ? rebaseEdits(sent, savedValues, live.values).values : savedValues;
+        lastSavedValues.current = savedValues as EntityValues<M>;
+        live.resetForm({ values: savedValues, touched: live.touched });
+        if (typedSince) live.setValues(current);
+    };
 
     /**
      * The properties the record changed underneath an edit of the user's own,
@@ -308,6 +353,9 @@ export function EntityForm<M extends Record<string, unknown>>({
         validation: (values) => validateForSave(values)
     });
     const formex: FormexController<M> = formexProp ?? internalFormex;
+    // The form as it is now, for a save that lands after the render it began in.
+    const formexRef = useRef(formex);
+    formexRef.current = formex;
 
     /**
      * The errors that stop a save of `values`. Formex runs it on submit, and
@@ -379,7 +427,7 @@ export function EntityForm<M extends Record<string, unknown>>({
 
     }, [formex]);
 
-    const afterSave = (updatedEntity: Entity<M>) => {
+    const afterSave = (updatedEntity: Entity<M>, { auto = false }: { auto?: boolean } = {}) => {
         setSavedEntity(updatedEntity);
         onResetProp?.();
         onValuesModified?.(false, updatedEntity.values);
@@ -387,7 +435,7 @@ export function EntityForm<M extends Record<string, unknown>>({
         updateStatus("existing");
         setEntityId(updatedEntity.id);
 
-        if (onSaved) {
+        if (onSaved && !auto) {
             onSaved({
                 row: rowOfEntity(updatedEntity, collection),
                 id: String(updatedEntity.id),
@@ -402,13 +450,14 @@ export function EntityForm<M extends Record<string, unknown>>({
     // has nothing to autosave. Seeded with `entity?.values`, which a new
     // record does not have, the first autosave wrote a record of defaults.
     const lastSavedValues = useRef<EntityValues<M> | undefined>(baseInitialValues as EntityValues<M>);
-    const save = async (values: EntityValues<M>): Promise<Entity<M> | void> => {
+    /** What a save of `values` writes. */
+    const payloadFor = (values: EntityValues<M>): EntityValues<M> => {
         // The string transforms a property declares change what is written;
         // validation has already judged the transformed value.
         const writtenValues = applyValueTransforms(values, collection.properties);
         // An existing record sends only what changed; a new one or a copy
         // sends what it holds, less what the user could not have written.
-        const valuesToSave = status === "existing"
+        return status === "existing"
             ? getChangedProperties<M>(writtenValues, entity?.values || {}) as EntityValues<M>
             : withoutUnwritableDefaults<M>(
                 status === "new"
@@ -418,6 +467,16 @@ export function EntityForm<M extends Record<string, unknown>>({
                 collection.properties,
                 formViewer(authController)
             ) as EntityValues<M>;
+    };
+
+    /**
+     * Save `values`. `auto` is the autosave: it waits for the user to stop
+     * typing. Anything else — Save, "Save & close", app code — writes now:
+     * with autosave on it only pushed the autosave back, so "Save & close"
+     * never closed.
+     */
+    const save = async (values: EntityValues<M>, { auto = false }: { auto?: boolean } = {}): Promise<Entity<M> | void> => {
+        const valuesToSave = payloadFor(values);
 
         if (status === "existing" && Object.keys(valuesToSave).length === 0 && entity) {
             return Promise.resolve(entity);
@@ -429,12 +488,12 @@ export function EntityForm<M extends Record<string, unknown>>({
             return;
         }
 
-        const autoSaveEnabled = autoSave ?? false;
-
-        if (autoSaveEnabled) {
-            setValuesToBeSaved({ toSave: valuesToSave, values: values as M });
+        if (auto) {
+            setValuesToBeSaved({ values: values as M });
             return Promise.resolve();
         }
+        // The autosave that was due has nothing left to write.
+        setValuesToBeSaved(undefined);
 
         return Promise.resolve(onSubmitProp(valuesToSave as M, formex))
             .then((result) => {
@@ -1121,11 +1180,11 @@ function isEmptyValue(value: unknown): boolean {
         || (Array.isArray(value) && value.length === 0);
 }
 
-function useOnAutoSave<M extends Record<string, unknown>>(autoSave: undefined | boolean, formex: FormexController<M>, lastSavedValues: React.MutableRefObject<EntityValues<M> | undefined>, save: (values: EntityValues<M>) => Promise<Entity<M> | void>) {
+function useOnAutoSave<M extends Record<string, unknown>>(autoSave: undefined | boolean, formex: FormexController<M>, lastSavedValues: React.MutableRefObject<EntityValues<M> | undefined>, save: (values: EntityValues<M>, options: { auto: boolean }) => Promise<Entity<M> | void>) {
     useEffect(() => {
         if (!autoSave) return;
         if (formex.values && !equal(formex.values, lastSavedValues.current)) {
-            save(formex.values);
+            save(formex.values, { auto: true });
         }
     }, [autoSave, formex.values]);
 }

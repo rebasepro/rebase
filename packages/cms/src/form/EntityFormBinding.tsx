@@ -267,16 +267,10 @@ export function EntityFormBinding<M extends Record<string, unknown>>({
                     setStatus("existing");
                     setEntityId(updatedEntity.id);
                     onStatusChange?.("existing");
-
-                    if (onSaved) {
-                        onSaved({
-                            row: rowOfEntity(updatedEntity, collection),
-                            id: String(updatedEntity.id),
-                            status,
-                            path,
-                            collection
-                        });
-                    }
+                    // `onSaved` is the form's to call: it knows a Save from
+                    // an autosave, and a layout reads `onSaved` as the user's
+                    // Save — it leaves the editor, or moves to the record's
+                    // page. Called here, every autosave did that.
                 },
                 afterSaveError: (e: Error) => {
                     // Refused because the record moved on between the last
@@ -314,7 +308,7 @@ export function EntityFormBinding<M extends Record<string, unknown>>({
             console.error(e);
             throw e;
         }
-    }, [path, entityId, currentEntity, collection, status, dataClient, context, clearDirtyCache, onValuesModified, onRowChange, onSaved, onStatusChange, snackbarController, analyticsController, t]);
+    }, [path, entityId, currentEntity, collection, status, dataClient, context, clearDirtyCache, onValuesModified, onRowChange, onStatusChange, snackbarController, analyticsController, t]);
 
     // --- Unique field validation via data layer ---
     const uniqueFieldValidator = useCallback(async ({
@@ -372,8 +366,9 @@ export function EntityFormBinding<M extends Record<string, unknown>>({
             row={currentEntity ? rowOfEntity(currentEntity, collection) : undefined}
             initialStatus={initialStatus}
             initialDirtyValues={initialDirtyValues}
-            // Not handed down: `onSubmit` above reports the save, for Save and
-            // autosave alike. The form reporting it too called it twice.
+            // Reported by the form, once per Save and never for an autosave.
+            // `onSubmit` above does not report it too: that called it twice.
+            onSaved={onSaved}
             onValuesModified={onValuesModified}
             onStatusChange={onStatusChange}
             openEntityMode={openEntityMode}
