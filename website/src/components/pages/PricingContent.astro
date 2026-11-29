@@ -67,7 +67,7 @@ const cloudFeatures = [
     t("pricing.cloud.feat.updates"),
     ...(burst ? [fill(t("pricing.cloud.feat.burst"), burstValues)] : []),
     t("pricing.cloud.feat.backups"),
-    fill(t("pricing.cloud.feat.europe"), { place: facts.place }),
+    fill(t("pricing.cloud.feat.europe"), { country: facts.country }),
     t("pricing.cloud.feat.deploy"),
     t("pricing.cloud.feat.exit")
 ];
