@@ -255,6 +255,24 @@ export function mountDeviceLoginRoutes(deps: {
         const approved = await store.consume(deviceCode);
         if (!approved) throw refuse("invalid_grant", "This device sign-in has already been used.");
 
+        // An approval waiting to be collected is a credential like a session,
+        // and ends with them: everything that ends every session — sign out
+        // everywhere, a password change or reset, the owner's first proof of
+        // the address (`confirmAddressOwnership`) — stamps the watermark, and
+        // an approval made before it gives nothing. It was handed out anyway,
+        // so whoever had registered an address could approve their own device,
+        // wait for the owner to prove it, and collect a fresh session. A
+        // pending sign-in names no account until someone approves it, and
+        // approving takes a session the watermark has not ended.
+        const validAfter = await authRepo.getTokensValidAfter?.(approved.uid) ?? null;
+        if (validAfter && approved.decidedAt.getTime() < validAfter.getTime()) {
+            logger.warn("[Security Audit] Device sign-in refused: approved before the account's sessions were ended", {
+                eventType: "auth.device.revoked_approval",
+                uid: approved.uid
+            });
+            throw refuse("invalid_grant", "This device sign-in was approved before the account signed out everywhere. Start it again.");
+        }
+
         const user = await authRepo.getUserById(approved.uid);
         if (!user) throw refuse("invalid_grant", "The account that approved this sign-in no longer exists.");
 

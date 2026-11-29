@@ -49,6 +49,7 @@ interface Row extends NewDeviceLogin {
     status: DeviceLoginStatus;
     uid: string | null;
     aal: "aal1" | "aal2" | null;
+    decidedAt: Date | null;
     createdAt: Date;
     lastPolledAt: Date | null;
 }
@@ -65,7 +66,7 @@ function memoryStore() {
         ensureTables: async () => undefined,
         async create(deviceCode, login) {
             if (byUserCode(login.userCode)) return false;
-            rows.set(hash(deviceCode), { ...login, status: "pending", uid: null, aal: null, createdAt: new Date(now), lastPolledAt: null });
+            rows.set(hash(deviceCode), { ...login, status: "pending", uid: null, aal: null, decidedAt: null, createdAt: new Date(now), lastPolledAt: null });
             return true;
         },
         async findByUserCode(userCode): Promise<DeviceLoginRecord | null> {
@@ -88,6 +89,9 @@ function memoryStore() {
             row.status = decision.approve ? "approved" : "denied";
             row.uid = decision.uid;
             row.aal = decision.approve ? decision.aal : null;
+            // The application's clock, as the SQL store records it: what it
+            // is compared with, the revocation watermark, is written by it.
+            row.decidedAt = new Date(Date.now());
             return true;
         },
         async poll(deviceCode): Promise<DeviceLoginPoll | null> {
@@ -108,12 +112,25 @@ function memoryStore() {
         },
         async consume(deviceCode) {
             const row = rows.get(hash(deviceCode));
-            if (!row || row.status !== "approved" || expired(row) || !row.uid) return null;
+            if (!row || row.status !== "approved" || expired(row) || !row.uid || !row.decidedAt) return null;
             row.status = "consumed";
-            return { uid: row.uid, aal: row.aal ?? "aal1" };
+            return { uid: row.uid, aal: row.aal ?? "aal1", decidedAt: row.decidedAt };
         }
     };
     return { store, advance: (seconds: number) => { now += seconds * 1000; } };
+}
+
+/**
+ * Act with the clock a minute back, so an approval made here predates a
+ * revocation that follows by more than a tie in the same millisecond.
+ */
+async function aMinuteAgo<T>(act: () => Promise<T>): Promise<T> {
+    const clock = jest.spyOn(Date, "now").mockReturnValue(Date.now() - 60_000);
+    try {
+        return await act();
+    } finally {
+        clock.mockRestore();
+    }
 }
 
 async function setup(options: { cookieAuth?: boolean } = {}) {
@@ -211,6 +228,56 @@ describe("device sign-in", () => {
         const again = await poll(deviceCode);
         expect(again.res.status).toBe(400);
         expect(again.body.error?.code).toBe("invalid_grant");
+    });
+
+    // An approval is a credential until the device collects it: a session
+    // ended everywhere, or an account whose address its owner has just
+    // proven, must not be followed by a fresh session for a device the
+    // previous holder approved.
+    it("gives nothing for an approval made before the account signed out everywhere", async () => {
+        const { start, poll, signIn, request, advance } = await setup();
+        const { deviceCode, userCode } = await start();
+        const browser = await signIn();
+        expect((await aMinuteAgo(() => request("POST", "/device/approve", { userCode }, browser))).status).toBe(200);
+
+        expect((await request("DELETE", "/sessions", undefined, browser)).status).toBe(200);
+
+        advance(5);
+        const after = await poll(deviceCode);
+        expect(after.res.status).toBe(400);
+        expect(after.body.error?.code).toBe("invalid_grant");
+        expect(after.body.tokens).toBeUndefined();
+        // And it stays spent.
+        advance(5);
+        expect((await poll(deviceCode)).body.error?.code).toBe("invalid_grant");
+    });
+
+    it("gives nothing for an approval made before the owner proved the account's address", async () => {
+        const { start, poll, signIn, request, advance, auth, user } = await setup();
+        await auth.repo().setEmailVerified(user.id, false);
+        const { deviceCode, userCode } = await start();
+        // Whoever registered the address approves their own device, and waits.
+        const squatter = await signIn();
+        expect((await aMinuteAgo(() => request("POST", "/device/approve", { userCode }, squatter))).status).toBe(200);
+
+        // The owner follows a reset link out of the inbox: the first proof.
+        await auth.repo().createPasswordResetToken(user.id, createHash("sha256").update("mailed-reset").digest("hex"), new Date(Date.now() + 60_000));
+        expect((await request("POST", "/reset-password", { token: "mailed-reset", password: "Own3r-Chosen-Passw0rd" })).status).toBe(200);
+
+        advance(5);
+        const after = await poll(deviceCode);
+        expect(after.body.error?.code).toBe("invalid_grant");
+        expect(after.body.tokens).toBeUndefined();
+    });
+
+    it("still hands out an approval made after the account signed out everywhere", async () => {
+        const { start, poll, signIn, request, advance } = await setup();
+        expect((await request("DELETE", "/sessions", undefined, await signIn())).status).toBe(200);
+        const { deviceCode, userCode } = await start();
+        expect((await request("POST", "/device/approve", { userCode }, await signIn())).status).toBe(200);
+
+        advance(5);
+        expect((await poll(deviceCode)).res.status).toBe(200);
     });
 
     it("tells the device it was denied, and gives it nothing", async () => {

@@ -68,6 +68,11 @@ export interface DeviceLoginPoll {
 export interface ApprovedDeviceLogin {
     uid: string;
     aal: "aal1" | "aal2";
+    /**
+     * When it was approved, by the application's clock — the clock the
+     * account's revocation watermark is written by, so the two compare.
+     */
+    decidedAt: Date;
 }
 
 export interface DeviceLoginStore {
@@ -87,7 +92,9 @@ export interface DeviceLoginStore {
     slowDown(deviceCode: string, byStepSeconds: number): Promise<void>;
     /**
      * Take an approved sign-in's account, once. Null when it was not approved,
-     * was already taken, or has expired.
+     * was already taken, or has expired. Taking it spends it, so one the
+     * caller then refuses (an approval older than the account's revocation
+     * watermark) cannot be taken again.
      */
     consume(deviceCode: string): Promise<ApprovedDeviceLogin | null>;
 }
@@ -214,14 +221,18 @@ export function createDeviceLoginStore(
         async decide(userCode, decision) {
             const rows = await exec(
                 `UPDATE ${TABLE}
-                    SET status = $2, uid = $3, aal = $4, decided_at = now()
+                    SET status = $2, uid = $3, aal = $4, decided_at = $5
                   WHERE user_code = $1 AND status = 'pending' AND expires_at > now()
                   RETURNING user_code`,
                 [
                     userCode,
                     decision.approve ? "approved" : "denied",
                     decision.uid,
-                    decision.approve ? decision.aal : null
+                    decision.approve ? decision.aal : null,
+                    // The application's clock, not the database's: the token
+                    // route compares this with the revocation watermark, which
+                    // the application writes.
+                    new Date().toISOString()
                 ]
             );
             return rows.length > 0;
@@ -262,12 +273,12 @@ export function createDeviceLoginStore(
             const rows = await exec(
                 `UPDATE ${TABLE} SET status = 'consumed'
                   WHERE device_code_hash = $1 AND status = 'approved' AND expires_at > now()
-                  RETURNING uid, aal`,
+                  RETURNING uid, aal, decided_at`,
                 [await sha256Hex(deviceCode)]
             );
             const row = rows[0];
-            if (!row || row.uid == null) return null;
-            return { uid: String(row.uid), aal: row.aal === "aal2" ? "aal2" : "aal1" };
+            if (!row || row.uid == null || row.decided_at == null) return null;
+            return { uid: String(row.uid), aal: row.aal === "aal2" ? "aal2" : "aal1", decidedAt: toDate(row.decided_at) };
         }
     };
 }

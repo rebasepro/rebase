@@ -63,6 +63,11 @@ What keeps it safe:
   of the session that approved it.
 - **Ten minutes, decided once, handed out once.** The device code is stored
   hashed, in `rebase.auth_device_logins`, closed to the RLS role.
+- **An approval ends with the account's sessions.** Until the device collects
+  it, an approval is a credential. Signing out everywhere, a password change
+  or reset, and the owner's first proof of an unverified address each end
+  every session, and an approval made before them gives the device nothing
+  (`invalid_grant`): it starts again.
 - **Paced polling.** A device that polls faster than its interval is answered
   `slow_down` and its interval grows by five seconds.
 - The poll always answers the session in the body, whatever `cookieAuth` says:

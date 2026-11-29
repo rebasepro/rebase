@@ -90,10 +90,17 @@ describe("the device sign-in store", () => {
         await store.create("device-secret", login("BCDFGHJK"));
         expect(await store.consume("device-secret")).toBeNull();
 
+        const before = Date.now();
         expect(await store.decide("BCDFGHJK", { approve: true, uid: "user-1", aal: "aal2" })).toBe(true);
+        const after = Date.now();
         expect(await store.decide("BCDFGHJK", { approve: false, uid: "user-1" })).toBe(false);
 
-        expect(await store.consume("device-secret")).toEqual({ uid: "user-1", aal: "aal2" });
+        const approved = await store.consume("device-secret");
+        expect(approved).toEqual({ uid: "user-1", aal: "aal2", decidedAt: expect.any(Date) });
+        // When it was approved, by the application's clock: the token route
+        // compares it with the revocation watermark the application writes.
+        expect(approved!.decidedAt.getTime()).toBeGreaterThanOrEqual(before);
+        expect(approved!.decidedAt.getTime()).toBeLessThanOrEqual(after);
         expect(await store.consume("device-secret")).toBeNull();
         expect((await store.findByUserCode("BCDFGHJK"))?.status).toBe("consumed");
     });
