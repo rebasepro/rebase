@@ -35,7 +35,7 @@ import { mountOtpRoutes } from "./otp-routes";
 import { mountDeviceLoginRoutes, type DeviceLoginRoutesConfig } from "./device-login-routes";
 import { isBootstrapWindowOpen, isOnlyUser, isSteadyStateRegistrationOpen, isUserTableEmpty, SETUP_REQUIRED_MESSAGE } from "./registration-policy";
 import { decideOAuthAutoLink, isRedirectUriAllowed } from "./oauth-signin-policy";
-import { confirmAddressOwnership, identityProfileData, identityVouchesForAddress } from "./address-ownership";
+import { apiKeysOf, confirmAddressOwnership, identityProfileData, identityVouchesForAddress } from "./address-ownership";
 import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
 import { ADMIN_ROLE, isAdminScope, parseScope } from "@rebasepro/types";
 import { processAccessControl, type AccessControl } from "./access";
@@ -754,7 +754,7 @@ refreshToken };
             if (!user.emailVerified) {
                 // Everything on the account was put there by this request a
                 // moment ago — the password included — so nothing is removed.
-                await confirmAddressOwnership(authRepo, user, user.passwordHash ?? null, { everythingProven: true });
+                await confirmAddressOwnership(authRepo, user, user.passwordHash ?? null, { apiKeys: apiKeysOf(c), everythingProven: true });
                 user.emailVerified = true;
             }
         } else {
@@ -1007,7 +1007,7 @@ displayName: user.displayName });
                             // provider did not vouch go, every session ends —
                             // before this identity is linked and signed in.
                             // A store that cannot detach refuses with 409 here.
-                            await confirmAddressOwnership(authRepo, user, null);
+                            await confirmAddressOwnership(authRepo, user, null, { apiKeys: apiKeysOf(c) });
                             user = { ...user, emailVerified: true, passwordHash: null };
                         }
                         // Link Provider to existing account
@@ -1375,7 +1375,7 @@ displayName: user.displayName }, appName, logoUrl);
         const passwordHash = await ops.hashPassword(password);
         const account = await authRepo.getUserById(storedToken.uid);
         if (account && !account.emailVerified) {
-            await confirmAddressOwnership(authRepo, account, passwordHash);
+            await confirmAddressOwnership(authRepo, account, passwordHash, { apiKeys: apiKeysOf(c) });
         } else {
             await replaceUserPassword(authRepo, storedToken.uid, passwordHash);
         }
@@ -1564,7 +1564,7 @@ message: "Verification email sent" });
         }
         const user = await accountForVerificationToken(token);
         const proof = await verificationProof(c, user, undefined);
-        const outcome = await confirmAddressOwnership(authRepo, user, null, { everythingProven: proof === "session" });
+        const outcome = await confirmAddressOwnership(authRepo, user, null, { apiKeys: apiKeysOf(c), everythingProven: proof === "session" });
         return c.json({
             success: true,
             message: "Email verified successfully",
@@ -1607,7 +1607,7 @@ message: "Verification email sent" });
             authRepo,
             user,
             proof === "password" ? user.passwordHash ?? null : null,
-            { everythingProven: proof === "session" }
+            { apiKeys: apiKeysOf(c), everythingProven: proof === "session" }
         );
 
         if (proof !== "password") {

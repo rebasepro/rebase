@@ -228,7 +228,11 @@ because it runs as its owner's, and no `rate_limit`. Sending either is a
 What a personal key holds is its scopes, cut down to what its owner holds **now**.
 Remove a role from the owner and every key they made shrinks with it. Delete the
 account and its keys stop working. Turn `personalKeys` off and every personal key
-stops working too.
+stops working too. And on an account whose address was not verified yet, the
+first proof of the address (a magic link, an email code, a reset, a provider
+that vouches for it) revokes every key made before it: somebody else may have
+registered the address. See
+[Account Linking](/docs/backend/authentication/#account-linking-across-sign-in-methods).
 
 Only an account can have personal keys. An API key, the service key and a guest
 session are refused: `403 API_KEY_SELF_MANAGEMENT_FORBIDDEN` for a key,

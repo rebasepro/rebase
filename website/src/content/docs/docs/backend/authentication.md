@@ -315,8 +315,9 @@ The rest of what keeps six digits sufficient:
 Reading a code out of the inbox proves the address, so a successful sign-in
 marks it verified — exactly as following a magic link does. On an account that
 was not verified yet, that first proof also removes what nobody proved: the
-password and every linked identity whose provider did not verify the address.
-See [Account Linking](#account-linking-across-sign-in-methods).
+password, every linked identity whose provider did not verify the address, and
+every credential minted on the account before it. See
+[Account Linking](#account-linking-across-sign-in-methods).
 
 ### Branding the default emails
 
@@ -469,6 +470,12 @@ an account that was not verified yet, the first such proof removes the password
 (a reset sets the new one) and every linked identity whose provider did not
 verify that address, and ends every session, before it marks the account
 verified: a password nobody verified is gone after the first Google sign-in.
+It also revokes every [personal API key](/docs/backend/api-keys/#personal-keys)
+on the account, removes every MFA factor and its recovery codes, and cancels a
+pending change of address. Each of those could have been made from a session
+of the account before its owner turned up, and each would have outlived that
+session: a key acting as the account, a factor only its maker can answer, a
+confirm link that moves the account to another inbox.
 
 A verification link keeps what the person following it also proves: a live
 session of the account, or its password. See [Email verification](/docs/backend/email-verification/). Accounts created by an

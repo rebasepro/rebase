@@ -98,6 +98,9 @@ function createApp(opts: { withEmail?: boolean; knownEmail?: string; withMagicLi
         deleteAllRefreshTokensForUser: jest.fn(async () => undefined),
         deleteAllPasswordResetTokensForUser: jest.fn(async () => undefined),
         hasVerifiedMfaFactors: jest.fn(async () => false),
+        // ...and its factors and recovery codes, of which there are none.
+        getMfaFactors: jest.fn(async () => []),
+        deleteAllRecoveryCodes: jest.fn(async () => undefined),
         setTokensValidAfter: jest.fn(async () => undefined),
         createRefreshToken: jest.fn(async () => undefined),
         getTokensValidAfter: jest.fn(async () => null),

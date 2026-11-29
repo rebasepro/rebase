@@ -153,7 +153,10 @@ roles: ["editor"] };
         setTokensValidAfter: jest.fn().mockResolvedValue(undefined),
         createPasswordResetToken: jest.fn().mockResolvedValue(undefined),
         findValidPasswordResetToken: jest.fn().mockResolvedValue(null),
-        markPasswordResetTokenUsed: jest.fn().mockResolvedValue(undefined)
+        markPasswordResetTokenUsed: jest.fn().mockResolvedValue(undefined),
+        // A first proof of address clears factors and recovery codes nobody proved; there are none.
+        getMfaFactors: jest.fn().mockResolvedValue([]),
+        deleteAllRecoveryCodes: jest.fn().mockResolvedValue(undefined)
     });
 
 

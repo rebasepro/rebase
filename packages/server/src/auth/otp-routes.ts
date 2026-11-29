@@ -54,7 +54,7 @@ import { getEmailOtpTemplate, resolveEmailBranding } from "../email/templates";
 import { requestClientAddress, type AuthLimiters, type NamedRateLimiterOptions } from "./rate-limiter";
 import { logger } from "../utils/logger";
 import { redactRefreshToken } from "./cookie-utils";
-import { confirmAddressOwnership } from "./address-ownership";
+import { apiKeysOf, confirmAddressOwnership } from "./address-ownership";
 import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
 
 /** How long a code is good for. */
@@ -364,7 +364,7 @@ export function mountOtpRoutes(deps: {
         // following a link does — with the same consequences for whatever
         // somebody else left on an account nobody had proven.
         if (!user.emailVerified) {
-            await confirmAddressOwnership(authRepo, user, null);
+            await confirmAddressOwnership(authRepo, user, null, { apiKeys: apiKeysOf(c) });
             user = { ...user, emailVerified: true, passwordHash: null };
         }
 

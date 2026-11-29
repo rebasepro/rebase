@@ -71,7 +71,7 @@ import type { CreateUserData } from "./interfaces";
 import type { RateLimitStore } from "./rate-limit-store";
 import { requestClientAddress, type AuthLimiters } from "./rate-limiter";
 import { redactRefreshToken } from "./cookie-utils";
-import { confirmAddressOwnership } from "./address-ownership";
+import { apiKeysOf, confirmAddressOwnership } from "./address-ownership";
 import { isDeliverableAddress } from "./deliverable-address";
 import { revokeAllSessions } from "./token-revocation";
 import { heldPlatformRoles, platformGrantedRoles, writePlatformGrantedRoles } from "./platform-grants";
@@ -204,7 +204,7 @@ export function mountPlatformSignInRoutes(deps: {
         } else if (!user.emailVerified) {
             // See the module comment: whatever way in somebody else left on an
             // unproven account goes before it becomes the owner's admin.
-            await confirmAddressOwnership(authRepo, user, null);
+            await confirmAddressOwnership(authRepo, user, null, { apiKeys: apiKeysOf(c) });
             user = { ...user, emailVerified: true, passwordHash: null };
         }
 

@@ -94,6 +94,9 @@ function createApp(opts: AppOptions = {}) {
     // these methods answered, through the doors the routes now find.
     repo.hasVerifiedMfaFactors.mockResolvedValue(false);
     repo.deleteAllPasswordResetTokensForUser.mockResolvedValue(undefined);
+    // A first proof of address also clears factors and recovery codes nobody proved.
+    repo.getMfaFactors.mockResolvedValue([]);
+    repo.deleteAllRecoveryCodes.mockResolvedValue(undefined);
 
     const config: AuthModuleConfig = {
         authRepo: repo,

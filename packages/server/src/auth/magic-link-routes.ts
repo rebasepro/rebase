@@ -18,7 +18,7 @@ import {
 import { z } from "zod";
 import { logger } from "../utils/logger";
 import { redactRefreshToken } from "./cookie-utils";
-import { confirmAddressOwnership } from "./address-ownership";
+import { apiKeysOf, confirmAddressOwnership } from "./address-ownership";
 import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
 
 /**
@@ -196,7 +196,7 @@ export function mountMagicLinkRoutes(deps: {
         // address nobody had proven, that proof also removes whatever way in
         // somebody else left on it — see `confirmAddressOwnership`.
         if (!user.emailVerified) {
-            await confirmAddressOwnership(authRepo, user, null);
+            await confirmAddressOwnership(authRepo, user, null, { apiKeys: apiKeysOf(c) });
             user = { ...user, emailVerified: true, passwordHash: null };
         }
 
