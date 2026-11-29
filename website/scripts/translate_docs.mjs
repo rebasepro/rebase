@@ -223,8 +223,12 @@ ${content}
 </file>`;
 
     try {
-        const result = await model.generateContent(prompt);
-        let translatedText = result.response.text();
+        // Streamed, not one blocking call: Node's fetch gives up when no
+        // response headers arrive within five minutes, and a long page
+        // (backend/errors.md, 84 KB) takes longer than that to generate in
+        // full. A stream sends its headers at once and its body as it is made.
+        const result = await model.generateContentStream(prompt);
+        let translatedText = (await result.response).text();
         
         // Clean up markdown block if Gemini wraps it
         if (translatedText.startsWith('\`\`\`markdown')) {
