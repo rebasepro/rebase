@@ -1,16 +1,16 @@
 ---
-sourceHash: 8b1976a4b6c5e595
+sourceHash: 9f4e506f40edca18
 title: Geräte-Anmeldung
 sidebar_label: Geräte-Anmeldung
-description: "Ermöglicht einem Terminal oder einem anderen Gerät ohne Browser die Anmeldung über einen Browser: ein kurzer Code, ein Link und die Bestätigung durch einen angemeldeten Benutzer. RFC 8628 Device Authorization Grant, wie er von rebase cloud login verwendet wird."
+description: "Ermöglichen Sie einem Terminal oder einem anderen Gerät ohne Browser die Anmeldung über einen Browser: ein kurzer Code, ein Link und die Bestätigung durch einen angemeldeten Benutzer. RFC 8628 Device Authorization Grant, wie er von rebase cloud login verwendet wird."
 ---
 
 Ein Terminal, eine TV-App oder ein Skript verfügt über keinen eigenen Browser,
-und das Eintippen eines Passworts sollte dort vermieden werden. Die Geräte-Anmeldung
-überträgt diesen Schritt an einen Browser, in dem die Person bereits angemeldet
-ist: Das Gerät zeigt einen kurzen Code sowie einen Link an, die Person bestätigt
-die Anfrage dort, und das Gerät erhält als Antwort eine Sitzung. Dies folgt
-RFC 8628, dem OAuth 2.0 Device Authorization Grant; genau so meldet sich
+und die Eingabe eines Passworts sollte dabei vermieden werden. Die Geräte-Anmeldung
+überträgt diese Aufgabe an einen Browser, in dem die Person bereits angemeldet
+ist: Das Gerät zeigt einen kurzen Code und einen Link an, die Person bestätigt
+dies dort, und das Gerät erhält als Antwort eine Sitzung. Dies folgt RFC 8628,
+dem OAuth 2.0 Device Authorization Grant; auf diese Weise meldet sich
 `rebase cloud login` bei Rebase Cloud an.
 
 ```ts
@@ -19,16 +19,16 @@ auth: {
 }
 ```
 
-`verificationUrl` ist eine Seite Ihrer Anwendung. Sie wird mit dem Code als
-`?code=BCDF-GHJK` geöffnet und zeigt als angemeldeter Benutzer an, worum es sich
-bei der Anfrage handelt, und bestätigt diese oder lehnt sie ab:
+`verificationUrl` ist eine Seite Ihrer App. Sie wird mit dem Code als
+`?code=BCDF-GHJK` geöffnet und zeigt als angemeldeter Benutzer an, worum es
+sich bei der Anfrage handelt, und bestätigt oder lehnt sie ab:
 
 ```ts
 const request = await client.auth.describeDeviceLogin(code);   // device name, IP, status
 await client.auth.approveDeviceLogin(request.userCode);        // or denyDeviceLogin
 ```
 
-Das Gerät startet und führt Polling durch:
+Das Gerät startet und pollt:
 
 ```ts
 const { deviceCode, userCode, verificationUriComplete, interval } = await client.auth.startDeviceLogin({ clientName: "My CLI on laptop" });
@@ -38,7 +38,7 @@ const result = await client.auth.pollDeviceLogin(deviceCode);
 // | { status: "approved", user, accessToken, refreshToken }: this client is now signed in
 ```
 
-Ein Gerät führt das Polling in einer Schleife wie dieser durch:
+Ein Gerät pollt in einer Schleife wie dieser:
 
 ```typescript
 const start = await client.auth.startDeviceLogin({ clientName: "My CLI on laptop" });
@@ -54,30 +54,37 @@ for (;;) {
 }
 ```
 
-Was die Sicherheit gewährleistet:
+Was für Sicherheit sorgt:
 
-- **Die Bestätigung erfordert eine aktive Sitzung**, und das Gerät erhält dieses
-  Konto. Zeigen Sie den Code, den Namen des Geräts und den Ursprungsort der Anfrage
-  auf der Seite an und weisen Sie darauf hin, nur Codes zu bestätigen, die das
-  eigene Gerät der Person anzeigt: Der Angriffsvektor bei diesem Grant besteht darin,
-  dass ein Fremder jemandem einen Link sendet, um das Gerät des Fremden zu autorisieren.
-- **Der zweite Faktor wird übertragen.** Ein Konto mit einem verifizierten Faktor
-  kann nur aus einer `aal2`-Sitzung heraus bestätigen, und die Sitzung des Geräts
-  erhält das Sicherheitslevel der Sitzung, die sie bestätigt hat.
-- **Zehn Minuten, einmal entschieden, einmal ausgegeben.** Der Geräte-Code wird
+- **Die Bestätigung erfordert eine aktive Sitzung**, und das Gerät erhält Zugriff
+  auf dieses Konto. Zeigen Sie den Code, den Namen des Geräts und den Ursprungsort
+  der Anfrage auf der Seite an, und weisen Sie darauf hin, nur Codes zu bestätigen,
+  die auf dem eigenen Gerät der Person angezeigt werden: Der Angriff auf diesen Grant
+  besteht darin, dass ein Fremder jemandem einen Link sendet, um das fremde Gerät
+  zu bestätigen.
+- **Der zweite Faktor wird übernommen.** Ein Konto mit einem verifizierten Faktor
+  kann nur über eine `aal2`-Sitzung bestätigen, und die Sitzung des Geräts erhält
+  dieselbe Stufe wie die Sitzung, die sie bestätigt hat.
+- **Zehn Minuten, einmalig entschieden, einmalig ausgegeben.** Der Geräte-Code wird
   gehasht in `rebase.auth_device_logins` gespeichert, gesperrt für die RLS-Rolle.
-- **Gedrosseltes Polling (Paced Polling).** Ein Gerät, das schneller pollt als
-  sein Intervall erlaubt, erhält als Antwort `slow_down`, und sein Intervall
-  verlängert sich um fünf Sekunden.
-- Das Polling liefert die Sitzung immer im Body zurück, unabhängig von den
-  Einstellungen für `cookieAuth`: Ein Gerät verfügt über keinen Cookie-Speicher (Cookie Jar).
+- **Eine Bestätigung endet mit den Sitzungen des Kontos.** Bis das Gerät sie
+  abholt, ist eine Bestätigung ein Credential. Ein globales Abmelden (überall
+  abmelden), eine Passwortänderung oder ein -reset sowie der erste Nachweis einer
+  unbestätigten Adresse durch den Eigentümer beenden jeweils jede Sitzung; eine
+  zuvor erteilte Bestätigung liefert dem Gerät nichts (`invalid_grant`): es muss
+  von vorn beginnen.
+- **Gedrosseltes Polling.** Ein Gerät, das schneller pollt als sein Intervall
+  vorgibt, erhält als Antwort `slow_down`, und sein Intervall verlängert sich um
+  fünf Sekunden.
+- Die Polling-Antwort liefert die Sitzung immer im Body zurück, unabhängig von
+  `cookieAuth`: Ein Gerät besitzt keinen Cookie-Speicher.
 
 Die Routen lauten `POST /auth/device`, `POST /auth/device/token`,
 `GET /auth/device/:code`, `POST /auth/device/approve` und
 `POST /auth/device/deny`. `/auth/config` meldet `deviceLogin: true`, solange es
 aktiviert ist.
 
-Weiteres: die restlichen [`auth`-Optionen](/docs/backend/authentication/), der
+Weiterführend: die übrigen [`auth`-Optionen](/docs/backend/authentication/), der
 [Endpunkt-Index](/docs/backend/endpoints/) und die [Fehlercodes](/docs/backend/errors/),
-die von den Bestätigungsrouten zurückgegeben werden, sowie [`rebase cloud login`](/docs/cli/cloud/),
+die die Bestätigungsrouten zurückgeben, sowie [`rebase cloud login`](/docs/cli/cloud/),
 das sich auf diese Weise anmeldet.

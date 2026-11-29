@@ -1,17 +1,16 @@
 ---
-sourceHash: 8b1976a4b6c5e595
-title: Inicio de sesión en dispositivos
-sidebar_label: Inicio de sesión en dispositivos
-description: "Permite que una terminal u otro dispositivo sin navegador inicie sesión a través de uno: un código corto, un enlace y la aprobación de un usuario con sesión iniciada. La concesión de autorización de dispositivos de RFC 8628, tal como la utiliza rebase cloud login."
+sourceHash: 9f4e506f40edca18
+title: Inicio de sesión de dispositivos
+sidebar_label: Inicio de sesión de dispositivos
+description: "Permite que una terminal u otro dispositivo sin navegador inicie sesión a través de uno: un código corto, un enlace y la aprobación de un usuario autenticado. La concesión de autorización de dispositivos de RFC 8628, tal como la usa rebase cloud login."
 ---
 
-Una terminal, una aplicación de TV o un script no tienen un navegador propio, y
-escribir una contraseña en ellos es algo que conviene evitar. El inicio de sesión
-en dispositivos delega el trabajo a un navegador donde la persona ya ha iniciado
-sesión: el dispositivo muestra un código corto y un enlace, la persona lo aprueba
-allí y el dispositivo recibe una sesión como respuesta. Sigue el RFC 8628, la
-concesión de autorización de dispositivos de OAuth 2.0; es como `rebase cloud login`
-inicia sesión en Rebase Cloud.
+Una terminal, una aplicación de TV o un script no tienen un navegador propio, y escribir una
+contraseña en ellos es algo que conviene evitar. El inicio de sesión de dispositivos delega el trabajo a un
+navegador donde la persona ya ha iniciado sesión: el dispositivo muestra un código corto
+y un enlace, la persona lo aprueba allí y el dispositivo recibe una
+sesión como respuesta. Sigue el RFC 8628, la concesión de autorización de dispositivos de OAuth 2.0; es
+la forma en que `rebase cloud login` inicia sesión en Rebase Cloud.
 
 ```ts
 auth: {
@@ -20,15 +19,15 @@ auth: {
 ```
 
 `verificationUrl` es una página de tu aplicación. Se abre con el código como
-`?code=BCDF-GHJK`, y como usuario con sesión iniciada muestra en qué consiste la
-solicitud y la aprueba o deniega:
+`?code=BCDF-GHJK`, y como usuario autenticado muestra de qué trata la solicitud y
+la aprueba o la deniega:
 
 ```ts
 const request = await client.auth.describeDeviceLogin(code);   // device name, IP, status
 await client.auth.approveDeviceLogin(request.userCode);        // or denyDeviceLogin
 ```
 
-El dispositivo inicia y sondea:
+El dispositivo inicia y realiza sondeos (polling):
 
 ```ts
 const { deviceCode, userCode, verificationUriComplete, interval } = await client.auth.startDeviceLogin({ clientName: "My CLI on laptop" });
@@ -38,7 +37,7 @@ const result = await client.auth.pollDeviceLogin(deviceCode);
 // | { status: "approved", user, accessToken, refreshToken }: this client is now signed in
 ```
 
-Un dispositivo sondea en un bucle como este:
+Un dispositivo realiza sondeos en un bucle como este:
 
 ```typescript
 const start = await client.auth.startDeviceLogin({ clientName: "My CLI on laptop" });
@@ -56,30 +55,31 @@ for (;;) {
 
 Qué lo mantiene seguro:
 
-- **Aprobar requiere una sesión activa**, y el dispositivo obtiene esa cuenta.
-  Muestra el código, el nombre del dispositivo y desde dónde realizó la solicitud
-  en la página, e indica que solo se apruebe un código que muestre el propio
-  dispositivo de la persona: el vector de ataque en esta concesión consiste en
-  que un extraño envíe a alguien un enlace para que apruebe el dispositivo de dicho
-  extraño.
-- **El segundo factor se transfiere.** Una cuenta con un factor verificado solo
-  puede aprobar desde una sesión `aal2`, y la sesión del dispositivo tiene el nivel
+- **Aprobar requiere una sesión activa**, y el dispositivo obtiene esa cuenta. Muestra
+  el código, el nombre del dispositivo y desde dónde se solicitó en la página, e indica
+  que solo se apruebe un código que el propio dispositivo de la persona muestre: el ataque contra esta concesión
+  consiste en que un extraño envíe a alguien un enlace para aprobar el dispositivo del extraño.
+- **El segundo factor se transfiere.** Una cuenta con un factor verificado solo puede
+  aprobar desde una sesión `aal2`, y la sesión del dispositivo tiene el nivel
   de la sesión que la aprobó.
-- **Diez minutos, se decide una vez, se entrega una vez.** El código del
-  dispositivo se almacena con hash en `rebase.auth_device_logins`, cerrado para
-  el rol de RLS.
-- **Sondeo con control de ritmo.** A un dispositivo que sondea más rápido que su
-  intervalo se le responde con `slow_down` y su intervalo aumenta en cinco
-  segundos.
-- El sondeo siempre responde con la sesión en el cuerpo, independientemente de lo
-  que indique `cookieAuth`: un dispositivo no tiene almacén de cookies (cookie jar).
+- **Diez minutos, decidido una vez, entregado una vez.** El código del dispositivo se almacena
+  hasheado, en `rebase.auth_device_logins`, cerrado al rol de RLS.
+- **Una aprobación finaliza junto con las sesiones de la cuenta.** Hasta que el dispositivo la
+  recoge, una aprobación es una credencial. Cerrar sesión en todas partes, un cambio o
+  restablecimiento de contraseña, y la primera verificación por parte del propietario de una dirección no verificada finalizan cada uno
+  todas las sesiones, y una aprobación realizada antes de ellos no le otorga nada al dispositivo
+  (`invalid_grant`): debe comenzar de nuevo.
+- **Sondeo regulado.** A un dispositivo que sondea más rápido que su intervalo se le responde
+  `slow_down` y su intervalo aumenta en cinco segundos.
+- El sondeo siempre responde con la sesión en el cuerpo, independientemente de lo que indique `cookieAuth`:
+  un dispositivo no tiene almacén de cookies.
 
 Las rutas son `POST /auth/device`, `POST /auth/device/token`,
 `GET /auth/device/:code`, `POST /auth/device/approve` y
 `POST /auth/device/deny`. `/auth/config` reporta `deviceLogin: true` mientras está
-activado.
+activo.
 
-A continuación: el resto de las [opciones de `auth`](/docs/backend/authentication/),
-el [índice de endpoints](/docs/backend/endpoints/) y los [códigos de error](/docs/backend/errors/)
-que responden las rutas de aprobación, y [`rebase cloud login`](/docs/cli/cloud/),
-que inicia sesión de esta manera.
+A continuación: el resto de las [opciones de `auth`](/docs/backend/authentication/), el
+[índice de endpoints](/docs/backend/endpoints/) y los [códigos de error](/docs/backend/errors/)
+que responden las rutas de aprobación, y [`rebase cloud login`](/docs/cli/cloud/), que
+inicia sesión de esta manera.

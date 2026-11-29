@@ -1,13 +1,13 @@
 ---
-sourceHash: 1974d7d32fb837b2
+sourceHash: 3d4b52d18b1c74bf
 title: Aggregate und Suche
 sidebar_label: Aggregate & Suche
-description: "Zählen, summieren und gruppieren mit dem SDK, innerhalb von JSON-Spalten filtern sowie Volltext- und Vektorsuche vom Client aus ausführen."
+description: "Zählen, summieren und gruppieren mit dem SDK, in JSON-Spalten filtern und Volltext- sowie Vektorsuche über den Client ausführen."
 ---
 
 ## Aggregate
 
-`count`, `sum`, `avg`, `min`, `max` und die unten aufgeführten Funktionen über die Zeilen, die ein Filter auswählt, ohne sie abzurufen:
+`count`, `sum`, `avg`, `min`, `max` und die folgenden Funktionen über die Zeilen, die ein Filter auswählt, ohne sie abzurufen:
 
 ```bash
 GET /api/data/orders/aggregate?select=count(),sum(total)
@@ -32,11 +32,11 @@ GET /api/data/orders/aggregate?select=count(),sum(total)&groupBy=status
 }
 ```
 
-Die Ergebnisse werden nach Funktion und Feld benannt – `count()` wird zu `count`, `sum(total)` wird zu `sum_total`.
+Die Ergebnisse sind nach Funktion und Feld benannt – aus `count()` wird `count`, aus `sum(total)` wird `sum_total`.
 
 ### Weitere Funktionen
 
-| `select` | SDK | Ergebnisschlüssel | Bedeutung |
+| `select` | SDK | Ergebnisschlüssel | Beschreibung |
 |---|---|---|---|
 | `countDistinct(sid)` | `{ fn: "countDistinct", field: "sid" }` | `count_distinct_sid` | Eindeutige Nicht-Null-Werte |
 | `mode(lang)` | `{ fn: "mode", field: "lang" }` | `mode_lang` | Der häufigste Wert |
@@ -46,7 +46,7 @@ Die Ergebnisse werden nach Funktion und Feld benannt – `count()` wird zu `coun
 
 ### Gefilterte Aggregate und Namen
 
-Ein Aggregat kann auch nur einen Teil der Zeilen zählen: Geben Sie ihm ein eigenes `where` (entspricht SQLs `FILTER (WHERE …)`). Mehrere davon bilden eine einzige Abfrage über die Zeilen, die das äußere `where` ausgewählt hat, sodass ein Dashboard mit acht Zählwerten in einem einzigen Scan abläuft. Benennen Sie jedes Aggregat mit `as`, was bei zwei Aggregaten derselben Funktion erforderlich ist:
+Ein Aggregat kann auch nur einen Teil der Zeilen zählen: Geben Sie ihm ein eigenes `where` (entspricht SQLs `FILTER (WHERE …)`). Mehrere davon bilden eine einzige Abfrage über die Zeilen, die das äußere `where` ausgewählt hat – ein Dashboard mit acht Zählern ist somit ein einziger Scan. Benennen Sie jedes davon mit `as`, was erforderlich ist, wenn zwei Aggregate dieselbe Funktion verwenden:
 
 ```ts
 const [stats] = await client.data.songs.aggregate({
@@ -60,9 +60,9 @@ const [stats] = await client.data.songs.aggregate({
 // { rows: 30000, live: 21480, unplayable: 312, plays: 918211 }
 ```
 
-Ein Name, der doppelt verwendet wird, oder der Schlüssel einer `groupBy`-Spalte wird abgelehnt (`INVALID_AGGREGATE_SELECT`), anstatt einen Wert zu überschreiben. Über HTTP wird ein Name nach PostgREST-Art geschrieben, `select=live:count()`; ein Aggregat mit eigenem `where` wird als JSON-Array übergeben – `select=[{"fn":"count","as":"live","where":{"tags":["!=",[]]}}]`.
+Ein Name, der doppelt verwendet wird, oder der Schlüssel einer `groupBy`-Spalte wird abgelehnt (`INVALID_AGGREGATE_SELECT`), anstatt einen Wert zu überschreiben. Über HTTP wird ein Name nach PostgREST-Art angegeben: `select=live:count()`; ein Aggregat mit eigenem `where` wird als JSON-Array übergeben – `select=[{"fn":"count","as":"live","where":{"tags":["!=",[]]}}]`.
 
-Das `field` eines Aggregats kann ein JSON-Pfad sein, `props->>players`: `sum`, `avg` und `percentile` lesen den dortigen Wert als Zahl und ignorieren Werte, die keine sind; die übrigen lesen ihn als Text. Ein JSON-Pfad kann auch ein `groupBy`-Eintrag sein, der über den Pfad wie geschrieben adressiert wird:
+Das `field` eines Aggregats kann ein JSON-Pfad sein, z. B. `props->>players`: `sum`, `avg` und `percentile` lesen den dortigen Wert als Zahl und ignorieren Werte, die keine sind; die anderen Funktionen lesen ihn als Text. Ein JSON-Pfad kann auch ein `groupBy`-Eintrag sein, der über den Pfad wie angegeben referenziert wird:
 
 ```ts
 await client.data.events.aggregate({
@@ -74,13 +74,13 @@ await client.data.events.aggregate({
 
 ### Gruppieren nach einem Ausdruck
 
-Ein `groupBy`-Eintrag kann seine Spalte transformieren. Über HTTP wird dies wie eine Funktion geschrieben, im SDK als `{ field, transform }`, und das Ergebnis wird unter `<transform>_<field>` zurückgegeben – was auch der Name ist, den `orderBy` verwendet:
+Ein `groupBy`-Eintrag kann seine Spalte transformieren. Über HTTP wird er wie eine Funktion geschrieben, im SDK als `{ field, transform }`, und das Ergebnis wird unter `<transform>_<field>` zurückgegeben – was auch der Bezeichner ist, den `orderBy` verwendet:
 
 | Transformation | Gruppiert nach |
 |---|---|
-| `lower(name)`, `upper(name)` | Die Spalte als Text in Klein- bzw. Großbuchstaben |
-| `year(createdAt)`, `month(createdAt)`, `day(createdAt)` | Das Datum in UTC als `2026`, `2026-11`, `2026-11-08` – oder in einer Zeitzone: `day(createdAt,Europe/Madrid)`, `{ field, transform: "day", timeZone: "Europe/Madrid" }` |
-| `unnest(tags)` | Jedes Element einer Array-Spalte: eine Gruppe pro Element |
+| `lower(name)`, `upper(name)` | Der Spalte als Text in Klein- oder Großbuchstaben |
+| `year(createdAt)`, `month(createdAt)`, `day(createdAt)` | Dem Datum in UTC als `2026`, `2026-11`, `2026-11-08` – oder in einer Zeitzone: `day(createdAt,Europe/Madrid)`, `{ field, transform: "day", timeZone: "Europe/Madrid" }` |
+| `unnest(tags)` | Jedem Element einer Array-Spalte: eine Gruppe pro Element |
 
 ```ts
 // How many songs carry each tag — the distinct elements of an array column.
@@ -104,7 +104,7 @@ GET /api/data/events/aggregate?select=count(),countDistinct(sid)&groupBy=day(at)
 
 ### Hat sich etwas geändert? `fingerprint()`
 
-`fingerprint()` beantwortet die Frage: „Hat sich diese Tabelle geändert, seit ich das letzte Mal nachgesehen habe?“, ohne die Zeilen zu lesen: Behalten Sie den String, fragen Sie später erneut an und berechnen Sie alles, was Sie aus den Zeilen abgeleitet haben, nur dann neu, wenn er sich unterscheidet. Jedes Einfügen, Aktualisieren oder Löschen einer erfassten Zeile ändert ihn; ein Schreibvorgang, der nichts ändert (das Setzen einer Spalte auf ihren eigenen Wert), kann ihn ebenfalls ändern, und das Löschen einer gerade hinzugefügten Zeile stellt den vorherigen Zustand wieder her. Er deckt ab, was der Aufrufer sehen kann und was die Filter auswählen, und kann gruppiert werden, sodass `groupBy=lang` einen Fingerabdruck pro Sprache liefert.
+`fingerprint()` beantwortet die Frage „Hat sich diese Tabelle seit meinem letzten Blick geändert?“, ohne die Zeilen zu lesen: Behalten Sie den String, fragen Sie später erneut ab und berechnen Sie aus den Zeilen abgeleitete Werte nur dann neu, wenn er sich unterscheidet. Jedes Einfügen, Aktualisieren oder Löschen einer abgedeckten Zeile verändert ihn; ein Schreibvorgang, der nichts ändert (das Setzen einer Spalte auf ihren aktuellen Wert), kann ihn ebenfalls ändern, und das Löschen einer gerade hinzugefügten Zeile stellt den vorherigen Zustand wieder her. Er deckt ab, was der Aufrufer sehen kann und was die Filter auswählen. Er kann auch gruppiert werden, sodass `groupBy=lang` einen Fingerabdruck pro Sprache liefert.
 
 ```ts
 let lastFingerprint: string | undefined;
@@ -117,9 +117,9 @@ async function catalogueChanged(): Promise<boolean> {
 }
 ```
 
-Er wird aus den Zeilenversionen berechnet, die Postgres vorhält, nicht aus den Werten selbst. Daher erfordert er lediglich einen Scan der Tabelle und kein Hashing jeder Zeile: Bei 30.000 Zeilen dauert dies 4 ms, während `md5(string_agg(...))` über die Zeilen 56 ms benötigt. Für eine reguläre View, die keine Zeilen speichert, steht er nicht zur Verfügung; eine materialisierte View verfügt über einen.
+Er wird aus den von Postgres verwalteten Zeilenversionen berechnet und nicht aus den Werten. Daher erfordert er lediglich einen Scan der Tabelle und keinen Hash jeder einzelnen Zeile: Bei 30.000 Zeilen dauert dies 4 ms, während `md5(string_agg(...))` über die Zeilen 56 ms benötigt. Für eine einfache View, die keine Zeilen speichert, steht er nicht zur Verfügung; eine materialisierte View (Materialized View) besitzt einen.
 
-Gruppen lassen sich wie die Zeilen einer Auflistung paginieren. `limit` begrenzt sie, `offset` (oder `page`) überspringt sie und `orderBy` sortiert sie nach einem `groupBy`-Feld oder einem Ergebnisschlüssel. Die Sortierreihenfolge endet immer auf den Gruppenschlüsseln, sodass jede Seitengrenze an derselben Stelle liegt. Ein gruppiertes Aggregat ohne `limit` wird beim Standardwert für Auflistungen abgeschnitten (50 Gruppen), genau wie bei einer normalen Auflistung. Bei einem `limit` – einschließlich des Standardwerts – gibt die Antwort an, ob weitere vorhanden sind, und `aggregate()` des SDKs gibt dies als `meta` im Ergebnis zurück:
+Gruppen werden wie die Zeilen einer Listenansicht paginiert. `limit` begrenzt sie, `offset` (oder `page`) überspringt sie und `orderBy` sortiert sie nach einem `groupBy`-Feld oder einem Ergebnisschlüssel. Die Sortierreihenfolge endet immer auf den Gruppenschlüsseln, sodass jede Seitengrenze an derselben Stelle liegt. Ein gruppiertes Aggregat ohne `limit` wird beim Standardwert für Listen (50 Gruppen) abgeschnitten, genau wie eine normale Liste. Bei Angabe eines `limit` – einschließlich des Standardwerts – gibt die Antwort an, ob weitere Einträge vorhanden sind, und `aggregate()` des SDKs gibt dies als `meta` im Ergebnis zurück:
 
 ```bash
 GET /api/data/orders/aggregate?select=count()&groupBy=customer&orderBy=count:desc&limit=20&offset=20
@@ -129,11 +129,11 @@ GET /api/data/orders/aggregate?select=count()&groupBy=customer&orderBy=count:des
 { "data": [ … ], "meta": { "limit": 20, "offset": 20, "hasMore": true } }
 ```
 
-`offset`, `page` oder `orderBy` ohne ein `groupBy`, oder ein Cursor auf irgendeinem Aggregat, führt zu einem `400 INVALID_AGGREGATE_WINDOW`: Ein ungruppiertes Aggregat hat eine Zeile, und eine Gruppe ist keine Zeile, nach der ein Cursor fortgesetzt werden kann.
+`offset`, `page` oder `orderBy` ohne ein `groupBy` oder ein Cursor auf einem beliebigen Aggregat führt zu einem `400 INVALID_AGGREGATE_WINDOW`: Ein ungruppiertes Aggregat hat nur eine Zeile, und eine Gruppe ist keine Zeile, an der ein Cursor fortgesetzt werden kann.
 
-Ein Aggregat liest die gespeicherten Werte und führt niemals `afterRead` aus. Wenn also ein `afterRead`-Hook eine Tabelle umschreibt – sei es global, tabelleneigen oder über das `.transform()` einer Spalte –, werden sowohl über HTTP als auch im Prozess nur `count()` und `fingerprint()` ohne `groupBy` verarbeitet; alles andere führt zu einem `400 AGGREGATE_MASKED_BY_AFTER_READ`, da eine Summe, ein Maximum oder eine Gruppe die Werte lesen würde, die der Hook verbirgt.
+Ein Aggregat liest die gespeicherten Werte und führt niemals `afterRead` aus. Bei einer Tabelle, die durch einen `afterRead`-Hook umgeschrieben wird – sei es global, auf Tabellenebene oder über das `.transform()` einer Spalte –, werden sowohl über HTTP als auch in-process ausschließlich `count()` und `fingerprint()` ohne `groupBy` bereitgestellt; alles andere führt zu einem `400 AGGREGATE_MASKED_BY_AFTER_READ`, da eine Summe, ein Maximum oder eine Gruppe Werte lesen würde, die der Hook verbirgt.
 
-Im SDK akzeptiert `aggregate()` dasselbe `orderBy` wie ein `find()` – ein einzelnes `[key, "asc" | "desc"]`-Tupel oder eine Liste davon –, wobei der Schlüssel eine `groupBy`-Spalte oder ein Ergebnisschlüssel ist. Beide sind typisiert: Bei einem generierten Modell führt ein Schlüssel, der keines von beiden ist, zu einem Kompilierungsfehler. Im Prozess (`rebase.data`) werden die Gruppen in derselben Reihenfolge zurückgegeben wie über HTTP.
+Im SDK akzeptiert `aggregate()` dasselbe `orderBy` wie `find()` – ein `[key, "asc" | "desc"]`-Tupel oder eine Liste davon –, wobei der Schlüssel eine `groupBy`-Spalte oder ein Ergebnisschlüssel ist. Beide sind typisiert: Bei einem generierten Modell führt ein Schlüssel, der keines von beidem ist, zu einem Kompilierungsfehler. In-Process (`rebase.data`) werden die Gruppen in derselben Reihenfolge wie über HTTP zurückgegeben.
 
 ```ts
 const topCustomers = await client.data.orders.aggregate({
@@ -144,21 +144,21 @@ const topCustomers = await client.data.orders.aggregate({
 });
 ```
 
-Es akzeptiert dieselben Filter wie der Listen-Endpunkt, sodass ein Aggregat auf die gleiche Weise eingegrenzt werden kann wie eine Auflistung:
+Es werden dieselben Filter wie beim Listen-Endpunkt akzeptiert, sodass ein Aggregat auf die gleiche Weise wie eine Liste eingegrenzt werden kann:
 
 ```bash
 GET /api/data/orders/aggregate?select=sum(total)&status=eq.paid&createdAt=gte.2026-01-01
 ```
 
 :::note
-**Row-Level-Security gilt für die aggregierten Zeilen.** Ein Aggregat ist ein effizienter Weg, um Informationen über Zeilen zu erhalten, die man nicht lesen kann; daher wird es unter den Policies des Aufrufers ausgeführt: Wer nichts per SELECT abfragen darf, zählt auch nichts.
+**Row-Level-Security gilt auch für die aggregierten Zeilen.** Ein Aggregat ist ein effizienter Weg, um Informationen über Zeilen zu erhalten, die man nicht direkt lesen darf. Daher läuft es unter den Richtlinien (Policies) des Aufrufers: Wer nichts per `SELECT` abfragen darf, zählt auch nichts.
 :::
 
-Aggregate erfordern einen Treiber, der sie implementiert. Bei einem Treiber, der dies nicht tut, antwortet der Endpunkt mit `501` statt mit einem leeren Ergebnis – einem Dashboard sollte nicht „keine Treffer“ gemeldet werden, wenn die Wahrheit „nicht unterstützt“ lautet.
+Aggregate erfordern einen Treiber, der sie implementiert. Wenn ein Treiber dies nicht tut, antwortet der Endpunkt mit `501` statt mit einem leeren Ergebnis – einem Dashboard sollte nicht „keine Treffer“ gemeldet werden, wenn die eigentliche Ursache „nicht unterstützt“ ist.
 
-## Filtern innerhalb von JSON
+## Filtern in JSON
 
-Eine `json`- oder `jsonb`-Spalte kann mithilfe der Postgres-eigenen Pfeilsyntax nach Pfad gefiltert werden:
+Eine `json`- oder `jsonb`-Spalte kann mithilfe der PostgreSQL-eigenen Pfeil-Syntax nach Pfaden gefiltert werden:
 
 ```typescript
 // Orders whose metadata says the country is US
@@ -176,21 +176,25 @@ await client.data.orders.where("metadata->address->>city", "==", "Berlin").find(
 GET /api/data/orders?metadata->>country=eq.US
 ```
 
-Pfadsegmente werden immer als gebundene Parameter gesendet, niemals direkt in das SQL eingefügt.
+Pfadsegmente werden immer als gebundene Parameter übergeben, niemals direkt in SQL eingefügt.
 
 ### Wie Werte verglichen werden
 
-`->>` liefert **Text**, daher sind Vergleiche Textvergleiche – außer wenn ein Vergleichsoperator (`>`, `>=`, `<`, `<=`) mit einer **Zahl** aufgerufen wird; in diesem Fall wird nach numerisch gecastet:
+`->>` liefert **Text**, daher handelt es sich bei Vergleichen um Textvergleiche – außer wenn ein Vergleichsoperator (`>`, `>=`, `<`, `<=`) mit einem Wert verwendet wird, der als Dezimalzahl interpretiert werden kann (`100`, `"100"`, `-2.5`). In diesem Fall erfolgt ein numerischer Vergleich mit jeder Zeile, die an diesem Pfad eine Zahl enthält:
 
 ```typescript
-await client.data.orders.where("metadata->>score", ">", 100).find();     // numeric: 9 < 100
-await client.data.orders.where("metadata->>version", ">", "1.2").find(); // text
+await client.data.orders.where("metadata->>score", ">", 100).find();       // numeric: 9 < 100
+await client.data.orders.where("metadata->>version", ">", "1.2.0").find(); // text
 ```
 
-Zeilen, deren Wert an diesem Pfad keine Zahl ist, werden aus einem numerischen Vergleich ausgeschlossen, anstatt dass die Abfrage fehlschlägt. Booleans werden als `"true"` / `"false"` verglichen, da `->>` sie so darstellt.
+```bash
+GET /api/data/orders?metadata->>score=gt.100
+```
+
+Ein Query-String enthält keine Typinformationen, daher kommen `gt.100` und das `100` des SDKs als derselbe Wert an und liefern dieselben Zeilen zurück. Eine Zeile, deren Wert an diesem Pfad keine Zahl ist (`"2.0.0"`, `"n/a"`), wird als Text mit diesem Wert verglichen, anstatt dass die Abfrage fehlschlägt; in Servercode (`context.data`), bei dem eine JavaScript-Zahl als Zahl in der Datenbank ankommt, werden solche Zeilen stattdessen ausgelassen. Booleans werden als `"true"` / `"false"` verglichen, da `->>` sie so darstellt.
 
 :::note
-`array-contains` und die anderen Operatoren für ganze Spalten stehen für Pfade nicht zur Verfügung – sie stellen eine Bedingung an das gesamte Dokument; verwenden Sie sie daher auf der Spalte selbst.
+`array-contains` und die anderen spaltenweiten Operatoren sind für Pfade nicht verfügbar – sie beziehen sich auf das gesamte Dokument; verwenden Sie sie daher auf der Spalte selbst.
 :::
 
 ## Textsuche
@@ -208,13 +212,13 @@ const { data } = await client.data.products
     .find();
 ```
 
-Standardmäßig ist dies ein **Substring-Abgleich ohne Berücksichtigung der Groß-/Kleinschreibung** über die Textspalten auf oberster Ebene der Tabelle. Es handelt sich nicht um Volltextsuche: Es greift nicht in JSON- oder Array-Spalten hinein, führt kein Stemming oder Ranking durch und kann keinen Index nutzen.
+Standardmäßig handelt es sich hierbei um einen **Teilstring-Abgleich ohne Berücksichtigung der Groß-/Kleinschreibung** (case-insensitive substring match) über die Textspalten auf oberster Ebene der Tabelle. Es handelt sich nicht um eine Volltextsuche: JSON- oder Array-Spalten werden nicht durchsucht, es findet kein Stemming oder Ranking statt und Indizes können nicht genutzt werden.
 
-Eine Tabelle kann echte Volltextsuche aktivieren, indem sie einen `search`-Block deklariert, wodurch Ergebnisse auch nach `_score` gerankt werden können. Siehe [Suche](/docs/backend/search).
+Eine Tabelle kann echte Volltextsuche aktivieren, indem ein `search`-Block deklariert wird, wodurch Ergebnisse auch nach `_score` gerankt werden können. Siehe [Suche](/docs/backend/search).
 
 ## Vektorsuche
 
-Für Tabellen mit einer `col.vector()`-Spalte können Zeilen nach Ähnlichkeit zu einem Query-Embedding sortiert werden. Die Zeilen werden nach Nähe sortiert zurückgegeben (die ähnlichsten zuerst), jeweils mit einer `_distance`. Die Distanz bestimmt die Sortierung: Ein `orderBy` in derselben Abfrage wird ignoriert. Ohne `limit` gibt eine Vektorsuche 10 Zeilen zurück, nicht die 50 einer regulären Auflistung.
+Bei Tabellen mit einer `col.vector()`-Spalte können Zeilen nach ihrer Ähnlichkeit zu einem Abfrage-Embedding sortiert werden. Zeilen werden nach größter Ähnlichkeit (closest-first) zurückgegeben und enthalten jeweils eine `_distance`. Die Distanz bestimmt die Reihenfolge: Ein `orderBy` in derselben Abfrage wird ignoriert. Ohne `limit` gibt eine Vektorsuche 10 Zeilen zurück, nicht die 50 einer Standardliste.
 
 ```typescript
 const { data } = await client.data.docs
@@ -224,34 +228,34 @@ const { data } = await client.data.docs
     .find();
 ```
 
-Ein `where` in derselben Abfrage dient als Filter dafür, welche Zeilen überhaupt Kandidaten sind – dies gibt die ähnlichsten Zeilen zurück, die auch die Bedingung erfüllen, und filtert nicht erst nachträglich die ähnlichsten Zeilen. Auf dem HNSW-Index gilt dies ab pgvector 0.8.0 (siehe [Filter bei einem approximativen Index](/docs/backend/vector-search/#filters-on-an-approximate-index)); bei einer älteren Version von pgvector liefert ein Filter, den nur wenige der ähnlichsten Zeilen bestehen, eine kurze Ergebnisseite. Die Erstellung von `queryVector` liegt in Ihrer Verantwortung: Rebase speichert und durchsucht Embeddings, berechnet sie jedoch nicht.
+`where` in derselben Abfrage fungiert als Filter für infrage kommende Zeilen – es werden die ähnlichsten Zeilen zurückgegeben, die auch den Filterkriterien entsprechen, nicht die ähnlichsten Zeilen, die nachträglich gefiltert wurden. Beim HNSW-Index gilt dies ab pgvector 0.8.0 (siehe [Filters on an approximate index](/docs/backend/vector-search/#filters-on-an-approximate-index)); bei einer älteren pgvector-Version liefert ein Filter, den nur wenige der ähnlichsten Zeilen erfüllen, eine unvollständige Seite zurück. Das Erzeugen des `queryVector` liegt in Ihrer Verantwortung: Rebase speichert und durchsucht Embeddings, berechnet sie jedoch nicht.
 
-Das SDK sendet eine Vektorsuche als `POST /api/data/<table>/query`, mit dem Embedding im Request-Body: In der URL machen 768 Dimensionen etwa 17 KB aus, was mehr ist, als Node (16 KB) und die meisten Proxys (nginx: 8 KB) akzeptieren. `count()` mit einer Vektorsuche funktioniert genauso, als `POST /api/data/<table>/count`. Bei einem Server, der älter als 0.24 ist und über keine solche Route verfügt, greifen beide auf das `GET` zurück – und ein langes Embedding kann dort weiterhin mit einem Statuscode 431 oder 414 abgelehnt werden.
+Das SDK sendet eine Vektorsuche als `POST /api/data/<table>/query` mit dem Embedding im Body: In der URL entsprechen 768 Dimensionen etwa 17 KB, was über dem liegt, was Node (16 KB) und die meisten Proxies (nginx: 8 KB) akzeptieren. `count()` mit einer Vektorsuche funktioniert genauso als `POST /api/data/<table>/count`. Bei einem Server, der älter als Version 0.24 ist und diese Routen nicht bereitstellt, fällt beides auf `GET` zurück – und dort kann ein langes Embedding immer noch mit einem Statuscode 431 oder 414 abgelehnt werden.
 
-Mit einem `threshold` enthält das Ergebnis kein `meta.total` – das Zählen der Zeilen innerhalb einer Distanz würde eine Berechnung für jede Zeile der Tabelle erfordern. Paginieren Sie mit `meta.hasMore`, das exakt bleibt.
+Mit einem `threshold` enthält das Ergebnis kein `meta.total` – das Zählen der Zeilen innerhalb einer Distanz würde eine Berechnung für jede einzelne Zeile der Tabelle erfordern. Paginieren Sie mit `meta.hasMore`, welches exakt bleibt.
 
 ### Was Sie bereitstellen müssen
 
-- **pgvector.** Eine `vector`-Eigenschaft wird zu einer `VECTOR(n)`-Spalte kompiliert, und dieser Typ stammt aus der `vector`-Extension. Rebase installiert sie für Sie, jedoch nur dort, wo Sie es ausdrücklich erlauben:
+- **pgvector.** Eine `vector`-Eigenschaft kompiliert zu einer `VECTOR(n)`-Spalte, und dieser Typ stammt aus der `vector`-Extension. Rebase installiert sie für Sie, jedoch nur dort, wo Sie es explizit erlauben:
 
   ```ts
   // backend/resources.ts
   export const main = database({ extensions: ["vector"] });
   ```
 
-  Diese Zeile ist eher eine Berechtigung als eine Anforderung – Rebase führt `CREATE EXTENSION IF NOT EXISTS vector` nur dann aus, wenn etwas in Ihrem Schema dies benötigt. Dies ist Opt-in, da die Installation einer Extension von Voraussetzungen abhängt, die Rebase aus der Verbindung heraus nicht einsehen kann: Das Image muss die Bibliothek enthalten (das `pgvector/pgvector:pg18` des Scaffolds tut dies, ein Standard-`postgres:18` nicht), die Rolle muss die Berechtigung zur Installation haben und ein Managed Provider muss sie auf einer Allowlist führen.
+  Diese Zeile stellt eher eine Berechtigung als eine Anforderung dar – Rebase führt `CREATE EXTENSION IF NOT EXISTS vector` nur dann aus, wenn ein Element in Ihrem Schema dies benötigt. Es ist als Opt-in ausgelegt, da die Installation einer Extension von Faktoren abhängt, die Rebase aus der Verbindung heraus nicht einsehen kann: Das Image muss die Bibliothek mitliefern (das `pgvector/pgvector:pg18` des Scaffolds tut dies, ein Standard-`postgres:18` nicht), die Rolle muss die Berechtigung zur Installation haben und ein Managed Provider muss sie auf einer Allowlist führen.
 
-  Geben Sie nichts an, installiert Rebase auch nichts – installieren Sie sie stattdessen einmal manuell. In beiden Fällen wird die Spalte erstellt, und Postgres lehnt sie auf einer Datenbank, die keines von beiden hat, mit `type "vector" does not exist` ab, wobei beide Lösungswege genannt werden.
+  Wenn Sie nichts angeben, installiert Rebase nichts – installieren Sie sie stattdessen einmalig manuell. In beiden Fällen wird die Spalte erstellt, und Postgres lehnt sie auf einer Datenbank, die über keines von beidem verfügt, mit `type "vector" does not exist` ab und weist auf beide Lösungswege hin.
 
-Die Spalte, ihr ANN-Index und dieser `CREATE EXTENSION`-Befehl werden in `.rebase/sql/vector.sql` neben `schema.sql` und `policies.sql` generiert, und `rebase db push` wendet sie für Sie an. Sie befinden sich in einer eigenen Datei, weil Atlas – die Engine hinter `db push` – sein Diff berechnet, indem es `schema.sql` in einer temporären Scratch-Datenbank materialisiert, die zu Beginn jedes Laufs gelöscht wird; ein `VECTOR(n)` darin würde sonst gegen eine Datenbank aufgelöst, die niemals pgvector haben kann.
+Die Spalte, ihr ANN-Index und dieser `CREATE EXTENSION`-Befehl werden in `.rebase/sql/vector.sql` neben `schema.sql` und `policies.sql` generiert, und `rebase db push` wendet sie für Sie an. Sie befinden sich in einer eigenen Datei, da Atlas – die Engine hinter `db push` – sein Diff berechnet, indem es `schema.sql` in einer temporären Scratch-Datenbank materialisiert, die zu Beginn jedes Laufs geleert wird. Ein `VECTOR(n)` darin würde sonst gegen eine Datenbank aufgelöst, die niemals über pgvector verfügen kann.
 
-`rebase db generate` hängt diese Datei an die Migration an, die es schreibt, sodass eine auf einer frischen Datenbank ausgeführte Migration auch die Spalte erstellt. Eine Änderung allein an der Vector-Eigenschaft erzeugt keine Migration, da das Schema, das Atlas vergleicht, unverändert ist – `db generate` weist darauf hin, wenn dies der Fall ist.
+`rebase db generate` hängt diese Datei an die geschriebene Migration an, sodass eine Migration, die auf einer frischen Datenbank ausgeführt wird, die Spalte ebenfalls erstellt. Eine Änderung ausschließlich an der Vector-Eigenschaft erzeugt keine Migration, da das von Atlas verglichene Schema unverändert ist – `db generate` weist darauf hin, wenn dies geschieht.
 
 ### Der Index
 
-Jede Vektorspalte erhält einen HNSW-Index für Kosinusdistanz, der zusammen mit der Tabelle erstellt und beim Start gemeldet wird. Kosinus, weil `vectorSearch` standardmäßig damit misst, sofern Sie kein `distance` übergeben – ein Index bedient genau einen Operator, sodass eine `l2`-Abfrage gegen einen Kosinus-Index stillschweigend auf einen sequentiellen Scan zurückfällt.
+Jede Vektorspalte erhält einen HNSW-Index für Kosinus-Distanz (Cosine Distance), der zusammen mit der Tabelle erstellt und beim Start gemeldet wird. Kosinus deshalb, weil `vectorSearch` standardmäßig damit misst, sofern Sie kein `distance` übergeben – ein Index bedient genau einen Operator, weshalb eine `l2`-Abfrage auf einem Kosinus-Index stillschweigend auf einen sequenziellen Scan zurückfällt.
 
-Passen Sie ihn an oder deaktivieren Sie ihn direkt an der Eigenschaft:
+Passen Sie ihn über die Eigenschaft an oder deaktivieren Sie ihn:
 
 ```ts
 embedding: {
@@ -267,12 +271,12 @@ embedding: {
 }
 ```
 
-`index: false` behält den exakten Scan absichtlich bei. Über 2000 Dimensionen kann pgvector keinen der beiden Indextypen erstellen, daher wird die Spalte erstellt und verbleibt unindiziert, was beim Start gemeldet wird – `vectorSearch` funktioniert weiterhin als exakter Scan.
+`index: false` behält den exakten Scan bewusst bei. Bei mehr als 2000 Dimensionen kann pgvector keinen der beiden Indextypen erstellen; die Spalte wird daher ohne Index angelegt, worauf beim Booten hingewiesen wird – `vectorSearch` liefert weiterhin Ergebnisse über einen exakten Scan.
 
-`vectorSearch` ist eine Abfrage, keine Subscription: Ein `.listen()` darauf wird abgewiesen, anstatt als einfache Auflistung ausgeführt zu werden, da bei Schreibvorgängen keine Distanzen neu berechnet werden.
+`vectorSearch` ist eine Abfrage, kein Abonnement: Ein `.listen()` darauf wird abgewiesen, anstatt wie eine gewöhnliche Liste bedient zu werden, da bei Schreibvorgängen keine automatische Neuberechnung der Distanzen erfolgt.
 
 ## Nächste Schritte
 
-- [Daten abfragen](/docs/sdk/querying/) – der Query-Builder, auf dem diese basieren
-- [Suche](/docs/backend/search/) – wie Volltext- und Vektorsuche im Backend konfiguriert werden
-- [REST-API](/docs/backend/api/) – dieselben Abfragen über HTTP
+- [Daten abfragen](/docs/sdk/querying/) — der Query-Builder, auf dem diese aufbauen
+- [Suche](/docs/backend/search/) — wie Volltext- und Vektorsuche im Backend konfiguriert werden
+- [REST-API](/docs/backend/api/) — dieselben Abfragen über HTTP

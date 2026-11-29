@@ -1,36 +1,36 @@
 ---
-sourceHash: d5713d30b794c000
+sourceHash: 671a77965d97ae81
 title: Autenticazione
 sidebar_label: Autenticazione
-description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella utenti sul backend Rebase.
+description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella degli utenti sul backend di Rebase.
 ---
 
-L'autenticazione è divisa in tre pagine, poiché comprende tre compiti distinti. Questa pagina riguarda la **configurazione**: cosa inserire nel blocco `auth` e nell'ambiente.
+L'autenticazione è suddivisa in tre pagine, poiché svolge tre compiti distinti. Questa pagina è dedicata alla **configurazione**: cosa inserire nel blocco `auth` e nelle variabili d'ambiente.
 
-- [Endpoint e token](/docs/backend/auth-endpoints/) — le route montate dal backend, la struttura delle risposte, MFA, il contesto del database visibile a una policy, JWKS e chiavi di servizio.
+- [Endpoint e token](/docs/backend/auth-endpoints/) — le route montate dal backend, la struttura delle risposte, l'MFA, il contesto del database visibile a una policy, JWKS e le service key.
 - [Adattatori di autenticazione personalizzati](/docs/backend/auth-adapters/) — sostituire il provider integrato con Clerk, Firebase Auth o una soluzione proprietaria.
 
 ## Panoramica
 
-Rebase include un sistema di autenticazione backend completo:
+Rebase include un sistema completo di autenticazione backend:
 
-- **Token JWT** — Flusso di token di accesso e refresh con scadenza configurabile
+- **Token JWT** — Flusso di access e refresh token con scadenza configurabile
 - **Provider OAuth** — Google, LinkedIn, GitHub, Microsoft, Apple e altri
 - **Email SMTP** — Flussi di reimpostazione della password e verifica dell'email
-- **Hook di autenticazione** — Hook del ciclo di vita per la creazione dell'utente e altro
-- **Adattatori di autenticazione personalizzati** — Integrazione con Firebase Auth, Auth0, Clerk o qualsiasi provider esterno
+- **Hook di autenticazione** — Hook del ciclo di vita per la creazione degli utenti e altro
+- **Adattatori di autenticazione personalizzati** — Integra Firebase Auth, Auth0, Clerk o qualsiasi provider esterno
 - **Service key** — Chiave statica per l'autenticazione server-to-server
-- **Auto-bootstrapping** — Al di fuori della produzione, il primo utente riceve automaticamente il ruolo di amministratore; un deployment in produzione definisce il proprio admin tramite `REBASE_ADMIN_EMAIL` / `REBASE_ADMIN_PASSWORD`
+- **Auto-bootstrapping** — Al di fuori della produzione, il primo utente ottiene automaticamente il ruolo di amministratore; un deployment in produzione definisce il proprio amministratore tramite `REBASE_ADMIN_EMAIL` / `REBASE_ADMIN_PASSWORD`
 
 ## Configurazione
 
-:::note[Dove va inserito]
-**Runtime gestito:** ambiente — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` e le coppie `*_CLIENT_ID` / `*_CLIENT_SECRET` dei provider, una per ciascuno dei dodici provider ([le sintassi](#le-variabili-dambiente); per Apple sono quattro chiavi, non una coppia). La tabella degli utenti è la [`defineAuthTable`](#la-tabella-utenti) esportata da `backend/schema/index.ts`.
-**Nessuna route gestita:** `auth.hooks`. Sono funzioni; effettua l'eject per passarle.
-**Con eject:** `initializeRebaseBackend({ auth })` in `backend/src/index.ts`.
+:::note[Dove va inserita]
+**Runtime gestito:** variabili d'ambiente — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` e le coppie `*_CLIENT_ID` / `*_CLIENT_SECRET` per ciascuno dei dodici provider ([i nomi esatti](#i-nomi-delle-variabili-dambiente); per Apple sono quattro chiavi, non una coppia). La tabella degli utenti è il [`defineAuthTable`](#la-tabella-degli-utenti) esportato da `backend/schema/index.ts`.
+**Nessuna route gestita:** `auth.hooks`. Sono funzioni; è necessario eseguire l'eject per passarle.
+**Con eject eseguito:** `initializeRebaseBackend({ auth })` in `backend/src/index.ts`.
 :::
 
-Il blocco `auth` in `initializeRebaseBackend` controlla l'intera autenticazione del backend:
+Il blocco `auth` in `initializeRebaseBackend` controlla tutta l'autenticazione del backend:
 
 ```typescript no-verify
 const backend = await initializeRebaseBackend({
@@ -77,33 +77,33 @@ const backend = await initializeRebaseBackend({
 });
 ```
 
-### Il blocco `auth`, nel dettaglio
+### Il blocco `auth`, in dettaglio
 
 | Chiave | Tipo | Predefinito | Descrizione |
 |-----|------|---------|--------------|
-| `jwtSecret` | `string` | — | Chiave segreta di firma HS256. Obbligatoria in produzione |
+| `jwtSecret` | `string` | — | Segreto di firma HS256. Obbligatorio in produzione |
 | `signingKeys` | `JwtSigningKeyConfig[]` | — | Chiavi di firma asimmetriche — consulta [Token asimmetrici e JWKS](/docs/backend/auth-endpoints/#asymmetric-tokens-and-jwks) |
-| `activeKid` | `string` | prima chiave | Quale tra le `signingKeys` emette nuovi token |
-| `accessExpiresIn` | `string` | `1h` | Durata del token di accesso |
-| `refreshExpiresIn` | `string` | `30d` | Durata del refresh token. A scorrimento: ogni rotazione lo rinnova, quindi rappresenta per quanto tempo una sessione sopravvive all'**inattività**. Il runtime passa `JWT_REFRESH_EXPIRES_IN`, che per impostazione predefinita è anch'esso `30d`. I browser limitano il cookie di refresh a 400 giorni, quindi un valore più lungo non porta alcun vantaggio in modalità cookie |
-| `refreshTokenReuseIntervalSeconds` | `number` | `10` | Per quanto tempo un refresh token già ruotato può ancora emettere un duplicato della sua sessione, in modo che un client che ha perso una risposta di refresh non venga disconnesso |
-| `refreshTokenReuse` | `"reject" \| "revoke-session"` | `"reject"` | Cosa accade a un refresh token presentato oltre tale finestra temporale. `"reject"` lo rifiuta (`TOKEN_ALREADY_USED`) e lo registra nei log, mantenendo la sessione valida: non si tratta di reuse detection, poiché chi ha effettuato il refresh per primo mantiene la sessione. `"revoke-session"` termina l'intero accesso in caso di replay di questo tipo (`SESSION_REVOKED`), come fa GoTrue, e l'utente deve accedere nuovamente. `AUTH_REFRESH_TOKEN_REUSE` |
-| `requireAuth` | `boolean` | `true` | Richiede una sessione per le API dati |
-| `allowRegistration` | `boolean` | `false` | Apre `POST /api/auth/register`. Al di fuori della produzione il primo utente su una tabella vuota viene ammesso in entrambi i casi; in produzione l'admin viene definito con `REBASE_ADMIN_EMAIL` |
-| `disableSelfRegistration` | `boolean` | `false` | Interruttore di emergenza (kill switch): chiude anche la finestra di bootstrap per il primo utente che `allowRegistration: false` lascerebbe aperta |
-| `allowAnonymous` | `boolean` | `false` | Abilita `POST /api/auth/anonymous`. Volutamente non vincolato da `allowRegistration` — un'applicazione pubblica per lo più in sola lettura potrebbe richiedere sessioni senza account. Trasformare un ospite in un account (`POST /api/auth/anonymous/link`) è una registrazione e richiede anch'esso `allowRegistration` — e `allowAnonymous` ancora attivo: se disattivato, rifiuta anche gli ospiti già autenticati, impedendo a chiunque di convertirsi in un account (`403 ANONYMOUS_AUTH_DISABLED`) |
+| `activeKid` | `string` | prima chiave | Indica quale chiave tra `signingKeys` emette i nuovi token |
+| `accessExpiresIn` | `string` | `1h` | Durata dell'access token |
+| `refreshExpiresIn` | `string` | `30d` | Durata del refresh token. A scorrimento: ogni rotazione la rinnova, quindi corrisponde a quanto a lungo una sessione sopravvive all'**inattività**. Il runtime passa `JWT_REFRESH_EXPIRES_IN`, che anch'esso ha come valore predefinito `30d`. I browser limitano il cookie di refresh a 400 giorni, quindi un valore più lungo non apporta vantaggi in modalità cookie |
+| `refreshTokenReuseIntervalSeconds` | `number` | `10` | Per quanto tempo un refresh token già ruotato può ancora emettere un duplicato della propria sessione, in modo che un client che perde la risposta di refresh non venga disconnesso |
+| `refreshTokenReuse` | `"reject" \| "revoke-session"` | `"reject"` | Cosa succede a un refresh token presentato dopo tale intervallo. `"reject"` lo rifiuta (`TOKEN_ALREADY_USED`) e lo registra nei log, mantenendo valida la sessione: questo non è un rilevamento del riutilizzo, poiché chi ha effettuato il refresh per primo mantiene la sessione. `"revoke-session"` interrompe l'intero accesso in caso di replay (`SESSION_REVOKED`), come fa GoTrue, e l'utente deve autenticarsi nuovamente. Variabile `AUTH_REFRESH_TOKEN_REUSE` |
+| `requireAuth` | `boolean` | `true` | Richiede una sessione per l'API dei dati |
+| `allowRegistration` | `boolean` | `false` | Apre `POST /api/auth/register`. Al di fuori della produzione, il primo utente su una tabella vuota viene comunque ammesso; in produzione l'amministratore viene specificato con `REBASE_ADMIN_EMAIL` |
+| `disableSelfRegistration` | `boolean` | `false` | Interruttore di emergenza: chiude anche la finestra di bootstrap per il primo utente lasciata aperta da `allowRegistration: false` |
+| `allowAnonymous` | `boolean` | `false` | Abilita `POST /api/auth/anonymous`. Volutamente non vincolato da `allowRegistration` — un'app pubblica a prevalente lettura potrebbe richiedere sessioni senza account. Trasformare un ospite in un account (`POST /api/auth/anonymous/link`) costituisce registrazione e richiede anche `allowRegistration` — e che `allowAnonymous` rimanga attivo: se disattivato, rifiuta anche gli ospiti già autenticati, impedendo loro di convertirsi in un account (`403 ANONYMOUS_AUTH_DISABLED`) |
 | `allowUserLookup` | `boolean` | `false` | Monta `POST /api/auth/find-user` per i flussi di invito tramite email |
 | `captcha` | `CaptchaConfig` | — | Protezione dai bot sulle route che inviano email — consulta [Protezione dai bot](#protezione-dai-bot) |
-| `defaultRole` | `string` | — | Ruolo assegnato a un utente appena registrato quando non ne viene specificato alcuno. Non può essere `admin` né un ruolo dichiarato con uno scope a livello di amministrazione: l'avvio rifiuterà entrambi |
+| `defaultRole` | `string` | — | Ruolo assegnato a un utente appena registrato quando non ne viene specificato uno. Non può essere `admin`, né un ruolo dichiarato con uno scope di livello amministrativo: in entrambi i casi l'avvio viene bloccato |
 | `serviceKey` | `string` | — | Chiave statica per chiamate server-to-server — consulta [Autenticazione con Service Key](/docs/backend/auth-endpoints/#service-key-authentication) |
-| `email` | `EmailConfig` | — | SMTP, per reimpostazione della password, verifica, inviti e magic link |
-| `magicLink` | `boolean` | `false` | Abilita l'accesso senza password tramite email. Richiede la configurazione di `email`; senza di essa le route rispondono con `503 EMAIL_NOT_CONFIGURED` |
-| `emailOtp` | `boolean` | `false` | Abilita i codici di accesso a sei cifre via email — consulta [Codici monouso](#codici-monouso-via-email). Stesso requisito di configurazione email |
-| `deviceLogin` | `{ verificationUrl: string }` | — | Consente a un terminale o a un altro dispositivo privo di browser di effettuare l'accesso tramite un browser — consulta [Accesso da dispositivo](/docs/backend/device-sign-in/). Richiede un database SQL |
-| `magicLinkCreatesUsers` | `boolean` | `false` | Registrazione senza password: una richiesta di magic-link o di codice email per un indirizzo senza account ne crea uno (senza password, non verificato finché il link o codice non viene utilizzato), purché `allowRegistration` sia attivo. Esegue `beforeUserCreate` e assegna il ruolo predefinito. Se disabilitato, queste richieste non creano nulla e rispondono a un indirizzo sconosciuto esattamente come a uno noto. `AUTH_MAGIC_LINK_CREATES_USERS` |
-| `requireEmailVerification` | `boolean` | `false` | Rifiuta l'accesso con password finché l'indirizzo non è verificato, e impone la conferma preliminare alla registrazione — consulta [Verifica dell'email](/docs/backend/email-verification/). Richiede `email`; in caso contrario l'avvio viene rifiutato |
-| `cookieAuth` | `CookieAuthConfig \| false` | attivo | Fornisce il refresh token come cookie `httpOnly` `Secure` `SameSite` invece che nel corpo JSON; `false` lo restituisce nel corpo — vedi sotto |
-| `providers` | `OAuthProvider[]` | `[]` | L'array OAuth canonico; i campi dei provider denominati confluiscono in esso |
+| `email` | `EmailConfig` | — | SMTP, per il ripristino password, verifica, inviti e magic link |
+| `magicLink` | `boolean` | `false` | Abilita l'accesso senza password tramite email. Richiede `email` configurato; in caso contrario, le route rispondono con `503 EMAIL_NOT_CONFIGURED` |
+| `emailOtp` | `boolean` | `false` | Abilita codici di accesso a sei cifre via email — consulta [Codici monouso via email](#codici-monouso-via-email). Stesso requisito di configurazione email |
+| `deviceLogin` | `{ verificationUrl: string }` | — | Consente a un terminale o a un dispositivo privo di browser di autenticarsi tramite un altro browser — consulta [Accesso da dispositivo](/docs/backend/device-sign-in/). Richiede un database SQL |
+| `magicLinkCreatesUsers` | `boolean` | `false` | Registrazione senza password: una richiesta di magic-link o codice email per un indirizzo senza account ne crea uno (senza password, non verificato finché il link o codice non viene utilizzato), se `allowRegistration` è attivo. Esegue `beforeUserCreate` e assegna il ruolo predefinito. Se disabilitato, queste richieste non creano nulla e rispondono a un indirizzo sconosciuto esattamente come farebbero per uno noto. Variabile `AUTH_MAGIC_LINK_CREATES_USERS` |
+| `requireEmailVerification` | `boolean` | `false` | Rifiuta l'accesso con password finché l'indirizzo non viene verificato e impone la registrazione previa conferma — consulta [Verifica dell'email](/docs/backend/email-verification/). Richiede `email`; l'avvio fallisce senza di esso |
+| `cookieAuth` | `CookieAuthConfig \| false` | attivo | Trasmette il refresh token come cookie `httpOnly`, `Secure`, `SameSite` anziché nel corpo JSON; con `false` viene restituito nel corpo — vedi sotto |
+| `providers` | `OAuthProvider[]` | `[]` | L'array OAuth canonico; i campi nominati dei provider vengono risolti al suo interno |
 | `allowedRedirectUris` | `string[]` | — | Limita i redirect URI accettati dalle route OAuth |
 | `hooks` | `AuthHooks` | — | `beforeUserCreate`, `afterUserCreate`, `afterUserDelete`, … |
 
@@ -113,33 +113,67 @@ const backend = await initializeRebaseBackend({
 auth: { cookieAuth: { sameSite: "Lax" } }
 ```
 
-Il refresh token è la credenziale a lunga durata e, se presente nel corpo della risposta, qualsiasi vulnerabilità XSS nella pagina potrebbe leggerlo. `cookieAuth` lo mantiene in un cookie inaccessibile agli script della pagina: attivo a meno che non venga disabilitato esplicitamente, sempre presente nel runtime e, a partire dalla versione 0.30, in `initializeRebaseBackend`. Il token di **accesso** rimane nel corpo della risposta, per essere usato nell'header `Authorization`. Una richiesta con `x-rebase-auth-flow: json` riceve il refresh token nel corpo; con `cookieAuth: false` lo riceve qualsiasi richiesta, e un client browser richiede `authFlowMode: "json"`.
+Il refresh token è la credenziale a lungo termine: se inserito nel corpo, qualsiasi vulnerabilità XSS
+sulla pagina potrebbe leggerlo. `cookieAuth` lo memorizza in un cookie non accessibile agli script di pagina: è
+attivo a meno che non venga disabilitato, sempre nel runtime e a partire dalla versione 0.30 in `initializeRebaseBackend`.
+L'**access** token rimane nel corpo, per l'header `Authorization`. Una richiesta
+con `x-rebase-auth-flow: json` riceve il refresh token nel corpo; con
+`cookieAuth: false` ogni richiesta lo riceve nel corpo, e un client browser richiede `authFlowMode: "json"`.
 
-Due aspetti devono necessariamente seguire, altrimenti l'accesso si interrompe invece di degradare normalmente: le chiamate fetch del client verso gli endpoint di autenticazione devono includere `credentials: "include"`, e CORS deve autorizzare le credenziali — il che implica un elenco esplicito di origini, mai `origin: "*"`. `AUTH_COOKIE_SAME_SITE` è la variabile d'ambiente per `sameSite`, e `AUTH_COOKIE_SECURE` per `secure`.
+Devono essere rispettate due condizioni, altrimenti l'accesso fallisce completamente anziché degradare normalmente: le chiamate `fetch` del client
+verso gli endpoint di autenticazione devono includere `credentials: "include"`, e il CORS deve consentire
+le credenziali — il che richiede un elenco esplicito di origini, mai `origin: "*"`.
+`AUTH_COOKIE_SAME_SITE` è la variabile d'ambiente per `sameSite`, e
+`AUTH_COOKIE_SECURE` per `secure`.
 
-Il cookie include `Secure` a meno che non venga disattivato esplicitamente, e nessun elemento della richiesta può dedurlo: leggendolo dal protocollo della richiesta, che è `http` dietro a qualsiasi proxy con terminazione TLS, il token verrebbe inviato in testo non cifrato. `AUTH_COOKIE_SECURE=false` è l'unica via d'uscita per un deployment erogato su semplice protocollo http (un indirizzo LAN, un'appliance), e genera un avviso all'avvio. `http://localhost` non ne ha bisogno.
+Il cookie include l'attributo `Secure` a meno che non venga esplicitamente disabilitato: niente all'interno della richiesta
+può dedurlo autonomamente (leggendolo dal protocollo della richiesta, che risulterebbe `http` dietro a un qualsiasi proxy
+con terminazione TLS, invierebbe il token in chiaro). `AUTH_COOKIE_SECURE=false` è l'unica via d'uscita
+per un deployment distribuito su semplice HTTP (un indirizzo LAN, un'appliance), e
+genera un avviso all'avvio. `http://localhost` non ne ha bisogno.
 
 | Chiave | Predefinito | |
 |-----|---------|--|
 | `cookieName` | `__rb_refresh` | |
 | `domain` | dominio corrente | |
 | `path` | `/` | |
-| `sameSite` | `Lax` | `None` è solo per un frontend genuinamente cross-site |
-| `secure` | `true` | Protetto per impostazione predefinita; `AUTH_COOKIE_SECURE=false` per http non cifrato |
+| `sameSite` | `Lax` | `None` è riservato esclusivamente a frontend realmente cross-site |
+| `secure` | `true` | Sicuro per impostazione predefinita; `AUTH_COOKIE_SECURE=false` per connessioni http non cifrate |
 
-:::caution[Gli hook di tabella non scattano per gli utenti di autenticazione]
-La creazione e gli aggiornamenti degli utenti tramite il sistema di autenticazione — registrazione, gestione utenti da parte dell'admin e OAuth — scrivono **direttamente** nello store utenti e bypassano la pipeline di salvataggio della tabella. Un hook `beforeSave`/`afterSave`/`beforeDelete`/`afterDelete` sulla tabella utenti **non** verrà eseguito per questi percorsi. Per effetti collaterali come il provisioning di un team personale alla registrazione, usa gli hook del ciclo di vita dell'autenticazione (`afterUserCreate`, `beforeUserCreate`, `afterUserDelete`, …), che ricevono il record utente completo.
+:::caution[Gli hook di tabella non vengono eseguiti per gli utenti auth]
+La creazione e gli aggiornamenti degli utenti tramite il sistema di autenticazione — registrazione, gestione
+utenti da parte dell'amministratore e OAuth — scrivono **direttamente** nello store utenti e aggirano la
+pipeline di salvataggio della tabella. Un hook `beforeSave`/`afterSave`/`beforeDelete`/`afterDelete`
+sulla tabella degli utenti **non** verrà eseguito per questi percorsi. Per
+effetti collaterali come il provisioning di un team personale alla registrazione, usa gli hook del ciclo di vita dell'autenticazione
+(`afterUserCreate`, `beforeUserCreate`, `afterUserDelete`, …), i quali
+ricevono il record utente con tutti i campi valorizzati.
 
-OAuth esegue gli stessi hook degli altri tipi di accesso: `beforeLogin` (con l'indirizzo del provider e `"oauth"`), `beforeUserCreate` quando l'accesso crea l'account, `afterUserCreate`, e `onAuthenticated`. `onAuthenticated` viene attivato anche in occasione di un refresh del token (`"refresh"`), un reset della password (`"password-reset"`) e un secondo fattore (`"mfa"`). `beforeLogin` non viene eseguito al refresh, che non è un'operazione di accesso. Per bloccare un account già connesso, disabilitalo con `PUT /api/admin/users/:uid { disabled: true }`: questo rifiuterà ogni accesso e refresh e terminerà ogni sessione e token associati.
+OAuth esegue gli stessi hook degli altri tipi di accesso: `beforeLogin` (con l'indirizzo
+del provider e `"oauth"`), `beforeUserCreate` quando l'accesso comporta la creazione
+dell'account, `afterUserCreate` e `onAuthenticated`. `onAuthenticated` viene
+attivato anche durante il refresh di un token (`"refresh"`), il reset della password (`"password-reset"`) e
+con un secondo fattore (`"mfa"`). `beforeLogin` non viene eseguito in occasione di un refresh, in quanto non
+si tratta di un nuovo accesso. Per bloccare un account già autenticato, disabilitalo con
+`PUT /api/admin/users/:uid { disabled: true }`: questo rifiuterà ogni tentativo di accesso e
+refresh, invalidando ogni sessione e token associato.
 
-`beforeEmailChange(user, newEmail)` viene eseguito quando un utente autenticato richiede di trasferire il proprio account a un altro indirizzo. Un vincolo sull'indirizzo imposto alla registrazione in `beforeUserCreate` (ad esempio consentendo solo il proprio dominio) deve essere applicato anche qui, altrimenti un utente potrebbe registrarsi con un indirizzo valido e poi passare a un qualsiasi altro indirizzo.
+`beforeEmailChange(user, newEmail)` viene eseguito quando un utente autenticato richiede di
+modificare l'indirizzo associato al proprio account. Eventuali vincoli sull'indirizzo imposti in fase di registrazione
+in `beforeUserCreate` (ad esempio, solo il proprio dominio) devono essere replicati qui, altrimenti
+un utente potrebbe registrarsi con un indirizzo valido e poi passare a uno non consentito.
 
-Un hook che rifiuta l'operazione (`beforeUserCreate`, `beforeLogin`, `beforeUserDelete`, `beforeEmailChange`) genera un'eccezione (throw). Il chiamante riceve `400 HOOK_REJECTED` con il messaggio di errore, oppure lo status associato all'errore: un `ApiError` o qualsiasi errore con uno `status` 4xx.
+Un hook che nega l'operazione (`beforeUserCreate`, `beforeLogin`, `beforeUserDelete`,
+`beforeEmailChange`) solleva un'eccezione. Il chiamante riceve un errore `400 HOOK_REJECTED` con il messaggio dell'eccezione, oppure
+lo status associato all'errore: un'istanza di `ApiError` o qualsiasi errore con codice di stato 4xx.
 :::
 
 ### Protezione dai bot
 
-Il rate limiting limita un singolo chiamante. Mille indirizzi che inviano una sola richiesta ciascuno non colpiranno mai una finestra basata sull'IP — e `/auth/register`, `/auth/forgot-password` e `/auth/magic-link` inviano tutti email, quindi il conto di un form non protetto si paga in termini di reputazione sul dominio di invio.
+Il rate limiting limita le richieste da parte di un singolo chiamante. Tuttavia, mille indirizzi IP distinti che inviano una richiesta ciascuno
+non supereranno mai una soglia per IP — e `/auth/register`, `/auth/forgot-password` e
+`/auth/magic-link` comportano tutti l'invio di email, per cui il costo di un form non protetto si riflette
+sulla reputazione del proprio dominio mittente.
 
 ```ts
 auth: {
@@ -151,7 +185,7 @@ auth: {
 }
 ```
 
-O dall'ambiente, che è la modalità disponibile nei deployment gestiti:
+Oppure tramite le variabili d'ambiente, configurazione tipica di un deployment gestito:
 
 ```bash
 CAPTCHA_PROVIDER=turnstile
@@ -159,27 +193,43 @@ CAPTCHA_SECRET=...
 CAPTCHA_ROUTES=register,forgotPassword,magicLink,emailOtp   # optional; this is the default
 ```
 
-Il client invia il token del widget come `captchaToken` nel corpo JSON, oppure nell'header proprio del widget `cf-turnstile-response` / `h-captcha-response`. Entrambi sono accettati; imposta `tokenField` per utilizzare una chiave diversa nel corpo.
+Il client invia il token generato dal widget come `captchaToken` nel corpo JSON, oppure
+nell'header proprietario del widget (`cf-turnstile-response` / `h-captcha-response`). Entrambe le modalità sono
+supportate; imposta `tokenField` per utilizzare una proprietà diversa nel body.
 
-**`login` non è protetto per impostazione predefinita.** Un challenge a ogni accesso penalizzerebbe ogni utente legittimo, e il credential stuffing è contrastato dal rate limiter e dal blocco dell'account (lockout). Aggiungilo a `routes` se desideri proteggerlo.
+**`login` non è protetto per impostazione predefinita.** Sottoporre a verifica ogni tentativo di accesso penalizza tutti
+gli utenti legittimi, mentre per gli attacchi di credential stuffing sono già previsti il rate limiter e il blocco dell'account.
+Puoi comunque aggiungerlo a `routes` se necessario.
 
-`POST /auth/anonymous/link`, con cui un utente anonimo riceve un'email e una password, conta come registrazione: applica il challenge di `register` ed esegue `beforeUserCreate`, proprio come `/auth/register`. L'accesso ospite in sé (`POST /auth/anonymous`) non richiede alcun challenge.
+`POST /auth/anonymous/link`, dove a un utente anonimo vengono associati email e password, viene considerata
+una registrazione: richiede la verifica per `register` ed esegue `beforeUserCreate`,
+esattamente come avviene per `/auth/register`. L'accesso ospite in sé (`POST /auth/anonymous`) non richiede
+alcuna verifica captcha.
 
 #### Comportamento fail-closed
 
-Se il provider non è raggiungibile, la verifica fallisce e la richiesta viene rifiutata. Un aggressore in grado di provocare tale disservizio potrebbe altrimenti disattivare la protezione, che è esattamente ciò che un challenge non deve permettere.
+Se il provider non è raggiungibile, la verifica fallisce e la richiesta viene
+respinta. Un aggressore in grado di indurre tale disservizio potrebbe altrimenti disattivare
+la protezione, compromettendo il presupposto fondamentale del meccanismo di challenge.
 
-Il costo è che un'interruzione del provider blocca le registrazioni. Si tratta di un problema evidente, visibile e risolvibile rimuovendo una singola chiave di configurazione — un fallimento migliore rispetto a uno silenzioso notato solo quando il dominio email finisce in una blocklist.
+L'inconveniente consiste nel fatto che un disservizio del provider blocca le nuove registrazioni. Si tratta tuttavia di un problema evidente,
+visibile e risolvibile rimuovendo una singola chiave di configurazione — un esito preferibile rispetto a un malfunzionamento silente
+rilevato solo quando il dominio email è ormai finito in blacklist.
 
 #### Una configurazione errata impedisce l'avvio
 
-`enabled: true` senza alcun provider, con un provider sconosciuto o senza chiave segreta impedirà l'avvio del server. Un challenge assente in modo silente mentre la configurazione indica che è attivo è l'unico errore inammissibile in questo contesto.
+Specificare `enabled: true` senza alcun provider, con un provider sconosciuto o in assenza del relativo secret impedirà
+l'avvio dell'applicazione. Una protezione silente assente a fronte di una configurazione che la dichiara attiva
+è un rischio che il sistema non può permettersi.
 
-Al chiamante viene comunicato solo che il challenge è fallito — mai se il token era assente, non valido, già utilizzato o non verificabile. Il motivo effettivo viene registrato nei log, poiché informare uno script significherebbe aiutarlo a perfezionare l'attacco.
+Al chiamante viene notificato esclusivamente che la verifica del captcha è fallita — senza mai rivelare se il token fosse
+assente, malformato, già utilizzato o impossibile da verificare. I dettagli vengono riportati unicamente
+nei log del server, poiché comunicarli a uno script automatico gli fornirebbe indicazioni utili per aggirare il controllo.
 
 ### Email in fase di sviluppo
 
-Senza `SMTP_HOST`, le email di autenticazione non hanno una destinazione. Anziché rifiutare la richiesta, un server di sviluppo cattura il messaggio e ne stampa i link:
+In assenza di `SMTP_HOST`, le email di autenticazione non possono essere recapitate. Invece di rifiutare la
+richiesta, il server di sviluppo intercetta il messaggio e ne stampa i link nel terminale:
 
 ```
 ⚠️  No SMTP is configured, so auth email is being captured here instead of sent.
@@ -187,32 +237,52 @@ Senza `SMTP_HOST`, le email di autenticazione non hanno una destinazione. Anzich
              http://localhost:5173/auth/magic-link?token=…
 ```
 
-Seguendo il link, il flusso si completa sulla pagina designata per quel percorso: il CMS gestisce `/reset-password`, `/verify-email`, `/confirm-email-change` e `/auth/magic-link` per i magic link; un altro frontend necessita di una pagina dedicata per ciascuno (consulta la sezione [Magic Links](/docs/sdk/authentication/#magic-links) dell'SDK). Nulla del token cambia — viene generato, memorizzato e validato esattamente come avverrebbe con una vera casella di posta; cambia solo la modalità di recapito.
+Aprendo il link, il flusso si conclude sulla pagina preposta a quel percorso: il
+CMS gestisce `/reset-password`, `/verify-email`, `/confirm-email-change` e `/auth/magic-link` per i magic link;
+un frontend alternativo dovrà predisporre una pagina specifica per ciascun caso
+(consulta la sezione dell'SDK [Magic Link](/docs/sdk/authentication/#magic-links)). Nessuna proprietà del token
+cambia: viene generato, archiviato e validato esattamente come se provenisse da una casella
+di posta reale; cambia unicamente il canale di recapito.
 
-Questa modalità è attiva ogniqualvolta sussistono tutte e tre le seguenti condizioni, e non esistono impostazioni per modificarle:
+Questa modalità è attiva quando tutte e tre le seguenti condizioni sono soddisfatte, senza possibilità di deroga tramite configurazione:
 
 - `SMTP_HOST` non è impostato — un server di posta configurato ha sempre la precedenza;
-- `NODE_ENV` non è `production`. Un'email di reset password catturata contiene un token di reset funzionante, pertanto il buffer di cattura costituisce un archivio di credenziali e non deve esistere in produzione;
-- `FRONTEND_URL` è un URL assoluto `http(s)`, poiché altrimenti il link inviato via email non avrebbe una base e risulterebbe inutilizzabile all'arrivo.
+- `NODE_ENV` non è impostato su `production`. Un'email di reset password intercettata contiene un token
+  di ripristino funzionante, perciò il buffer di cattura costituirebbe un archivio di credenziali critico che non
+  deve assolutamente esistere in produzione;
+- `FRONTEND_URL` è un URL assoluto con schema `http(s)`, altrimenti il link
+  generato non avrebbe un indirizzo base valido e risulterebbe inutilizzabile.
 
-Se una qualsiasi di esse non sussiste, `POST /auth/magic-link` e `POST /auth/forgot-password` rispondono con `503 EMAIL_NOT_CONFIGURED` come di consueto. In produzione, imposta `SMTP_HOST` (o `auth.email.sendEmail`) per inviare realmente le email.
+Se anche una sola di queste condizioni non viene rispettata, `POST /auth/magic-link` e
+`POST /auth/forgot-password` risponderanno con `503 EMAIL_NOT_CONFIGURED` come in precedenza. In
+produzione, imposta `SMTP_HOST` (o `auth.email.sendEmail`) per recapitare le email normalmente.
 
-#### Leggere le email catturate senza un terminale
+#### Consultare le email intercettate senza ricorrere al terminale
 
-I log sono utili solo a chi li sta osservando. Un server in Docker, una seconda finestra o una riga scorsa via rapidamente possono far perdere un link stampato — per questo la stessa cattura è disponibile via HTTP:
+I messaggi a terminale risultano utili solo finché vengono monitorati attivamente. Un server in esecuzione su Docker,
+una finestra secondaria o una schermata che scorre rapidamente possono rendere introvabile un link stampato — per tale motivo,
+le medesime email intercettate sono rese consultabili tramite HTTP:
 
 ```
 GET    /api/admin/dev/emails      → { enabled: true, messages: [ … ] }
-DELETE /api/admin/dev/emails      → empties the mailbox
+DELETE /api/admin/dev/emails      → svuota la casella di posta
 ```
 
-Ogni messaggio include `to`, `subject`, `at`, le parti `html` e `text`, e `links` — gli URL assoluti rilevati nel corpo del messaggio, nell'ordine del documento, che è la parte effettivamente d'interesse.
+Ogni messaggio riporta i campi `to`, `subject`, `at`, le sezioni `html` e `text`, nonché
+`links` — ovvero gli URL assoluti estratti dal corpo nel loro ordine di apparizione, che
+costituiscono l'informazione di effettivo interesse.
 
-Richiede lo scope `users:write`, attraverso lo stesso controllo utilizzato da cron, log e backup, e risponde con `501 DEV_MAILBOX_UNAVAILABLE` quando non c'è nulla da servire — con SMTP configurato, la posta viene recapitata anziché trattenuta. `NODE_ENV=production` lo rifiuta a prescindere da qualsiasi altra cosa: ciò che questi messaggi contengono è un accesso funzionante.
+L'endpoint richiede lo scope `users:write`, tramite il medesimo controllo utilizzato per cron, log e backup, e
+restituisce `501 DEV_MAILBOX_UNAVAILABLE` quando non ci sono messaggi da servire — con SMTP
+configurato, le email vengono recapitate invece di essere trattenute. `NODE_ENV=production` ne rifiuta
+l'accesso a prescindere: i messaggi contengono a tutti gli effetti credenziali di accesso valide.
 
 ### Codici monouso via email
 
-Un magic link apre la sessione sul dispositivo che contiene la casella di posta. È il dispositivo giusto su un portatile ed è quello sbagliato in qualunque altro contesto — un televisore, un terminale, un secondo browser, un chiosco. Un codice supera questo divario, perché è la persona a trasportarlo.
+Un magic link avvia la sessione sul dispositivo in cui è aperta la casella di posta. Ciò
+risulta appropriato su un portatile, ma inadatto in molti altri contesti — uno schermo TV,
+un terminale, un browser differente o un chiosco informativo. Un codice numerico supera questa limitazione,
+perché l'utente può inserirlo manualmente.
 
 ```ts
 auth: {
@@ -223,42 +293,66 @@ auth: {
 
 ```ts
 await rebase.auth.sendEmailOtp("someone@example.com");
-// …the person reads six digits out of their inbox…
+// …l'utente legge le sei cifre dalla propria casella di posta…
 const { user } = await rebase.auth.verifyEmailOtp("someone@example.com", "384102");
 ```
 
-L'indirizzo viene inviato nuovamente insieme al codice, e non si tratta di una comodità. Ciò che viene memorizzato è un hash dell'indirizzo *e* del codice combinati insieme, in modo che un tentativo di indovinare sia rivolto a un singolo account specificato — e non contro ogni account della tabella contemporaneamente, che è ciò a cui corrisponderebbe una ricerca basata solo sul codice tra un milione di possibilità.
+L'indirizzo email viene reinviato insieme al codice, e non si tratta di una mera comodità. Ciò che viene
+memorizzato è l'hash dell'indirizzo combinato *insieme* al codice: di conseguenza, un eventuale tentativo di indovinare il valore
+è mirato a un singolo account specifico — e non contro l'intera tabella degli account in un unico passaggio,
+il che trasformerebbe un milione di possibilità in un vettore di attacco vulnerabile a ricerche prive di indirizzo.
 
-Gli altri fattori che mantengono sufficienti sei cifre:
+I seguenti accorgimenti garantiscono la sicurezza delle sei cifre:
 
-- **Dieci minuti**, e utilizzo singolo.
-- **Cinque tentativi di verifica per indirizzo per finestra**, basati sull'indirizzo anziché sull'IP del chiamante: l'IP può essere ruotato dall'aggressore, mentre l'account preso di mira no. I conteggi risiedono ovunque si trovi lo store del rate-limit del deployment — per replica per impostazione predefinita, condiviso con `REBASE_RATE_LIMIT_STORE=sql`.
-- **Cifre uniformi**, generate tramite `randomInt` anziché un modulo di byte casuali.
-- `POST /auth/otp` risponde in modo identico per un indirizzo privo di account, evitando così che possa essere utilizzato per verificare se qualcuno è un cliente.
+- **Validità di dieci minuti** e utilizzo singolo.
+- **Cinque tentativi di verifica per indirizzo per ciascuna finestra temporale**, calcolati sull'indirizzo
+  anziché sull'IP del chiamante: l'IP può essere facilmente ruotato dall'aggressore, a differenza dell'account
+  preso di mira. I conteggi vengono memorizzati nello store di rate-limiting del deployment —
+  per singola replica per impostazione predefinita, oppure condivisi impostando `REBASE_RATE_LIMIT_STORE=sql`.
+- **Cifre con distribuzione uniforme**, generate tramite `randomInt` anziché l'operatore modulo su byte casuali.
+- `POST /auth/otp` risponde in modo indistinguibile per indirizzi non registrati, impedendo così
+  di determinare se un dato utente sia presente nel sistema.
 
-La lettura di un codice dalla casella di posta attesta la titolarità dell'indirizzo, per cui un accesso riuscito lo contrassegna come verificato — esattamente come accade seguendo un magic link. Su un account non ancora verificato, questa prima prova rimuove anche ciò che nessuno ha mai verificato: la password e ogni identità collegata il cui provider non ha verificato l'indirizzo. Consulta [Collegamento degli account](#collegamento-degli-account-tra-diversi-metodi-di-accesso).
+L'inserimento del codice ricevuto via email certifica la proprietà dell'indirizzo: un accesso riuscito
+lo contrassegna quindi come verificato — esattamente come accade con un magic link. Su un account
+non ancora verificato, questa prima conferma elimina inoltre tutte le informazioni non verificate in precedenza:
+la password impostata, ogni identità collegata il cui provider non abbia confermato l'indirizzo e
+qualsiasi credenziale creata sull'account in precedenza. Consulta
+[Collegamento degli account tra diversi metodi di autenticazione](#collegamento-degli-account-tra-diversi-metodi-di-autenticazione).
 
-### Personalizzare il branding delle email predefinite
+### Personalizzazione grafica delle email predefinite
 
-I template predefiniti per reimpostazione della password, verifica, invito, benvenuto, magic link e modifica dell'email mostrano un logo sopra la card. Proviene da `email.logoUrl`:
+I template predefiniti per reimpostazione password, verifica, invito, benvenuto, magic link e
+modifica email visualizzano un logo in cima alla scheda. Tale valore è ricavato da `email.logoUrl`:
 
 ```ts
 email: {
     // …
     appName: "Acme",
-    logoUrl: "https://acme.example/logo.png"   // 48×48, absolute https URL
+    logoUrl: "https://acme.example/logo.png"   // 48×48, URL assoluto con https
 }
 ```
 
-Deve trattarsi di un file **PNG o JPG su un URL assoluto `http(s)`**. I client di posta non supportano gli SVG e bloccano gli URI `data:`, e l'immagine viene scaricata dal client del destinatario anziché dal server — pertanto un percorso relativo, un URI dati o un file locale non mostrerà alcun logo invece di un'immagine corrotta. `appName` viene utilizzato come testo `alt`, cosicché un client con il caricamento delle immagini disattivato mostri comunque il nome.
+Deve trattarsi di un file **PNG o JPG raggiungibile tramite URL assoluto `http(s)`**. I client email non
+supportano SVG e bloccano gli URI di tipo `data:`. Inoltre, l'immagine viene scaricata dal client
+del destinatario anziché dal server: per questo motivo percorsi relativi, data URI o file locali
+non mostreranno alcun logo, evitando di mostrare un'immagine non funzionante. `appName` viene utilizzato come testo alternativo `alt`,
+garantendo la visibilità del nome anche con il caricamento delle immagini disattivato.
 
-Il fallback è deliberatamente asimmetrico. `appName` fa fallback su `Rebase`, ma il logo fa fallback sul marchio Rebase solo fintanto che l'installazione **non** è stata rinominata. Se imposti `appName` con un qualsiasi altro valore, non vedrai alcun logo finché non imposti `logoUrl` — altrimenti gli utenti di Acme riceverebbero il logo Rebase in email firmate dal dominio di Acme.
+Il comportamento di fallback è asimmetrico: `appName` ricade sul valore `Rebase`, mentre
+il logo mostra il simbolo di Rebase solo se l'installazione **non** ha modificato
+il proprio nome. Se `appName` viene impostato su un valore differente, nessun logo verrà mostrato fino alla definizione
+esplicita di `logoUrl` — evitando così che gli utenti di Acme ricevano comunicazioni con il logo di Rebase da un indirizzo del dominio Acme.
 
-Se sostituisci un template tramite `email.templates`, nulla di tutto ciò si applica: la tua funzione gestisce l'intero corpo del messaggio. `templates.emailChange(confirmUrl, user, newEmail)` è il link inviato al nuovo indirizzo quando un utente modifica il proprio, e `templates.emailChangeNotice(user, newEmail)` è la notifica inviata al vecchio indirizzo; in entrambi i casi `user.email` rappresenta l'indirizzo attuale.
+Se decidi di sostituire un template tramite `email.templates`, queste considerazioni non si applicano: la
+tua funzione gestirà l'intero contenuto del messaggio. `templates.emailChange(confirmUrl, user, newEmail)`
+rappresenta il link inviato al nuovo indirizzo in caso di cambio email, mentre
+`templates.emailChangeNotice(user, newEmail)` è l'avviso inviato all'indirizzo precedente;
+in entrambi i contesti, `user.email` corrisponde all'indirizzo attualmente registrato.
 
 ### Provider OAuth
 
-Ciascun provider OAuth è configurato almeno con un `clientId`. Alcuni provider richiedono un `clientSecret`:
+Ogni provider OAuth richiede come configurazione minima un `clientId`. Alcuni necessitano inoltre di un `clientSecret`:
 
 ```typescript
 auth: {
@@ -277,26 +371,38 @@ auth: {
 }
 ```
 
-`gitlab` accetta anche un `baseUrl` opzionale, per un'istanza GitLab self-hosted.
+`gitlab` supporta inoltre un'opzione facoltativa `baseUrl`, utile per installazioni GitLab self-hosted.
 
-#### Le variabili d'ambiente
+#### I nomi delle variabili d'ambiente
 
-Un deployment gestito o bundled non ha un blocco `auth` in cui scrivere — configura il server interamente tramite le variabili d'ambiente — quindi ogni provider sopra elencato dispone di una coppia `<PROVIDER>_CLIENT_ID` / `<PROVIDER>_CLIENT_SECRET`, ed entrambe le parti devono essere impostate affinché il provider risulti effettivamente configurato:
+Un deployment gestito o tramite bundle non espone un blocco `auth` in cui scrivere codice: la configurazione del
+server avviene interamente tramite variabili d'ambiente. Ciascun provider sopra elencato richiede
+quindi una coppia `<PROVIDER>_CLIENT_ID` / `<PROVIDER>_CLIENT_SECRET`, ed entrambi i valori devono
+essere impostati affinché il provider risulti attivo:
 
 ```bash
 DISCORD_CLIENT_ID=…
 DISCORD_CLIENT_SECRET=…
 ```
 
-`GET /api/auth/config` elenca quindi `discord` in `enabledProviders`, consentendo di verificare che la coppia sia stata caricata correttamente.
+L'endpoint `GET /api/auth/config` mostrerà quindi `discord` all'interno di `enabledProviders`, consentendo
+di verificare la corretta acquisizione della coppia di valori.
 
-Google è configurato con il solo `GOOGLE_CLIENT_ID`: il suo flusso basato su ID token non richiede segreti, quindi `GOOGLE_CLIENT_SECRET` è facoltativo.
+Google può essere configurato indicando unicamente `GOOGLE_CLIENT_ID`: il suo flusso basato su ID token non richiede un secret, rendendo `GOOGLE_CLIENT_SECRET` facoltativo.
 
-Apple non prevede un client secret: Rebase firma un JWT ES256 per ciascuno scambio. Richiede `APPLE_TEAM_ID`, `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY` (il contenuto del file `.p8`, inclusi gli a capo), oltre a `APPLE_CLIENT_ID` (il Services ID, per il web), `APPLE_BUNDLE_IDS` (gli ID separati da virgola delle tue app native iOS e macOS), o entrambi. Il Services ID è pubblico, quindi `/auth/config` lo espone per il pulsante **Accedi con Apple** dell'amministratore.
+Apple non adotta un client secret convenzionale: Rebase firma un token JWT ES256 per ciascuna richiesta. Richiede `APPLE_TEAM_ID`,
+`APPLE_KEY_ID` e `APPLE_PRIVATE_KEY` (il contenuto del file `.p8`, inclusi i ritorni a capo),
+unitamente ad `APPLE_CLIENT_ID` (il Services ID per il web), `APPLE_BUNDLE_IDS`
+(elenco separato da virgole degli identificatori per app iOS e macOS native), oppure entrambi. Il Services ID
+è un'informazione pubblica, per cui `/auth/config` la espone per consentire il funzionamento del pulsante **Accedi con Apple** nel pannello di amministrazione.
 
-Due opzioni non hanno una variabile d'ambiente equivalente e richiedono il blocco `auth` (dunque un backend con eject o configurato via codice): `microsoft.tenantId`, che altrimenti ha come valore predefinito `common` e accetta qualsiasi tenant Entra (con qualsiasi tenant, un indirizzo è considerato verificato solo se la registrazione dell'app emette il claim `xms_edov`), e `gitlab.baseUrl`, per un'istanza self-hosted.
+Due impostazioni non prevedono una corrispondente variabile d'ambiente e richiedono l'uso del blocco `auth` (ossia un backend con eject o configurato via codice): `microsoft.tenantId`, che
+altrimenti assume come valore predefinito `common` consentendo qualsiasi tenant Entra (a prescindere dal tenant, un indirizzo è considerato verificato solo se la registrazione dell'applicazione include il claim `xms_edov`), e
+`gitlab.baseUrl`, per istanze self-hosted.
 
-Ogni campo denominato viene risolto all'avvio in `auth.providers`, che costituisce l'array canonico e il punto di estensione per tutto ciò che i campi denominati non coprono. Le voci vengono create con le factory `create*Provider`, e le due forme si uniscono — i campi denominati vengono aggiunti in coda alle voci esplicite:
+Ogni proprietà esplicita viene convertita all'avvio all'interno dell'array canonico `auth.providers`,
+che rappresenta anche il punto di estensione per scenari non gestiti dai campi standard. I singoli elementi vengono creati mediante le factory `create*Provider`, e le due modalità
+si fondono: i campi nominati vengono accodati dopo le definizioni esplicite:
 
 ```typescript no-verify
 import { createGoogleProvider, createGitHubProvider } from "@rebasepro/server";
@@ -309,69 +415,125 @@ auth: {
 }
 ```
 
-#### Limitare i redirect URI
+#### Limitare i Redirect URI
 
 ```typescript no-verify
 auth: { allowedRedirectUris: ["https://admin.example.com/"] }
 ```
 
-Se lasciato non configurato, l'unico controllo sul redirect OAuth è la corrispondenza dell'URI registrato sul provider stesso — il che autorizza **qualsiasi** URI registrato su quel client OAuth, inclusa la voce `localhost` aggiunta da qualcuno per lo sviluppo e l'host di staging che nessuno ha rimosso. Elencare le origini effettivamente servite da questo backend restringe l'autorizzazione a esse. Gli URI vengono confrontati su origine più percorso; parametri di query, frammenti e trailing slash vengono ignorati.
+Se non specificato, l'unica verifica applicata al redirect OAuth è la corrispondenza con gli URI autorizzati
+presso il provider stesso — il che autorizza **qualsiasi** URI registrato su quel client OAuth,
+inclusi record quali `localhost` creati durante lo sviluppo o host di staging non rimossi. L'indicazione esplicita
+delle origini effettivamente gestite dal backend permette di restringerli solo a quelli desiderati. Il confronto degli URI
+si basa su origine e percorso; parametri di query, frammenti e barre finali (`/`) non vengono presi in considerazione.
 
-### Collegamento degli account tra diversi metodi di accesso
+### Collegamento degli account tra diversi metodi di autenticazione
 
-Cosa succede quando qualcuno si registra con email/password come `ada@example.com`, e in seguito clicca su "Accedi con Google" con un account Google associato allo stesso indirizzo? Rebase **collega i due in un unico account**, ma solo quando il provider certifica l'email come verificata. Non crea mai silenziosamente un secondo account per lo stesso indirizzo.
+Cosa succede se un utente si registra con email/password come `ada@example.com`,
+e in seguito seleziona "Accedi con Google" associato al medesimo indirizzo? Rebase
+**collega i due accessi a un unico account**, ma solo nel caso in cui il provider
+attesti l'indirizzo email come verificato. Il sistema non creerà mai in modo silente un secondo account
+per la stessa email.
 
-Su `POST /api/auth/<provider>` l'ordine di risoluzione è:
+Con `POST /api/auth/<provider>`, l'ordine di risoluzione è il seguente:
 
-1. **Identità provider nota**: se questa identità provider specifica ha già effettuato l'accesso in precedenza, viene restituito quell'utente. L'email non viene consultata.
-2. **Account esistente con la stessa email, provider ha verificato l'email**: l'identità viene collegata e l'utente viene autenticato in quell'account. Un unico account, due modalità di accesso. Un account non verificato viene prima verificato (vedi sotto).
-3. **Account esistente con la stessa email, provider non l'ha verificata**: rifiutato con `403 EMAIL_NOT_VERIFIED` e `details.reason` impostato su `provider-email-unverified`. Nulla viene creato o modificato.
-4. **Nessun account con quell'email**: viene creato un nuovo account, verificato se il provider ha verificato l'email.
+1. **Identità provider già nota**: se l'identità specifica di quel provider è già stata
+   utilizzata in precedenza, viene restituito l'utente associato. L'indirizzo email non viene preso in esame.
+2. **Account esistente con medesima email e verificata dal provider**: l'identità
+   viene associata all'utente, che viene autenticato su quell'account. Si ottiene un unico account accessibile
+   con due modalità. Nel caso di un account non ancora verificato, la verifica viene completata contestualmente (vedi sotto).
+3. **Account esistente con medesima email, non verificata dal provider**:
+   l'operazione viene respinta con stato `403 EMAIL_NOT_VERIFIED` e `details.reason` impostato a
+   `provider-email-unverified`. Nessuna entità viene creata o modificata.
+4. **Nessun account associato a quell'email**: viene creato un nuovo account, contrassegnato come
+   verificato solo se il provider ha confermato l'indirizzo.
 
-Il passaggio 3 è il caso critico per la sicurezza. Se un'email non verificata dal provider fosse sufficiente per effettuare il collegamento, chiunque fosse in grado di indurre un provider a emettere un indirizzo non di sua proprietà potrebbe appropriarsi del corrispondente account Rebase. Google certifica sempre `email_verified` per i veri account Google, quindi il passaggio 2 è il normale percorso per l'accesso Google; il passaggio 3 intercetta principalmente i provider che consentono agli utenti di specificare un indirizzo non confermato arbitrario.
+Il punto 3 rappresenta un presidio di sicurezza essenziale. Se per il collegamento fosse sufficiente
+un'email non verificata fornita dal provider, chiunque riuscisse a farsi rilasciare da un provider
+un indirizzo non proprio potrebbe appropriarsi dell'account Rebase corrispondente. Dal momento che Google garantisce
+sempre `email_verified` per gli account effettivi, il punto 2 rappresenta il percorso tipico per
+l'accesso con Google; il punto 3 intercetta principalmente provider che consentono agli utenti di specificare un indirizzo
+arbitrario privo di conferma.
 
-Anche il lato account è importante. Nulla verifica l'indirizzo fornito a `POST /auth/register`, quindi chiunque può registrare l'indirizzo di qualcun altro con una password, o accedere con esso tramite un provider che non ne garantisce la titolarità, e attendere. Collegare l'accesso Google del legittimo proprietario a tale account non deve lasciare attiva la via d'accesso dell'altra persona.
+Anche lo stato pregresso dell'account riveste importanza. Nessuna convalida viene eseguita a monte sull'indirizzo
+fornito a `POST /auth/register`: chiunque potrebbe quindi registrare l'indirizzo di un'altra persona
+associandovi una password, oppure accedervi mediante un provider che non ne certifichi il possesso, restando in attesa. Di conseguenza, collegare l'accesso Google del legittimo proprietario
+non deve preservare il canale d'accesso precedentemente creato da terzi.
 
-Un provider che ha verificato l'indirizzo, un link di verifica, un magic link, un codice email o una reimpostazione della password attestano tutti la titolarità dell'indirizzo e verificano l'account. Su un account non ancora verificato, la prima prova di questo tipo rimuove la password (un reset imposta quella nuova) e ogni identità collegata il cui provider non ha verificato quell'indirizzo, e termina tutte le sessioni, prima di contrassegnare l'account come verificato: una password che nessuno ha verificato scompare dopo il primo accesso con Google.
+Un provider che abbia attestato l'indirizzo, un link di verifica, un magic link, un
+codice via email o un reset della password provano la proprietà dell'indirizzo e verificano l'account. Su
+un account non ancora verificato, la prima prova di questo tipo rimuove la password
+(un reset ne imposta una nuova) e ogni identità collegata il cui provider non abbia
+verificato tale indirizzo, invalidando ogni sessione attiva prima di marcare l'account
+come verificato: una password mai confermata viene dunque revocata al primo accesso con Google.
+Vengono inoltre revocate tutte le [chiavi API personali](/docs/backend/api-keys/#personal-keys)
+dell'account, rimossi tutti i fattori MFA con i relativi codici di recupero e annullate
+eventuali modifiche dell'indirizzo email in sospeso. Ciascuno di questi elementi avrebbe potuto essere configurato
+durante una sessione precedente all'arrivo del legittimo titolare, sopravvivendo
+ad essa: una chiave API con i privilegi dell'account, un fattore MFA controllato dall'impostore, o un
+link di conferma atto a deviare l'account verso una diversa casella postale.
 
-Un link di verifica preserva solo ciò che la persona che lo segue è in grado di dimostrare: una sessione attiva dell'account, o la sua password. Consulta [Verifica dell'email](/docs/backend/email-verification/). Gli account creati da un amministratore con `POST /api/admin/users` vengono salvati come già verificati, cosicché un utente invitato possa utilizzare immediatamente "Accedi con Google". Un repository di autenticazione personalizzato privo di `unlinkUserIdentity` rifiuta tale prova con `409 UNVERIFIED_IDENTITIES` quando c'è un'identità da rimuovere.
+Un link di verifica preserva solo ciò che l'utente che lo apre è in grado di confermare:
+una sessione attiva dell'account oppure la relativa password. Consulta la sezione [Verifica dell'email](/docs/backend/email-verification/). Gli account creati da un
+amministratore con `POST /api/admin/users` vengono salvati già come verificati, consentendo
+all'invitato di utilizzare immediatamente "Accedi con Google". Un repository auth personalizzato sprovvisto
+del metodo `unlinkUserIdentity` rifiuterà tale conferma con `409 UNVERIFIED_IDENTITIES` qualora
+sia presente un'identità da dissociare.
 
-Questo comportamento non è configurabile — non esiste volutamente alcuna opzione per consentire il collegamento su email non verificate.
+Questo comportamento non è personalizzabile: non esiste deliberatamente alcuna opzione per autorizzare il collegamento
+a partire da email non verificate.
 
 ### Verifica dell'email
 
-La registrazione invia al nuovo account un link di verifica, e seguendolo viene preservato solo ciò che la persona che lo segue è in grado di dimostrare. `requireEmailVerification` impone che la registrazione richieda prima la conferma. Consulta [Verifica dell'email](/docs/backend/email-verification/).
+La registrazione comporta l'invio all'indirizzo indicato di un link di verifica;
+aprendo tale link vengono mantenute solo le credenziali che l'utente è contestualmente
+in grado di provare. Il parametro `requireEmailVerification` impone che l'attivazione della registrazione
+avvenga solo dopo la conferma. Consulta [Verifica dell'email](/docs/backend/email-verification/).
 
 ## Tabelle create automaticamente
 
-Al primo avvio, Rebase esegue automaticamente il provisioning dello schema `rebase` e delle seguenti tabelle nel database:
+Al primo avvio, Rebase crea automaticamente lo schema `rebase` e le seguenti tabelle all'interno del database:
 
-- **`rebase.users`** — Account utente con email, hash della password, metadati e una colonna `roles` text[] (i ruoli sono memorizzati come array di testo inline per ottimizzare le query ed evitare join).
-- **`rebase.user_identities`** — Le identità OAuth collegate a ciascun account, una riga per identità di provider.
-- **`rebase.refresh_tokens`** — Sessioni a lunga durata contenenti hash dei refresh token, user agent e indirizzi IP. Include un indice univoco su `token_hash`. Un accesso corrisponde a un `session_id`, condiviso da ogni token ruotato da esso; non vi è alcun vincolo per dispositivo, quindi due browser dietro lo stesso indirizzo costituiscono due sessioni. Ogni token di una sessione include anche il relativo livello di affidabilità (`aal`) e il metodo di accesso impiegato (`method`, riportato da `providerId`).
-- **`rebase.password_reset_tokens`** — Token monouso con scadenza per i flussi di recupero password.
-- **`rebase.magic_link_tokens`** — Token monouso con scadenza per l'accesso tramite magic link.
+- **`rebase.users`** — Account utente con email, hash della password, metadati e una colonna `roles` di tipo text[] (i ruoli sono memorizzati come array di testo inline per ottimizzare le query evitando join).
+- **`rebase.user_identities`** — Le identità OAuth collegate a ciascun account, con una riga per ogni identità del provider.
+- **`rebase.refresh_tokens`** — Sessioni persistenti contenenti l'hash dei refresh token, user agent e indirizzi IP. Include un indice univoco su `token_hash`. A ogni login corrisponde un `session_id`, condiviso da tutti i token generati per rotazione da esso; non essendovi vincoli per dispositivo, due browser differenti associati al medesimo IP costituiscono due sessioni separate. Ciascun token include il livello di garanzia (`aal`) e il metodo impiegato per l'accesso (`method`, restituito da `providerId`).
+- **`rebase.password_reset_tokens`** — Token monouso a scadenza impiegati nei flussi di recupero password.
+- **`rebase.magic_link_tokens`** — Token monouso a scadenza per l'accesso tramite magic link.
 - **`rebase.mfa_factors`** — Metodi di autenticazione a più fattori registrati (es. segreti TOTP cifrati con AES-256).
-- **`rebase.mfa_challenges`** — Log di verifica che tracciano i tentativi attivi di verifica MFA.
-- **`rebase.recovery_codes`** — Codici di backup/recupero multi-fattore con hash.
-- **`rebase.app_config`** — Store chiave-valore per le configurazioni di sistema.
+- **`rebase.mfa_challenges`** — Log di verifica per il tracciamento dei tentativi di autenticazione MFA attivi.
+- **`rebase.recovery_codes`** — Codici di backup/recupero multi-fattore salvati in formato hash.
+- **`rebase.app_config`** — Tabella chiave-valore per le configurazioni di sistema.
 
-I token che scadono — link di reset, magic link e codici email, refresh token, challenge MFA — vengono eliminati una volta ogni ora dopo la scadenza. La pulizia viene eseguita sui processi responsabili dei timer (tutti i ruoli tranne `functions` in un deployment suddiviso, a meno che `REBASE_CRON_SCHEDULER=false` non li rimuova da `api`) e su una sola istanza del cluster: ogni ora viene rivendicata in `rebase.cron_claims` sotto l'ID di job `rebase:auth:expired-tokens`, esattamente come uno slot cron. Con `cronPersistence: false` non è presente alcuna tabella di claim e ciascuna di queste istanze esegue la pulizia. Un token scaduto viene rifiutato se presentato, indipendentemente dal fatto che la pulizia sia stata eseguita o meno; la pulizia serve unicamente a evitare la crescita indefinita delle tabelle.
+I token soggetti a scadenza — link di reset, magic link, codici email, refresh token,
+challenge MFA — vengono rimossi una volta all'ora a seguito del loro termine di validità. La pulizia viene eseguita
+dai processi responsabili della gestione dei timer (tutti i ruoli ad eccezione di `functions` nelle architetture distribuite, salvo che `REBASE_CRON_SCHEDULER=false` non li escluda da `api`) e
+su una singola istanza del pool: ciascuna finestra oraria viene acquisita nella tabella `rebase.cron_claims`
+con l'identificativo di job `rebase:auth:expired-tokens`, analogamente a un task cron. In presenza di
+`cronPersistence: false` la tabella delle acquisizioni non viene utilizzata, determinando l'esecuzione della pulizia
+su ciascuna istanza idonea. Qualsiasi token scaduto viene rigettato al momento dell'utilizzo a prescindere dall'avvenuta
+pulizia; l'operazione periodica ha il solo scopo di prevenire l'eccessiva crescita dimensionale delle tabelle.
 
 ## Bootstrap del primo utente
 
-Quando non esistono utenti nel database e il server **non** è in esecuzione con `NODE_ENV=production`, la prima persona che si registra diventa automaticamente amministratore. Dopodiché, la registrazione è controllata dall'impostazione `allowRegistration`.
+In assenza di utenti nel database e purché il server **non** sia in esecuzione con `NODE_ENV=production`, il primo utente a registrarsi ottiene automaticamente il ruolo di amministratore. Da quel momento in poi, le successive registrazioni saranno regolate dal parametro `allowRegistration`.
 
-In produzione questa finestra è chiusa, poiché un host con un nome pubblico è raggiungibile prima che il suo gestore si sia registrato, e chiunque arrivasse per primo ne assumerebbe il controllo. Un deployment in produzione definisce invece il suo primo amministratore nelle variabili d'ambiente — `REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD`, creati all'avvio mentre la tabella è ancora vuota — oppure assegna il ruolo tramite la service key. Con la finestra chiusa, una tabella vuota rifiuta la registrazione di bootstrap con `SETUP_REQUIRED` (segnalandolo espressamente), un primo account creato tramite registrazione aperta è un account ordinario, `GET /api/auth/config` non segnala mai `needsSetup`, `POST /api/admin/bootstrap` rifiuta la richiesta, e il log di avvio avverte quando la tabella è vuota e non è stato indicato alcun amministratore.
+In ambiente di produzione questa finestra di bootstrap è disattivata: un host raggiungibile pubblicamente
+potrebbe essere registrato prima del completamento delle operazioni da parte dell'amministratore, esponendo il sistema al rischio
+che chiunque vi acceda per primo ne assuma il controllo. Nei deployment in produzione il primo account di amministrazione viene configurato tramite variabili d'ambiente — `REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD`, create all'avvio a tabella ancora vuota — oppure assegnando il ruolo tramite service key. A finestra chiusa, se la tabella è vuota la registrazione di bootstrap viene rifiutata con `SETUP_REQUIRED` (con relativo messaggio esplicito), un primo account creato tramite registrazione aperta assume il ruolo di utente standard, `GET /api/auth/config` non restituisce mai `needsSetup`, la chiamata a `POST /api/admin/bootstrap` viene rigettata e nei log di avvio compare un avviso qualora la tabella sia vuota e nessun amministratore sia stato indicato.
 
-Su un portatile, ciò significa che puoi sempre effettuare il bootstrap di un nuovo database senza doverlo popolare manualmente. Per prevenire esecuzioni concorrenti e race condition nella generazione dello schema durante l'hot reloading (HMR) o all'avvio, le operazioni di bootstrap sono sincronizzate tramite un advisory lock di Postgres:
+In locale su computer di sviluppo questo comportamento consente di inizializzare database vergini senza ricorrere a seeding manuale. Per scongiurare esecuzioni concorrenti e race condition nella generazione dello schema durante il riavvio a caldo (HMR) o l'inizializzazione, le operazioni di bootstrap vengono sincronizzate mediante un lock consultivo Postgres:
 ```sql
 SELECT pg_advisory_xact_lock(hashtext('rebase_auth_functions_init'));
 ```
 
-## La tabella utenti
+## La tabella degli utenti
 
-Gli utenti sono memorizzati nella tabella dichiarata con `defineAuthTable` in `backend/schema`. Si tratta di una tabella ordinaria a cui vengono aggiunte le colonne richieste dall'autenticazione, una policy che consente a ciascun utente di leggere la propria riga e un vincolo riservato agli amministratori sulla colonna `roles`. Il suo blocco `auth` dichiara i ruoli, gli scope dell'applicazione, le chiavi API personali e gli hook eseguiti quando un amministratore crea un utente o reimposta una password:
+Gli utenti vengono memorizzati nella tabella definita tramite `defineAuthTable` nel file
+`backend/schema`. Si tratta di una tabella standard arricchita con le colonne necessarie al modulo auth,
+una policy che consente a ciascun utente di visualizzare unicamente il proprio record e una restrizione riservata agli amministratori sulla
+colonna `roles`. Il relativo blocco `auth` definisce i ruoli, gli scope dell'applicazione, le chiavi
+API personali e gli hook richiamati quando un amministratore provvede alla creazione di un utente o alla reimpostazione di una
+password:
 
 ```ts
 import { defineAuthTable, col } from "@rebasepro/server/schema";
@@ -389,13 +551,15 @@ export const users = defineAuthTable("users", {
 });
 ```
 
-[La tabella utenti](/docs/schema/auth-table/) descrive le colonne, le policy iniettate, `onCreateUser` e `onResetPassword`; [Ruoli e scope](/docs/backend/roles-and-scopes/) illustra ciò che ciascun ruolo e scope concede.
+La pagina [La tabella degli utenti](/docs/schema/auth-table/) illustra le colonne, le policy
+predefinite, `onCreateUser` e `onResetPassword`; la guida [Ruoli e scope](/docs/backend/roles-and-scopes/)
+descrive nel dettaglio i permessi accordati da ciascun ruolo e scope.
 
-## Prossimi passi
+## Passaggi successivi
 
-- **[Endpoint e token](/docs/backend/auth-endpoints/)** — tutte le route montate da questa configurazione
-- **[Ruoli e scope](/docs/backend/roles-and-scopes/)** — cosa può fare ciascun ruolo, e come chiavi e token possono limitarlo
-- **[Adattatori di autenticazione personalizzati](/docs/backend/auth-adapters/)** — integrare il proprio provider di identità
-- **[Autenticazione frontend](/docs/frontend/authentication/)** — UI di login, controller di autenticazione, gestione utenti
-- **[Sicurezza a livello di riga (RLS)](/docs/collections/security-rules/)** — controllo degli accessi a livello di riga
-- **[Autenticazione con Typed SDK](/docs/sdk/authentication/)** — metodi di autenticazione nell'SDK tipizzato
+- **[Endpoint e token](/docs/backend/auth-endpoints/)** — l'elenco completo delle route registrate da questa configurazione
+- **[Ruoli e scope](/docs/backend/roles-and-scopes/)** — i permessi accordati a ciascun ruolo e come token e chiavi possono restringerli
+- **[Adattatori di autenticazione personalizzati](/docs/backend/auth-adapters/)** — come integrare un proprio identity provider
+- **[Autenticazione frontend](/docs/frontend/authentication/)** — interfaccia di login, controller auth e gestione degli utenti
+- **[Row-level security](/docs/collections/security-rules/)** — controllo dell'accesso a livello di riga
+- **[Autenticazione nell'SDK tipizzato](/docs/sdk/authentication/)** — metodi di autenticazione disponibili nell'SDK con supporto dei tipi

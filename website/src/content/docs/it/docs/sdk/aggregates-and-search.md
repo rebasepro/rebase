@@ -1,14 +1,14 @@
 ---
-sourceHash: 1974d7d32fb837b2
-title: Aggregazioni e ricerca
-sidebar_label: Aggregazioni e ricerca
-description: "Esegui conteggi, somme e raggruppamenti con l'SDK, filtra all'interno delle colonne JSON ed esegui ricerche full-text e vettoriali dal client."
+sourceHash: 3d4b52d18b1c74bf
+title: Aggregati e ricerca
+sidebar_label: Aggregati e ricerca
+description: "Conta, somma e raggruppa con l'SDK, filtra all'interno delle colonne JSON ed esegui ricerche full-text e vettoriali dal client."
 ---
 
-## Aggregazioni
+## Aggregati
 
-`count`, `sum`, `avg`, `min`, `max` e le funzioni seguenti sulle righe selezionate da un
-filtro, senza recuperarle:
+`count`, `sum`, `avg`, `min`, `max` e le funzioni indicate di seguito operano sulle righe
+selezionate da un filtro, senza doverle recuperare:
 
 ```bash
 GET /api/data/orders/aggregate?select=count(),sum(total)
@@ -18,7 +18,7 @@ GET /api/data/orders/aggregate?select=count(),sum(total)
 { "data": [{ "count": 128, "sum_total": 40522 }] }
 ```
 
-Raggruppa per ottenere una riga per valore:
+Raggruppa per ottenere una riga per ciascun valore:
 
 ```bash
 GET /api/data/orders/aggregate?select=count(),sum(total)&groupBy=status
@@ -33,26 +33,25 @@ GET /api/data/orders/aggregate?select=count(),sum(total)&groupBy=status
 }
 ```
 
-I risultati sono indicizzati per funzione e campo: `count()` diventa `count`,
+I risultati sono indicizzati in base a funzione e campo: `count()` diventa `count`,
 `sum(total)` diventa `sum_total`.
 
 ### Altre funzioni
 
-| `select` | SDK | Chiave del risultato | Descrizione |
+| `select` | SDK | Chiave di risultato | Descrizione |
 |---|---|---|---|
-| `countDistinct(sid)` | `{ fn: "countDistinct", field: "sid" }` | `count_distinct_sid` | Valori non nulli distinti |
+| `countDistinct(sid)` | `{ fn: "countDistinct", field: "sid" }` | `count_distinct_sid` | Valori univoci non nulli |
 | `mode(lang)` | `{ fn: "mode", field: "lang" }` | `mode_lang` | Il valore più frequente |
-| `percentile(price,0.95)` | `{ fn: "percentile", field: "price", p: 0.95 }` | `p95_price` | Percentile continuo, `p` da 0 a 1 (`0.5` è la mediana) |
-| `distinct(lang)` | `{ fn: "distinct", field: "lang" }` | `distinct_lang` | I valori non nulli distinti, ordinati, come array |
-| `fingerprint()` | `{ fn: "fingerprint" }` | `fingerprint` | Una stringa che cambia ogni volta che cambia una riga inclusa |
+| `percentile(price,0.95)` | `{ fn: "percentile", field: "price", p: 0.95 }` | `p95_price` | Percentile continuo, `p` compreso tra 0 e 1 (`0.5` è la mediana) |
+| `distinct(lang)` | `{ fn: "distinct", field: "lang" }` | `distinct_lang` | I valori univoci non nulli, ordinati, come array |
+| `fingerprint()` | `{ fn: "fingerprint" }` | `fingerprint` | Una stringa che cambia ogni volta che una riga considerata viene modificata |
 
-### Aggregazioni filtrate e nomi
+### Aggregati con filtro e alias
 
-Un'aggregazione può conteggiare solo alcune delle righe: assegnale una propria
-clausola `where` (il `FILTER (WHERE …)` di SQL). Più aggregazioni costituiscono
-un'unica query sulle righe scelte dalla clausola `where` esterna, quindi una
-dashboard con otto conteggi corrisponde a una sola scansione. Assegna a ciascuna
-un nome con `as`, necessario nel caso di due aggregazioni con la stessa funzione:
+Un aggregato può conteggiare solo alcune delle righe: assegnagli una clausola `where`
+propria (l'equivalente di `FILTER (WHERE …)` in SQL). Diversi di essi costituiscono una singola query
+sulle righe selezionate dal `where` esterno, quindi una dashboard con otto conteggi corrisponde a una
+sola scansione. Assegna un nome a ciascuno con `as`, necessario per due aggregati della stessa funzione:
 
 ```ts
 const [stats] = await client.data.songs.aggregate({
@@ -66,15 +65,15 @@ const [stats] = await client.data.songs.aggregate({
 // { rows: 30000, live: 21480, unplayable: 312, plays: 918211 }
 ```
 
-Un nome usato due volte, o la chiave di una colonna `groupBy`, viene rifiutato
-(`INVALID_AGGREGATE_SELECT`) anziché sovrascrivere un valore. Tramite HTTP, un nome
-viene scritto secondo lo stile di PostgREST, `select=live:count()`; un'aggregazione con una
-propria clausola `where` viene passata come array JSON: `select=[{"fn":"count","as":"live","where":{"tags":["!=",[]]}}]`.
+Un nome utilizzato due volte, o la chiave di una colonna di `groupBy`, viene rifiutato
+(`INVALID_AGGREGATE_SELECT`) anziché sovrascrivere un valore. Tramite HTTP un nome
+viene scritto secondo la convenzione di PostgREST, `select=live:count()`; un aggregato con
+un proprio `where` viene passato come array JSON: `select=[{"fn":"count","as":"live","where":{"tags":["!=",[]]}}]`.
 
-Il `field` di un'aggregazione può essere un percorso JSON, `props->>players`: `sum`, `avg` e
-`percentile` leggono il valore corrispondente come numero ed escludono quelli che non lo sono,
-mentre le altre funzioni lo leggono come testo. Un percorso JSON può essere anche una voce di
-`groupBy`, indicizzata con il percorso così come scritto:
+Il `field` di un aggregato può essere un percorso JSON, `props->>players`: `sum`, `avg` e
+`percentile` leggono il valore corrispondente come numero ed escludono quelli non numerici,
+mentre gli altri lo leggono come testo. Un percorso JSON può essere anche una voce di `groupBy`,
+avente come chiave il percorso esattamente come scritto:
 
 ```ts
 await client.data.events.aggregate({
@@ -86,18 +85,18 @@ await client.data.events.aggregate({
 
 ### Raggruppamento per espressione
 
-Una voce di `groupBy` può trasformare la propria colonna. Tramite HTTP viene scritta come una
-funzione, nell'SDK come `{ field, transform }`, e viene restituita sotto
-`<transform>_<field>`, che è anche il nome utilizzato da `orderBy`:
+Una voce di `groupBy` può trasformare la propria colonna. Tramite HTTP viene scritta come
+una funzione, nell'SDK come `{ field, transform }`, e viene restituita sotto
+`<transform>_<field>` — che è anche il nome utilizzato da `orderBy`:
 
 | Trasformazione | Raggruppa per |
 |---|---|
-| `lower(name)`, `upper(name)` | La colonna come testo in minuscolo o maiuscolo |
-| `year(createdAt)`, `month(createdAt)`, `day(createdAt)` | La data, in UTC, come `2026`, `2026-11`, `2026-11-08` — oppure in un fuso orario: `day(createdAt,Europe/Madrid)`, `{ field, transform: "day", timeZone: "Europe/Madrid" }` |
-| `unnest(tags)` | Ogni elemento di una colonna array: un gruppo per elemento |
+| `lower(name)`, `upper(name)` | La colonna come testo minuscolo o maiuscolo |
+| `year(createdAt)`, `month(createdAt)`, `day(createdAt)` | La data, in formato UTC, come `2026`, `2026-11`, `2026-11-08` — oppure in un fuso orario specifico: `day(createdAt,Europe/Madrid)`, `{ field, transform: "day", timeZone: "Europe/Madrid" }` |
+| `unnest(tags)` | Ciascun elemento di una colonna array: un gruppo per elemento |
 
 ```ts
-// How many songs carry each tag — the distinct elements of an array column.
+// Quante canzoni hanno ciascun tag: gli elementi univoci di una colonna array.
 const tags = await client.data.songs.aggregate({
     select: [{ fn: "count" }],
     groupBy: [{ field: "tags", transform: "unnest" }],
@@ -105,7 +104,7 @@ const tags = await client.data.songs.aggregate({
 });
 // [{ unnest_tags: "pop", count: 812 }, …]
 
-// Each artist's usual language, however the name is capitalised.
+// La lingua abituale di ogni artista, a prescindere dall'uso di maiuscole/minuscole nel nome.
 await client.data.songs.aggregate({
     select: [{ fn: "mode", field: "lang" }],
     groupBy: [{ field: "artist", transform: "lower" }]
@@ -118,13 +117,13 @@ GET /api/data/events/aggregate?select=count(),countDistinct(sid)&groupBy=day(at)
 
 ### È cambiato qualcosa? `fingerprint()`
 
-`fingerprint()` risponde alla domanda "questa tabella è cambiata dall'ultima volta che ho controllato?"
-senza leggere le righe: conserva la stringa, richiedila più tardi e ricalcola
-ciò che hai ricavato dalle righe solo quando differisce. Qualsiasi operazione di insert, update o
-delete di una riga coperta la modifica; anche una scrittura che non cambia nulla (impostando una
-colonna sul suo stesso valore) potrebbe modificarla, ed eliminare una riga appena aggiunta
-la ripristina. Copre ciò che il chiamante può vedere e ciò che i filtri selezionano,
-e può essere raggruppata, quindi `groupBy=lang` restituisce un fingerprint per lingua.
+`fingerprint()` risponde alla domanda "questa tabella è cambiata dall'ultima volta che l'ho controllata?"
+senza dover leggere le righe: memorizza la stringa, richiedila in seguito e ricalcola
+ciò che hai ricavato dalle righe solo quando differisce. Qualsiasi inserimento, aggiornamento o
+cancellazione di una riga interessata la modifica; anche una scrittura che non modifica nulla (l'impostazione
+di una colonna sul suo stesso valore) può modificarla, e l'eliminazione di una riga appena aggiunta
+la ripristina. Copre ciò che il chiamante può visualizzare e ciò che i filtri selezionano,
+e può essere raggruppata, quindi `groupBy=lang` fornisce un fingerprint per lingua.
 
 ```ts
 let lastFingerprint: string | undefined;
@@ -137,17 +136,17 @@ async function catalogueChanged(): Promise<boolean> {
 }
 ```
 
-Viene calcolata a partire dalle versioni delle righe conservate da Postgres, non dai valori, quindi
-costa una scansione della tabella e non l'hashing di ogni singola riga: su 30.000 righe, richiede 4 ms
-dove `md5(string_agg(...))` sulle righe ne impiega 56. Non è disponibile su una
-vista standard, che non memorizza righe; una vista materializzata ne ha una.
+Viene calcolato dalle versioni delle righe mantenute da Postgres, non dai valori, quindi
+richiede una scansione della tabella anziché l'hashing di ogni riga: su 30.000 righe, impiega 4 ms
+dove `md5(string_agg(...))` sulle righe ne richiede 56. Non è disponibile su una vista
+semplice, che non memorizza righe; una vista materializzata ne possiede uno.
 
 I gruppi supportano la paginazione come le righe di un elenco. `limit` ne limita il numero, `offset` (o `page`)
-li salta, e `orderBy` li ordina in base a un campo di `groupBy` o a una chiave del risultato. L'ordinamento
-termina sempre con le chiavi del gruppo, in modo che ogni confine di pagina cada nello stesso
-punto. Un'aggregazione raggruppata senza `limit` viene limitata al valore predefinito dell'elenco (50
-gruppi), esattamente come una lista. Con un `limit` — compreso quello predefinito — la
-risposta indica se ce ne sono altri, e il metodo `aggregate()` dell'SDK lo restituisce
+li salta e `orderBy` li ordina in base a un campo di `groupBy` o a una chiave di risultato. L'ordinamento
+termina sempre sulle chiavi di gruppo, quindi ogni limite di pagina ricade nello stesso
+punto. Un aggregato raggruppato senza `limit` viene interrotto al valore predefinito dell'elenco (50
+gruppi), allo stesso modo di una query di elenco. Con un `limit` — compreso quello predefinito — la
+risposta indica se ce ne sono altri, e la funzione `aggregate()` dell'SDK lo restituisce
 come `meta` nel risultato:
 
 ```bash
@@ -158,21 +157,21 @@ GET /api/data/orders/aggregate?select=count()&groupBy=customer&orderBy=count:des
 { "data": [ … ], "meta": { "limit": 20, "offset": 20, "hasMore": true } }
 ```
 
-`offset`, `page` o `orderBy` senza un `groupBy`, oppure un cursore su qualsiasi aggregazione,
-restituisce un errore `400 INVALID_AGGREGATE_WINDOW`: un'aggregazione non raggruppata ha una sola riga, e un
-gruppo non è una riga dopo la quale un cursore può proseguire.
+L'uso di `offset`, `page` o `orderBy` senza un `groupBy`, oppure l'uso di un cursore su qualsiasi aggregato,
+restituisce un `400 INVALID_AGGREGATE_WINDOW`: un aggregato non raggruppato ha una sola riga, e un
+gruppo non è una riga dopo la quale un cursore possa proseguire.
 
-Un'aggregazione legge i valori memorizzati e non esegue mai `afterRead`. Di conseguenza, su una
-tabella che un hook `afterRead` riscrive — globale, specifico della tabella o `.transform()` di una colonna —
-vengono serviti solo `count()` e `fingerprint()` senza `groupBy`, sia tramite HTTP che in-process;
-qualsiasi altra operazione restituisce `400 AGGREGATE_MASKED_BY_AFTER_READ`, poiché una somma, un
+Un aggregato legge i valori memorizzati e non esegue mai `afterRead`. Di conseguenza, su una
+tabella riscritta da un hook `afterRead` — globale, della tabella stessa o un `.transform()` di colonna —
+vengono serviti solo `count()` e `fingerprint()` senza `groupBy`, sia via HTTP che in-process;
+qualsiasi altra richiesta produce un `400 AGGREGATE_MASKED_BY_AFTER_READ`, poiché una somma, un
 massimo o un raggruppamento leggerebbero i valori nascosti dall'hook.
 
-Dall'SDK, `aggregate()` accetta lo stesso `orderBy` di `find()` — una
-tupla `[key, "asc" | "desc"]` o un elenco di tuple — dove la chiave è una colonna di `groupBy`
-o una chiave del risultato. Entrambe sono tipizzate: su un modello generato, una chiave che non
-corrisponde a nessuna delle due non compila. In-process (`rebase.data`), i gruppi vengono restituiti
-nello stesso ordine che tramite HTTP.
+Dall'SDK, `aggregate()` accetta lo stesso `orderBy` di un `find()` — una
+tupla `[key, "asc" | "desc"]` o un elenco di tuple — dove la chiave è una colonna
+di `groupBy` o una chiave di risultato. Entrambe sono tipizzate: su un modello generato, una chiave che
+non sia nessuna delle due non compilerà. In-process (`rebase.data`), i gruppi vengono restituiti
+nello stesso ordine di HTTP.
 
 ```ts
 const topCustomers = await client.data.orders.aggregate({
@@ -183,7 +182,7 @@ const topCustomers = await client.data.orders.aggregate({
 });
 ```
 
-Accetta gli stessi filtri dell'endpoint di elenco, quindi un'aggregazione può essere ristretta
+Accetta gli stessi filtri dell'endpoint di elenco, quindi un aggregato può essere circoscritto
 nello stesso modo di un elenco:
 
 ```bash
@@ -191,87 +190,95 @@ GET /api/data/orders/aggregate?select=sum(total)&status=eq.paid&createdAt=gte.20
 ```
 
 :::note
-**La Row-Level Security si applica alle righe che vengono aggregate.** Un'aggregazione è un
-modo efficiente per ricavare informazioni su righe che non si possono leggere, pertanto viene eseguita secondo le
-policy del chiamante: chi non può selezionare nulla, non conterà nulla.
+**La sicurezza a livello di riga (Row-level security) si applica alle righe da aggregare.** Un aggregato è un
+modo efficiente per ottenere informazioni su righe che non si possono leggere, pertanto viene eseguito nel rispetto delle
+policy del chiamante: chi non può selezionare nulla, non conteggerà nulla.
 :::
 
-Le aggregazioni richiedono un driver che le implementi. Con un driver che non lo fa,
-l'endpoint risponde con `501` anziché con un risultato vuoto: a una dashboard non dovrebbe essere
-detto "nessun risultato" quando la realtà è "non supportato".
+Gli aggregati richiedono un driver che li implementi. Su un driver che non lo fa, l'endpoint
+risponde con `501` anziché con un risultato vuoto: a una dashboard non dovrebbe essere
+notificato "nessuna corrispondenza" quando la verità è "non supportato".
 
-## Filtrare all'interno di JSON
+## Filtrare all'interno del JSON
 
 Una colonna `json` o `jsonb` può essere filtrata per percorso, utilizzando la sintassi a freccia
-propria di Postgres:
+nativa di Postgres:
 
 ```typescript
-// Orders whose metadata says the country is US
+// Ordini i cui metadati indicano che il paese è US
 const { data } = await client.data.orders
     .where("metadata->>country", "==", "US")
     .find();
 
-// Nested paths walk with -> and take the leaf with ->>
+// I percorsi annidati si esplorano con -> e si estraggono come foglia con ->>
 await client.data.orders.where("metadata->address->>city", "==", "Berlin").find();
 ```
 
-Tramite REST:
+Via REST:
 
 ```bash
 GET /api/data/orders?metadata->>country=eq.US
 ```
 
-I segmenti di percorso vengono sempre inviati come parametri associati (bound parameters), mai concatenati direttamente nell'SQL.
+I segmenti di percorso vengono sempre passati come parametri associati (bound parameters), mai concatenati nell'SQL.
 
 ### Come vengono confrontati i valori
 
-`->>` restituisce **testo**, quindi i confronti sono confronti tra stringhe — a meno che a un
-operatore di ordinamento (`>`, `>=`, `<`, `<=`) non venga fornito un **numero**, nel qual caso esegue il cast a numerico:
+`->>` restituisce **testo**, quindi i confronti sono confronti tra stringhe — a eccezione del caso in cui a un
+operatore di ordinamento (`>`, `>=`, `<`, `<=`) venga passato un valore interpretabile come numero decimale
+(`100`, `"100"`, `-2.5`), nel qual caso il confronto avviene numericamente rispetto a ogni riga che
+contiene un numero a quel percorso:
 
 ```typescript
-await client.data.orders.where("metadata->>score", ">", 100).find();     // numeric: 9 < 100
-await client.data.orders.where("metadata->>version", ">", "1.2").find(); // text
+await client.data.orders.where("metadata->>score", ">", 100).find();       // numerico: 9 < 100
+await client.data.orders.where("metadata->>version", ">", "1.2.0").find(); // testo
 ```
 
-Le righe il cui valore in quel percorso non è un numero vengono escluse dal
-confronto numerico anziché far fallire la query. I booleani vengono confrontati come `"true"` /
-`"false"`, che è il modo in cui `->>` li restituisce.
+```bash
+GET /api/data/orders?metadata->>score=gt.100
+```
+
+Una stringa di query non include informazioni sui tipi, quindi `gt.100` e il valore `100` dell'SDK arrivano come
+lo stesso valore e restituiscono le stesse righe. Una riga il cui valore a quel percorso non sia
+un numero (`"2.0.0"`, `"n/a"`) viene confrontata come testo con tale valore anziché
+far fallire la query; nel codice server (`context.data`), dove un numero JavaScript
+raggiunge il database come numero, tali righe vengono invece omesse. I booleani
+vengono confrontati come `"true"` / `"false"`, che è il modo in cui `->>` li restituisce.
 
 :::note
-`array-contains` e gli altri operatori per intere colonne non sono disponibili su un
-percorso: pongono una condizione sull'intero documento, pertanto vanno usati direttamente sulla colonna
-stessa.
+`array-contains` e gli altri operatori che operano sull'intera colonna non sono disponibili su un
+percorso: pongono una condizione sull'intero documento, pertanto vanno usati direttamente sulla colonna.
 :::
 
-## Ricerca testuale
+## Ricerca di testo
 
 ```typescript
-// Via find params
+// Tramite parametri find
 const { data } = await client.data.products.find({
     searchString: "wireless headphones"
 });
 
-// Fluent style
+// Stile fluent
 const { data } = await client.data.products
     .search("wireless headphones")
     .limit(10)
     .find();
 ```
 
-Per impostazione predefinita, si tratta di una **ricerca di sottostringhe senza distinzione tra maiuscole e minuscole** (case-insensitive)
-tra le colonne di testo di primo livello della tabella. Non è una ricerca full-text: non
-accede all'interno di colonne JSON o array, non applica lo stemming o il ranking e non può
+Per impostazione predefinita, si tratta di una **corrispondenza di sottostringa senza distinzione tra maiuscole e minuscole** su tutte le
+colonne di testo di primo livello della tabella. Non si tratta di una ricerca full-text: non
+agisce all'interno di colonne JSON o array, non esegue lo stemming né il calcolo del ranking, e non può
 utilizzare un indice.
 
-Una tabella può abilitare una vera ricerca full-text dichiarando un blocco
-`search`, che rende inoltre i risultati ordinabili per rilevanza tramite `_score`. Consulta
+Una tabella può abilitare la vera ricerca full-text dichiarando un
+blocco `search`, che rende inoltre i risultati ordinabili per `_score`. Consulta
 [Ricerca](/docs/backend/search).
 
 ## Ricerca vettoriale
 
-Per le tabelle con una colonna `col.vector()`, ordina le righe in base alla similarità rispetto a un
-embedding di query. Le righe vengono restituite partendo dalle più vicine, ciascuna con un campo `_distance`. La
-distanza costituisce l'ordinamento: un'eventuale clausola `orderBy` sulla stessa query viene ignorata. Senza un
+Per le tabelle con una colonna `col.vector()`, ordina le righe in base alla similarità con un embedding
+di query. Le righe vengono restituite dalla più vicina alla più distante, ciascuna recante un campo `_distance`. La
+distanza determina l'ordine: un `orderBy` sulla stessa query viene ignorato. Senza un
 `limit`, una ricerca vettoriale restituisce 10 righe anziché le 50 predefinite di un elenco.
 
 ```typescript
@@ -282,95 +289,94 @@ const { data } = await client.data.docs
     .find();
 ```
 
-`where` sulla stessa query funge da filtro per determinare quali righe siano candidate:
-restituisce le righe più vicine che soddisfano anche il filtro, non le righe più vicine
-filtrate a posteriori. Con l'indice HNSW questo è valido a partire da pgvector 0.8.0 (vedi
+La clausola `where` sulla stessa query funge da filtro sulle righe candidate: questa
+restituisce le righe più vicine che soddisfano anche il filtro, non le righe più vicine filtrate
+a posteriori. Sull'indice HNSW questo comportamento è supportato a partire da pgvector 0.8.0 (vedi
 [Filtri su un indice approssimato](/docs/backend/vector-search/#filters-on-an-approximate-index));
 su una versione precedente di pgvector, un filtro superato da poche delle righe più vicine restituisce una
-pagina ridotta. La generazione di `queryVector` è a tuo carico: Rebase memorizza e cerca
-gli embedding, non li calcola.
+pagina ridotta. La generazione di `queryVector` è a tuo carico: Rebase memorizza ed esegue ricerche sugli
+embedding, non li calcola.
 
 L'SDK invia una
-ricerca vettoriale come `POST /api/data/<table>/query`, con l'embedding nel
-corpo della richiesta: nell'URL, 768 dimensioni corrispondono a circa 17 KB, oltre quanto consentito da Node (16 KB) e dalla
-maggior parte dei proxy (nginx: 8 KB). Anche `count()` con una ricerca vettoriale segue la stessa modalità,
-come `POST /api/data/<table>/count`. Con un server precedente alla versione 0.24,
-che non dispone di tale route, entrambe le chiamate ripiegano su `GET` — dove un embedding lungo
-può comunque essere rifiutato con un errore 431 o 414.
+ricerca vettoriale come `POST /api/data/<table>/query`, inserendo l'embedding nel
+corpo della richiesta: nell'URL, 768 dimensioni occupano circa 17 KB, oltrepassando ciò che Node (16 KB) e la maggior parte
+dei proxy (nginx: 8 KB) accettano. `count()` con una ricerca vettoriale si comporta allo stesso modo,
+inviando una `POST /api/data/<table>/count`. Verso un server con versione inferiore alla 0.24, che
+non dispone di tale route, entrambe ricorrono a una richiesta `GET` — e in tal caso un embedding lungo
+può comunque essere rifiutato con un codice 431 o 414.
 
-Con una `threshold`,
-il risultato non include `meta.total`: il conteggio delle righe entro una data distanza comporterebbe il calcolo
-per ogni riga della tabella. Per la paginazione, usa `meta.hasMore`, che rimane accurato.
+Con un parametro `threshold`,
+il risultato non include `meta.total` — conteggiare le righe entro una determinata distanza ne richiederebbe il calcolo
+per ogni riga della tabella. Esegui la paginazione con `meta.hasMore`, che rimane accurato.
 
 ### Cosa devi fornire
 
-- **pgvector.** Una proprietà `vector` compila in una colonna `VECTOR(n)`, e quel
-  tipo proviene dall'estensione `vector`. Rebase la installerà per te, ma
-  solo dove autorizzato:
+- **pgvector.** Una proprietà `vector` compila in una colonna `VECTOR(n)`, e tale
+  tipo proviene dall'estensione `vector`. Rebase la installerà al posto tuo, ma
+  solo laddove specifichi che può farlo:
 
   ```ts
   // backend/resources.ts
   export const main = database({ extensions: ["vector"] });
   ```
 
-  Quella riga rappresenta un'autorizzazione più che una richiesta: Rebase esegue
-  `CREATE EXTENSION IF NOT EXISTS vector` solo quando qualcosa nel tuo schema
-  lo richiede. È opt-in perché l'installazione di un'estensione dipende da fattori
-  che Rebase non può verificare dall'interno della connessione: l'immagine deve includere
-  la libreria (l'immagine di scaffolding `pgvector/pgvector:pg18` la include, un `postgres:18`
-  standard no), il ruolo deve avere i permessi per installarla e un provider gestito
-  deve averla inclusa in una allow-list.
+  Quella riga rappresenta un'autorizzazione piuttosto che una richiesta: Rebase esegue
+  `CREATE EXTENSION IF NOT EXISTS vector` solo quando un elemento del tuo schema
+  ne ha bisogno. È un meccanismo di consenso esplicito poiché l'installazione di un'estensione dipende da fattori
+  che Rebase non può verificare dall'interno della connessione: l'immagine deve includere la
+  libreria (quella di scaffolding `pgvector/pgvector:pg18` la include, un `postgres:18` standard
+  no), il ruolo deve disporre dei permessi per installarla e un provider gestito
+  deve averla inclusa nella propria allow-list.
 
-  Se non specifichi nulla, Rebase non installerà nulla: potrai invece installarla manualmente una sola volta.
+  Se non specifichi nulla, Rebase non installerà nulla — puoi procedere a installarla manualmente una volta sola.
   In entrambi i casi la colonna viene creata, e Postgres la rifiuta con
-  `type "vector" does not exist` su un database che non dispone di nessuna delle due opzioni,
-  indicando entrambe le vie d'uscita.
+  `type "vector" does not exist` su un database sprovvisto di entrambi i requisiti, indicando
+  entrambe le soluzioni possibili.
 
-La colonna, il suo indice ANN e tale `CREATE EXTENSION` vengono generati in
+La colonna, il suo indice ANN e il comando `CREATE EXTENSION` vengono generati in
 `.rebase/sql/vector.sql`, accanto a `schema.sql` e `policies.sql`, e `rebase db
-push` li applica per te. Hanno un file dedicato perché Atlas — il
+push` li applica automaticamente. Risiedono in un file a parte perché Atlas — il
 motore alla base di `db push` — calcola le differenze materializzando `schema.sql` in un
-database temporaneo azzerato all'inizio di ogni esecuzione, quindi un `VECTOR(n)` al suo
-interno verrebbe risolto rispetto a un database che non può mai avere pgvector.
+database temporaneo (scratch database) che viene azzerato all'inizio di ogni esecuzione; di conseguenza, un `VECTOR(n)` ivi contenuto
+verrebbe risolto a fronte di un database che non può mai avere pgvector.
 
-`rebase db generate` accoda quel file alla migrazione che scrive, cosicché una
-migrazione rieseguita su un database vuoto crea anche la colonna. Una modifica alla sola
-proprietà vettoriale non produce alcuna migrazione, poiché lo schema confrontato da Atlas
-rimane invariato — `db generate` lo segnala quando si verifica.
+`rebase db generate` aggiunge quel file alla migrazione generata, in modo che una
+migrazione rieseguita su un database pulito crei anche la colonna. Una modifica alla sola
+proprietà vector non produce alcuna migrazione, poiché lo schema confrontato da Atlas
+rimane invariato — `db generate` lo segnala quando accade.
 
 ### L'indice
 
-Ogni colonna vettoriale riceve un indice HNSW per la distanza del coseno (cosine distance), creato con la
-tabella e segnalato all'avvio. Coseno perché è la metrica con cui misura `vectorSearch`
-a meno che non si passi `distance` — un indice serve esattamente un solo operatore, quindi una
-query `l2` su un indice di tipo coseno tornerà silenziosamente a eseguire una scansione completa.
+Ogni colonna vettoriale riceve un indice HNSW per la distanza del coseno (cosine distance), creato insieme alla
+tabella e segnalato all'avvio. La distanza del coseno viene adottata in quanto metrica predefinita con cui
+misura `vectorSearch`, a meno che non si passi esplicitamente il parametro `distance` — un indice supporta esattamente un operatore, quindi una
+query `l2` eseguita a fronte di un indice per la distanza del coseno torna silenziosamente a eseguire una scansione completa.
 
-Configuralo, o disattivalo, sulla proprietà:
+È possibile ottimizzarlo, o disabilitarlo, sulla proprietà:
 
 ```ts
 embedding: {
     type: "vector",
     dimensions: 1536,
-    // Defaults: one HNSW index, cosine. Any of these may be omitted.
+    // Valori predefiniti: un indice HNSW, cosine. Ognuno di questi può essere omesso.
     index: {
-        method: "hnsw",              // or "ivfflat"
-        distance: ["cosine", "l2"],  // one index each
+        method: "hnsw",              // o "ivfflat"
+        distance: ["cosine", "l2"],  // un indice per ciascuna metrica
         m: 24,                       // hnsw
         efConstruction: 128          // hnsw
     }
 }
 ```
 
-`index: false` mantiene intenzionalmente la scansione esatta. Oltre le 2000 dimensioni pgvector
-non può creare nessuno dei due tipi di indice, quindi la colonna viene creata e lasciata non indicizzata, e
-l'avvio lo segnala — `vectorSearch` risponde comunque, eseguendo una scansione esatta.
+L'impostazione `index: false` mantiene intenzionalmente la scansione esatta. Al di sopra di 2000 dimensioni pgvector
+non è in grado di compilare nessuno dei due tipi di indice, pertanto la colonna viene creata e lasciata priva di indice,
+come segnalato all'avvio: `vectorSearch` risponde comunque, operando tramite scansione esatta.
 
-`vectorSearch` è una query, non una sottoscrizione: invocare `.listen()` su di essa viene
-rifiutato anziché essere servito come semplice elenco, poiché nulla ricalcola le distanze in fase
-di scrittura.
+`vectorSearch` è una query, non una sottoscrizione: l'invocazione di `.listen()` su di essa viene rifiutata
+anziché gestita come un normale elenco, poiché nessuna operazione ricalcola le distanze in fase di scrittura.
 
 ## Passaggi successivi
 
 - [Interrogazione dei dati](/docs/sdk/querying/) — il query builder su cui si basano queste operazioni
-- [Ricerca](/docs/backend/search/) — come sono configurate la ricerca full-text e vettoriale nel backend
-- [API REST](/docs/backend/api/) — le stesse query tramite HTTP
+- [Ricerca](/docs/backend/search/) — come configurare la ricerca full-text e vettoriale sul backend
+- [API REST](/docs/backend/api/) — le medesime query eseguite via HTTP

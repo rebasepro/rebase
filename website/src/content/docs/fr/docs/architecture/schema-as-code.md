@@ -1,58 +1,42 @@
 ---
-sourceHash: e84aea60ecaa63e9
+sourceHash: bbf0a8e41f996392
 title: Schema as Code
 sidebar_label: Schema as Code
-description: Comment Rebase utilise les tables TypeScript dans backend/schema comme source unique de vérité pour votre schéma de base de données, votre API, votre SDK et votre panneau d'administration.
+description: Comment Rebase utilise les tables TypeScript dans backend/schema comme unique source de vérité pour le schéma de votre base de données, l'API, le SDK et le panneau d'administration.
 ---
 
 ## Le principe fondamental
 
-Dans Rebase, les **tables que vous déclarez avec `defineTable` dans `backend/schema/` constituent la source unique de vérité**. À partir de celles-ci, Rebase génère :
+Dans Rebase, les **tables que vous déclarez avec `defineTable` dans `backend/schema/` constituent l'unique source de vérité**. À partir de celles-ci, Rebase génère :
 
-- **Des tables PostgreSQL** via la génération de schéma Drizzle ORM
-- **Des politiques RLS** — la sécurité au niveau des lignes (Row Level Security) dans Postgres, à partir du champ `rls` requis de chaque table
-- **Des points de terminaison d'API REST** avec filtrage, tri et pagination, ainsi que le temps réel et MCP
-- **Un SDK typé** — des opérations sur les données sécurisées au niveau des types (type-safe)
-- **Les valeurs par défaut du panneau d'administration** — formulaires, listes, validation et types de champs, générés à partir des descripteurs de table servis par le backend à `GET /api/schema/tables` ; ce que le panneau affiche au-delà réside dans `frontend/src/cms/`
+- **Les tables PostgreSQL** via la génération de schéma Drizzle ORM
+- **Les politiques RLS** — Row Level Security dans Postgres, à partir du champ obligatoire `rls` de chaque table
+- **L'API REST** avec filtrage, tri, pagination, ainsi que le temps réel et MCP
+- **Le SDK typé** — opérations de données sécurisées au niveau des types
+- **Les valeurs par défaut du panneau d'administration** — formulaires, listes, validation et types de champs, rendus à partir des descripteurs de table servis par le backend sur `GET /api/schema/tables` ; ce que le panneau affiche au-delà réside dans `frontend/src/cms/`
 
 Cela signifie que votre schéma est :
-- **Versionné** — chaque modification est un commit git
+- **Versionné** — chaque modification correspond à un commit git
 - **Type-safe** — TypeScript détecte les erreurs au moment de la compilation
-- **Révisable** — les modifications de schéma passent par des pull requests
-- **Portable** — la même définition est lue par le backend, la CLI, le générateur de SDK et, sous forme de types, par le frontend
+- **Vérifiable** — les modifications de schéma passent par des pull requests
+- **Portable** — la même définition est lue par le backend, le CLI, le générateur de SDK et, sous forme de types, par le frontend
 
 ## Modifier les fichiers via l'API
 
-Les fichiers des tables peuvent aussi être modifiés par HTTP. L'éditeur RLS de
-Studio enregistre ainsi les politiques d'une table, et un script ou un agent qui
-détient le scope peut modifier une table de la même manière. La modification
-voyage sous la forme d'un `TablePatch`, et le serveur utilise
-[ts-morph](https://ts-morph.com/) pour analyser le fichier de la table dans
-`backend/schema/` en tant qu'AST :
+Les fichiers de table peuvent également être modifiés via HTTP. L'éditeur RLS de Studio enregistre les politiques d'une table de cette manière, et un script ou un agent disposant du scope adéquat peut modifier une table de la même façon. La modification circule sous la forme d'un `TablePatch`, et le serveur utilise [ts-morph](https://ts-morph.com/) pour analyser le fichier de la table dans `backend/schema/` sous la forme d'un AST :
 
-1. Il trouve le code que le patch désigne — une colonne du bloc `columns`, une relation, une règle de `rls`
-2. Il insère ou réécrit uniquement ce code, par exemple un seul constructeur `col.*`
-3. **Tout le code existant, les hooks et la logique personnalisée sont préservés intacts** ; une modification qui toucherait à du code qu'elle ne réécrit pas est refusée
+1. Il identifie le code désigné par le patch — une colonne dans le bloc `columns`, une relation, une règle de `rls`
+2. Il insère ou réécrit uniquement ce code, tel qu'un builder `col.*` spécifique
+3. **L'ensemble du code existant, des hooks et de la logique personnalisée est conservé intact** ; toute modification qui toucherait à du code qu'elle ne réécrit pas est refusée
 4. Le fichier est enregistré, déclenchant le rechargement à chaud (hot reload)
 
-`/api/admin/schema-editor/*` écrit le fichier et rien d'autre, sur votre machine
-en développement. [Live schema editing](/docs/backend/live-schema-editing/)
-(`/api/admin/schema/*`) commite la même modification dans votre dépôt, puis
-applique le DDL ; cette page liste les modifications et ce que le serveur
-refuse. L'*apparence* d'une table dans le panneau ne relève ni de l'un ni de
-l'autre : les libellés, icônes et vues sont enregistrés dans les préférences du
-panneau ou écrits dans `frontend/src/cms/`.
+`/api/admin/schema-editor/*` écrit le fichier et rien d'autre, sur votre machine en développement. L'édition de schéma en direct ([Live schema editing](/docs/backend/live-schema-editing/)) (`/api/admin/schema/*`) valide la même modification dans votre dépôt, puis applique le DDL ; elle liste les modifications ainsi que ce que le serveur refuse. La façon dont une table *apparaît* dans le panneau ne fait partie d'aucun des deux : les libellés, icônes et vues sont enregistrés en tant que préférences du panneau ou écrits dans `frontend/src/cms/`.
 
-Dans les deux cas, le résultat est le code TypeScript qu'un développeur écrirait
-à la main, dans un fichier que vous relisez et commitez.
+Dans tous les cas, le résultat correspond au code TypeScript qu'un développeur écrirait à la main, dans un fichier que vous relisez et commitez.
 
 ## Pipeline de génération de schéma
 
-Vos tables sont lues une fois et émises deux fois — sous la forme d'un schéma Drizzle à travers
-lequel le serveur en cours d'exécution effectue ses requêtes, et sous la forme de SQL décrivant la base de données
-que vous souhaitiez obtenir. C'est à ce SQL que la base de données est alignée par
-[Atlas](https://atlasgo.io), qui compare votre schéma souhaité avec le schéma réel
-et planifie la modification :
+Vos tables sont lues une seule fois et émises deux fois — sous la forme d'un schéma Drizzle à travers lequel le serveur en cours d'exécution effectue ses requêtes, et sous la forme de SQL décrivant la base de données telle que vous la souhaitiez. C'est sur ce SQL que la base de données est alignée, grâce à [Atlas](https://atlasgo.io), qui calcule le diff entre le schéma souhaité et le schéma actif, et planifie la modification :
 
 ```
                       Tables (backend/schema)
@@ -83,16 +67,11 @@ et planifie la modification :
                                                   PostgreSQL
 ```
 
-`db push` constitue la boucle de développement ; `db generate` + `db migrate` constitue la
-boucle révisable, et celle à utiliser en production. Les deux passent par le même
-SQL généré, de sorte qu'ils ne peuvent pas être en désaccord sur la signification de vos tables, et
-tous deux le réécrivent à neuf à partir des tables avant de le lire, afin qu'aucune copie
-dans votre dépôt ne devienne obsolète. Les migrations sont ce que vous commitez. Consultez
-[Schema Generation](/docs/cli/schema) pour découvrir toutes les options.
+`db push` correspond à la boucle de développement ; `db generate` + `db migrate` correspond à celle soumise à révision, et celle à utiliser en production. Les deux passent par le même SQL généré, ce qui empêche toute divergence sur l'interprétation de vos tables, et les deux le régénèrent à neuf à partir des tables avant de le lire, évitant ainsi toute copie obsolète dans votre dépôt. Les migrations sont ce que vous commitez. Consultez la section [Génération de schéma](/docs/cli/schema) pour découvrir chaque option.
 
 ### Exemple
 
-Étant donné cette table :
+Soit la table suivante :
 
 <!-- schema-sample: table -->
 ```ts
@@ -110,8 +89,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Rebase génère ce schéma Drizzle — le fichier complet, politiques par défaut et
-le reste :
+Rebase génère ce schéma Drizzle — le fichier complet, politiques par défaut comprises :
 
 <!-- schema-sample: drizzle -->
 ```typescript
@@ -140,18 +118,9 @@ export const enums = {  };
 export const relations = {  };
 ```
 
-Trois éléments méritent ici une attention particulière. La colonne `id` : la base de données
-la remplit avec un uuid (`gen_random_uuid()::text`), de sorte qu'une ligne créée à partir du
-panneau d'administration, de l'API REST ou du SDK n'a pas besoin de clé propre, et toute clé que vous
-envoyez est utilisée telle quelle. Le bloc `pgPolicy` : `rls: "admin-only"` active la sécurité
-au niveau des lignes et ne génère que les politiques de base, permettant au contexte
-de serveur de confiance et au rôle `admin` de la lire — et personne d'autre ; consultez
-[Row-level security](/docs/collections/security-rules). Et `active`, qui
-porte le `.default(true)` que vous avez écrit en tant que valeur par défaut de **colonne** : une valeur par défaut
-littérale se compile en un vrai `DEFAULT`, ainsi une ligne insérée par l'API REST, un script
-de seed ou `psql` en bénéficie également, et pas seulement une ligne saisie dans le panneau d'administration.
+Trois éléments méritent ici une attention particulière. La colonne `id` : la base de données la remplit avec un uuid (`gen_random_uuid()::text`), de sorte qu'une ligne créée depuis le panneau d'administration, l'API REST ou le SDK n'a pas besoin de clé propre, et si vous en fournissez une, elle est utilisée telle quelle. Le bloc `pgPolicy` : `rls: "admin-only"` active la sécurité au niveau des lignes (row-level security) et génère uniquement les politiques de référence, qui permettent au contexte serveur de confiance et au rôle `admin` de la lire — et à personne d'autre ; consultez [Sécurité au niveau des lignes](/docs/collections/security-rules). Et `active`, qui intègre le `.default(true)` que vous avez spécifié en tant que valeur par défaut de **colonne** : une valeur par défaut littérale se compile en un véritable `DEFAULT`, de sorte qu'une ligne insérée par l'API REST, un script de seed ou `psql` en bénéficie également, et pas seulement celle saisie dans le panneau d'administration.
 
-Et ce SQL, qui est ce qui est transmis à Atlas en tant qu'état souhaité :
+Et ce SQL, qui représente l'état souhaité transmis à Atlas :
 
 <!-- schema-sample: sql -->
 ```sql
@@ -168,22 +137,20 @@ CREATE TABLE "public"."products" (
 );
 ```
 
-Les politiques, les colonnes de recherche, les index vectoriels et les déclencheurs `updated_at` sont écrits dans
-leurs propres fichiers et appliqués directement par la CLI — Atlas ne gère
-aucun des quatre.
+Les politiques, les colonnes de recherche, les index vectoriels et les déclencheurs (triggers) `updated_at` sont écrits dans des fichiers dédiés et appliqués directement par le CLI — Atlas ne gère aucun de ces quatre éléments.
 
 ## Sécurité et objets de base de données non mappés
 
-Lorsque Rebase met à jour le schéma de base de données, il mappe les tables que vous déclarez avec les tables de la base de données. Pour garantir que **les objets de base de données non mappés (par ex. tables, vues, enums) ne soient jamais supprimés ou modifiés**, Rebase met en œuvre plusieurs couches de sécurité :
+Lorsque Rebase met à jour le schéma de la base de données, il fait correspondre les tables que vous déclarez aux tables de la base de données. Pour s'assurer que **les objets de base de données non mappés (par ex. les tables, vues, enums) ne soient jamais supprimés ni modifiés**, Rebase met en place plusieurs couches de sécurité :
 
-1. **Exclusion des tables non mappées** : Avant chaque push, la CLI liste chaque table et vue dans la base de données et transmet à Atlas un `--exclude` pour chacune de celles auxquelles aucune table déclarée (ou table de jonction d'une table déclarée) n'est mappée, afin qu'Atlas ne planifie jamais de modification à son sujet. Si la base de données ne peut pas être lue, le push est interrompu plutôt que d'être exécuté avec une liste partielle.
-2. **Schémas gérés par Rebase** : Le schéma `rebase` (tables d'authentification, fonctions utilitaires RLS, table de révision d'Atlas) et tout schéma `auth` sont exclus dans leur intégralité, de sorte qu'un push ne puisse jamais planifier de `DROP SCHEMA … CASCADE`.
-3. **Objets qu'Atlas ne peut pas modéliser** : Les colonnes de recherche, les index vectoriels et les déclencheurs sont également exclus d'Atlas et sont appliqués à partir de leurs propres fichiers générés.
-4. **Garde-fou contre les modifications destructives** : `rebase db push` simule d'abord l'exécution du plan. Une instruction qui détruit des données — la suppression d'une colonne ou d'une table, un changement de type avec perte de données — interrompt le push : dans un terminal, il vous demande de taper `yes`, et en l'absence de terminal (CI, scripts, agents), il refuse de s'exécuter à moins de lui passer l'option `--allow-destructive`.
-5. **Appartenance des index par le nom** : Les index sont le seul objet qui réside *sur* une table mappée, le filtrage des tables ne peut donc pas les protéger — et auparavant, un push planifiait un `DROP INDEX` pour tout index absent de l'état souhaité, ce qui incluait tous ceux écrits à la main. Rebase nomme désormais les index qu'il génère `<table>_<columns>_ix_<7 hex>` (`_ux_` lorsqu'il est unique), un format qu'aucun autre système de nommage ne produit ici, et exclut tout le reste du diff par son nom. Un index que vous avez écrit à la main, ou issu d'une introspection, n'est jamais touché ; une déclaration que vous supprimez est toujours supprimée, ce qui est le comportement voulu. Consultez **[Indexes](/docs/backend/indexes)**.
+1. **Exclusion des tables non mappées** : Avant chaque push, le CLI dresse la liste de chaque table et vue de la base de données et transmet à Atlas un `--exclude` pour chacune de celles à laquelle aucune table déclarée (ou table de jonction d'une table déclarée) ne correspond, afin qu'Atlas ne planifie jamais de modification à son égard. Si la base de données ne peut pas être lue, le push s'interrompt plutôt que de s'exécuter avec une liste partielle.
+2. **Schémas non déclarés** : Le schéma `rebase` (tables d'authentification, fonctions utilitaires RLS, table de révision d'Atlas), tout schéma `auth`, ainsi que tout autre schéma dans lequel aucune table déclarée ne réside — qu'il s'agisse de celui d'une autre application ou des schémas `storage`, `realtime` et `extensions` d'une base de données Supabase — sont intégralement exclus, de sorte qu'un push ne puisse jamais planifier de `DROP SCHEMA … CASCADE`. Un type enum (ou domaine) utilisé par la colonne d'une table non mappée est exclu avec celle-ci, à moins qu'une table déclarée ne l'utilise également.
+3. **Objets qu'Atlas ne peut pas modéliser** : Les colonnes de recherche, les index vectoriels et les déclencheurs sont également exclus d'Atlas et appliqués à partir de leurs propres fichiers générés.
+4. **Garde-fou contre les modifications destructives** : `rebase db push` exécute d'abord le plan à blanc (dry-run). Toute instruction qui détruit des données — la suppression d'une colonne ou d'une table, un changement de type avec perte — bloque le push : dans un terminal, il vous demande de taper `yes`, et en l'absence de terminal (CI, scripts, agents), il refuse de s'exécuter à moins que vous ne passiez `--allow-destructive`.
+5. **Propriété des index par nommage** : Les index sont les seuls objets qui résident *sur* une table mappée ; le filtrage des tables ne peut donc pas les protéger — auparavant, un push planifiait un `DROP INDEX` pour tout index absent de l'état souhaité, ce qui incluait tous ceux écrits manuellement. Rebase nomme désormais les index qu'il génère `<table>_<columns>_ix_<7 hex>` (`_ux_` lorsqu'il est unique), un format qu'aucun autre mécanisme de nommage ne produit ici, et exclut du diff tout le reste par son nom. Un index que vous avez écrit à la main, ou qui provient d'une introspection, n'est jamais modifié ; une déclaration que vous supprimez est bien supprimée, conformément à l'intention recherchée. Consultez **[Index](/docs/backend/indexes)**.
 
-## Prochaines étapes
+## Étapes suivantes
 
 - **[Tables](/docs/schema/)** — Toutes les options de `defineTable`
-- **[Columns](/docs/schema/columns/)** — Mappings détaillés des types de colonnes
-- **[Indexes](/docs/backend/indexes)** — Déclarer les index nécessaires à vos requêtes
+- **[Colonnes](/docs/schema/columns/)** — Mappages détaillés des types de colonnes
+- **[Index](/docs/backend/indexes)** — Déclarer les index requis par vos requêtes
