@@ -65,7 +65,7 @@ import { useSelectionDialog } from "../../hooks/useSelectionDialog";
 import { EntityIdHeaderWidget } from "./EntityIdHeaderWidget";
 import { EMPTY_ARRAY, HeaderActionsScope, PluginAddColumnComponents } from "./PluginColumnSlots";
 import type { CollectionViewBindingProps } from "./CollectionViewBinding";
-import { columnsForFields, restrictCollectionToFields } from "./fields";
+import { columnsForFields, restrictCollectionToFields, savedColumnOrder } from "./fields";
 import type { EntityActionsScope } from "./CollectionEntityActions";
 import { entityOfRow, entitySelectionControllerOf, rowOfEntity, selectionControllerOf, tableControllerOf } from "@rebasepro/app";
 
@@ -1031,18 +1031,9 @@ parentEntityIds: parentEntityIds ?? EMPTY_ARRAY,
         : undefined;
 
     const onColumnsOrderChange = useCallback((newColumns: VirtualTableColumn[]) => {
-        // Extract property keys from the new column order
-        // Filter to only include actual property columns (not frozen columns, not additional fields, etc.)
-        // Deduplicate to clean up any previously duplicated keys
-        const seenKeys = new Set<string>();
-        const newPropertiesOrder = newColumns
-            .filter(col => !col.frozen && getPropertyInPath(collection.properties, col.key))
-            .map(col => col.key)
-            .filter(key => {
-                if (seenKeys.has(key)) return false;
-                seenKeys.add(key);
-                return true;
-            });
+        // The columns in their new order: properties, additional fields and
+        // child views' columns alike.
+        const newPropertiesOrder = savedColumnOrder(newColumns, collection, additionalFields.map(field => field.key));
 
         // Optimistically update local state to prevent UI flickering
         setLocalPropertiesOrder(newPropertiesOrder);
@@ -1066,7 +1057,7 @@ parentEntityIds: parentEntityIds ?? EMPTY_ARRAY,
         if (userConfigPersistence) {
             onCollectionModifiedForUser(path, { fieldOrder: [...newPropertiesOrder] });
         }
-    }, [collection, setLocalPropertiesOrder, customizationController, path, parentCollectionSlugs, parentEntityIds, userConfigPersistence, onCollectionModifiedForUser]);
+    }, [collection, additionalFields, setLocalPropertiesOrder, customizationController, path, parentCollectionSlugs, parentEntityIds, userConfigPersistence, onCollectionModifiedForUser]);
 
     // Popover open state managed at parent level to prevent closing when view changes
     const [viewModePopoverOpen, setViewModePopoverOpen] = useState(false);

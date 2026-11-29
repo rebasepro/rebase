@@ -63,7 +63,7 @@ export function getRedundantChildViewColumnIds<M extends Record<string, any>>(co
 export function useColumnIds<M extends Record<string, any>>(collection: AdminCollection<M>, includeSubcollections: boolean): PropertyColumnConfig[] {
     return useMemo(() => {
         const columns = collection.propertiesOrder
-            ? hideAndExpandKeys(collection, collection.propertiesOrder)
+            ? hideAndExpandKeys(collection, collection.propertiesOrder, includeSubcollections)
             : getDefaultColumnKeys(collection, includeSubcollections);
         const keyInIdColumn = getKeyShownInIdColumn(collection);
         const shown = columns.filter(column => column.key !== keyInIdColumn && column.key !== ROW_ACTIONS_COLUMN);
@@ -95,7 +95,7 @@ function getKeyShownInIdColumn<M extends Record<string, any>>(collection: AdminC
     return keys.length === 1 ? keys[0].fieldName : undefined;
 }
 
-function hideAndExpandKeys<M extends Record<string, any>>(collection: AdminCollection<M>, keys: string[]): PropertyColumnConfig[] {
+function hideAndExpandKeys<M extends Record<string, any>>(collection: AdminCollection<M>, keys: string[], includeSubcollections: boolean): PropertyColumnConfig[] {
 
     // First, figure out which spread map roots have individual child keys in the order
     // If so, we should NOT auto-expand them - just use the explicit child keys
@@ -228,6 +228,30 @@ function hideAndExpandKeys<M extends Record<string, any>>(collection: AdminColle
         }
     }
 
+    // Nor do additional fields and child views' columns: an order that names
+    // only some of them — the one a column drag saved named none — draws the
+    // rest after it, as `getDefaultColumnKeys` would.
+    const shownKeys = new Set(result.map(column => column.key));
+    for (const field of collection.additionalFields ?? []) {
+        if (shownKeys.has(field.key) || processedPropertyKeys.has(field.key)) continue;
+        result.push({ key: field.key, disabled: true });
+        shownKeys.add(field.key);
+    }
+    if (includeSubcollections) {
+        // A relation declared as a property shows its child rows in its own
+        // column, and its button column would repeat that column's heading.
+        const viewsWithOwnColumn = new Set<string>();
+        for (const [viewKey, propertyKey] of getChildViewDeclaringProperties(collection)) {
+            if (shownKeys.has(propertyKey)) viewsWithOwnColumn.add(`subcollection:${viewKey}`);
+        }
+        for (const subcollection of getSubcollections(collection) ?? []) {
+            const key = getSubcollectionColumnId(subcollection);
+            if (shownKeys.has(key) || redundantChildViewColumns.has(key) || viewsWithOwnColumn.has(key)) continue;
+            result.push({ key, disabled: true });
+            shownKeys.add(key);
+        }
+    }
+
     return result;
 }
 
@@ -249,7 +273,7 @@ function getDefaultColumnKeys<M extends Record<string, any> = any>(collection: A
         columnIds.push(...subCollectionIds.filter((subColId) => !columnIds.includes(subColId)));
     }
 
-    return hideAndExpandKeys(collection, columnIds);
+    return hideAndExpandKeys(collection, columnIds, includeSubCollections);
 }
 
 export function getColumnKeysForProperty(property: Property, key: string, disabled?: boolean): PropertyColumnConfig[] {

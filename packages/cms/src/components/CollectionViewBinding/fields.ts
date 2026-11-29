@@ -1,6 +1,7 @@
 import type { AdminCollection } from "@rebasepro/cms-types";
 import type { PropertyColumnConfig } from "@rebasepro/app";
 import { ROW_ACTIONS_COLUMN } from "@rebasepro/app";
+import { getPropertyInPath } from "../../util/property_utils";
 
 /** The root property of a column id: `address` for `address.city`. */
 function rootKey(key: string): string {
@@ -51,4 +52,32 @@ export function restrictCollectionToFields<M extends Record<string, unknown>>(
         previewProperties: keys,
         display
     } as AdminCollection<M>;
+}
+
+/**
+ * The column order a drag saves, from the table's columns in their new order.
+ * `extraColumnKeys` are the table's columns that are not properties: the
+ * additional fields and the child views' jump columns.
+ */
+export function savedColumnOrder(
+    columns: ReadonlyArray<{ key: string; frozen?: boolean }>,
+    collection: AdminCollection,
+    extraColumnKeys: ReadonlyArray<string>
+): string[] {
+    const extra = new Set(extraColumnKeys);
+    // The panel's row actions column is always drawn last, whatever is saved.
+    extra.delete(ROW_ACTIONS_COLUMN);
+    const seen = new Set<string>();
+    return columns
+        // Every column the visitor can move. Only the property columns were
+        // kept, so a drag took the rest off the table for good.
+        .filter(column => !column.frozen
+            && (extra.has(column.key) || getPropertyInPath(collection.properties, column.key)))
+        .map(column => column.key)
+        // Once each: an order saved with a key twice is cleaned up here.
+        .filter(key => {
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
 }
