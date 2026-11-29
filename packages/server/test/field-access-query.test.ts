@@ -327,6 +327,46 @@ describe("a relation an include loads", () => {
     });
 });
 
+describe("a filter on a field of a related table", () => {
+    /**
+     * `?author.passwordHash=like.$2b%` reads the target's private column one
+     * predicate at a time. It was answered whenever the *parent* hid nothing
+     * of its own: the hidden-name pass only ran for a parent with a private
+     * column, so `posts` (none) let the target's through.
+     */
+    const posts: LegacyCollectionConfig = {
+        slug: "posts",
+        name: "Posts",
+        table: "posts",
+        properties: {
+            id: { type: "number", isId: "increment" },
+            title: { type: "string" },
+            author: { type: "relation", relation: { kind: "belongsTo", target: () => staff, localKey: "author_id" } }
+        }
+    };
+    const as = (roles: string[]) => ({ ...queryAccessFor([posts, staff]), viewer: { roles } });
+
+    it("answers a private column of the target as a field the target does not have", () => {
+        for (const roles of [["staff"], ["hr"], ["admin"]]) {
+            const error = refusal(() => parseQueryOptions({ "author.passwordHash": "like.$2b%" }, {}, as(roles)));
+            expect(error.code).toBe("UNKNOWN_FILTER_FIELD");
+            expect(error.message).not.toContain("passwordHash,");
+        }
+        expect(refusal(() => parseQueryOptions({ or: "title.eq.x,author.passwordHash.like.$2b%" }, {}, as(["admin"]))).code)
+            .toBe("UNKNOWN_FILTER_FIELD");
+    });
+
+    it("refuses a role-restricted column of the target, and answers it for the role", () => {
+        expect(refusal(() => parseQueryOptions({ "author.salary": "gt.100000" }, {}, as(["staff"]))).code)
+            .toBe("FIELD_NOT_READABLE");
+        expect(() => parseQueryOptions({ "author.salary": "gt.100000" }, {}, as(["hr"]))).not.toThrow();
+    });
+
+    it("answers a readable column of the target", () => {
+        expect(() => parseQueryOptions({ "author.name": "eq.ada" }, {}, as(["staff"]))).not.toThrow();
+    });
+});
+
 describe("assertReadableFields, which the aggregate route calls directly", () => {
     it("refuses an aggregate over a withheld column", () => {
         const error = refusal(() =>

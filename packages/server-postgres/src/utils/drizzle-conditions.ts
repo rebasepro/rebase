@@ -961,8 +961,14 @@ export class DrizzleConditionBuilder {
             );
         }
 
-        const targetColumn = relationColumn(targetTable, target, path.fieldKey)
-            ?? columnAtKey(targetTable, path.fieldKey);
+        // A private column of the target is a name the API does not have, for
+        // an API caller: `author.ssn` answered 1 row or 0 by the prefix, one
+        // predicate at a time, while `staff?ssn=…` was refused. Answered as a
+        // typo, as the aggregate sort over the same column is. The doors'
+        // checks refuse it first; this holds for any door that skips them.
+        const targetColumn = namesHiddenFromCaller(target.descriptor, registry.relatedTables()).has(path.fieldKey)
+            ? undefined
+            : relationColumn(targetTable, target, path.fieldKey) ?? columnAtKey(targetTable, path.fieldKey);
         if (!targetColumn) {
             const answer = unknownRelationTargetField(
                 { field, relationKey: path.relationKey, fieldKey: path.fieldKey },

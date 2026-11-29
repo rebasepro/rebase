@@ -351,28 +351,30 @@ function assertNoHiddenNames(
     lookup: TableLookup
 ): void {
     const hidden = apiHiddenKeys(table, lookup);
-    if (hidden.size > 0) {
-        const asked: { kind: "fields" | "filter" | "orderBy"; name: string }[] = [
-            ...(options.fields ?? []).map(name => ({ kind: "fields" as const, name })),
-            ...options.filtered.map(name => ({ kind: "filter" as const, name })),
-            ...(options.orderBy ?? []).flatMap(entry => {
-                const name = orderByColumn(entry.field);
-                return name === undefined ? [] : [{ kind: "orderBy" as const, name }];
-            })
-        ];
-        const shapes = asked.map(({ kind, name }) => ({ kind, name, shape: nameShape(name, table, hidden, lookup) }));
-        const vectorHidden = options.vectorSearch !== undefined && hidden.has(options.vectorSearch.property);
-        if (vectorHidden || shapes.some(entry => entry.shape.hidden)) {
-            for (const { kind, name, shape } of shapes) {
-                if (shape.known && !shape.hidden) continue;
-                const answer = unknownAnswer(kind, name, shape, table);
-                throw ApiError.badRequest(answer.message, answer.code, answer.details);
-            }
-        }
-        if (vectorHidden && options.vectorSearch) {
-            const answer = unknownVectorProperty(options.vectorSearch.property, vectorColumnKeys(table));
+    // Not gated on this table's own hidden set: `posts?author.ssn=…` names a
+    // private column of the *target*, and `posts` may hide nothing at all.
+    // `nameShape` judges a relation path against its target; with nothing
+    // hidden anywhere, nothing below throws.
+    const asked: { kind: "fields" | "filter" | "orderBy"; name: string }[] = [
+        ...(options.fields ?? []).map(name => ({ kind: "fields" as const, name })),
+        ...options.filtered.map(name => ({ kind: "filter" as const, name })),
+        ...(options.orderBy ?? []).flatMap(entry => {
+            const name = orderByColumn(entry.field);
+            return name === undefined ? [] : [{ kind: "orderBy" as const, name }];
+        })
+    ];
+    const shapes = asked.map(({ kind, name }) => ({ kind, name, shape: nameShape(name, table, hidden, lookup) }));
+    const vectorHidden = options.vectorSearch !== undefined && hidden.has(options.vectorSearch.property);
+    if (vectorHidden || shapes.some(entry => entry.shape.hidden)) {
+        for (const { kind, name, shape } of shapes) {
+            if (shape.known && !shape.hidden) continue;
+            const answer = unknownAnswer(kind, name, shape, table);
             throw ApiError.badRequest(answer.message, answer.code, answer.details);
         }
+    }
+    if (vectorHidden && options.vectorSearch) {
+        const answer = unknownVectorProperty(options.vectorSearch.property, vectorColumnKeys(table));
+        throw ApiError.badRequest(answer.message, answer.code, answer.details);
     }
 
     for (const [key, node] of Object.entries(options.include ?? {})) {

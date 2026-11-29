@@ -46,8 +46,16 @@ export function assertReadRequestReadable(
     // table: there is nothing to refuse. Every read on a caller's behalf
     // passes here, so the common case costs one walk of the columns.
     // A relation path reads the join's columns, which may be another
-    // table's (`staff?handledCases.title=…` reads `cases.handlerId`).
-    if (request.include == null && !hasColumnAccessRules(table) && !hasJoinAccessRules(table, related)) return;
+    // table's (`staff?handledCases.title=…` reads `cases.handlerId`), and the
+    // field it names is a column of the target, judged by the target's rule:
+    // `posts?author.ssn=like.123%` reads `staff.ssn` one predicate at a time
+    // though `posts` restricts nothing, as does `max(staff.salary)` in a sort.
+    if (
+        request.include == null
+        && !namesRelationPath(request)
+        && !hasColumnAccessRules(table)
+        && !hasJoinAccessRules(table, related)
+    ) return;
     // Every input the REST check takes. An `include` reads its target's
     // columns — `{ staff: { where: { salary: [">", 100000] } } }` answers which
     // departments employ someone over the line — and a vector search measures
@@ -64,6 +72,32 @@ export function assertReadRequestReadable(
         include: request.include ?? undefined,
         vectorSearch: typeof vectorProperty === "string" ? { property: vectorProperty } : undefined
     }, table, viewer, related);
+}
+
+/**
+ * Whether the request names a field through a dot — a relation path in a
+ * filter or logical group (`author.ssn`), or a relation aggregate in a sort
+ * (`max(staff.salary)`) — so it may read a column of another table. Erring
+ * towards yes costs only the full check.
+ */
+function namesRelationPath(request: Pick<FetchCollectionProps, "filter" | "logical" | "orderBy">): boolean {
+    const names: string[] = [];
+    if (request.filter && typeof request.filter === "object") names.push(...Object.keys(request.filter));
+    logicalNames(request.logical, names);
+    for (const { field } of sortedFields(request.orderBy) ?? []) names.push(field);
+    return names.some(name => name.includes("."));
+}
+
+/** Every column a logical group names, however deeply nested, read defensively. */
+function logicalNames(logical: unknown, into: string[]): void {
+    if (!logical || typeof logical !== "object") return;
+    const conditions: unknown = "conditions" in logical ? logical.conditions : undefined;
+    if (!Array.isArray(conditions)) return;
+    for (const condition of conditions) {
+        if (!condition || typeof condition !== "object") continue;
+        if ("conditions" in condition) logicalNames(condition, into);
+        else if ("column" in condition && typeof condition.column === "string") into.push(condition.column);
+    }
 }
 
 /** The fields an `orderBy` sorts on, in either of its two spellings. */
