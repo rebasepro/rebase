@@ -566,6 +566,26 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
     const modeController = modeControllerProp ?? ownModeController;
     const adminModeController = useBuildAdminModeController();
 
+    // Theme hooks run before the auth-error early return: a hook below a
+    // conditional return changes the hook order when authError flips.
+    const themeCss = useMemo(() => {
+        if (!themeConfig || (!themeConfig.accent && !themeConfig.background && !themeConfig.contrast)) {
+            return null;
+        }
+        return buildThemeStyleSheet(deriveRebaseTheme(themeConfig));
+    }, [themeConfig]);
+
+    useEffect(() => {
+        if (!themeCss || typeof document === "undefined") return;
+        const styleEl = document.createElement("style");
+        styleEl.setAttribute("data-rebase-theme", "true");
+        styleEl.textContent = themeCss;
+        document.head.appendChild(styleEl);
+        return () => {
+            styleEl.remove();
+        };
+    }, [themeCss]);
+
     if (authController.authError) {
         return (
             <CenteredView maxWidth={"md"}>
@@ -647,24 +667,6 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
     );
 
     const resolvedApiUrl = apiUrl || client?.baseUrl || (typeof window !== "undefined" ? window.location.origin : "");
-
-    const themeCss = useMemo(() => {
-        if (!themeConfig || (!themeConfig.accent && !themeConfig.background && !themeConfig.contrast)) {
-            return null;
-        }
-        return buildThemeStyleSheet(deriveRebaseTheme(themeConfig));
-    }, [themeConfig]);
-
-    useEffect(() => {
-        if (!themeCss || typeof document === "undefined") return;
-        const styleEl = document.createElement("style");
-        styleEl.setAttribute("data-rebase-theme", "true");
-        styleEl.textContent = themeCss;
-        document.head.appendChild(styleEl);
-        return () => {
-            styleEl.remove();
-        };
-    }, [themeCss]);
 
     if (resolvedApiUrl) {
         return (
