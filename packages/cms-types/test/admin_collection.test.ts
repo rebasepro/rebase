@@ -94,7 +94,8 @@ describe("ADMIN_PROPERTY_KEYS", () => {
         // now asserts the reverse direction at compile time, and this pair is
         // what the assertion found on its first run.
         // 28: `filledByServer`, a required field a server hook fills on create.
-        expect(ADMIN_PROPERTY_KEYS).toHaveLength(28);
+        // 29: `secondary`, which tucks a field into the form's "More properties".
+        expect(ADMIN_PROPERTY_KEYS).toHaveLength(29);
     });
 
     it("names nothing that belongs to the property contract", () => {
