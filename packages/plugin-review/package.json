@@ -55,7 +55,7 @@
     "@rebasepro/common": "workspace:*",
     "@rebasepro/types": "workspace:*",
     "@rebasepro/ui": "workspace:*",
-    "hono": ">=4.13.5 <5"
+    "hono": ">=4.13.16 <5"
   },
   "peerDependencies": {
     "@rebasepro/server": "workspace:*",

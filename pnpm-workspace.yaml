@@ -137,19 +137,34 @@ overrides:
   # executable. Vulnerable through 3.4.12, so the previous 3.4.11 floor sat
   # inside the range. Reaches a shipped runtime, not just build tooling —
   # monaco-editor pulls it into @rebasepro/studio.
-  dompurify: ">=3.4.13 <4"
+  # Floor raised for the 3.4.13–3.4.16 advisories (IN_PLACE hooks leaving detached
+  # nodes, SMIL href guard, SAFE_FOR_TEMPLATES bypass); monaco-editor pins 3.4.8.
+  dompurify: ">=3.4.17 <4"
   # GHSA-2v37-7h3g-55p8: a custom generator loops forever when size is zero.
   # Build tooling only (postcss, via Astro and Remotion). Capped below 4 for the
   # reason at the top of this block; 3.x is what the tree's postcss asks for.
   nanoid: ">=3.3.17 <4"
-  # GHSA advisories through 9.1.0 (quadratic addressparser, IDN allow-list and
-  # RFC 5322 comment bypasses, resolveContent file access). Reaches a shipped
-  # runtime: the server's SMTP email service.
-  nodemailer: ">=9.1.1 <10"
+  # GHSA advisories through 10.0.12 (quadratic addressparser, SMTP reply and AUTH
+  # parsing, IDN allow-list and RFC 5322 comment bypasses, resolveContent file
+  # access). Reaches a shipped runtime: the server's SMTP email service. 10.x
+  # only drops Node < 20; the repo requires 22.
+  nodemailer: ">=10.0.13 <11"
   form-data: ">=4.0.6 <5"
   tmp: ">=0.2.7 <0.3"
   ws: ">=8.21.0 <9"
-  undici: ">=7.28.0 <8"
+  undici: ">=7.30.1 <8"
+  # Quadratic scanning of unterminated stop-nodes. Reaches the server's storage
+  # adapters (@aws-sdk/xml-builder pins 5.7.3 exactly, @google-cloud/storage).
+  fast-xml-parser: ">=5.12.0 <6"
+  # Subnet and link-local misclassification. Reaches the control plane through
+  # @kubernetes/client-node → socks.
+  ip-address: ">=10.7.1 <11"
+  # XSS through the paste handler. Reaches @rebasepro/cms's rich-text editor;
+  # the prosemirror plugins (dropcursor, gapcursor) held a 1.42.2 copy.
+  prosemirror-view: ">=1.42.3 <2"
+  # Quadratic rendering (smartquotes, link references, linkify, inline HTML).
+  # Reaches @rebasepro/cms and @rebasepro/ui, and prosemirror-markdown's copy.
+  markdown-it: ">=14.3.3 <15"
   # Already floated to 14 (ESM-only) back when this was unbounded; capped there
   # rather than dragged back, since the tree builds and tests green on it.
   uuid: ">=11.1.1 <15"
@@ -213,5 +228,9 @@ overrides:
   # advisories, fixed in 4.13.5). Every package declares ^4.13.5 now; this also
   # reaches the copy @modelcontextprotocol/sdk pulls in through
   # @hono/node-server, which the lockfile had kept at 4.13.0.
-  hono: ">=4.13.5 <5"
+  #
+  # Floor raised to 4.13.16: middleware skipped by RegExpRouter for some route
+  # sets and by mount(), validator('form') skipping multipart bodies, csrf()
+  # missing hyperlink-auditing requests. The server's auth gates are middleware.
+  hono: ">=4.13.16 <5"
 verifyDepsBeforeRun: false
