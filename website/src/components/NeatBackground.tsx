@@ -214,8 +214,7 @@ const NEAT_BASE_CONFIG = {
 // in 4 and its widest colour in 5.
 //
 // `dawn` must equal NEAT_BASE_CONFIG.colors; tooling/videos' neat:config
-// refuses to bake when they differ. The light ground has one palette of its
-// own (HERO_LIGHT), whatever the page asks for on dark.
+// refuses to bake when they differ. Each has a light version below.
 export const RIBBON_PALETTES = {
     // Deep blue and navy, azure and cyan, a yellow shard and broad orange.
     dawn: ["#0B3FA8", "#38BDF8", "#36CCD6", "#FFC600", "#FF9A4D", "#0A2A6E"],
@@ -227,9 +226,33 @@ export const RIBBON_PALETTES = {
     // Graphite with a cyan thread: barely colour. For a frame that has to
     // stay out of the way.
     graphite: ["#1F2937", "#374151", "#0E7490", "#36CCD6", "#111827", "#0B3FA8"],
+    // The home page's own: the blue ribbon the site carried until 2026-11-29,
+    // indigo, the primary, cyan, violet, broad coral and navy. Francesco asked
+    // for it back on the home page ("i want the original one"), so it is the
+    // one palette that breaks the never-the-primary rule, and only there.
+    origin: ["#2E0EC7", "#0070F4", "#36CCD6", "#6D4AFF", "#FB5066", "#1E2B7A"],
 } as const;
 export type RibbonPalette = keyof typeof RIBBON_PALETTES;
 const DEFAULT_PALETTE: RibbonPalette = "dawn";
+
+// Each palette's daytime, for the light ground (Francesco: "apply the same
+// principles to the light mode neat shapes"). A page keeps its palette in
+// both themes, and the light version keeps the dark one's slot roles: the
+// accent in 4 (smallest shards), the widest colour in 5 (broad facets). Navy
+// and the deepest tones give way to white and sky, since on porcelain a dark
+// broad facet is a hole, not a colour. `dawn`'s is Daylight (HERO_LIGHT);
+// `origin`'s is the light ribbon the site carried alongside the blue one.
+export const RIBBON_PALETTES_LIGHT: Record<RibbonPalette, readonly string[]> = {
+    dawn: ["#36CCD6", "#7DD3FC", "#FFFFFF", "#FFC600", "#FF8A3D", "#38BDF8"],
+    ice: ["#A5F3FC", "#7DD3FC", "#FFFFFF", "#E0F2FE", "#38BDF8", "#36CCD6"],
+    tide: ["#67E8F9", "#2DD4BF", "#FFFFFF", "#FCD34D", "#0EA5E9", "#99F6E4"],
+    graphite: ["#E2E8F0", "#CBD5E1", "#FFFFFF", "#36CCD6", "#94A3B8", "#F1F5F9"],
+    origin: ["#0070F4", "#06B6D4", "#7C3AED", "#FB5066", "#60A5FA", "#FBBF24"],
+};
+
+function groundColors(palette: RibbonPalette, light: boolean): readonly string[] {
+    return light ? RIBBON_PALETTES_LIGHT[palette] : RIBBON_PALETTES[palette];
+}
 
 function paletteColors(palette: RibbonPalette | readonly string[]) {
     const list = typeof palette === "string" ? RIBBON_PALETTES[palette] : palette;
@@ -282,8 +305,9 @@ function mixPalettes(from: readonly string[], to: readonly string[], k: number):
  * the four top-level nav pages (Product, Developers, Cloud, Pricing) each get
  * a different one ("I want the main navigation items to be all different"):
  *
- *   Dawn      the home page and the product
+ *   Dawn      the product
  *   Ice       security, the database and where it runs
+ *   Origin    the home page: the original blue ribbon
  *   Tide      the tools people work in, and who they are for
  *   Graphite  the developer surface, the comparisons and the company
  *
@@ -291,7 +315,7 @@ function mixPalettes(from: readonly string[], to: readonly string[], k: number):
  * not listed is Dawn. docs/design/BRAND.md §5.2 carries the same table.
  */
 const PAGE_PALETTES: Record<string, RibbonPalette> = {
-    "/": "dawn",
+    "/": "origin",
     "/product": "dawn",
     "/developers": "graphite",
     "/cli": "graphite",
@@ -1069,15 +1093,15 @@ export function NeatBackground({
         // color animate between page change, just like the shape"): each slot
         // mixes from what is showing to the new palette on the pose's length,
         // curve and clock, so colour and shape arrive together. The facets keep
-        // their places; only their colour moves. On the light ground the hero
-        // keeps HERO_LIGHT's.
+        // their places; only their colour moves. On the light ground the same
+        // happens between the palettes' light versions.
         const applyPalette = () => {
-            if (!neat || !isHero || lightHero) return;
+            if (!neat || !isHero) return;
             const next = declaredPalette(canvas);
             if (next === palette) return;
             palette = next;
             cancelAnimationFrame(paletteRaf);
-            const to = RIBBON_PALETTES[next];
+            const to = groundColors(next, lightHero);
             if (prefersReducedMotion) {
                 writeColors(to);
                 return;
@@ -1271,11 +1295,9 @@ export function NeatBackground({
                 // the one for the page they are on now. The register likewise.
                 measureFraming();
                 if (isHero) {
-                    if (!lightHero) {
-                        palette = declaredPalette(canvas);
-                        liveColors = RIBBON_PALETTES[palette];
-                        config.colors = paletteColors(palette);
-                    }
+                    palette = declaredPalette(canvas);
+                    liveColors = groundColors(palette, lightHero);
+                    config.colors = paletteColors(liveColors);
                     tone = toneProp ?? declaredTone(canvas);
                     pose = poseKey ? poseForKey(poseKey) : poseForPath(window.location.pathname, tone);
                     Object.assign(config, toneColour(tone, lightHero));

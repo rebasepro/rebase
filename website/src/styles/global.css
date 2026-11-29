@@ -2176,6 +2176,16 @@ html[data-theme]:not([data-scrolled], [data-menu-open]):has(.hero-under-nav .her
     }
 }
 
+/* The light hero's ground is lit from above: white behind the bar and the
+   headline, settling into the page's porcelain by the bottom of the hero,
+   after the calls to action, so the next section continues it with no seam
+   (Francesco, 2026-11-29: "the top of the hero to be white and the bottom,
+   after the ctas, to be the gray that it is now"). Under the ribbon and the
+   grid, since it is the backdrop's own background. */
+[data-theme="light"] .hero-backdrop {
+    background: linear-gradient(to bottom, #ffffff 0%, #ffffff 12%, var(--ground) 100%);
+}
+
 /* An island's own lift. `--ground-lift` is resolved where it is declared (the
    page root, or a section's ground utility), so a `.frame` that is itself an
    island would paint the LIGHT sheet behind dark ink. Restated against the

@@ -208,27 +208,32 @@ two files: `website/src/components/NeatBackground.tsx` (the art) and
   the light, never the shape.
 - A procedural texture of triangles and bars, seed `478`, baked on the GPU.
 - One of five named palettes (5.2), six colours each, chosen to sit with the
-  primary, never the primary itself (3.4).
+  primary, never the primary itself (3.4), except the home page's Origin.
 - Slow: `speed: 0.22`. It drifts; it never pulses, loops visibly or reacts to
   the pointer.
 
 ### 5.2 The palettes
 
-The ribbon has one shape and five palettes. Four are for the dark ground and
-one is the light ground's. A page or a film picks one; nothing else may be
-invented for a campaign, a season or a launch.
+The ribbon has one shape and five palettes, each with a dark-ground and a
+light-ground version. A page keeps its palette in both themes, and a film
+picks one; nothing else may be invented for a campaign, a season or a launch.
 
-| Palette | Colours, in slot order | Character | Used for |
-|---|---|---|---|
-| **Dawn** | `#0B3FA8` `#38BDF8` `#36CCD6` `#FFC600` `#FF9A4D` `#0A2A6E` | deep blue and navy, azure and cyan, yellow shards, broad orange | the home page and the product; any page not listed below; the preview cards |
-| **Ice** | `#0A2A6E` `#164E63` `#36CCD6` `#A5F3FC` `#E0F2FE` `#0B3FA8` | navy and deep teal under cyan, near-white shards, pale cyan facets. The brightest and coolest | security, the database and where it runs |
-| **Tide** | `#082F49` `#0E7490` `#36CCD6` `#FCD34D` `#0B3FA8` `#0F3D4C` | deep sea and teal with one warm thread of amber | the tools people work in, and who they are for |
-| **Graphite** | `#1F2937` `#374151` `#0E7490` `#36CCD6` `#111827` `#0B3FA8` | graphite with a cyan thread; barely colour | the developer surface, the comparisons and the company |
-| **Daylight** (light ground) | `#36CCD6` `#7DD3FC` `#FFFFFF` `#FFC600` `#FF8A3D` `#38BDF8` | cyan, sky and white, yellow shards, broad orange | every hero on the light ground, whatever palette the page picks on dark |
+| Palette | Dark ground, in slot order | Light ground, in slot order | Character | Used for |
+|---|---|---|---|---|
+| **Origin** | `#2E0EC7` `#0070F4` `#36CCD6` `#6D4AFF` `#FB5066` `#1E2B7A` | `#0070F4` `#06B6D4` `#7C3AED` `#FB5066` `#60A5FA` `#FBBF24` | the original blue ribbon: indigo, the primary, violet, broad coral | the home page only |
+| **Dawn** | `#0B3FA8` `#38BDF8` `#36CCD6` `#FFC600` `#FF9A4D` `#0A2A6E` | `#36CCD6` `#7DD3FC` `#FFFFFF` `#FFC600` `#FF8A3D` `#38BDF8` (Daylight) | deep blue and navy, azure and cyan, yellow shards, broad orange | the product; any page not listed below; the preview cards |
+| **Ice** | `#0A2A6E` `#164E63` `#36CCD6` `#A5F3FC` `#E0F2FE` `#0B3FA8` | `#A5F3FC` `#7DD3FC` `#FFFFFF` `#E0F2FE` `#38BDF8` `#36CCD6` | navy and deep teal under cyan, near-white shards, pale cyan facets. The brightest and coolest | security, the database and where it runs |
+| **Tide** | `#082F49` `#0E7490` `#36CCD6` `#FCD34D` `#0B3FA8` `#0F3D4C` | `#67E8F9` `#2DD4BF` `#FFFFFF` `#FCD34D` `#0EA5E9` `#99F6E4` | deep sea and teal with one warm thread of amber | the tools people work in, and who they are for |
+| **Graphite** | `#1F2937` `#374151` `#0E7490` `#36CCD6` `#111827` `#0B3FA8` | `#E2E8F0` `#CBD5E1` `#FFFFFF` `#36CCD6` `#94A3B8` `#F1F5F9` | graphite with a cyan thread; barely colour | the developer surface, the comparisons and the company |
 
-Daylight is Dawn at a different time of day: the same cyan, azure, yellow and
-orange, with white and sky where Dawn has deep blue and navy. Ice, Tide and
-Graphite have no light version; on the light ground a page shows Daylight.
+A light version is its dark one by day: the same slot roles, with white and
+sky where the dark one has navy and the deepest tones, since on porcelain a
+dark broad facet reads as a hole. Dawn's is called Daylight.
+
+**Origin is the one exception to 3.4.** It is the blue ribbon the site
+carried until 2026-11-29, and it uses the primary, violet and coral. The home
+page has it because Francesco asked for it back there; no other page or film
+may use it.
 
 **Slot order is a role, not a weight.** The textured ribbon gives each enabled
 colour an equal share, ignores `influence`, and draws slot 4 as the smallest
@@ -240,12 +245,13 @@ Which page uses which, on the dark ground (`PAGE_PALETTES` in
 
 | Palette | Pages |
 |---|---|
-| Dawn | `/`, `/product`, `/ui`, `/blog` and every post, `/brand` (its switcher starts here), the 404 |
+| Origin | `/` |
+| Dawn | `/product`, `/ui`, `/blog` and every post, `/brand` (its switcher starts here), the 404 |
 | Ice | `/security`, `/rls-check`, `/backend`, `/sdk`, `/cloud`, `/europe` |
 | Tide | `/ai`, `/cms`, `/studio`, `/pricing`, `/agencies`, `/startups`, `/kit-digital`, `/contact` |
 | Graphite | `/developers`, `/cli`, `/compare`, `/alternatives/*`, every `/rebase-vs-*`, `/about`, `/manifesto` |
 
-The four top-level navigation pages never share one: Product is Dawn,
+The home page is Origin, so it never matches Product. The four top-level navigation pages never share one: Product is Dawn,
 Developers Graphite, Cloud Ice, Pricing Tide. A new page gets a row there in the same commit; one with no row is Dawn.
 Moving between two pages in different palettes changes the colours as the
 camera travels to the new page's seat.
@@ -318,7 +324,9 @@ ground.
   is one ellipse hung from the top right corner (125% by 100% of the hero,
   centred at 88% / 0), whole to 30% of its radius, half at 52%, gone by 78%.
   A straight fade under a picture is a fog band with a horizon, and it looks
-  cheap.
+  cheap. The ground under it is lit from above: white at the top of the hero,
+  settling to the page's porcelain by its bottom, after the calls to action,
+  so the next section continues it with no seam.
 - **Phones.** The ribbon is raised (up to 5 camera units on a 9:19.5 screen)
   so it sits behind the bar and the badge, and the mask is in lengths: on
   dark, whole to 9rem, half at 20rem, gone by 32rem; on light, the same

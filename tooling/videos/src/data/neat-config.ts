@@ -170,6 +170,11 @@ export const RIBBON_PALETTES = {
     // Graphite with a cyan thread: barely colour. For a frame that has to
     // stay out of the way.
     graphite: ["#1F2937", "#374151", "#0E7490", "#36CCD6", "#111827", "#0B3FA8"],
+    // The home page's own: the blue ribbon the site carried until 2026-11-29,
+    // indigo, the primary, cyan, violet, broad coral and navy. Francesco asked
+    // for it back on the home page ("i want the original one"), so it is the
+    // one palette that breaks the never-the-primary rule, and only there.
+    origin: ["#2E0EC7", "#0070F4", "#36CCD6", "#6D4AFF", "#FB5066", "#1E2B7A"],
 } as const;
 export type RibbonPalette = keyof typeof RIBBON_PALETTES;
 
