@@ -260,4 +260,64 @@ describe("an autosave is a save", () => {
         await wait(5000);
         expect(writes).toHaveLength(1);
     });
+
+    it("waits for the autosave creating the record, then updates that record", async () => {
+        let release: (() => void) | undefined;
+        const writes: { values: Post, id: string }[] = [];
+        let created = 0;
+        const onSubmit = jest.fn(async (values: Post) => {
+            const id = context.status === "existing" ? String(context.id) : String(++created);
+            writes.push({ values, id });
+            if (writes.length === 1) await new Promise<void>((resolve) => { release = resolve; });
+            return { id, path: "notes", values: { body: values.body } } as Entity<Post>;
+        });
+        const saved: OnSavedParams[] = [];
+        open("new", onSubmit, optional, (params) => saved.push(params));
+
+        await act(async () => context.setFieldValue("body", "A"));
+        await wait(2500);
+        expect(writes).toHaveLength(1);
+        // Save, while the autosave's create is still on its way.
+        await act(async () => context.setFieldValue("body", "AB"));
+        // Not awaited: the Save is waiting for the write.
+        await act(async () => { context.formex.handleSubmit(); });
+        await wait(10);
+        expect(writes).toHaveLength(1);
+
+        await act(async () => release?.());
+        await wait(10);
+        expect(created).toBe(1);
+        expect(writes).toEqual([
+            { values: { body: "A" }, id: "1" },
+            { values: { body: "AB" }, id: "1" }
+        ]);
+        expect(saved).toHaveLength(1);
+        expect(saved[0]).toMatchObject({ id: "1" });
+
+        await wait(5000);
+        expect(writes).toHaveLength(2);
+    });
+
+    it("reports a Save the in-flight autosave already wrote", async () => {
+        let release: (() => void) | undefined;
+        const writes: Post[] = [];
+        const onSubmit = jest.fn(async (values: Post) => {
+            writes.push(values);
+            if (writes.length === 1) await new Promise<void>((resolve) => { release = resolve; });
+            return { id: "1", path: "notes", values: { body: values.body } } as Entity<Post>;
+        });
+        const saved: OnSavedParams[] = [];
+        open("new", onSubmit, optional, (params) => saved.push(params));
+
+        await act(async () => context.setFieldValue("body", "A"));
+        await wait(2500);
+        await act(async () => { context.formex.handleSubmit(); });
+        await act(async () => release?.());
+        await wait(10);
+
+        expect(writes).toEqual([{ body: "A" }]);
+        // "Save & close" closes on this.
+        expect(saved).toHaveLength(1);
+        expect(saved[0]).toMatchObject({ id: "1" });
+    });
 });

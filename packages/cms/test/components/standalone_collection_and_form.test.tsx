@@ -470,6 +470,48 @@ describe("one record's form in a page of the host app", () => {
         expect(onSaved).not.toHaveBeenCalled();
     });
 
+    it("with autosave, a Save pressed while the autosave creates the record updates that record", async () => {
+        const onSaved = jest.fn();
+        let release: (() => void) | undefined;
+        const slowFirstCreate: DataDriver = {
+            ...driver,
+            save: async (params) => {
+                const values = params.id === undefined && params.values.id === undefined
+                    ? { ...params.values, id: `p${rows.posts.length + 1}` }
+                    : params.values;
+                if (saves.length === 0) {
+                    saves.push({ path: params.path, id: params.id, values: { ...params.values } });
+                    await new Promise<void>((resolve) => { release = resolve; });
+                    saves.pop();
+                }
+                return driver.save({ ...params, values });
+            }
+        };
+        render(<Page dataDriver={slowFirstCreate}>
+            <RecordForm collection={{ ...posts, formAutoSave: true } as AdminCollection} onSaved={onSaved}/>
+        </Page>);
+
+        const title = await screen.findByRole("textbox", { name: "Title" });
+        await act(async () => {
+            fireEvent.change(title, { target: { value: "A" } });
+        });
+        await waitFor(() => expect(release).toBeDefined(), { timeout: 5000 });
+        await act(async () => {
+            fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "AB" } });
+        });
+        fireEvent.click(screen.getByRole("button", { name: /create/i }));
+        await act(async () => release?.());
+
+        await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+        expect(rows.posts.map(row => row.title)).toEqual(["Hello world", "Second post", "AB"]);
+        expect(saves).toEqual([
+            // The create, under the key the database gave it…
+            { path: "posts", id: undefined, values: { title: "A", id: "p3" } },
+            // …and the Save, an update of that record that leaves its key alone.
+            { path: "posts", id: "p3", values: { title: "AB" } }
+        ]);
+    });
+
     it("with autosave, writes a Save at once and reports it", async () => {
         const onSaved = jest.fn();
         render(<Page><RecordForm collection={{ ...posts, formAutoSave: true } as AdminCollection} id={"p1"} onSaved={onSaved}/></Page>);

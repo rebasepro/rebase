@@ -140,10 +140,14 @@ export function EntityForm<M extends Record<string, unknown>>({
      * update of it, not another create.
      */
     const [valuesToBeSaved, setValuesToBeSaved] = useState<{ values: M } | undefined>(undefined);
-    const autoSaveInFlight = useRef(false);
+    /**
+     * The autosave being written, until it lands or fails. Resolves with what
+     * it sent and the record it saved, when it saved one.
+     */
+    const autoSaveWrite = useRef<Promise<{ sent: M, saved: Entity<M> } | undefined> | undefined>(undefined);
     useDebouncedCallback(valuesToBeSaved, () => {
         if (!valuesToBeSaved || !onSubmitProp) return;
-        if (autoSaveInFlight.current) {
+        if (autoSaveWrite.current) {
             // The write before this one has not landed, and what it returns
             // decides whether this one creates or updates: try again later.
             setValuesToBeSaved({ ...valuesToBeSaved });
@@ -153,12 +157,11 @@ export function EntityForm<M extends Record<string, unknown>>({
         const toSave = payloadFor(pending);
         // A Save the user asked for has written it already.
         if (status === "existing" && Object.keys(toSave).length === 0) return;
-        autoSaveInFlight.current = true;
         setIsSavingAutoSave(true);
         // An autosave is a save, and is held to what Save is held to. It
         // wrote every edit unchecked; a form that does not validate now shows
         // why, and writes nothing until it does.
-        validateForSave(pending)
+        const write = validateForSave(pending)
             .then((errors) => {
                 if (Object.keys(errors).length > 0) {
                     formex.validate();
@@ -177,6 +180,7 @@ export function EntityForm<M extends Record<string, unknown>>({
                 const saved = entityOfRow(result.row, result.id, path, collection) as Entity<M>;
                 afterSave(saved, { auto: true });
                 followSaved(pending, saved);
+                return { sent: pending, saved };
             })
             .catch((e) => {
                 console.error(e);
@@ -188,11 +192,13 @@ export function EntityForm<M extends Record<string, unknown>>({
                     for (const [key, message] of Object.entries(fieldErrors)) formex.setFieldError(key, message);
                     formex.setSubmitCount(formex.submitCount + 1);
                 }
+                return undefined;
             })
             .finally(() => {
-                autoSaveInFlight.current = false;
+                autoSaveWrite.current = undefined;
                 setIsSavingAutoSave(false);
             });
+        autoSaveWrite.current = write;
     }, false, 2000);
 
     /**
@@ -427,7 +433,11 @@ export function EntityForm<M extends Record<string, unknown>>({
 
     }, [formex]);
 
-    const afterSave = (updatedEntity: Entity<M>, { auto = false }: { auto?: boolean } = {}) => {
+    /**
+     * `reportAs`: the status the form had when the user pressed Save, for a
+     * Save that waited for an autosave in flight (see `save`).
+     */
+    const afterSave = (updatedEntity: Entity<M>, { auto = false, reportAs }: { auto?: boolean, reportAs?: EntityStatus } = {}) => {
         setSavedEntity(updatedEntity);
         onResetProp?.();
         onValuesModified?.(false, updatedEntity.values);
@@ -435,15 +445,17 @@ export function EntityForm<M extends Record<string, unknown>>({
         updateStatus("existing");
         setEntityId(updatedEntity.id);
 
-        if (onSaved && !auto) {
-            onSaved({
-                row: rowOfEntity(updatedEntity, collection),
-                id: String(updatedEntity.id),
-                status,
-                path,
-                collection
-            });
-        }
+        if (!auto) reportSaved(updatedEntity, reportAs ?? status);
+    };
+
+    const reportSaved = (savedEntity: Entity<M>, savedStatus: EntityStatus) => {
+        onSaved?.({
+            row: rowOfEntity(savedEntity, collection),
+            id: String(savedEntity.id),
+            status: savedStatus,
+            path,
+            collection
+        });
     };
 
     // What the form opened with counts as saved: a New form nobody touched
@@ -475,10 +487,41 @@ export function EntityForm<M extends Record<string, unknown>>({
      * with autosave on it only pushed the autosave back, so "Save & close"
      * never closed.
      */
-    const save = async (values: EntityValues<M>, { auto = false }: { auto?: boolean } = {}): Promise<Entity<M> | void> => {
+    const save = async (
+        values: EntityValues<M>,
+        { auto = false, reportAs }: { auto?: boolean, reportAs?: EntityStatus } = {}
+    ): Promise<Entity<M> | void> => {
+        const write = autoSaveWrite.current;
+        if (!auto && write) {
+            // An autosave is being written, and what it returns decides what
+            // this Save is: for a New form, the autosave is creating the
+            // record and this Save updates it. Writing now, from a form that
+            // still read "new", created the record a second time. So the
+            // Save waits for the write, and runs once the form — and its
+            // container's `onSubmit` — have caught up with what it returned.
+            const pressedAs = reportAs ?? status;
+            return new Promise<Entity<M> | void>((resolve, reject) => {
+                write.then((landed) => setSaveAfterAutoSave({
+                    // The values the Save was pressed with, moved onto the
+                    // record the autosave saved: what the server filled in
+                    // (its key, for a create) is no edit of the user's, and
+                    // diffed as one it was sent back emptied.
+                    values: landed
+                        ? rebaseEdits(landed.sent, (landed.saved.values ?? landed.sent) as M, values as M).values
+                        : values,
+                    reportAs: pressedAs,
+                    resolve,
+                    reject
+                }));
+            });
+        }
+
         const valuesToSave = payloadFor(values);
 
         if (status === "existing" && Object.keys(valuesToSave).length === 0 && entity) {
+            // Written already, by the autosave this Save waited for: still the
+            // user's Save, and reported as one ("Save & close" closes on it).
+            if (reportAs) reportSaved(entity, reportAs);
             return Promise.resolve(entity);
         }
 
@@ -499,7 +542,7 @@ export function EntityForm<M extends Record<string, unknown>>({
             .then((result) => {
                 if (!result) return;
                 const saved = entityOfRow(result.row, result.id, path, collection) as Entity<M>;
-                afterSave(saved);
+                afterSave(saved, { reportAs });
                 return saved;
             })
             .catch(e => {
@@ -511,6 +554,20 @@ export function EntityForm<M extends Record<string, unknown>>({
                 for (const [key, message] of Object.entries(fieldErrors)) formex.setFieldError(key, message);
             });
     };
+
+    /** A Save that waited for an autosave in flight, run on the render after it landed. */
+    const [saveAfterAutoSave, setSaveAfterAutoSave] = useState<{
+        values: EntityValues<M>,
+        reportAs: EntityStatus,
+        resolve: (saved: Entity<M> | void) => void,
+        reject: (error: unknown) => void
+    } | undefined>(undefined);
+    useEffect(() => {
+        if (!saveAfterAutoSave) return;
+        setSaveAfterAutoSave(undefined);
+        const { values, reportAs, resolve, reject } = saveAfterAutoSave;
+        save(values, { reportAs }).then(resolve, reject);
+    }, [saveAfterAutoSave]);
 
     const disabled = formex.isSubmitting || Boolean(disabledProp);
     // The record as app code is handed it: the form's context, a Builder.
