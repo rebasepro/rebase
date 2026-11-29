@@ -849,7 +849,7 @@ export const LEAVE_SUPABASE: FilmSpec = checkFilm({
     number: 7,
     title: "One-command Supabase escape",
     accent: ACCENT,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "rebase schema introspect --from supabase",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

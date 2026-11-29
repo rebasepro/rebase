@@ -775,7 +775,7 @@ export const INTRO_FILM: FilmSpec = checkFilm({
     number: 0,
     title: "Rebase — Product Introduction",
     accent: CYAN,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "pnpm dlx @rebasepro/cli init",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

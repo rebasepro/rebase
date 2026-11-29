@@ -826,7 +826,7 @@ export const RLS_SIMULATE: FilmSpec = checkFilm({
     number: 6,
     title: "Prove permissions before prod",
     accent: ACCENT,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "rebase rls simulate",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

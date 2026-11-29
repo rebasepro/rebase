@@ -1012,7 +1012,7 @@ export const REVIEW_QUEUE: FilmSpec = checkFilm({
     number: 2,
     title: "Agents propose, humans approve",
     accent: ACCENT,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "pnpm add @rebasepro/plugin-review",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

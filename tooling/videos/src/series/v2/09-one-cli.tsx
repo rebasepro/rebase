@@ -998,7 +998,7 @@ export const ONE_CLI: FilmSpec = checkFilm({
     number: 9,
     title: "One agent-safe CLI",
     accent: AMBER,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "pnpm dlx @rebasepro/cli init",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

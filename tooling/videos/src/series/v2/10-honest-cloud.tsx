@@ -1151,7 +1151,7 @@ export const HONEST_CLOUD: FilmSpec = checkFilm({
     number: 10,
     title: "Billed for physics",
     accent: CORAL,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: null,
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

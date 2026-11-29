@@ -985,7 +985,7 @@ export const TIME_MACHINE: FilmSpec = checkFilm({
     number: 5,
     title: "Built-in row undo",
     accent: ACCENT,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "rebase data revert orders <id> <historyId>",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

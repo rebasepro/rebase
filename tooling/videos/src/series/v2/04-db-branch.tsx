@@ -713,7 +713,7 @@ export const DB_BRANCH: FilmSpec = checkFilm({
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "rebase db branch create experiment",
     layer: BranchGraphLayer,
     scenes: [

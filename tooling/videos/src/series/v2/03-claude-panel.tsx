@@ -959,7 +959,7 @@ export const CLAUDE_PANEL: FilmSpec = checkFilm({
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "rebase cloud connect <url>",
     scenes: [
         { id: "blind", at: { line: "blind", plus: -16 }, render: Blind, roll: 0.24 },

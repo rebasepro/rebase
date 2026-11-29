@@ -927,7 +927,7 @@ export const CLAIM: FilmSpec = checkFilm({
     number: 1,
     title: "Zero-account agent provisioning",
     accent: ACCENT,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "rebase cloud init --claim",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

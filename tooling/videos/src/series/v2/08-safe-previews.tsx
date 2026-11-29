@@ -865,7 +865,7 @@ export const SAFE_PREVIEWS: FilmSpec = checkFilm({
     number: 8,
     title: "Agent previews that cannot touch prod",
     accent: ACCENT,
-    backdrop: "dark",
+    backdrop: "neat",
     endCommand: "rebase cloud deploy --preview",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

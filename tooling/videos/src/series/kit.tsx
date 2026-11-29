@@ -16,6 +16,8 @@ import { Dot } from "../components/Type";
 import { ENTER, ramp, SHIFT } from "../components/motion";
 import { LiveCamera, Placeholder, type LiveFeed, type Take } from "../desk/Presenter";
 import { DISSOLVE, type Clip } from "../spoken/production";
+import { NeatCanvas } from "../gradient/NeatCanvas";
+import { HERO_TONES } from "../data/neat-config";
 import { EYEBROW, FONT, FRAME, GROUND, INK, SURFACE, TONE, TRACKING } from "../theme";
 import {
     assertSameScript,
@@ -123,11 +125,14 @@ export interface FilmSpec {
     /** The command under the address on the end card. Undefined keeps the
      *  series' `pnpm dlx @rebasepro/cli init`; null leaves the line out. */
     endCommand?: string | null;
-    /** The backdrop. "glow" (the default) is the site's hero field under the
+    /** The backdrop. "glow" (the default) is the smooth glow field under the
      *  drafting grid, banking per scene, with chroma grounds where a scene
-     *  asks; "dark" is plain `GROUND.base` under the grid for the whole film,
-     *  every scene's `ground`, `roll`, `reveal` and `bright` ignored. */
-    backdrop?: "glow" | "dark";
+     *  asks. "neat" is the landing page's dark-mode hero as it is now: Neat's
+     *  faceted ribbon on the subtle register at the hero canvas's opacity,
+     *  faded into `GROUND.base` by the hero's mask, steady for the whole film.
+     *  "dark" is plain `GROUND.base`. Both of those draw the drafting grid
+     *  over it and ignore every scene's `ground`, `roll`, `reveal` and `bright`. */
+    backdrop?: "glow" | "neat" | "dark";
 }
 
 /* ── the timeline ───────────────────────────────────────────────────── */
@@ -294,6 +299,8 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
  *  the field gives way earlier, as the site's does on a phone-height hero. */
 const MASK_WIDE = GLOW_MASK;
 const MASK_TALL = "linear-gradient(to bottom, #000 0%, #000 16%, transparent 50%)";
+/** The landing page hero's own mask (`.hero-glow`, global.css), for the "neat" backdrop in wide. */
+const HERO_MASK = "linear-gradient(to bottom, #000 0%, #000 22%, rgb(0 0 0 / 0.55) 52%, transparent 82%)";
 
 /** The field's strength under normal scenes, as a share of the hero's. Kept
  *  whisper-quiet (0.13) so content scenes read on pure `#08090A` with the
@@ -311,6 +318,26 @@ export const Ribbon: React.FC = () => {
     const series = useSeries();
     const format = useFormat();
     if (series.spec.backdrop === "dark") return <DraftingGrid chroma={false} />;
+    if (series.spec.backdrop === "neat") {
+        /* The last frames are ground and the address: the field goes, as the glow's does. */
+        const fade = series.duration === null ? 1 : 1 - ramp(frame, series.duration - 60, 50, SHIFT);
+        const { colorBrightness, colorSaturation, opacity } = HERO_TONES.subtle;
+        const mask = format === "tall" ? MASK_TALL : HERO_MASK;
+        return (
+            <>
+                {fade > 0 && (
+                    <NeatCanvas
+                        framing="hero"
+                        tone={{ colorBrightness, colorSaturation }}
+                        opacity={opacity * fade}
+                        time={frame / fps}
+                        style={{ WebkitMaskImage: mask, maskImage: mask }}
+                    />
+                )}
+                <DraftingGrid chroma={false} />
+            </>
+        );
+    }
     /* The film opens on the hero at full colour from its first frame — no
        rise out of black, so the only change of strength is the bank to the
        ember when the scenes begin (and back for a bright one). */
