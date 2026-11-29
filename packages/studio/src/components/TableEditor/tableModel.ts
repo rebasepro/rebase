@@ -79,6 +79,53 @@ export interface DbTableInfo {
     meta: DbTableMeta | null;
 }
 
+/** What the Settings tab's form holds. */
+export interface SettingsForm {
+    slug: string;
+    description: string;
+    exposed: boolean;
+    softDelete: boolean;
+    history: boolean;
+    readOnly: boolean;
+}
+
+/** The Settings tab's form as it loads for `table`. */
+export function settingsFormOf(table: DbTableInfo): SettingsForm {
+    return {
+        slug: table.meta?.slug ?? table.slug,
+        description: table.meta?.description ?? "",
+        exposed: table.meta?.exposed ?? table.exposed,
+        softDelete: table.meta?.softDelete ?? false,
+        history: table.meta?.history ?? false,
+        readOnly: table.meta?.readOnly ?? false
+    };
+}
+
+/**
+ * The `meta` a Settings save sends: exposure (what the tab is for, and what a
+ * table with no overlay row yet is created with), plus only the fields the
+ * person changed. The form is a summary of the overlay — one "Read-only"
+ * switch over a column list, one "Soft delete" switch over a column name — so
+ * writing it back whole turned one read-only column into all of them, and
+ * every setting the tab does not show was the server's to keep.
+ */
+export function settingsMetaPatch(table: DbTableInfo, form: SettingsForm): Record<string, unknown> {
+    const loaded = settingsFormOf(table);
+    const patch: Record<string, unknown> = { exposed: form.exposed };
+    if (form.slug.trim() !== loaded.slug.trim()) patch.slug = form.slug.trim() || null;
+    if (form.description.trim() !== loaded.description.trim()) patch.description = form.description.trim() || null;
+    if (form.softDelete !== loaded.softDelete) {
+        patch.softDeleteColumn = form.softDelete ? (table.meta?.softDeleteColumn ?? "deleted_at") : null;
+    }
+    if (form.history !== loaded.history) patch.historyEnabled = form.history;
+    if (form.readOnly !== loaded.readOnly) {
+        patch.readonlyColumns = form.readOnly
+            ? table.columns.filter(column => !column.primaryKey).map(column => column.name)
+            : [];
+    }
+    return patch;
+}
+
 export function tableKey(schema: string, name: string): string {
     return `${schema}.${name}`;
 }

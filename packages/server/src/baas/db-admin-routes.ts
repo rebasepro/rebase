@@ -484,7 +484,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
         const hasMeta = !dryRun && isRecord(body.meta);
         const result = await runStatements(statements, dryRun, `create_table:${schema}.${table}`, { skipReload: hasMeta });
         if (hasMeta && isRecord(body.meta)) {
-            await upsertTableMeta(admin, schema, table, body.meta);
+            await upsertTableMeta(admin, schema, table, body.meta, { replace: true });
             await notifySchemaChanged(admin, `create_table:${schema}.${table}`);
             const reloaded = await reloadSchema();
             return c.json({ table: `${schema}.${table}`, ...result, reloaded }, 201);
@@ -742,11 +742,47 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
     return router;
 }
 
+/**
+ * The `rebase.table_meta` columns `upsertTableMeta` writes, in INSERT order,
+ * each with the `meta` key it is read from.
+ */
+const TABLE_META_FIELDS = [
+    { column: "slug", key: "slug", cast: "" },
+    { column: "exposed", key: "exposed", cast: "" },
+    { column: "description", key: "description", cast: "" },
+    { column: "soft_delete_column", key: "softDeleteColumn", cast: "" },
+    { column: "history_enabled", key: "historyEnabled", cast: "" },
+    { column: "tenant_column", key: "tenantColumn", cast: "" },
+    { column: "tenant_source", key: "tenantSource", cast: "::jsonb" },
+    { column: "tenant_bypass_roles", key: "tenantBypassRoles", cast: "::text[]" },
+    { column: "search_config", key: "searchConfig", cast: "::jsonb" },
+    { column: "column_access", key: "columnAccess", cast: "::jsonb" },
+    { column: "column_storage", key: "columnStorage", cast: "::jsonb" },
+    { column: "private_columns", key: "privateColumns", cast: "::text[]" },
+    { column: "readonly_columns", key: "readonlyColumns", cast: "::text[]" }
+] as const;
+
+/**
+ * Write a table's API overlay.
+ *
+ * A row that does not exist yet is created with defaults for every key `meta`
+ * leaves out. An existing row changes only in the keys `meta` carries: a key
+ * sent as `null` (or `[]`, `{}`) clears that setting, a key left out keeps it.
+ * Updating every column from a partial `meta` was a security hole: Studio's
+ * Settings tab sends the fields it shows, and saving a description reset
+ * `tenantColumn`, `privateColumns` and `columnAccess`, so the data API served
+ * every tenant's rows, private columns included.
+ *
+ * `replace` keeps the whole-row write, for a table that was just created: an
+ * overlay left behind by a dropped table of the same name must not carry over
+ * to the new one.
+ */
 async function upsertTableMeta(
     admin: SQLAdmin,
     schema: string,
     table: string,
-    meta: Record<string, unknown>
+    meta: Record<string, unknown>,
+    options: { replace?: boolean } = {}
 ): Promise<void> {
     const slug = typeof meta.slug === "string" && meta.slug.trim() !== "" ? meta.slug.trim() : null;
     const exposed = meta.exposed !== false;
@@ -772,40 +808,25 @@ async function upsertTableMeta(
         ? meta.readonlyColumns.filter((col): col is string => typeof col === "string")
         : [];
 
+    // Same order as TABLE_META_FIELDS.
+    const values: unknown[] = [
+        slug, exposed, description,
+        softDeleteColumn, historyEnabled, tenantColumn, tenantSource,
+        tenantBypassRoles, searchConfig, columnAccess, columnStorage,
+        privateColumns, readonlyColumns
+    ];
+    const updated = TABLE_META_FIELDS
+        .filter(field => options.replace === true || Object.prototype.hasOwnProperty.call(meta, field.key))
+        .map(field => `${field.column} = EXCLUDED.${field.column}`);
+
     await admin.executeSql(
         `INSERT INTO "rebase"."table_meta" (
-            schema_name, table_name, slug, exposed, description,
-            soft_delete_column, history_enabled, tenant_column, tenant_source,
-            tenant_bypass_roles, search_config, column_access, column_storage,
-            private_columns, readonly_columns, updated_at
+            schema_name, table_name, ${TABLE_META_FIELDS.map(field => field.column).join(", ")}, updated_at
         ) VALUES (
-            $1, $2, $3, $4, $5,
-            $6, $7, $8, $9::jsonb,
-            $10::text[], $11::jsonb, $12::jsonb, $13::jsonb,
-            $14::text[], $15::text[], NOW()
+            $1, $2, ${TABLE_META_FIELDS.map((field, i) => `$${i + 3}${field.cast}`).join(", ")}, NOW()
         )
         ON CONFLICT (schema_name, table_name) DO UPDATE SET
-            slug = EXCLUDED.slug,
-            exposed = EXCLUDED.exposed,
-            description = EXCLUDED.description,
-            soft_delete_column = EXCLUDED.soft_delete_column,
-            history_enabled = EXCLUDED.history_enabled,
-            tenant_column = EXCLUDED.tenant_column,
-            tenant_source = EXCLUDED.tenant_source,
-            tenant_bypass_roles = EXCLUDED.tenant_bypass_roles,
-            search_config = EXCLUDED.search_config,
-            column_access = EXCLUDED.column_access,
-            column_storage = EXCLUDED.column_storage,
-            private_columns = EXCLUDED.private_columns,
-            readonly_columns = EXCLUDED.readonly_columns,
-            updated_at = NOW()`,
-        {
-            params: [
-                schema, table, slug, exposed, description,
-                softDeleteColumn, historyEnabled, tenantColumn, tenantSource,
-                tenantBypassRoles, searchConfig, columnAccess, columnStorage,
-                privateColumns, readonlyColumns
-            ]
-        }
+            ${[...updated, "updated_at = NOW()"].join(", ")}`,
+        { params: [schema, table, ...values] }
     );
 }

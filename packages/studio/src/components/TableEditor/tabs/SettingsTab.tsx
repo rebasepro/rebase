@@ -14,7 +14,7 @@ import {
 import { useSnackbarController, useTranslation } from "@rebasepro/app";
 import { useAdminFetch } from "../../../utils/adminFetch";
 import { useDdlConfirm } from "../DdlConfirm";
-import type { DbTableInfo } from "../tableModel";
+import { settingsFormOf, settingsMetaPatch, type DbTableInfo } from "../tableModel";
 
 interface SettingsTabProps {
     table: DbTableInfo;
@@ -44,31 +44,24 @@ export function SettingsTab({ table, onChanged, onTableReplaced }: SettingsTabPr
     const [dropping, setDropping] = useState(false);
 
     useEffect(() => {
-        setSlug(table.meta?.slug ?? table.slug);
-        setDescription(table.meta?.description ?? "");
-        setExposed(table.meta?.exposed ?? table.exposed);
-        setSoftDelete(table.meta?.softDelete ?? false);
-        setHistory(table.meta?.history ?? false);
-        setReadOnly(table.meta?.readOnly ?? false);
+        const loaded = settingsFormOf(table);
+        setSlug(loaded.slug);
+        setDescription(loaded.description);
+        setExposed(loaded.exposed);
+        setSoftDelete(loaded.softDelete);
+        setHistory(loaded.history);
+        setReadOnly(loaded.readOnly);
         setRename(table.name);
     }, [table]);
 
     const saveMeta = async () => {
         setSaving(true);
         try {
-            const nonPkColumns = table.columns.filter(column => !column.primaryKey).map(column => column.name);
             await requestJson(base, {
                 method: "PATCH",
                 body: {
                     schema: table.schema,
-                    meta: {
-                        slug: slug.trim() || null,
-                        description: description.trim() || null,
-                        exposed,
-                        softDeleteColumn: softDelete ? (table.meta?.softDeleteColumn ?? "deleted_at") : null,
-                        historyEnabled: history,
-                        readonlyColumns: readOnly ? nonPkColumns : []
-                    }
+                    meta: settingsMetaPatch(table, { slug, description, exposed, softDelete, history, readOnly })
                 }
             });
             snackbar.open({ type: "success", message: t("studio_tables_meta_saved") });

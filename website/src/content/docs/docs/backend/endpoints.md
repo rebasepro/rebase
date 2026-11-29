@@ -183,7 +183,7 @@ a table reaches none of this. See [Roles and scopes](/docs/backend/roles-and-sco
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Re-introspects PostgreSQL and reloads REST, Realtime, OpenAPI, storage policies, webhooks, roles, and scheduled jobs in place without a restart |
 | `GET` | `/api/admin/db/tables` | `database:read` | Lists user PostgreSQL tables with columns, indexes, RLS policies, and `rebase.table_meta` overlays |
 | `POST` | `/api/admin/db/tables` | `database:write` | Creates a PostgreSQL table with optional initial RLS policies and metadata (`dryRun: true` previews SQL), then reloads live |
-| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renames a table, toggles Row Level Security (`rlsEnabled`), or updates `rebase.table_meta` API overlay settings (`meta`), then reloads live |
+| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renames a table, toggles Row Level Security (`rlsEnabled`), or updates `rebase.table_meta` API overlay settings (`meta`: only the keys sent change; `null`, `[]` or `{}` clears one), then reloads live |
 | `DELETE` | `/api/admin/db/tables/:table` | `database:write` | Drops a PostgreSQL table (requires `{ confirm: "<table>" }` unless `dryRun: true`) |
 | `POST` | `/api/admin/db/tables/:table/columns` | `database:write` | Adds a column to a PostgreSQL table and reloads live |
 | `PATCH` | `/api/admin/db/tables/:table/columns/:column` | `database:write` | Alters a column (rename, type, nullability, default) and reloads live |
