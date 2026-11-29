@@ -3962,8 +3962,10 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // whatever the author put at module scope.
     let cronScheduler: CronScheduler | undefined;
     let cronSurface: Hono<HonoEnv> | undefined;
-    /** How many cron jobs `start()` schedules in this process. */
+    /** How many code cron jobs (and sweeps) `start()` schedules in this process. */
     let cronJobsToSchedule = 0;
+    /** Whether `start()` starts the scheduler for `rebase.cron_jobs`, even with no code jobs. */
+    let schedulerRunsDbJobs = false;
     // Whether the surface is *served* does not depend on there being a
     // directory to serve from. `cronsDir` resolves only if the directory
     // exists, and a scaffold ships `backend/functions/` and no `backend/crons/`
@@ -3972,7 +3974,15 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // that could never succeed. The argument three paragraphs down — mounted
     // for the directory, not for the jobs in it, because an empty list is the
     // honest answer — just stopped one level too early.
-    if (surfaces.cron || ((config.cronsDir || config.crons || storageSweepJobs.length > 0) && ownership.cronScheduler)) {
+    //
+    // The database's own jobs (`rebase.cron_jobs`: Studio → Scheduled jobs →
+    // Database jobs, the API, MCP) count as something to schedule. They were
+    // registered on the scheduler but never armed when no code job or sweep
+    // had loaded — the fresh-scaffold project — because only those started it:
+    // a job created in Studio read "Enabled" and never ran. And a worker that
+    // owns the scheduler but has no `cronsDir` never built the store at all.
+    const schedulesDbJobs = Boolean(defaultSqlAdmin && baasCatalogReady);
+    if (surfaces.cron || ((config.cronsDir || config.crons || storageSweepJobs.length > 0 || schedulesDbJobs) && ownership.cronScheduler)) {
         const { cronJobsFrom, readCronsDirectory, withHiddenPropertiesOf } = await import("../cron/cron-loader");
         const { CronScheduler } = await import("../cron/cron-scheduler");
         const { createCronRoutes } = await import("../cron/cron-routes");
@@ -4006,9 +4016,11 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         // same `dataAsAdmin` spelling for the admin-scoped plane.
         cronScheduler.setClient(serverSingleton);
 
-        if (loadedCronJobs.length > 0) {
-            cronScheduler.registerJobs(loadedCronJobs);
+        if (loadedCronJobs.length > 0) cronScheduler.registerJobs(loadedCronJobs);
 
+        // Database jobs run here too, so they need the same coordination: with
+        // no store every replica runs every slot.
+        if (loadedCronJobs.length > 0 || (schedulesDbJobs && ownership.cronScheduler)) {
             // Attach database persistence if the driver supports SQL and persistence is enabled
             const admin = defaultBootstrapper.getAdmin?.(defaultDriverResult);
             const store = (admin && config.cronPersistence !== false)
@@ -4035,7 +4047,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
 
         // `/jobs` first: the scheduler's own routes answer `GET /:id`, which
         // took `GET /jobs` as a job named "jobs" and listed nothing.
-        if (defaultSqlAdmin && baasCatalogReady) {
+        if (defaultSqlAdmin && schedulesDbJobs) {
             cronJobsStore = createCronJobsStore(defaultSqlAdmin);
             await cronJobsStore.syncToScheduler(cronScheduler);
             cronRouter.route("/jobs", createCronJobsAdminRoutes(cronJobsStore));
@@ -4068,6 +4080,10 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             // project, and it is the common one on a fresh scaffold.
             logger.debug("Cron routes are served. This project has no cron jobs, so the list is empty.");
         }
+
+        // Started for the database's jobs whether or not any exist yet: one
+        // created later is armed by `registerJobs` only on a started scheduler.
+        if (cronJobsStore && ownership.cronScheduler) schedulerRunsDbJobs = true;
     }
 
     // After both loaders, so one failed function does not hide a failed cron.
@@ -5076,9 +5092,9 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             });
         }
 
-        if (cronScheduler && cronJobsToSchedule > 0) {
+        if (cronScheduler && (cronJobsToSchedule > 0 || schedulerRunsDbJobs)) {
             cronScheduler.start();
-            logger.info("Cron jobs scheduled", { count: cronJobsToSchedule });
+            logger.info("Cron jobs scheduled", { count: cronScheduler.listJobs().length });
         }
 
         if (metricsHistory) {
