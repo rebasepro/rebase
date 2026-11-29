@@ -63,7 +63,7 @@ La respuesta incluye la clave completa en texto plano (`rk_live_...`) **exactame
 | `name` | `string` | Una etiqueta legible para personas |
 | `scopes` | `string[]` | Lo que la clave puede hacer. Al menos uno |
 | `roles` | `string[]` | Roles de RLS bajo los que opera la clave, además de `service`. Opcional |
-| `rate_limit` | `number \| null` | Peticiones por ventana de 15 minutos. `null` o ausente utiliza el valor predeterminado del servidor para claves de API, 1000. Consulte [Límite de peticiones](#rate-limit) |
+| `rate_limit` | `number \| null` | Peticiones por ventana de 15 minutos. `null` o ausente utiliza el valor predeterminado del servidor para claves de API, 1000. Consulte [Límite de peticiones](#límite-de-peticiones-rate-limit) |
 | `expires_at` | `string \| null` | Expiración en formato ISO-8601. Ausente significa que nunca expira |
 
 ### Scopes y RLS: dos controles independientes

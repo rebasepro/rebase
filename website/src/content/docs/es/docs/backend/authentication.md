@@ -25,7 +25,7 @@ Rebase incluye un sistema completo de autenticación en el backend:
 ## Configuración
 
 :::note[Dónde va esto]
-**Runtime administrado:** entorno — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` y los pares `*_CLIENT_ID` / `*_CLIENT_SECRET` de proveedores, uno para cada uno de los doce proveedores ([las variables de entorno](#the-environment-spellings); el de Apple consta de cuatro claves, no de un par). La tabla de usuarios es el [`defineAuthTable`](#the-users-table) exportado desde `backend/schema/index.ts`.
+**Runtime administrado:** entorno — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` y los pares `*_CLIENT_ID` / `*_CLIENT_SECRET` de proveedores, uno para cada uno de los doce proveedores ([las variables de entorno](#nombres-de-variables-de-entorno); el de Apple consta de cuatro claves, no de un par). La tabla de usuarios es el [`defineAuthTable`](#la-tabla-de-usuarios) exportado desde `backend/schema/index.ts`.
 **Sin ruta administrada:** `auth.hooks`. Son funciones; expulsa (eject) para pasarlas.
 **Eyectado (Ejected):** `initializeRebaseBackend({ auth })` en `backend/src/index.ts`.
 :::
@@ -93,12 +93,12 @@ const backend = await initializeRebaseBackend({
 | `disableSelfRegistration` | `boolean` | `false` | Interruptor general (kill switch): también cierra la ventana de inicialización del primer usuario que `allowRegistration: false` deja abierta |
 | `allowAnonymous` | `boolean` | `false` | Habilita `POST /api/auth/anonymous`. Deliberadamente no está condicionado por `allowRegistration` — una aplicación pública mayormente de lectura puede requerir sesiones sin cuentas. Convertir un invitado en una cuenta (`POST /api/auth/anonymous/link`) se considera registro y también necesita `allowRegistration` — y que `allowAnonymous` siga activo: si se desactiva, también rechaza a los invitados que ya han iniciado sesión, de modo que ninguno puede convertirse en cuenta (`403 ANONYMOUS_AUTH_DISABLED`) |
 | `allowUserLookup` | `boolean` | `false` | Monta `POST /api/auth/find-user` para flujos de invitación por correo electrónico |
-| `captcha` | `CaptchaConfig` | — | Protección contra bots en las rutas que envían correos — consulta [Protección contra bots](#bot-protection) |
+| `captcha` | `CaptchaConfig` | — | Protección contra bots en las rutas que envían correos — consulta [Protección contra bots](#protección-contra-bots) |
 | `defaultRole` | `string` | — | Rol asignado a un usuario recién registrado cuando no se especifica ninguno. No puede ser `admin` ni un rol declarado que contenga un alcance del plano de administración: el inicio (boot) rechaza ambos |
 | `serviceKey` | `string` | — | Clave estática para llamadas de servidor a servidor — consulta [Autenticación con clave de servicio](/docs/backend/auth-endpoints/#service-key-authentication) |
 | `email` | `EmailConfig` | — | SMTP, para restablecimiento de contraseña, verificación, invitaciones y magic links |
 | `magicLink` | `boolean` | `false` | Habilita el inicio de sesión sin contraseña por correo electrónico. Requiere configurar `email`; sin él, las rutas responden `503 EMAIL_NOT_CONFIGURED` |
-| `emailOtp` | `boolean` | `false` | Habilita códigos de inicio de sesión de seis dígitos por correo electrónico — consulta [Códigos de un solo uso](#one-time-codes-by-email). Mismo requisito de correo |
+| `emailOtp` | `boolean` | `false` | Habilita códigos de inicio de sesión de seis dígitos por correo electrónico — consulta [Códigos de un solo uso](#códigos-de-un-solo-uso-por-correo-electrónico). Mismo requisito de correo |
 | `deviceLogin` | `{ verificationUrl: string }` | — | Permite que una terminal u otro dispositivo sin navegador inicie sesión a través de uno — consulta [Inicio de sesión en dispositivos](/docs/backend/device-sign-in/). Requiere una base de datos SQL |
 | `magicLinkCreatesUsers` | `boolean` | `false` | Registro sin contraseña: una solicitud de magic link o código por correo para una dirección sin cuenta crea una nueva (sin contraseña, sin verificar hasta que se utilice el enlace o código), siempre que `allowRegistration` esté activo. Ejecuta `beforeUserCreate` y asigna el rol por defecto. Desactivado, esas solicitudes no crean nada y responden a una dirección desconocida de la misma manera que a una conocida. `AUTH_MAGIC_LINK_CREATES_USERS` |
 | `requireEmailVerification` | `boolean` | `false` | Rechaza el inicio de sesión con contraseña hasta que se verifique la dirección, y registra requiriendo confirmación previa — consulta [Verificación de correo electrónico](/docs/backend/email-verification/). Requiere `email`; el inicio lo rechaza si falta |
@@ -236,7 +236,7 @@ El resto de factores que hacen que seis dígitos sean suficientes:
 - **Dígitos uniformes**, generados con `randomInt` en lugar de un módulo de bytes aleatorios.
 - `POST /auth/otp` responde de forma idéntica para una dirección sin cuenta, por lo que no puede utilizarse para averiguar si alguien es cliente.
 
-Leer un código de la bandeja de entrada verifica la dirección, por lo que un inicio de sesión exitoso la marca como verificada — exactamente igual a lo que ocurre al abrir un magic link. En una cuenta que aún no estaba verificada, esa primera prueba también elimina lo que nadie verificó: la contraseña, cada identidad vinculada cuyo proveedor no verificó la dirección y cada credencial emitida en la cuenta con anterioridad. Consulta [Vinculación de cuentas entre métodos de inicio de sesión](#account-linking-across-sign-in-methods).
+Leer un código de la bandeja de entrada verifica la dirección, por lo que un inicio de sesión exitoso la marca como verificada — exactamente igual a lo que ocurre al abrir un magic link. En una cuenta que aún no estaba verificada, esa primera prueba también elimina lo que nadie verificó: la contraseña, cada identidad vinculada cuyo proveedor no verificó la dirección y cada credencial emitida en la cuenta con anterioridad. Consulta [Vinculación de cuentas entre métodos de inicio de sesión](#vinculación-de-cuentas-entre-métodos-de-inicio-de-sesión).
 
 ### Personalización de marca en los correos por defecto
 

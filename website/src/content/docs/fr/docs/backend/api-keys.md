@@ -63,7 +63,7 @@ La réponse inclut la clé complète en clair (`rk_live_...`) **une seule et uni
 | `name` | `string` | Un libellé pour les humains |
 | `scopes` | `string[]` | Ce que la clé peut faire. Au moins un |
 | `roles` | `string[]` | Rôles RLS sous lesquels la clé s'exécute, en plus de `service`. Facultatif |
-| `rate_limit` | `number \| null` | Requêtes par fenêtre de 15 minutes. `null` ou absent utilise la valeur par défaut du serveur pour les clés API, 1000. Voir [Limite de débit](#rate-limit) |
+| `rate_limit` | `number \| null` | Requêtes par fenêtre de 15 minutes. `null` ou absent utilise la valeur par défaut du serveur pour les clés API, 1000. Voir [Limite de débit](#limite-de-débit) |
 | `expires_at` | `string \| null` | Expiration ISO-8601. Absent signifie qu'elle n'expire jamais |
 
 ### Scopes et RLS : deux barrières indépendantes

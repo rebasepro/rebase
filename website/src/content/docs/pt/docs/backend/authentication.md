@@ -25,7 +25,7 @@ O Rebase inclui um sistema completo de autenticação no backend:
 ## Configuração
 
 :::note[Onde isso vai]
-**Runtime gerenciado:** ambiente — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` e os pares de provedor `*_CLIENT_ID` / `*_CLIENT_SECRET`, um para cada um dos doze provedores ([as grafias](#the-environment-spellings); o da Apple são quatro chaves, não um par). A tabela de usuários é a [`defineAuthTable`](#the-users-table) exportada de `backend/schema/index.ts`.
+**Runtime gerenciado:** ambiente — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` e os pares de provedor `*_CLIENT_ID` / `*_CLIENT_SECRET`, um para cada um dos doze provedores ([as grafias](#a-sintaxe-das-variáveis-de-ambiente); o da Apple são quatro chaves, não um par). A tabela de usuários é a [`defineAuthTable`](#a-tabela-de-usuários) exportada de `backend/schema/index.ts`.
 **Sem rota gerenciada:** `auth.hooks`. Eles são funções; faça eject para passá-los.
 **Com eject:** `initializeRebaseBackend({ auth })` em `backend/src/index.ts`.
 :::
@@ -93,12 +93,12 @@ const backend = await initializeRebaseBackend({
 | `disableSelfRegistration` | `boolean` | `false` | Kill switch: também fecha a janela de inicialização do primeiro usuário que `allowRegistration: false` deixa aberta |
 | `allowAnonymous` | `boolean` | `false` | Habilita `POST /api/auth/anonymous`. Deliberadamente não limitado por `allowRegistration` — um aplicativo público predominantemente de leitura pode querer sessões sem contas. Transformar um convidado em uma conta (`POST /api/auth/anonymous/link`) é um registro e também precisa de `allowRegistration` — além de `allowAnonymous` permanecer ativado: se desativado, também recusa os convidados que já estão logados, de modo que nenhum pode se tornar uma conta (`403 ANONYMOUS_AUTH_DISABLED`) |
 | `allowUserLookup` | `boolean` | `false` | Monta `POST /api/auth/find-user` para fluxos de convite por e-mail |
-| `captcha` | `CaptchaConfig` | — | Proteção contra bots nas rotas que enviam e-mails — veja [Proteção contra bots](#bot-protection) |
+| `captcha` | `CaptchaConfig` | — | Proteção contra bots nas rotas que enviam e-mails — veja [Proteção contra bots](#proteção-contra-bots) |
 | `defaultRole` | `string` | — | Role atribuída a um usuário recém-registrado quando nenhuma é especificada. Não pode ser `admin`, nem uma role declarada que contenha um escopo do plano administrativo: a inicialização recusa ambos |
 | `serviceKey` | `string` | — | Chave estática para chamadas servidor-para-servidor — veja [Autenticação por Chave de Serviço](/docs/backend/auth-endpoints/#service-key-authentication) |
 | `email` | `EmailConfig` | — | SMTP, para redefinição de senha, verificação, convites e magic links |
 | `magicLink` | `boolean` | `false` | Habilita login por e-mail sem senha (magic link). Precisa de `email` configurado; sem isso, as rotas respondem `503 EMAIL_NOT_CONFIGURED` |
-| `emailOtp` | `boolean` | `false` | Habilita códigos de login de seis dígitos por e-mail — veja [Códigos de uso único por e-mail](#one-time-codes-by-email). Mesma exigência de e-mail |
+| `emailOtp` | `boolean` | `false` | Habilita códigos de login de seis dígitos por e-mail — veja [Códigos de uso único por e-mail](#códigos-de-uso-único-por-e-mail). Mesma exigência de e-mail |
 | `deviceLogin` | `{ verificationUrl: string }` | — | Permite que um terminal ou outro dispositivo sem navegador faça login por meio de um — veja [Device sign-in](/docs/backend/device-sign-in/). Requer um banco de dados SQL |
 | `magicLinkCreatesUsers` | `boolean` | `false` | Cadastro sem senha: uma solicitação de magic link ou código por e-mail para um endereço sem conta cria uma (sem senha, não verificada até que o link ou código seja usado), enquanto `allowRegistration` estiver ativado. Executa `beforeUserCreate` e atribui a role padrão. Se desativado, essas solicitações não criam nada e respondem a um endereço desconhecido da mesma forma que respondem a um conhecido. `AUTH_MAGIC_LINK_CREATES_USERS` |
 | `requireEmailVerification` | `boolean` | `false` | Recusa o login por senha até que o endereço seja verificado e cadastra exigindo confirmação primeiro — veja [Verificação de e-mail](/docs/backend/email-verification/). Precisa de `email`; a inicialização recusa sem ele |
@@ -236,7 +236,7 @@ O restante do que torna seis dígitos suficientes:
 - **Dígitos uniformes**, gerados a partir de `randomInt` em vez do módulo de bytes aleatórios.
 - `POST /auth/otp` responde de forma idêntica para um endereço sem conta, de modo que não pode ser usado para descobrir se alguém é cliente.
 
-Ler um código da caixa de entrada comprova a posse do endereço, portanto um login bem-sucedido o marca como verificado — exatamente como faz o clique em um magic link. Em uma conta que ainda não havia sido verificada, essa primeira comprovação também remove o que ninguém comprovou: a senha, qualquer identidade vinculada cujo provedor não tenha verificado o endereço e qualquer credencial emitida na conta antes disso. Veja [Vinculação de contas](#account-linking-across-sign-in-methods).
+Ler um código da caixa de entrada comprova a posse do endereço, portanto um login bem-sucedido o marca como verificado — exatamente como faz o clique em um magic link. Em uma conta que ainda não havia sido verificada, essa primeira comprovação também remove o que ninguém comprovou: a senha, qualquer identidade vinculada cujo provedor não tenha verificado o endereço e qualquer credencial emitida na conta antes disso. Veja [Vinculação de contas](#vinculação-de-contas-entre-métodos-de-login).
 
 ### Personalização da marca nos e-mails padrão
 

@@ -25,7 +25,7 @@ Rebase enthält ein vollständiges Backend-Authentifizierungssystem:
 ## Konfiguration
 
 :::note[Wo dies hingehört]
-**Managed Runtime:** Umgebung — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` und die Provider-Paare `*_CLIENT_ID` / `*_CLIENT_SECRET`, eines für jeden der zwölf Provider ([die Schreibweisen](#the-environment-spellings); Apples Konfiguration besteht aus vier Keys, keinem Paar). Die Users-Tabelle ist das aus `backend/schema/index.ts` exportierte [`defineAuthTable`](#the-users-table).
+**Managed Runtime:** Umgebung — `JWT_SECRET`, `AUTH_*`, `SMTP_*`, `CAPTCHA_*` und die Provider-Paare `*_CLIENT_ID` / `*_CLIENT_SECRET`, eines für jeden der zwölf Provider ([die Schreibweisen](#die-umgebungsvariablen-schreibweisen); Apples Konfiguration besteht aus vier Keys, keinem Paar). Die Users-Tabelle ist das aus `backend/schema/index.ts` exportierte [`defineAuthTable`](#die-users-tabelle).
 **Keine Managed-Route:** `auth.hooks`. Dies sind Funktionen; ejecten Sie, um sie zu übergeben.
 **Ejected:** `initializeRebaseBackend({ auth })` in `backend/src/index.ts`.
 :::
@@ -93,12 +93,12 @@ const backend = await initializeRebaseBackend({
 | `disableSelfRegistration` | `boolean` | `false` | Kill-Switch: Schließt auch das Bootstrap-Fenster für den ersten Benutzer, das `allowRegistration: false` offen lässt |
 | `allowAnonymous` | `boolean` | `false` | Aktiviert `POST /api/auth/anonymous`. Bewusst nicht von `allowRegistration` abhängig — eine öffentliche Read-Mostly-App benötigt möglicherweise Sessions ohne Konten. Die Umwandlung eines Gasts in ein Konto (`POST /api/auth/anonymous/link`) ist eine Registrierung und erfordert zusätzlich `allowRegistration` — sowie weiterhin aktiviertes `allowAnonymous`: Ist es deaktiviert, werden auch bereits angemeldete Gäste abgewiesen, sodass keiner zu einem Konto werden kann (`403 ANONYMOUS_AUTH_DISABLED`) |
 | `allowUserLookup` | `boolean` | `false` | Stellt `POST /api/auth/find-user` für Einladungsabläufe per E-Mail bereit |
-| `captcha` | `CaptchaConfig` | — | Bot-Schutz für die Routen, die E-Mails versenden — siehe [Bot-Schutz](#bot-protection) |
+| `captcha` | `CaptchaConfig` | — | Bot-Schutz für die Routen, die E-Mails versenden — siehe [Bot-Schutz](#bot-schutz) |
 | `defaultRole` | `string` | — | Rolle, die einem neu registrierten Benutzer zugewiesen wird, wenn keine angegeben ist. Sie darf weder `admin` sein noch eine deklarierte Rolle, die einen Scope der Admin-Ebene enthält: Der Boot-Vorgang verweigert beides |
 | `serviceKey` | `string` | — | Statischer Schlüssel für Server-zu-Server-Aufrufe — siehe [Service-Key-Authentifizierung](/docs/backend/auth-endpoints/#service-key-authentication) |
 | `email` | `EmailConfig` | — | SMTP für Passwort-Zurücksetzung, Verifizierung, Einladungen und Magic Links |
 | `magicLink` | `boolean` | `false` | Passwortlose E-Mail-Anmeldung aktivieren. Erfordert konfiguriertes `email`; andernfalls antworten die Routen mit `503 EMAIL_NOT_CONFIGURED` |
-| `emailOtp` | `boolean` | `false` | Sechsstellige Anmeldecodes per E-Mail aktivieren — siehe [Einmalcodes](#one-time-codes-by-email). Gleiche E-Mail-Voraussetzung |
+| `emailOtp` | `boolean` | `false` | Sechsstellige Anmeldecodes per E-Mail aktivieren — siehe [Einmalcodes](#einmalcodes-per-e-mail). Gleiche E-Mail-Voraussetzung |
 | `deviceLogin` | `{ verificationUrl: string }` | — | Ermöglicht einem Terminal oder einem anderen Gerät ohne Browser, sich über einen solchen anzumelden — siehe [Geräte-Anmeldung](/docs/backend/device-sign-in/). Erfordert eine SQL-Datenbank |
 | `magicLinkCreatesUsers` | `boolean` | `false` | Passwortlose Registrierung: Eine Magic-Link- oder E-Mail-Code-Anfrage für eine Adresse ohne Konto erstellt eines (ohne Passwort, unbestätigt, bis der Link oder Code verwendet wird), solange `allowRegistration` aktiv ist. Führt `beforeUserCreate` und die Standardrolle aus. Deaktiviert erstellen diese Anfragen nichts und antworten bei einer unbekannten Adresse genauso wie bei einer bekannten. `AUTH_MAGIC_LINK_CREATES_USERS` |
 | `requireEmailVerification` | `boolean` | `false` | Passwort-Anmeldung verweigern, bis die Adresse bestätigt ist, und Registrierung im Confirm-First-Modus — siehe [E-Mail-Verifizierung](/docs/backend/email-verification/). Erfordert `email`; der Boot verweigert den Start ohne |
@@ -238,7 +238,7 @@ Was sechs Ziffern sonst noch sicher macht:
 - **Gleichmäßig verteilte Ziffern**, erzeugt über `randomInt` statt über einen Modulo von Zufallsbytes.
 - `POST /auth/otp` antwortet bei einer Adresse ohne Konto identisch, sodass der Endpunkt nicht verwendet werden kann, um herauszufinden, ob jemand Kunde ist.
 
-Das Auslesen eines Codes aus dem Posteingang verifiziert die Adresse, sodass eine erfolgreiche Anmeldung diese als verifiziert markiert — genau wie das Aufrufen eines Magic Links. Bei einem Konto, das noch nicht verifiziert war, entfernt dieser erste Nachweis zudem alles, was bisher niemand verifiziert hat: das Passwort, jede verknüpfte Identität, deren Provider die Adresse nicht verifiziert hat, und jedes Anmeldedatenmerkmal, das vorab für das Konto erstellt wurde. Siehe [Konto-Verknüpfung über Anmeldemethoden hinweg](#account-linking-across-sign-in-methods).
+Das Auslesen eines Codes aus dem Posteingang verifiziert die Adresse, sodass eine erfolgreiche Anmeldung diese als verifiziert markiert — genau wie das Aufrufen eines Magic Links. Bei einem Konto, das noch nicht verifiziert war, entfernt dieser erste Nachweis zudem alles, was bisher niemand verifiziert hat: das Passwort, jede verknüpfte Identität, deren Provider die Adresse nicht verifiziert hat, und jedes Anmeldedatenmerkmal, das vorab für das Konto erstellt wurde. Siehe [Konto-Verknüpfung über Anmeldemethoden hinweg](#konto-verknüpfung-über-anmeldemethoden-hinweg).
 
 ### Standard-E-Mails mit Branding versehen
 
