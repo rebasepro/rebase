@@ -700,14 +700,19 @@ function declaredTone(canvas: HTMLCanvasElement): HeroTone {
     return tone && tone in HERO_TONES ? (tone as HeroTone) : "subtle";
 }
 
-const LIGHT_HERO_COLORS = [
-    { color: "#0070F4", enabled: true },
-    { color: "#36CCD6", enabled: true },
-    { color: "#6D4AFF", enabled: true },
-    { color: "#FB5066", enabled: true },
-    { color: "#38BDF8", enabled: true },
-    { color: "#4F46E5", enabled: true },
-];
+const LIGHT_HERO_PRISM = {
+    colors: [
+        { color: "#0070F4", enabled: true },
+        { color: "#06B6D4", enabled: true },
+        { color: "#7C3AED", enabled: true },
+        { color: "#FB5066", enabled: true },
+        { color: "#60A5FA", enabled: true },
+        { color: "#FBBF24", enabled: true },
+    ],
+    colorBrightness: 1.12,
+    colorSaturation: 1.32,
+    opacity: 0.78,
+};
 
 export function NeatBackground({
     variant = "hero",
@@ -755,15 +760,15 @@ export function NeatBackground({
             ...NEAT_BASE_CONFIG,
             ...(VARIANT_OVERRIDES[variant] ?? {}),
             ...(lightHero ? {
-                colors: LIGHT_HERO_COLORS,
+                colors: LIGHT_HERO_PRISM.colors,
                 transparentTextureVoid: true,
                 proceduralBackgroundColor: "#f6f7f9",
                 backgroundColor: "#f6f7f9",
                 backgroundAlpha: 0,
                 shadows: 0,
                 highlights: 7,
-                colorBrightness: 1.15,
-                colorSaturation: 1.35,
+                colorBrightness: LIGHT_HERO_PRISM.colorBrightness,
+                colorSaturation: LIGHT_HERO_PRISM.colorSaturation,
                 textureVoidLikelihood: 0.42,
             } : isHero ? {
                 ...toneColour(resolvedTone),
@@ -1000,7 +1005,7 @@ export function NeatBackground({
                         Object.assign(config, toneColour(tone));
                         canvas.style.opacity = String(HERO_TONES[tone].opacity);
                     } else {
-                        canvas.style.opacity = "0.88";
+                        canvas.style.opacity = String(LIGHT_HERO_PRISM.opacity);
                     }
                 }
                 Object.assign(config, {
@@ -1041,7 +1046,7 @@ export function NeatBackground({
             // while a swap strips <html>'s attributes. A browser that never gets
             // a gradient never gets the mark, and the bar keeps the page's ink.
             if (isHero) {
-                canvas.style.opacity = String(lightHero ? 0.88 : HERO_TONES[resolvedTone].opacity);
+                canvas.style.opacity = String(lightHero ? LIGHT_HERO_PRISM.opacity : HERO_TONES[resolvedTone].opacity);
             }
             if (variant === "glow" || (isHero && resolvedTone === "loud" && !lightHero)) {
                 canvas.setAttribute("data-painted", "");
