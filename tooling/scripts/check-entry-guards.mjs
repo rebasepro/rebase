@@ -37,7 +37,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const SCRIPT_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
 
 /** Generated or vendored output: not where a guard is written. */
-const SKIPPED = [/(^|\/)dist\//, /(^|\/)node_modules\//, /\.d\.ts$/];
+// The gate's own test quotes the refused guards as fixtures; it runs none of them.
+const SKIPPED = [/(^|\/)dist\//, /(^|\/)node_modules\//, /\.d\.ts$/, /^tooling\/scripts\/test\/entry-guards\.test\.mjs$/];
 
 /** Comment lines describe the old guard; they do not run it. */
 const COMMENT = /^\s*(\/\/|\*|\/\*)/;

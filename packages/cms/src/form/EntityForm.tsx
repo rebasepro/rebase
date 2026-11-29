@@ -567,6 +567,7 @@ export function EntityForm<M extends Record<string, unknown>>({
         setSaveAfterAutoSave(undefined);
         const { values, reportAs, resolve, reject } = saveAfterAutoSave;
         save(values, { reportAs }).then(resolve, reject);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per queued Save; `save` is rebuilt every render and this closure already holds the render's current one
     }, [saveAfterAutoSave]);
 
     const disabled = formex.isSubmitting || Boolean(disabledProp);

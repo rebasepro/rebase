@@ -68,6 +68,7 @@
         "packages/server-postgres/src/model/**",
         "packages/server-postgres/src/cli*.ts",
         "packages/server-postgres/src/db-command-line.ts",
+        "packages/server-postgres/src/process-entry.ts",
         "packages/server-postgres/src/database-target.ts",
         "packages/server-postgres/src/db-subcommands.ts",
         "packages/server-postgres/src/tsx-loader.ts",
