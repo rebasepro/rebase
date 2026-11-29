@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ENTER, ramp } from "../../components/motion";
 import { CHROMA, FONT, FRAME, GROUND, INK, PRIMARY, PRIMARY_LIGHT, RADIUS, SURFACE } from "../../theme";
-import { At, checkFilm, Headline, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
+import { Body, checkFilm, Headline, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
 
 /**
  * 10 — BILLED FOR PHYSICS, FIREABLE BEFORE LUNCH.
@@ -101,7 +101,7 @@ const Physics: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={EMERALD} mark={["dedicated."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "grid",
@@ -364,7 +364,7 @@ const Physics: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -427,7 +427,7 @@ const Dials: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={EMERALD} mark={["not", "seats."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: FRAME.radius,
@@ -640,7 +640,7 @@ const Dials: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -667,7 +667,7 @@ const SignIn: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={CYAN} mark={["One", "click"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* 1. Rebase Cloud console project top bar (quiet monochrome chrome) */}
                 <div
                     style={{
@@ -904,7 +904,7 @@ const SignIn: React.FC = () => {
                     </div>
                 </div>
 
-            </At>
+            </Body>
         </>
     );
 };
@@ -933,7 +933,7 @@ const Region: React.FC = () => {
     return (
         <>
             <Headline text={headline} at={0} accent={AMBER} mark={["Warned"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* 1. European placement card with dotted amber public-internet arc */}
                 <div
                     style={{
@@ -1139,7 +1139,7 @@ const Region: React.FC = () => {
                         ))}
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -1152,6 +1152,7 @@ export const HONEST_CLOUD: FilmSpec = checkFilm({
     title: "Billed for physics",
     accent: CORAL,
     backdrop: "neat",
+    palette: "tide",
     endCommand: null,
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

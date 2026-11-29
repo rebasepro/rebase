@@ -178,9 +178,9 @@ export function ConsoleDemo() {
             {/* top bar — breadcrumb, actions, search */}
             <div className="flex items-center gap-3 border-b border-hairline bg-surface-well/70 px-4 py-2.5">
                 <span className="flex min-w-0 items-center gap-2 text-[13px]">
-                    <span className="hidden sm:inline text-tone-400">Bloom</span>
+                    <span className="hidden sm:inline text-tone-400">Orchard</span>
                     <span className="hidden sm:inline text-tone-600">/</span>
-                    <span className="font-semibold text-tone-max">bloom-shop</span>
+                    <span className="font-semibold text-tone-max">orchard-market</span>
                     <ChevronDown size={13} className="text-tone-500" />
                     <span className="flex items-center gap-1.5 text-tone-400">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -232,9 +232,9 @@ export function ConsoleDemo() {
                     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-6">
                         <div className="min-w-0">
                             {/* Not a heading: the demo sits between the hero h1 and the first h2. */}
-                            <p className="font-headers text-2xl sm:text-3xl text-tone-max">bloom-shop</p>
+                            <p className="font-headers text-2xl sm:text-3xl text-tone-max">orchard-market</p>
                             <p className="mt-2 flex items-center gap-2 text-[12.5px] text-tone-400">
-                                Admin panel <span className="font-mono text-tone-200">bloom-shop.rebase.website</span>
+                                Admin panel <span className="font-mono text-tone-200">orchard-market.rebase.website</span>
                             </p>
                             <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5">
                                 {[
@@ -264,7 +264,7 @@ export function ConsoleDemo() {
                         <div className="rounded-xl border border-hairline bg-[radial-gradient(circle,rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:14px_14px] p-4">
                             <div className="flex justify-center">
                                 <span className="flex items-center gap-1.5 rounded-full border border-hairline bg-surface-sheet px-3 py-1 font-mono text-[11px] text-tone-300">
-                                    <Globe size={12} />api.bloom.shop
+                                    <Globe size={12} />api.orchardmarket.app
                                 </span>
                             </div>
                             <div className="mx-auto h-4 w-px bg-tone-max/15" />

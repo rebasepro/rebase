@@ -8,7 +8,7 @@ import {
     staticFile,
     useCurrentFrame,
     useVideoConfig,
-} from "remotion";
+ Freeze } from "remotion";
 import { DraftingGrid, GLOW_MASK, GlowField, isChromaGround, railInset, RailRule, seatForRoll } from "../gradient/GlowField";
 import { Mark } from "../components/Mark";
 import { Code } from "../components/Code";
@@ -17,7 +17,7 @@ import { ENTER, ramp, SHIFT } from "../components/motion";
 import { LiveCamera, Placeholder, type LiveFeed, type Take } from "../desk/Presenter";
 import { DISSOLVE, type Clip } from "../spoken/production";
 import { NeatCanvas } from "../gradient/NeatCanvas";
-import { HERO_TONES } from "../data/neat-config";
+import { HERO_TONES, RIBBON_PALETTES, type RibbonPalette } from "../data/neat-config";
 import { EYEBROW, FONT, FRAME, GROUND, INK, SURFACE, TONE, TRACKING } from "../theme";
 import {
     assertSameScript,
@@ -94,7 +94,8 @@ export interface SceneSpec {
     reveal?: number;
     /** One of the film's bright moments: the field at the hero's full
      *  strength instead of banked to EMBER. Keep it to the film's turn —
-     *  one scene, the payoff; the open is always bright. */
+     *  one scene, the payoff; the open is always bright. The "neat"
+     *  backdrop ignores it: the ribbon stays muted under every scene. */
     bright?: boolean;
     /** The ground colour under the scene. */
     ground?: string;
@@ -128,11 +129,17 @@ export interface FilmSpec {
     /** The backdrop. "glow" (the default) is the smooth glow field under the
      *  drafting grid, banking per scene, with chroma grounds where a scene
      *  asks. "neat" is the landing page's dark-mode hero as it is now: Neat's
-     *  faceted ribbon on the subtle register at the hero canvas's opacity,
-     *  faded into `GROUND.base` by the hero's mask, steady for the whole film.
-     *  "dark" is plain `GROUND.base`. Both of those draw the drafting grid
-     *  over it and ignore every scene's `ground`, `roll`, `reveal` and `bright`. */
+     *  faceted ribbon in the `lit` register, faded into `GROUND.base` by the
+     *  hero's mask. Like the glow it is at full strength only on the open and
+     *  on a scene marked `bright`; under every other scene it banks to an
+     *  ember, because a hero's art behind a screen of cards competes with
+     *  the cards. It ignores a scene's `ground`, `roll` and `reveal`.
+     *  "dark" is plain `GROUND.base` and ignores all four. Both draw the
+     *  drafting grid over it. */
     backdrop?: "glow" | "neat" | "dark";
+    /** The "neat" backdrop's palette, one of the site's named ribbon palettes
+     *  (RIBBON_PALETTES, docs/design/BRAND.md §5.2). `dawn` when absent. */
+    palette?: RibbonPalette;
 }
 
 /* ── the timeline ───────────────────────────────────────────────────── */
@@ -241,6 +248,15 @@ export interface SeriesProps {
      *  the end card put up — a bare-ground frame renders black. Absent,
      *  nothing changes. */
     audit?: "probe" | "content" | null;
+    /** false renders the film with no presenter at all: no window on the
+     *  open, none in the corner, none at the close. For reviewing the scenes
+     *  on their own. */
+    host?: boolean | null;
+    /** For review only: draw the film on another backdrop or palette than its
+     *  spec's, to compare them without editing the film. */
+    backdrop?: FilmSpec["backdrop"] | null;
+    /** A named palette, or six colours to audition one that has no name yet. */
+    palette?: RibbonPalette | readonly string[] | null;
     [key: string]: unknown;
 }
 
@@ -252,9 +268,14 @@ export function seriesDuration(spec: FilmSpec, props: SeriesProps): number {
 export function seriesFilm(spec: FilmSpec): React.FC<SeriesProps> {
     const authored = authoredTiming(spec.script);
     const Layer = spec.layer;
-    const Film: React.FC<SeriesProps> = ({ timing, take, clips, live, audit }) => {
+    const Film: React.FC<SeriesProps> = ({ timing, take, clips, live, audit, host, backdrop, palette }) => {
         const t = timing ?? authored;
-        const series = useMemo(() => buildSeries(spec, t), [t]);
+        const series = useMemo(
+            () => buildSeries({ ...spec, backdrop: backdrop ?? spec.backdrop }, t),
+            [t, backdrop],
+        );
+        /* The ribbon's colours: an audition's, else the film's named palette. */
+        const colors = Array.isArray(palette) ? palette : RIBBON_PALETTES[(typeof palette === "string" ? palette : spec.palette) ?? "dawn"];
         if (audit === "content") {
             return (
                 <SeriesContext.Provider value={series}>
@@ -271,11 +292,11 @@ export function seriesFilm(spec: FilmSpec): React.FC<SeriesProps> {
         return (
             <SeriesContext.Provider value={series}>
                 <AbsoluteFill style={{ background: GROUND.base, overflow: "hidden" }}>
-                    <Ribbon />
+                    <Ribbon colors={colors} />
                     <Scenes />
                     {Layer && <Layer />}
                     <EndCard />
-                    <Presenter take={take} clips={clips} live={live} />
+                    {host !== false && <Presenter take={take} clips={clips} live={live} />}
                     <Captions />
                     <OpenBadge />
                     <EpisodeMark />
@@ -299,20 +320,35 @@ const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
  *  the field gives way earlier, as the site's does on a phone-height hero. */
 const MASK_WIDE = GLOW_MASK;
 const MASK_TALL = "linear-gradient(to bottom, #000 0%, #000 16%, transparent 50%)";
-/** The landing page hero's own mask (`.hero-glow`, global.css), for the "neat" backdrop in wide. */
-const HERO_MASK = "linear-gradient(to bottom, #000 0%, #000 22%, rgb(0 0 0 / 0.55) 52%, transparent 82%)";
+/** The films' own seat for the ribbon: held to the top-right corner, clear
+ *  of the headline (top left of the stage) and of everything under it. The
+ *  site's mask lets the ribbon run the full width of the top fifth, which on
+ *  a page sits above the headline; in a film the headline is up there, and
+ *  the shape ran straight through it (Francesco, 2026-11-29: "titles are too
+ *  high or overlapping too much with the shape, the color of the shape draws
+ *  too much attention"). */
+const FILM_MASK = "radial-gradient(52% 58% at 100% 0%, #000 0%, #000 22%, rgb(0 0 0 / 0.45) 52%, transparent 82%)";
 
 /** The field's strength under normal scenes, as a share of the hero's. Kept
  *  whisper-quiet (0.13) so content scenes read on pure `#08090A` with the
  *  drafted grid and rails leading — just like the site's chapters below the
  *  hero. The open and `bright` payoff scenes bring the full hero glow back. */
 const EMBER = 0.13;
+/** The ribbon's strength while the presenter is the picture (the open and
+ *  the close). Not the hero's full strength: the presenter is the subject. */
+const NEAT_OPEN = 0.8;
+/** Its strength under any scene with content on it: barely there. Even at
+ *  half strength on the films' `bright` scenes the colour pulled the eye off
+ *  the product (Francesco, 2026-11-29: "fine when the host is speaking or
+ *  its a title screen, but when there is content they need to be really
+ *  muted"). So the ribbon ignores `bright`; the glow backdrop still reads it. */
+const NEAT_CONTENT = 0.07;
 
 /** The ground: the glow field under the whole film, flowing to each scene's
  *  seat over the scene's first second, steady in between; the drafting grid
  *  and its rails over it. Kept under its old name — the films and the EIC
  *  film mount it as <Ribbon />. */
-export const Ribbon: React.FC = () => {
+export const Ribbon: React.FC<{ colors?: readonly string[] }> = ({ colors }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const series = useSeries();
@@ -321,15 +357,32 @@ export const Ribbon: React.FC = () => {
     if (series.spec.backdrop === "neat") {
         /* The last frames are ground and the address: the field goes, as the glow's does. */
         const fade = series.duration === null ? 1 : 1 - ramp(frame, series.duration - 60, 50, SHIFT);
-        const { colorBrightness, colorSaturation, opacity } = HERO_TONES.subtle;
-        const mask = format === "tall" ? MASK_TALL : HERO_MASK;
+        /* `lit`, the register every page hero is drawn in since 2026-11-29:
+           the colour nearly whole, the mask deciding how much shows. `subtle`
+           dims the colour itself to a quarter, which turns the ribbon's
+           orange brown. */
+        const { colorBrightness, colorSaturation, opacity } = HERO_TONES.lit;
+        const mask = format === "tall" ? MASK_TALL : FILM_MASK;
+        /* The ribbon is a hero's picture, and it works where a hero does:
+           behind the presenter on the open and the close. Behind a screen of
+           cards and type it fought them for the eye, so under every scene it
+           banks to NEAT_CONTENT over the scene's first second. */
+        let exposure = NEAT_OPEN;
+        series.spec.scenes.forEach((s, i) => {
+            const start = series.starts[i];
+            if (start === null || frame < start) return;
+            exposure += (NEAT_CONTENT - exposure) * interpolate(frame, [start, start + 30], [0, 1], { ...CLAMP, easing: EASE });
+        });
+        /* The close is the presenter's again, and the end card's: a title screen. */
+        if (series.closeAt !== null) exposure += (NEAT_OPEN - exposure) * interpolate(frame, [series.closeAt, series.closeAt + 44], [0, 1], { ...CLAMP, easing: EASE });
         return (
             <>
-                {fade > 0 && (
+                {fade * exposure > 0 && (
                     <NeatCanvas
                         framing="hero"
                         tone={{ colorBrightness, colorSaturation }}
-                        opacity={opacity * fade}
+                        opacity={opacity * fade * exposure}
+                        colors={colors ?? RIBBON_PALETTES[series.spec.palette ?? "dawn"]}
                         time={frame / fps}
                         style={{ WebkitMaskImage: mask, maskImage: mask }}
                     />
@@ -392,11 +445,19 @@ export const Scenes: React.FC = () => {
                 if (start === null) return null;
                 const next = series.starts.slice(i + 1).find((x): x is number => x !== null) ?? null;
                 const end = next ?? series.until;
+                /* The scene before the end card leaves when the presenter does.
+                   The presenter starts back across the frame a second before
+                   the end card's scene begins (`spec.close` runs ahead of that
+                   scene's cue), and for that second its tile slid over a body
+                   still standing at full strength. Every other scene leaves as
+                   the next arrives. */
+                const closing = series.closeAt !== null && series.closeAt > start && next !== null && series.closeAt < next;
+                const leave = closing ? series.closeAt : next;
                 const Render = s.render;
                 return (
                     <Sequence key={s.id} from={start} durationInFrames={Math.max(1, end - start + EXIT)} layout="none">
                         <SceneContext.Provider value={{ start, next }}>
-                            <Shell exitAt={next === null ? null : next - start}>
+                            <Shell exitAt={leave === null ? null : leave - start}>
                                 <Render />
                             </Shell>
                         </SceneContext.Provider>
@@ -821,7 +882,7 @@ const AuditProbe: React.FC = () => {
 export function useStage(): { x: number; y: number; w: number; h: number; format: Format } {
     const format = useFormat();
     /* Tall: nothing readable right of x = 960 (the platforms' button rail), so the stage stops there. */
-    return format === "tall" ? { x: 72, y: 230, w: 888, h: 790, format } : { x: 120, y: 150, w: 1380, h: 760, format };
+    return format === "tall" ? { x: 72, y: 230, w: 888, h: 790, format } : { x: 120, y: 196, w: 1380, h: 714, format };
 }
 
 /** A headline set word by word into clip boxes, each word landing on its
@@ -892,6 +953,51 @@ export const Label: React.FC<{ children: React.ReactNode; at: number; color?: st
 export const At: React.FC<{ x: number; y: number; w?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ x, y, w, children, style }) => (
     <div style={{ position: "absolute", left: x, top: y, width: w, ...style }}>{children}</div>
 );
+
+/**
+ * A scene's body: what sits under its headline. `x`, `y` and `w` are
+ * `useBody`'s.
+ *
+ * In wide it is placed in the room the frame has left, not pinned under the
+ * headline. Every scene used to pin it there, and most bodies are a third of
+ * the frame tall, so film after film ran with everything in the top half and
+ * the bottom half empty (Francesco, 2026-11-29: "a lot of stuff at the top, a
+ * lot of empty space at the bottom"). The body now sits in the box between
+ * its headline and the foot of the stage, a little above that box's centre
+ * (two parts of the spare room above it, three below): dead centre reads as
+ * low on a screen, and the caption line is the next thing down. A body as
+ * tall as the box sits where it always did.
+ *
+ * It is placed by the height it will have when the scene is complete, not
+ * by the height it has now. Many bodies grow as the line is said (a row
+ * mounts, a result appears), and a block centred on its present height slid
+ * up the frame a little with every one. So the body is rendered twice: once
+ * invisibly, frozen on the scene's last frame, which is what sizes the box;
+ * and once live, pinned to the top of that box.
+ *
+ * Tall keeps the body under the headline: the frame is narrow, bodies stack
+ * and fill it, and the feed's own overlays take the foot.
+ */
+export const Body: React.FC<{ x: number; y: number; w?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ x, y, w, children, style }) => {
+    const stage = useStage();
+    const { start, next } = useContext(SceneContext);
+    const series = useSeries();
+    if (stage.format === "tall") return <At x={x} y={y} w={w} style={style}>{children}</At>;
+    /* The scene's last frame before it starts to leave, in its own frames. */
+    const last = Math.max(0, (next ?? series.until) - start - 1);
+    return (
+        <div style={{ position: "absolute", left: x, top: y, width: w, height: Math.max(0, stage.y + stage.h - y), display: "flex", flexDirection: "column", ...style }}>
+            <div style={{ flex: "2 1 0" }} />
+            <div style={{ position: "relative", flex: "none" }}>
+                <div aria-hidden data-audit="skip" style={{ visibility: "hidden", pointerEvents: "none" }}>
+                    <Freeze frame={last}>{children}</Freeze>
+                </div>
+                <div style={{ position: "absolute", left: 0, right: 0, top: 0 }}>{children}</div>
+            </div>
+            <div style={{ flex: "3 1 0" }} />
+        </div>
+    );
+};
 
 /* ── captions ───────────────────────────────────────────────────────── */
 

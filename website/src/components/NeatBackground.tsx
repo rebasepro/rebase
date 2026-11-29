@@ -25,6 +25,8 @@ interface NeatGradientInstance {
     flowScale: number;
     flowDistortionA: number;
     flowDistortionB: number;
+    colors: { color: string; enabled: boolean }[];
+    textureSeed: number;
     destroy: () => void;
 }
 
@@ -84,13 +86,27 @@ const NEAT_BASE_CONFIG = {
     // that build rather than 1.0.2.
     textureMode: "baked" as const,
     licenseKey: "NEAT-eyJkb21haW4iOiJyZWJhc2UucHJvIiwiZW1haWwiOiJmcmFuY2VzY29AZmlyZWNtcy5jbyIsImlhdCI6MTc4MTQ4MTE5NX0.0gblm3vGqyk_e9WJ8OTO5SHQ8qF8HmgJQkt_qElKskW5YqOiHPc24ppKmpI6utufEtqbyJ58Vt_uAB2HNtprFQ",
+    // The ribbon on the dark ground: a deep blue and a navy for the mass,
+    // azure and cyan for the light, and two warm colours, orange in broad
+    // facets and yellow in the smallest shards. It is the light ground's
+    // palette (HERO_LIGHT) taken down to night: the same cyan, azure, yellow
+    // and orange, with deep blue where the light one has white and sky
+    // (Francesco, 2026-11-29, having picked the light one: "something in
+    // those same lines for dark mode, while staying dark").
+    //
+    // None of these is the primary, on purpose. They are chosen to sit with
+    // `#0070F4`, which stays the colour of the button in front of the art:
+    // the blues and cyan are its neighbours on the wheel and orange is its
+    // complement ("the colors that you pick must be coherent with that
+    // blue"). The orange has the slot coral used to have; coral itself is on
+    // no ribbon, it is the colour of the ask (`ground-close`).
     colors: [
-        { color: "#2E0EC7", enabled: true },
-        { color: "#0070F4", enabled: true },
+        { color: "#0B3FA8", enabled: true },
+        { color: "#38BDF8", enabled: true },
         { color: "#36CCD6", enabled: true },
-        { color: "#6D4AFF", enabled: true },
-        { color: "#FB5066", enabled: true },
-        { color: "#1E2B7A", enabled: true },
+        { color: "#FFC600", enabled: true },
+        { color: "#FF9A4D", enabled: true },
+        { color: "#0A2A6E", enabled: true },
     ],
     speed: 0.22,
     horizontalPressure: 3,
@@ -184,6 +200,171 @@ const NEAT_BASE_CONFIG = {
     cameraZoom: 2.3,
 };
 
+// The ribbon's palettes on the dark ground. One shape, one motion, four
+// sets of colour; `dawn` is NEAT_BASE_CONFIG's own and every page hero's
+// default. The others are for a page or a film that wants its own light
+// (Francesco, 2026-11-29, of six candidates drawn on the films: "i'm fine
+// having different ones", keeping all but a violet set and an all-cool one).
+// Every palette follows the rule `dawn` does: never the primary, only colours
+// that sit with it (docs/design/BRAND.md §3.4).
+//
+// Six colours each, in Neat's slot order, which the textured ribbon reads as
+// a role rather than a weight: slot 4 draws the smallest shards and slot 5
+// the broad facets (it ignores `influence`). So each palette puts its accent
+// in 4 and its widest colour in 5.
+//
+// `dawn` must equal NEAT_BASE_CONFIG.colors; tooling/videos' neat:config
+// refuses to bake when they differ. Each has a light version below.
+export const RIBBON_PALETTES = {
+    // Deep blue and navy, azure and cyan, a yellow shard and broad orange.
+    dawn: ["#0B3FA8", "#38BDF8", "#36CCD6", "#FFC600", "#FF9A4D", "#0A2A6E"],
+    // Navy and deep teal under cyan, with near-white shards and pale cyan
+    // facets: the brightest, and the coolest.
+    ice: ["#0A2A6E", "#164E63", "#36CCD6", "#A5F3FC", "#E0F2FE", "#0B3FA8"],
+    // Deep sea and teal with one warm thread: amber shards, deep blue facets.
+    tide: ["#082F49", "#0E7490", "#36CCD6", "#FCD34D", "#0B3FA8", "#0F3D4C"],
+    // Graphite with a cyan thread: barely colour. For a frame that has to
+    // stay out of the way.
+    graphite: ["#1F2937", "#374151", "#0E7490", "#36CCD6", "#111827", "#0B3FA8"],
+    // The home page's own: the blue ribbon the site carried until 2026-11-29,
+    // indigo, the primary, cyan, violet, broad coral and navy. Francesco asked
+    // for it back on the home page ("i want the original one"), so it is the
+    // one palette that breaks the never-the-primary rule, and only there.
+    origin: ["#2E0EC7", "#0070F4", "#36CCD6", "#6D4AFF", "#FB5066", "#1E2B7A"],
+} as const;
+export type RibbonPalette = keyof typeof RIBBON_PALETTES;
+const DEFAULT_PALETTE: RibbonPalette = "dawn";
+
+// Each palette's daytime, for the light ground (Francesco: "apply the same
+// principles to the light mode neat shapes"). A page keeps its palette in
+// both themes, and the light version keeps the dark one's slot roles: the
+// accent in 4 (smallest shards), the widest colour in 5 (broad facets). Navy
+// and the deepest tones give way to white and sky, since on porcelain a dark
+// broad facet is a hole, not a colour. `dawn`'s is Daylight (HERO_LIGHT);
+// `origin`'s is the light ribbon the site carried alongside the blue one.
+export const RIBBON_PALETTES_LIGHT: Record<RibbonPalette, readonly string[]> = {
+    dawn: ["#36CCD6", "#7DD3FC", "#FFFFFF", "#FFC600", "#FF8A3D", "#38BDF8"],
+    ice: ["#A5F3FC", "#7DD3FC", "#FFFFFF", "#E0F2FE", "#38BDF8", "#36CCD6"],
+    tide: ["#67E8F9", "#2DD4BF", "#FFFFFF", "#FCD34D", "#0EA5E9", "#99F6E4"],
+    graphite: ["#CBD5E1", "#64748B", "#FFFFFF", "#22D3EE", "#1E3A8A", "#E2E8F0"],
+    origin: ["#0070F4", "#06B6D4", "#7C3AED", "#FB5066", "#60A5FA", "#FBBF24"],
+};
+
+function groundColors(palette: RibbonPalette, light: boolean): readonly string[] {
+    return light ? RIBBON_PALETTES_LIGHT[palette] : RIBBON_PALETTES[palette];
+}
+
+function paletteColors(palette: RibbonPalette | readonly string[]) {
+    const list = typeof palette === "string" ? RIBBON_PALETTES[palette] : palette;
+    return list.map((color) => ({ color, enabled: true }));
+}
+
+// Mixing two palettes slot by slot during a navigation. In OKLab, not sRGB:
+// orange to cyan through sRGB passes a muddy grey halfway, through OKLab it
+// passes a clean mid-tone, so the ribbon never looks dimmed mid-flight.
+type Lab = [number, number, number];
+function hexToOklab(hex: string): Lab {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = (c: number) => {
+        const v = c / 255;
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const r = lin((n >> 16) & 255), g = lin((n >> 8) & 255), b = lin(n & 255);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+}
+function oklabToHex([L, A, B]: Lab): string {
+    const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+    const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+    const s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+    const enc = (v: number) => {
+        const c = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+        return Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, "0");
+    };
+    return "#" + enc(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)
+        + enc(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)
+        + enc(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+}
+function mixPalettes(from: readonly string[], to: readonly string[], k: number): string[] {
+    return to.map((hex, i) => {
+        const a = hexToOklab(from[i] ?? hex), b = hexToOklab(hex);
+        return oklabToHex([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]);
+    });
+}
+
+/**
+ * Which palette each page's hero is drawn in (Francesco, 2026-11-29: "apply
+ * the different color schemas to the different heroes of the pages"). By
+ * subject, so a reader moving between related pages stays in one light, and
+ * the four top-level nav pages (Product, Developers, Cloud, Pricing) each get
+ * a different one ("I want the main navigation items to be all different"):
+ *
+ *   Dawn      the product
+ *   Ice       security, the database and where it runs
+ *   Origin    the home page: the original blue ribbon
+ *   Tide      the tools people work in, and who they are for
+ *   Graphite  the developer surface, the comparisons and the company
+ *
+ * Keys are paths without the locale; a key ending in `*` is a prefix. A page
+ * not listed is Dawn. docs/design/BRAND.md §5.2 carries the same table.
+ */
+const PAGE_PALETTES: Record<string, RibbonPalette> = {
+    "/": "origin",
+    "/product": "dawn",
+    "/developers": "graphite",
+    "/cli": "graphite",
+    "/ui": "dawn",
+    "/blog*": "dawn",
+    "/security": "ice",
+    "/rls-check": "ice",
+    "/backend": "ice",
+    "/sdk": "ice",
+    "/cloud": "ice",
+    "/europe": "ice",
+    "/ai": "tide",
+    "/cms": "tide",
+    "/studio": "tide",
+    "/pricing": "tide",
+    "/agencies": "tide",
+    "/startups": "tide",
+    "/kit-digital": "tide",
+    "/contact": "tide",
+    "/compare": "graphite",
+    "/alternatives*": "graphite",
+    "/rebase-vs-*": "graphite",
+    "/about": "graphite",
+    "/manifesto": "graphite",
+};
+
+function paletteForPath(pathname: string): RibbonPalette {
+    const key = pageKey(pathname);
+    const exact = PAGE_PALETTES[key];
+    if (exact) return exact;
+    for (const [pattern, palette] of Object.entries(PAGE_PALETTES)) {
+        if (pattern.endsWith("*") && key.startsWith(pattern.slice(0, -1))) return palette;
+    }
+    return DEFAULT_PALETTE;
+}
+
+/**
+ * The palette a hero is drawn in: `data-neat-palette` on the hero's own
+ * wrapper when a page sets one (read the way `data-neat-tone` is, so a
+ * persisted canvas finds the new page's after a swap), else the page's entry
+ * in PAGE_PALETTES. /brand sets the attribute and changes it in place, saying
+ * so with a `neat:palette` event on the document.
+ */
+function declaredPalette(canvas: HTMLCanvasElement): RibbonPalette {
+    const asked = canvas.closest<HTMLElement>("[data-neat-palette]")?.dataset.neatPalette;
+    if (asked && asked in RIBBON_PALETTES) return asked as RibbonPalette;
+    return paletteForPath(window.location.pathname);
+}
+
 // Neat frames a "ribbon" with an orthographic camera whose *vertical* extent is
 // fixed: the horizontal half-width is `25 * aspect / zoom` while the canvas is
 // landscape, but the moment it turns portrait the width stops following the
@@ -192,6 +373,11 @@ const RIBBON_HALF_SIZE = 25;
 // The canvas shape the camera offsets below were composed against (a 600px-tall
 // divider on a ~1440px desktop).
 const REFERENCE_ASPECT = 2.4;
+
+// How far a hero's ribbon is raised on a phone-shaped canvas, in camera units,
+// and the shape that gets all of it. See `lift` in the component.
+const PORTRAIT_LIFT = 5;
+const PHONE_ASPECT = 0.46;
 
 function frustumHalfWidth(aspect: number, zoom: number) {
     return (aspect >= 1 ? RIBBON_HALF_SIZE * aspect : RIBBON_HALF_SIZE * 1.05) / zoom;
@@ -211,11 +397,21 @@ function frustumHalfWidth(aspect: number, zoom: number) {
 // `resolution` is the same in both. It is mesh subdivision, and the base 0.05
 // is what keeps the facets hard-edged and angular rather than smoothing the
 // ribbon into curves; a register changes the light, never the shape.
+//
+// `lit` is every page hero since 2026-11-29, and the default. The old
+// `subtle` hero dimmed the COLOUR to a quarter, which is what made it muddy:
+// a hue at a quarter brightness is a different, dirtier hue. `lit` keeps the
+// colour nearly whole and lets the page decide how much of it shows — the
+// canvas a little under full opacity, and `.hero-glow`'s mask (global.css)
+// taking it down to the ground under the reading copy. `subtle` and `loud`
+// are kept as they were: the films read both (tooling/videos, neat:config).
 const HERO_TONES = {
     subtle: { colorBrightness: 0.25, colorSaturation: 1, opacity: 0.55 },
     loud: { colorBrightness: 0.88, colorSaturation: 1.18, opacity: 0.96 },
+    lit: { colorBrightness: 0.85, colorSaturation: 1.1, opacity: 0.9 },
 } as const;
 export type HeroTone = keyof typeof HERO_TONES;
+const DEFAULT_TONE: HeroTone = "lit";
 
 // Every hero's field since 2026-11-09, and the blog's artwork: the same instrument as the ribbon, played
 // differently. Where the ribbon is faceted — hard flat-shaded triangles, a
@@ -277,8 +473,75 @@ const GLOW_CONFIG = {
     cameraZoom: 1.8,
 };
 
-function toneColour(tone: HeroTone) {
-    const { colorBrightness, colorSaturation } = HERO_TONES[tone];
+// The same ribbon on the light ground: the same shape, the same seat, the
+// same motion, in a palette of its own. Francesco, 2026-11-29, on a first
+// pass that kept the dark ground's cobalt: "more cyans, whites, maybe
+// yellows", and of its fade into the page, "feels cheap".
+//
+// Deep blue on porcelain has to stop before the headline, because dark ink
+// does not read on it, and a picture that has to stop is a band with a fog
+// line under it. So on light the ribbon is drawn in LIGHT colours, which
+// dark ink reads on everywhere: cyan, a sky blue, white, an azure, and two
+// warm ones, yellow and orange. None of them is the primary. They are
+// chosen to sit with `#0070F4`, which stays the colour of the button in
+// front of them: the cyans and light blues are its neighbours on the wheel,
+// and orange is its complement, so the warm facets make the blue button
+// look bluer (Francesco, 2026-11-29: "whites, cyans, yellows, maybe a touch
+// of orange, or other blues … coherent with that blue"; of six candidates
+// he picked this one). It can then run behind the headline exactly as the
+// dark one does, and dissolve along a curve (`.hero-glow` in global.css)
+// instead of along a line. The white facets are the point as much as the
+// cyan: on a porcelain ground they read as cut paper.
+//
+// Orange takes the slot coral has on no ground; that slot draws broad
+// facets, so the orange is a real part of the picture. Yellow sits in the
+// fourth, which draws the smallest shards.
+//
+// Two things the ground forces rather than taste:
+//
+//  - The clear colour and the texture's void colour are BLACK at alpha 0,
+//    not the page's porcelain. The canvas is premultiplied, and Neat writes
+//    its background colour unmultiplied, so a light colour at alpha 0 is not
+//    "transparent porcelain": it is added to whatever is behind it. On the
+//    dark ground the old `#08090A` added nothing anyone could see; on the
+//    light one `#f6f7f9` painted the whole hero white, with a seam where the
+//    mask let go of it — the "light-mode washout" three commits chased with
+//    brightness. Black at alpha 0 adds nothing, on any ground.
+//  - No shadow pass: a shadowed facet of a pale colour is grey, and grey on
+//    porcelain is dirt.
+const HERO_LIGHT = {
+    config: {
+        colors: [
+            { color: "#36CCD6", enabled: true },
+            { color: "#7DD3FC", enabled: true },
+            { color: "#FFFFFF", enabled: true },
+            { color: "#FFC600", enabled: true },
+            { color: "#FF8A3D", enabled: true },
+            { color: "#38BDF8", enabled: true },
+        ],
+        backgroundColor: "#000000",
+        backgroundAlpha: 0,
+        proceduralBackgroundColor: "#000000",
+        transparentTextureVoid: true,
+        shadows: 0,
+        highlights: 5,
+    },
+    colorBrightness: 1.05,
+    colorSaturation: 1.2,
+    opacity: 1,
+} as const;
+
+/** The light ground's palette as plain colours, for /brand's swatches. */
+export const DAYLIGHT_PALETTE: readonly string[] = HERO_LIGHT.config.colors.map((c) => c.color);
+
+/** What a hero is drawn with: the page's register, or the light ground's. */
+function register(tone: HeroTone, light: boolean) {
+    const { colorBrightness, colorSaturation, opacity } = light ? HERO_LIGHT : HERO_TONES[tone];
+    return { colorBrightness, colorSaturation, opacity };
+}
+
+function toneColour(tone: HeroTone, light = false) {
+    const { colorBrightness, colorSaturation } = register(tone, light);
     return { colorBrightness, colorSaturation };
 }
 
@@ -369,7 +632,7 @@ interface HeroPose {
 function homePose(tone: HeroTone): Omit<HeroPose, "phase"> {
     return {
         cameraX: 0,
-        cameraY: tone === "loud" ? -12 : -9.5,
+        cameraY: tone === "loud" ? -12 : tone === "lit" ? -10.6 : -9.5,
         cameraRotationX: 0.8310000000000001,
         cameraRotationY: 0.483,
         cameraZoom: 2.3,
@@ -418,7 +681,7 @@ function poseForPath(pathname: string, tone: HeroTone): HeroPose {
  * pathname derivation lands on the slug anyway.
  */
 function poseForKey(key: string): HeroPose {
-    return heroPose(poseParamFor(key), false, "subtle");
+    return heroPose(poseParamFor(key), false, DEFAULT_TONE);
 }
 
 // The language is not part of a page's identity: /es/product and /product are
@@ -687,7 +950,7 @@ function probeRenderer(): RendererVerdict | "pending" {
  * wrapper is that page's element while the island is the previous page's.
  * Reading the wrapper on `astro:after-swap` needs no prop to be handed over
  * and nothing to re-render; the colour then tweens on the live instance,
- * alongside the camera. Absent both, the register is `subtle`.
+ * alongside the camera. Absent both, the register is `lit`.
  */
 function declaredTone(canvas: HTMLCanvasElement): HeroTone {
     const declared = canvas.closest<HTMLElement>("[data-neat-tone], [data-neat-tone-experiment]");
@@ -697,22 +960,8 @@ function declaredTone(canvas: HTMLCanvasElement): HeroTone {
         if (assigned && assigned in HERO_TONES) return assigned as HeroTone;
     }
     const tone = declared?.dataset.neatTone;
-    return tone && tone in HERO_TONES ? (tone as HeroTone) : "subtle";
+    return tone && tone in HERO_TONES ? (tone as HeroTone) : DEFAULT_TONE;
 }
-
-const LIGHT_HERO_PRISM = {
-    colors: [
-        { color: "#0070F4", enabled: true },
-        { color: "#06B6D4", enabled: true },
-        { color: "#7C3AED", enabled: true },
-        { color: "#FB5066", enabled: true },
-        { color: "#60A5FA", enabled: true },
-        { color: "#FBBF24", enabled: true },
-    ],
-    colorBrightness: 1.12,
-    colorSaturation: 1.32,
-    opacity: 0.78,
-};
 
 export function NeatBackground({
     variant = "hero",
@@ -759,20 +1008,8 @@ export function NeatBackground({
         const config = {
             ...NEAT_BASE_CONFIG,
             ...(VARIANT_OVERRIDES[variant] ?? {}),
-            ...(lightHero ? {
-                colors: LIGHT_HERO_PRISM.colors,
-                transparentTextureVoid: true,
-                proceduralBackgroundColor: "#f6f7f9",
-                backgroundColor: "#f6f7f9",
-                backgroundAlpha: 0,
-                shadows: 0,
-                highlights: 7,
-                colorBrightness: LIGHT_HERO_PRISM.colorBrightness,
-                colorSaturation: LIGHT_HERO_PRISM.colorSaturation,
-                textureVoidLikelihood: 0.42,
-            } : isHero ? {
-                ...toneColour(resolvedTone),
-            } : {}),
+            ...(lightHero ? HERO_LIGHT.config : {}),
+            ...(isHero ? toneColour(resolvedTone, lightHero) : {}),
         };
         if (prefersReducedMotion) config.speed = 0;
         // The heroes' smooth field: its own config and a fixed camera, seated
@@ -832,7 +1069,56 @@ export function NeatBackground({
         // The register is read at the same three moments as the pose: compile,
         // swap, and — for the A/B dev panel, which flips the assignment on
         // <html> in place — whenever that attribute changes.
-        let tone: HeroTone = isHero ? resolvedTone : "subtle";
+        let tone: HeroTone = isHero ? resolvedTone : DEFAULT_TONE;
+        let palette: RibbonPalette = DEFAULT_PALETTE;
+        // The colours on the ribbon right now, which mid-tween are neither
+        // palette: a second navigation picks up from here, as the pose does.
+        let liveColors: readonly string[] = RIBBON_PALETTES[DEFAULT_PALETTE];
+        let paletteRaf = 0;
+        const writeColors = (colors: readonly string[]) => {
+            if (!neat) return;
+            liveColors = colors;
+            neat.colors = paletteColors(colors);
+            // The procedural texture is baked with the palette in it, and the
+            // `colors` setter only refreshes the uniforms (Neat 1.1.0), so the
+            // ribbon kept its old facets. A texture field marks the texture for
+            // a rebake on the next frame; writing the seed away and back does
+            // that and leaves the pattern exactly as it was. The bake is one
+            // GPU pass, cheap enough to repeat on every frame of a tween.
+            const seed = neat.textureSeed;
+            neat.textureSeed = seed + 1;
+            neat.textureSeed = seed;
+        };
+        // A palette change travels with the camera (Francesco: "make sure the
+        // color animate between page change, just like the shape"): each slot
+        // mixes from what is showing to the new palette on the pose's length,
+        // curve and clock, so colour and shape arrive together. The facets keep
+        // their places; only their colour moves. On the light ground the same
+        // happens between the palettes' light versions.
+        const applyPalette = () => {
+            if (!neat || !isHero) return;
+            const next = declaredPalette(canvas);
+            if (next === palette) return;
+            palette = next;
+            cancelAnimationFrame(paletteRaf);
+            const to = groundColors(next, lightHero);
+            // Not skipped under reduced motion: a colour cross-fade moves
+            // nothing, and without it a reader with the preference on (Windows'
+            // "Animation effects" off sends it) saw every page change as a cut
+            // (Francesco, 2026-11-29: "yes, keep the fade"). The camera still
+            // jumps for them, and the ribbon still holds still.
+            const from = liveColors;
+            let startedAt = 0;
+            const step = () => {
+                if (!neat) return;
+                // Clocked from the first frame granted, for the reason in goToPose.
+                if (startedAt === 0) startedAt = performance.now();
+                const k = Math.min(1, (performance.now() - startedAt) / POSE_TWEEN_MS);
+                writeColors(k < 1 ? mixPalettes(from, to, easeInOutCubic(k)) : to);
+                if (k < 1) paletteRaf = requestAnimationFrame(step);
+            };
+            paletteRaf = requestAnimationFrame(step);
+        };
         let pose = poseKey ? poseForKey(poseKey) : poseForPath(window.location.pathname, tone);
 
         // The camera offsets above are composed for a wide canvas. On a phone the
@@ -847,10 +1133,21 @@ export function NeatBackground({
         // framing depends only on the canvas shape. It is measured on resize and
         // at compile time, never per frame: `clientWidth` forces a layout, and a
         // tween that read it every frame would pay for one on each.
+        //
+        // A portrait canvas has a second problem, and `lift` is its answer. The
+        // camera's vertical extent is fixed, so the ribbon keeps its place down
+        // the frame while the frame grows taller around it: on a phone it sat
+        // in the middle of the hero, behind the reading copy, with flat ground
+        // above it where the art belongs. Lowering cameraY raises the ribbon
+        // (see homePose), so a portrait canvas is seated lower by up to
+        // PORTRAIT_LIFT units — none at square, all of it at a phone's 9:19.5 —
+        // which puts the art back behind the bar and the badge.
         let framing = 1;
+        let lift = 0;
         const measureFraming = () => {
             const aspect = canvas.clientWidth / canvas.clientHeight;
             if (!Number.isFinite(aspect) || aspect <= 0) return;
+            lift = PORTRAIT_LIFT * Math.min(1, Math.max(0, (1 - aspect) / (1 - PHONE_ASPECT)));
             framing = Math.min(
                 1,
                 frustumHalfWidth(aspect, 1) / frustumHalfWidth(REFERENCE_ASPECT, 1),
@@ -866,7 +1163,7 @@ export function NeatBackground({
         const writePose = (p: HeroPose) => {
             if (!neat) return;
             neat.cameraX = p.cameraX * framing;
-            neat.cameraY = p.cameraY;
+            neat.cameraY = p.cameraY - lift;
             neat.cameraRotationX = p.cameraRotationX;
             neat.cameraRotationY = p.cameraRotationY;
             neat.cameraZoom = p.cameraZoom;
@@ -963,9 +1260,9 @@ export function NeatBackground({
         const applyTone = (next: HeroTone, animate: boolean) => {
             cancelAnimationFrame(toneRaf);
             tone = next;
-            canvas.style.opacity = String(HERO_TONES[next].opacity);
+            canvas.style.opacity = String(register(next, lightHero).opacity);
             if (!neat) return;
-            const target = toneColour(next);
+            const target = toneColour(next, lightHero);
             if (!animate) {
                 neat.colorBrightness = target.colorBrightness;
                 neat.colorSaturation = target.colorSaturation;
@@ -999,18 +1296,17 @@ export function NeatBackground({
                 // the one for the page they are on now. The register likewise.
                 measureFraming();
                 if (isHero) {
+                    palette = declaredPalette(canvas);
+                    liveColors = groundColors(palette, lightHero);
+                    config.colors = paletteColors(liveColors);
                     tone = toneProp ?? declaredTone(canvas);
                     pose = poseKey ? poseForKey(poseKey) : poseForPath(window.location.pathname, tone);
-                    if (!lightHero) {
-                        Object.assign(config, toneColour(tone));
-                        canvas.style.opacity = String(HERO_TONES[tone].opacity);
-                    } else {
-                        canvas.style.opacity = String(LIGHT_HERO_PRISM.opacity);
-                    }
+                    Object.assign(config, toneColour(tone, lightHero));
+                    canvas.style.opacity = String(register(tone, lightHero).opacity);
                 }
                 Object.assign(config, {
                     cameraX: pose.cameraX * framing,
-                    cameraY: pose.cameraY,
+                    cameraY: pose.cameraY - lift,
                     cameraRotationX: pose.cameraRotationX,
                     cameraRotationY: pose.cameraRotationY,
                     cameraZoom: pose.cameraZoom,
@@ -1045,10 +1341,7 @@ export function NeatBackground({
             // <html>: the canvas persists across navigations and keeps the mark,
             // while a swap strips <html>'s attributes. A browser that never gets
             // a gradient never gets the mark, and the bar keeps the page's ink.
-            if (isHero) {
-                canvas.style.opacity = String(lightHero ? LIGHT_HERO_PRISM.opacity : HERO_TONES[resolvedTone].opacity);
-            }
-            if (variant === "glow" || (isHero && resolvedTone === "loud" && !lightHero)) {
+            if (variant === "glow" || (isHero && tone === "loud" && !lightHero)) {
                 canvas.setAttribute("data-painted", "");
             } else {
                 canvas.removeAttribute("data-painted");
@@ -1184,11 +1477,13 @@ export function NeatBackground({
             const next = declaredTone(canvas);
             goToPose(poseForPath(window.location.pathname, next), !prefersReducedMotion);
             applyTone(next, !prefersReducedMotion);
+            applyPalette();
             // The new page starts at the top, so the parallax offset the old page
             // left behind is stale by exactly its scroll depth.
             scrollHandler?.();
         };
         if (isHero || isGlow) document.addEventListener("astro:after-swap", onAfterSwap);
+        if (isHero) document.addEventListener("neat:palette", applyPalette);
 
         // The A/B dev panel writes the assignment straight onto <html> without
         // a navigation. A visitor never triggers this — their assignment is
@@ -1212,10 +1507,12 @@ export function NeatBackground({
             clearTimeout(resizeTimer);
             cancelAnimationFrame(poseRaf);
             cancelAnimationFrame(toneRaf);
+            cancelAnimationFrame(paletteRaf);
             assignmentObserver?.disconnect();
             removeEventListener("load", scheduleGradient);
             window.removeEventListener("resize", onResize);
             document.removeEventListener("astro:after-swap", onAfterSwap);
+            document.removeEventListener("neat:palette", applyPalette);
             if (scrollHandler) window.removeEventListener("scroll", scrollHandler);
             if (neat) neat.destroy();
             canvas.removeAttribute("data-painted");
@@ -1291,12 +1588,12 @@ export function NeatBackground({
                         // the section's own `overflow: hidden` clips the rest.
                         height: "100vh",
                         minHeight: "100%",
-                        // The subtle register's value, and the only one React ever
+                        // The default register's value, and the only one React ever
                         // writes; the effect owns this property from here on (see
                         // `applyTone`). The transition is the pose tween's length
                         // and curve, so a navigation between registers reads as one
                         // move.
-                        opacity: HERO_TONES.subtle.opacity,
+                        opacity: HERO_TONES[DEFAULT_TONE].opacity,
                         transition: `opacity ${POSE_TWEEN_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`,
                         isolation: "isolate",
                     }}

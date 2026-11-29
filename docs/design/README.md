@@ -1,4 +1,12 @@
-# Design references
+# Design
+
+`BRAND.md` is the brand book: the logo, colour, type, the hero ribbon, layout,
+motion and imagery, for the site, the product and the films. It is canonical.
+`brand/` holds its pictures. Its public summary is the site's `/brand` page
+(`website/src/pages/brand.astro`), which reads the ribbon palettes from the
+same source and must change with it.
+
+## References
 
 Reference material behind decisions in `@rebasepro/ui`. These are inputs, not
 authority: the tokens in `packages/ui/src/theme.css` and `packages/ui/DESIGN.md`

@@ -3,7 +3,7 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { ENTER, ramp, SHIFT } from "../../components/motion";
 import { Dot } from "../../components/Type";
 import { CHROMA, FONT, GROUND, INK, PRIMARY, RADIUS, SURFACE, TRACKING } from "../../theme";
-import { At, checkFilm, Editor, Headline, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
+import { Body, checkFilm, Editor, Headline, lines, useBodyFor, useCue, type FilmSpec } from "../kit";
 
 /**
  * 02 — AGENTS PROPOSE, HUMANS APPROVE (`review-queue`).
@@ -107,7 +107,7 @@ const Stage: React.FC = () => {
     return (
         <>
             <Headline text={STAGE_HEADLINE} at={2} accent={ACCENT} mark={["propose"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "grid",
@@ -261,7 +261,7 @@ const Stage: React.FC = () => {
                         accent={ACCENT}
                     />
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -519,7 +519,7 @@ const Hold: React.FC = () => {
     return (
         <>
             <Headline text={HOLD_HEADLINE} at={2} accent={ACCENT} mark={["Staged"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: tall ? "flex" : "grid",
@@ -537,7 +537,7 @@ const Hold: React.FC = () => {
                         {liveTable}
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -572,7 +572,7 @@ const Diff: React.FC = () => {
     return (
         <>
             <Headline text={DIFF_HEADLINE} at={2} accent={GREEN} mark={["approve"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -828,7 +828,7 @@ const Diff: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -866,7 +866,7 @@ const Apply: React.FC = () => {
     return (
         <>
             <Headline text={APPLY_HEADLINE} at={2} accent={GREEN} mark={["Your", "RLS"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -1000,7 +1000,7 @@ const Apply: React.FC = () => {
                     <ShieldCheckIcon size={20} color={GREEN} />
                     <span>If reviewer RLS rejects the write, Postgres rolls back and the proposal stays pending.</span>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -1013,6 +1013,7 @@ export const REVIEW_QUEUE: FilmSpec = checkFilm({
     title: "Agents propose, humans approve",
     accent: ACCENT,
     backdrop: "neat",
+    palette: "tide",
     endCommand: "pnpm add @rebasepro/plugin-review",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

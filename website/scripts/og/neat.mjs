@@ -16,6 +16,7 @@
  *     import { openCardRenderer, seatFor } from "./og/neat.mjs";
  */
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -70,21 +71,21 @@ export const GLOW = {
     speed: 0,
     horizontalPressure: 4,
     verticalPressure: 5,
-    waveFrequencyX: 2,
-    waveFrequencyY: 3,
+    waveFrequencyX: 2.4,
+    waveFrequencyY: 3.5,
     waveAmplitude: 5,
     shadows: 1,
     highlights: 4,
-    colorBrightness: 1,
-    colorSaturation: 1.1,
+    colorBrightness: 0.94,
+    colorSaturation: 1.04,
     wireframe: false,
-    colorBlending: 8,
+    colorBlending: 9,
     backgroundColor: "#08090A",
     backgroundAlpha: 1,
     grainScale: 2,
     grainSparsity: 0,
-    grainIntensity: 0.08,
-    grainSpeed: 1,
+    grainIntensity: 0.045,
+    grainSpeed: 0.8,
     resolution: 1,
     yOffset: 0,
     flowEnabled: true,
@@ -96,7 +97,49 @@ export const GLOW = {
     domainWarpEnabled: false,
     shapeType: "plane",
     flatShading: false,
+    cameraZoom: 1.8,
 };
+
+/**
+ * The ribbon, as every page hero has drawn it since 2026-11-29: the faceted
+ * band of `NEAT_BASE_CONFIG` in the `lit` register (docs/design/BRAND.md, "The
+ * ribbon"). A route card and the social preview are stills of a hero, so
+ * they draw this; a blog card is a still of the blog's artwork, which is the
+ * field above.
+ *
+ * Read out of `NeatBackground.tsx` rather than copied. `GLOW` is a copy, and
+ * it drifted from its source on six values before anyone looked; the films
+ * read the same two objects the same way (tooling/videos, `neat:config`).
+ */
+function siteObject(source, name) {
+    const start = source.indexOf(`const ${name} = {`);
+    if (start === -1) throw new Error(`NeatBackground.tsx no longer declares ${name}`);
+    const open = source.indexOf("{", start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+        if (source[i] === "{") depth++;
+        else if (source[i] === "}" && --depth === 0) {
+            // An object literal of numbers, strings and booleans, from this
+            // repository's own source; `as const` is the only TypeScript in it.
+            return new Function(`return (${source.slice(open, i + 1).replace(/ as const/g, "")});`)();
+        }
+    }
+    throw new Error(`unbalanced braces after ${name}`);
+}
+
+const NEAT_SOURCE = readFileSync(path.join(SITE, "src", "components", "NeatBackground.tsx"), "utf8");
+const LIT = siteObject(NEAT_SOURCE, "HERO_TONES").lit;
+if (!LIT) throw new Error("HERO_TONES has no `lit` register");
+
+export const RIBBON = {
+    ...siteObject(NEAT_SOURCE, "NEAT_BASE_CONFIG"),
+    colorBrightness: LIT.colorBrightness,
+    colorSaturation: LIT.colorSaturation,
+    // The one departure, as on the field: the clock holds at the seat's seed.
+    speed: 0,
+};
+/** The canvas opacity the register asks for; the card applies it in CSS. */
+export const RIBBON_OPACITY = LIT.opacity;
 
 /**
  * FNV-1a, the same hash `NeatBackground.tsx` uses on pathnames
@@ -115,7 +158,7 @@ export function hash01(key) {
 
 const TAU = Math.PI * 2;
 // `GLOW_TRAVEL` in NeatBackground.tsx.
-const GLOW_TRAVEL = 220;
+const GLOW_TRAVEL = 1600;
 
 /**
  * Where on the field a route's card is lit from: the seat the live hero opens
@@ -130,7 +173,45 @@ const GLOW_TRAVEL = 220;
 export function seatFor(pathname) {
     const t = hash01(pathname);
     if (pathname === "/") return { yOffset: 0, seed: 3600 * t };
-    return { yOffset: GLOW_TRAVEL * Math.sin(TAU * t + 3.4), seed: 3600 * t };
+    // Term for term what `glowPoseForPath` writes: the offset along the
+    // field's travel, and how hard, how tight and how bent the waves run.
+    const wave = (f, o) => Math.sin(TAU * f * t + o);
+    return {
+        yOffset: GLOW_TRAVEL * wave(1, 3.4),
+        horizontalPressure: GLOW.horizontalPressure + 0.35 * wave(1, 4.2),
+        verticalPressure: GLOW.verticalPressure + 0.4 * wave(2, 5.1),
+        waveFrequencyX: GLOW.waveFrequencyX + 0.15 * wave(3, 1.3),
+        waveFrequencyY: GLOW.waveFrequencyY + 0.2 * wave(1, 3.7),
+        waveAmplitude: GLOW.waveAmplitude + 0.5 * wave(2, 2.9),
+        flowScale: GLOW.flowScale + 0.15 * wave(1, 5.6),
+        flowDistortionA: GLOW.flowDistortionA + 0.1 * wave(3, 0.2),
+        flowDistortionB: GLOW.flowDistortionB + 0.2 * wave(2, 4.4),
+        seed: 3600 * t,
+    };
+}
+
+/**
+ * The ribbon's seat for a route: `heroPose` in `NeatBackground.tsx`, term for
+ * term. The home page keeps the composition the site was designed around; every
+ * other route sits on the orbit.
+ */
+export function ribbonSeatFor(pathname) {
+    const t = hash01(pathname);
+    const seed = 3600 * t;
+    if (pathname === "/") {
+        return { cameraX: 0, cameraY: -10.6, cameraRotationX: 0.831, cameraRotationY: 0.483, cameraZoom: 2.3, planeBend: -0.7, planeTwist: 1, yOffset: 0, seed };
+    }
+    return {
+        cameraX: 5 * Math.sin(TAU * t),
+        cameraY: -9.5 + 2.8 * Math.cos(TAU * t),
+        cameraRotationX: 0.831 + 0.18 * Math.sin(TAU * 2 * t),
+        cameraRotationY: 0.483 + 0.15 * Math.cos(TAU * t),
+        cameraZoom: 2.3 + 0.3 * Math.sin(TAU * t + 1),
+        planeBend: -0.7 + 0.38 * Math.sin(TAU * t + 2.1),
+        planeTwist: 1 + 0.3 * Math.cos(TAU * 2 * t + 0.7),
+        yOffset: 100 * Math.sin(TAU * t + 3.4),
+        seed,
+    };
 }
 
 /**
@@ -248,7 +329,10 @@ export async function openCardRenderer() {
             sub: card.sub ?? null,
             subHtml: card.subHtml ?? null,
             cmd: card.cmd ?? null,
-            glow: { ...GLOW, ...seatFor(card.route) },
+            // `art: "field"` is the blog's artwork; everything else is a hero.
+            art: card.art === "field" ? "field" : "ribbon",
+            glow: card.art === "field" ? { ...GLOW, ...seatFor(card.route) } : { ...RIBBON, ...ribbonSeatFor(card.route) },
+            opacity: card.art === "field" ? 1 : RIBBON_OPACITY,
         };
         // `</` cannot appear inside the JSON island, or a title could close the
         // script element early.

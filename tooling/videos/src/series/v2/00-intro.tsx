@@ -2,7 +2,7 @@ import React from "react";
 import { Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { ENTER, ramp, SHIFT } from "../../components/motion";
 import { CHROMA, FONT, GROUND, INK, RADIUS, SURFACE, TONE } from "../../theme";
-import { At, checkFilm, Editor, Headline, Label, lines, Log, Prompt, useBodyFor, useCue, useStage, Window, type FilmSpec } from "../kit";
+import { Body, checkFilm, Editor, Headline, Label, lines, Log, Prompt, useBodyFor, useCue, useStage, Window, type FilmSpec } from "../kit";
 
 /**
  * 00 — REBASE PRODUCT INTRODUCTION.
@@ -78,7 +78,7 @@ const Problem: React.FC = () => {
     return (
         <>
             <Headline text={H_PROBLEM} at={2} accent={CYAN} mark={["Wide-open", "tables"]} />
-            <At x={x} y={y} w={w} style={{ opacity: termO }}>
+            <Body x={x} y={y} w={w} style={{ opacity: termO }}>
                 <Window title="zsh · rls-check 0.18.1" at={0} accent={CORAL} pad={tall ? "16px 20px" : "20px 26px"}>
                     <Prompt command="npx @rebasepro/rls-check" at={2} size={tall ? 21 : 25} rate={0.45} />
                     <div style={{ height: 10 }} />
@@ -175,7 +175,7 @@ const Problem: React.FC = () => {
                         <span style={{ color: CORAL }}>exit 1</span>
                     </div>
                 </Window>
-            </At>
+            </Body>
         </>
     );
 };
@@ -219,7 +219,7 @@ const Schema: React.FC = () => {
     return (
         <>
             <Headline text={H_SCHEMA} at={2} accent={CYAN} mark={["Postgres"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div style={{ display: "flex", flexDirection: tall ? "column" : "row", gap: tall ? 10 : 24, alignItems: "stretch" }}>
                     {/* Left: TypeScript table definition */}
                     <div style={{ flex: tall ? undefined : 1.05 }}>
@@ -302,7 +302,7 @@ const Schema: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -328,7 +328,7 @@ const Panel: React.FC = () => {
     return (
         <>
             <Headline text={H_PANEL} at={2} accent={CYAN} mark={["one", "file"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* Backend surface pills */}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: tall ? 8 : 12, marginBottom: tall ? 14 : 18 }}>
                     {SURFACES.map((s, i) => {
@@ -450,7 +450,7 @@ const Panel: React.FC = () => {
                         )}
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -476,7 +476,7 @@ const Agents: React.FC = () => {
     return (
         <>
             <Headline text={H_AGENTS} at={2} accent={AMBER} mark={["your", "rules"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div style={{ display: "flex", flexDirection: tall ? "column" : "row", gap: tall ? 14 : 22, alignItems: "stretch" }}>
                     {/* Left: Scoped key + Review queue cards */}
                     <div style={{ width: tall ? "100%" : 470, display: "flex", flexDirection: tall ? "row" : "column", gap: tall ? 12 : 16 }}>
@@ -641,7 +641,7 @@ const Agents: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -672,7 +672,7 @@ const Cloud: React.FC = () => {
     return (
         <>
             <Headline text={H_CLOUD} at={2} accent={GREEN} mark={["Cloud"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div style={{ display: "flex", flexDirection: tall ? "column" : "row", gap: tall ? 16 : 24 }}>
                     {/* Left: MIT Self-Host */}
                     <div
@@ -763,7 +763,7 @@ const Cloud: React.FC = () => {
                     </span>
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 15, color: GREEN }}>ZERO LOCK-IN</span>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -776,6 +776,7 @@ export const INTRO_FILM: FilmSpec = checkFilm({
     title: "Rebase — Product Introduction",
     accent: CYAN,
     backdrop: "neat",
+    palette: "dawn",
     endCommand: "pnpm dlx @rebasepro/cli init",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

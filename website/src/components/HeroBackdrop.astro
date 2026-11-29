@@ -1,17 +1,19 @@
 ---
 /*
- * The drafted hero's backdrop: NeatBackground's smooth `glow` field, masked
- * into the page ground, under a faint square grid on the shell's module.
- * Drop it as the first child of a hero section (`relative isolate
- * overflow-hidden`); it paints behind everything at -z-10.
+ * A hero's backdrop: the faceted Neat ribbon (NeatBackground's `hero`
+ * variant, in the `lit` register), masked into the page ground by
+ * `.hero-glow`, under a faint square grid on the shell's module. Drop it as
+ * the first child of a hero section (`relative isolate overflow-hidden`); it
+ * paints behind everything at -z-10. How it must look, on both grounds and
+ * on a phone, is docs/design/BRAND.md, "The ribbon".
  *
  * The wrapper is its own size container, so the grid (`.hero-drafting`,
  * global.css) measures the hero's width with `cqw` and anchors on the same
  * rails `.drafted` draws — whichever section it is dropped into.
  *
- * The field persists across client-side navigations: every hero hands the
+ * The ribbon persists across client-side navigations: every hero hands the
  * same canvas (one WebGL context, one running clock) to the next, and the
- * field flows to the new page's seat instead of restarting.
+ * camera travels to the new page's seat instead of restarting.
  */
 import { NeatBackground } from "./NeatBackground";
 ---

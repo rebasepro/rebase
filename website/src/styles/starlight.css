@@ -18,13 +18,15 @@
 @custom-variant dark (&:is([data-theme=dark], [data-theme=dark] *));
 
 /* Docs-only overrides. Fonts and the type scale come from ui/theme.css. The
-   two that genuinely differ here: the primary tints (hand-picked hexes rather
-   than ui's oklch derivation) and the mono face — docs set code in IBM Plex
-   Mono, not the JetBrains Mono the app uses. */
+   one that genuinely differs here: the primary tints (hand-picked hexes rather
+   than ui's oklch derivation). The mono face is the brand's, JetBrains Mono,
+   loaded by the `fonts-mono.css` link in astro.config.mjs. This used to name
+   IBM Plex Mono, which nothing ever loaded, so docs code fell back to
+   whatever monospace the reader's system had. */
 @theme {
     --color-primary-light: #359aff;
     --color-primary-dark: #0061c2;
-    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* Use site fonts and primary color */

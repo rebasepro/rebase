@@ -3,7 +3,7 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { ENTER, ramp, SHIFT } from "../../components/motion";
 import { Dot } from "../../components/Type";
 import { CHROMA, FONT, FRAME, GROUND, INK, RADIUS, SURFACE } from "../../theme";
-import { At, checkFilm, Headline, lines, Log, Prompt, useBodyFor, useCue, useSeries, useStage, Window, type FilmSpec } from "../kit";
+import { Body, checkFilm, Headline, lines, Log, Prompt, useBodyFor, useCue, useSeries, useStage, Window, type FilmSpec } from "../kit";
 
 /**
  * 04 — SUB-SECOND DATABASE BRANCHES.
@@ -219,7 +219,7 @@ const Clone: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={EMERALD} mark={["<1s."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <Window title="zsh" at={0} accent={EMERALD} pad={tall ? "18px 20px" : "22px 28px"}>
                     <Prompt command="rebase db branch create agent_backfill" at={2} size={tall ? 23 : 28} rate={0.42} />
                     <div style={{ height: 10 }} />
@@ -267,7 +267,7 @@ const Clone: React.FC = () => {
                         );
                     })}
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -313,7 +313,7 @@ const How: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={EMERALD} mark={["templates."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* Crisp SQL card */}
                 <div
                     style={{
@@ -423,7 +423,7 @@ const How: React.FC = () => {
                         );
                     })}
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -459,7 +459,7 @@ const Wild: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={EMERALD} mark={["Prod", "safe."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div style={{ display: "flex", flexDirection: tall ? "column" : "row", gap: tall ? 16 : 24, alignItems: "stretch" }}>
                     {/* Left: Agent hammering the branch */}
                     <div
@@ -622,7 +622,7 @@ const Wild: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -644,7 +644,7 @@ const Merge: React.FC = () => {
     return (
         <>
             <Headline text={H} at={0} accent={EMERALD} mark={["Merge", "clean."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <Window title="zsh" at={0} accent={EMERALD} pad={tall ? "16px 18px" : "22px 28px"}>
                     <Prompt command="rebase db branch diff agent_backfill" at={2} size={cmdSize} rate={0.38} />
                     <div style={{ height: 8 }} />
@@ -698,7 +698,7 @@ const Merge: React.FC = () => {
                         );
                     })}
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -714,6 +714,7 @@ export const DB_BRANCH: FilmSpec = checkFilm({
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },
     backdrop: "neat",
+    palette: "dawn",
     endCommand: "rebase db branch create experiment",
     layer: BranchGraphLayer,
     scenes: [

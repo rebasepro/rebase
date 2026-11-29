@@ -39,7 +39,7 @@ export const GROUND = {
      *
      *  Kept as a token because it is part of the system and the panel surfaces
      *  inside a scene are entitled to it. The FIELD is not. */
-    raised: "#14161A",
+    raised: "#111316",
     /** THE CLAIM the product rests on: security lives in the database. */
     claim: "#0021C1",
     /** THE SECOND FIELD. Ultramarine, already a chroma token and already
@@ -128,7 +128,7 @@ export const INK = {
 
 /** The product accent. A chroma hue never means "clickable"; this does. */
 export const PRIMARY = "#0070F4";
-export const PRIMARY_LIGHT = "#4E9BFF";
+export const PRIMARY_LIGHT = "#359AFF";
 
 /** Chroma — the five hues of the site's glow field (GLOW_CONFIG), in its
  *  order. Marketing only.
@@ -164,7 +164,9 @@ export const CHROMA = {
  */
 export const EYEBROW = {
     dot: 6,
-    dotColor: CHROMA.cyan,
+    // Tailwind cyan-300, the dot the site draws (`text-cyan-300`); brighter
+    // than the ribbon's cyan on purpose, since a 6px mark has to carry.
+    dotColor: "#53EAFD",
     tracking: "0.22em",
     /** The gap between the dot and the label (0.625rem at the site's scale). */
     gap: 12,

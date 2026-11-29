@@ -3,7 +3,7 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { ENTER, ramp, SHIFT } from "../../components/motion";
 import { CHROMA, FONT, GROUND, INK, RADIUS, SURFACE } from "../../theme";
 import {
-    At,
+    Body,
     checkFilm,
     Editor,
     Headline,
@@ -363,7 +363,7 @@ const On: React.FC = () => {
     return (
         <>
             <Headline text={H_ON} at={0} accent={ACCENT} mark={["on", "by", "default."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "flex",
@@ -375,7 +375,7 @@ const On: React.FC = () => {
                     {editorPanel}
                     {snapshotCard}
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -403,7 +403,7 @@ const Privacy: React.FC = () => {
     return (
         <>
             <Headline text={H_PRIVACY} at={0} accent={ACCENT} mark={["No", "leaked", "joins."]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 {/* Policy check bar */}
                 <div
                     style={{
@@ -629,7 +629,7 @@ const Privacy: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -664,7 +664,7 @@ const Cli: React.FC = () => {
     return (
         <>
             <Headline text={H_CLI} at={0} accent={ACCENT} mark={["every", "version"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <Window title="zsh — production" at={-2} pad={tall ? "16px 20px" : "20px 26px"}>
                     <Prompt command="rebase data history orders ord_8841" at={2} size={tall ? 20 : 24} rate={0.4} />
                     <div style={{ marginTop: tall ? 10 : 14, display: "flex", flexDirection: "column", gap: tall ? 6 : 8 }}>
@@ -769,7 +769,7 @@ const Cli: React.FC = () => {
                         ))}
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -795,7 +795,7 @@ const Revert: React.FC = () => {
     return (
         <>
             <Headline text={H_REVERT} at={0} accent={GREEN} mark={["rewinds"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <Window title="zsh — production" at={-2} pad={tall ? "16px 20px" : "20px 26px"}>
                     <Prompt command={`rebase data revert orders ord_8841 ${GOOD_ID} --yes`} at={2} size={tall ? 17 : 22} rate={0.3} />
                     <Log
@@ -973,7 +973,7 @@ const Revert: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -986,6 +986,7 @@ export const TIME_MACHINE: FilmSpec = checkFilm({
     title: "Built-in row undo",
     accent: ACCENT,
     backdrop: "neat",
+    palette: "ice",
     endCommand: "rebase data revert orders <id> <historyId>",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

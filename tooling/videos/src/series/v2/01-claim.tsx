@@ -3,7 +3,7 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { ENTER, ramp, SHIFT } from "../../components/motion";
 import { Dot } from "../../components/Type";
 import { CHROMA, FONT, GROUND, INK, PRIMARY, PRIMARY_LIGHT, RADIUS, SURFACE, TRACKING } from "../../theme";
-import { At, checkFilm, Headline, lines, Log, Prompt, useBodyFor, useCue, Window, type FilmSpec } from "../kit";
+import { Body, checkFilm, Headline, lines, Log, Prompt, useBodyFor, useCue, Window, type FilmSpec } from "../kit";
 
 /**
  * 01 — ZERO-ACCOUNT AGENT PROVISIONING (`claim`).
@@ -126,7 +126,7 @@ const Run: React.FC = () => {
     return (
         <>
             <Headline text={RUN_HEADLINE} at={2} accent={ACCENT} mark={["zero", "account"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <Window title="zsh · ~/shop" at={0} accent={ACCENT} pad={tall ? "20px 22px" : "24px 28px"}>
                     <Prompt command="rebase cloud init --claim" at={2} size={tall ? 23 : 27} rate={0.45} />
                     <div style={{ height: 10 }} />
@@ -177,7 +177,7 @@ const Run: React.FC = () => {
                         alignItems: "center",
                         justifyContent: "space-between",
                         gap: 16,
-                        padding: tall ? "12px 18px" : "14px 24px",
+                        padding: tall ? "12px 18px" : "20px 32px",
                         borderRadius: RADIUS.xl,
                         border: `1px solid ${SURFACE.hairlineStrong}`,
                         background: SURFACE.sheet,
@@ -209,7 +209,7 @@ const Run: React.FC = () => {
                         <span>{formatCountdown(frame)}</span>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -265,7 +265,7 @@ const Locked: React.FC = () => {
     return (
         <>
             <Headline text={LOCKED_HEADLINE} at={2} accent={ACCENT} mark={["Locked", "down"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "grid",
@@ -287,11 +287,19 @@ const Locked: React.FC = () => {
                                     borderRadius: RADIUS.xl,
                                     border: `1px solid ${border}`,
                                     background: SURFACE.sheet,
-                                    padding: tall ? "18px 22px" : "26px 24px",
+                                    padding: tall ? "18px 22px" : "34px 32px",
                                     display: "flex",
                                     flexDirection: tall ? "row" : "column",
                                     alignItems: tall ? "center" : "flex-start",
-                                    justifyContent: tall ? "space-between" : "flex-start",
+                                    /* In wide the three cards are the whole
+                                       scene, so they take the height the
+                                       frame has under the headline: the icon
+                                       and badge at the top of the card, the
+                                       words at its foot. At their natural
+                                       height they sat in the top third with
+                                       half the frame empty under them. */
+                                    justifyContent: "space-between",
+                                    minHeight: tall ? undefined : 470,
                                     gap: tall ? 18 : 18,
                                     transform: lit > 0 && lit < 1 ? `scale(${0.985 + 0.015 * lit})` : undefined,
                                 }}
@@ -299,8 +307,8 @@ const Locked: React.FC = () => {
                                 <div style={{ display: "flex", alignItems: "center", gap: 14, width: tall ? undefined : "100%", justifyContent: tall ? "flex-start" : "space-between" }}>
                                     <div
                                         style={{
-                                            width: tall ? 52 : 58,
-                                            height: tall ? 52 : 58,
+                                            width: tall ? 52 : 72,
+                                            height: tall ? 52 : 72,
                                             borderRadius: RADIUS.lg,
                                             border: `1px solid ${lit > 0.5 ? card.accent : SURFACE.hairline}`,
                                             background: SURFACE.well,
@@ -310,9 +318,9 @@ const Locked: React.FC = () => {
                                             flexShrink: 0,
                                         }}
                                     >
-                                        {card.kind === "lock" && <LockIcon size={28} color={iconColor} locked={lit} />}
-                                        {card.kind === "shield" && <ShieldIcon size={28} color={iconColor} />}
-                                        {card.kind === "ttl" && <HourglassIcon size={28} color={iconColor} />}
+                                        {card.kind === "lock" && <LockIcon size={tall ? 28 : 34} color={iconColor} locked={lit} />}
+                                        {card.kind === "shield" && <ShieldIcon size={tall ? 28 : 34} color={iconColor} />}
+                                        {card.kind === "ttl" && <HourglassIcon size={tall ? 28 : 34} color={iconColor} />}
                                     </div>
                                     {!tall && (
                                         <span
@@ -333,14 +341,14 @@ const Locked: React.FC = () => {
                                     )}
                                 </div>
 
-                                <div style={{ flex: 1 }}>
+                                <div style={{ flex: tall ? 1 : undefined }}>
                                     <div
                                         style={{
                                             fontFamily: FONT.mono,
-                                            fontSize: tall ? 14 : 15,
+                                            fontSize: tall ? 14 : 16,
                                             letterSpacing: TRACKING.eyebrow,
                                             color: INK.muted,
-                                            marginBottom: 6,
+                                            marginBottom: tall ? 6 : 10,
                                         }}
                                     >
                                         {card.eyebrow}
@@ -349,7 +357,7 @@ const Locked: React.FC = () => {
                                         style={{
                                             fontFamily: FONT.mono,
                                             fontWeight: 600,
-                                            fontSize: tall ? 24 : 25,
+                                            fontSize: tall ? 24 : 30,
                                             color: INK.high,
                                             lineHeight: 1.25,
                                         }}
@@ -359,7 +367,7 @@ const Locked: React.FC = () => {
                                     <div
                                         style={{
                                             fontFamily: FONT.body,
-                                            fontSize: tall ? 19 : 20,
+                                            fontSize: tall ? 19 : 23,
                                             color: INK.copy,
                                             marginTop: tall ? 6 : 12,
                                             lineHeight: 1.4,
@@ -412,7 +420,7 @@ const Locked: React.FC = () => {
                     <span>UNCLAIMED SANDBOX GUARDRAILS</span>
                     <span style={{ color: INK.high }}>PRE-CLAIM USAGE · $0 BILLED</span>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -439,7 +447,7 @@ const Handover: React.FC = () => {
     return (
         <>
             <Headline text={HANDOVER_HEADLINE} at={2} accent={GREEN} mark={["your", "org"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         borderRadius: RADIUS.xl,
@@ -682,7 +690,7 @@ const Handover: React.FC = () => {
                         </div>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -706,7 +714,7 @@ const Rotate: React.FC = () => {
     return (
         <>
             <Headline text={ROTATE_HEADLINE} at={2} accent={ACCENT} mark={["die"]} />
-            <At x={x} y={y} w={w}>
+            <Body x={x} y={y} w={w}>
                 <div
                     style={{
                         display: "flex",
@@ -915,7 +923,7 @@ const Rotate: React.FC = () => {
                         </span>
                     </div>
                 </div>
-            </At>
+            </Body>
         </>
     );
 };
@@ -928,6 +936,7 @@ export const CLAIM: FilmSpec = checkFilm({
     title: "Zero-account agent provisioning",
     accent: ACCENT,
     backdrop: "neat",
+    palette: "ice",
     endCommand: "rebase cloud init --claim",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },

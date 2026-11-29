@@ -77,6 +77,8 @@ const footerNavs = [
             { label: t("footer.europe"), url: "/europe" },
             { label: t("footer.contact"), url: "/contact" },
             { label: t("footer.kitDigital"), url: "/kit-digital" },
+            // English only, like the policies: `plain` keeps the language segment off.
+            { label: t("footer.brand"), url: "/brand", plain: true },
             { label: t("footer.bookCall"), url: "https://calendar.app.google/UDSmMagx6AEwar8P8", external: true },
         ],
     },
@@ -109,7 +111,7 @@ const footerNavs = [
                 <div class="mb-6 md:mb-0">
                     <a href={translatePath("/")} class="flex items-center">
                         <img src="/img/rebase_logo.svg" width="28" height="28" class="h-7 w-7 mr-3" alt="" loading="lazy" />
-                        <span class="self-center text-lg font-semibold whitespace-nowrap text-tone-max">Rebase</span>
+                        <span class="wordmark self-center text-lg whitespace-nowrap text-tone-max">Rebase</span>
                     </a>
                 </div>
                 <div class="text-tone-400 mt-4 text-sm">
