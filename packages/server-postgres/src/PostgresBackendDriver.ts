@@ -71,7 +71,8 @@ import type { RequestIdentity } from "./security/rls-settings";
 import { assertCallerSql } from "./security/caller-sql";
 import { ColumnOrigins, fieldsOfResult, withoutUnreadableColumns } from "./security/caller-sql-columns";
 import { viewRowsName } from "./schema/plan/view-names";
-import { withFieldViewer } from "./services/field-viewer";
+import { currentFieldViewer, withFieldViewer } from "./services/field-viewer";
+import { assertReadRequestReadable } from "./services/read-field-access";
 import { foldLinkSpellings } from "./data-transformer";
 import { generateSchemaCommit } from "./schema/generate-schema-commit";
 import { readSchemaFactsFor, type Queryable } from "./schema/ensure-tables";
@@ -2363,6 +2364,11 @@ export class PostgresBackendDriver implements DataDriver {
      * The table a filtered write addresses, refused when it cannot be
      * one: a path through a relation (a filter there would reach rows the
      * path does not), or a filter with no condition (every row).
+     *
+     * The filter is a read, judged as one for a caller-scoped write: how many
+     * rows `updateWhere` touched answers `posts?author.salary=gt.200000` as a
+     * `COUNT` would. The row-by-row path reads through `fetchCollectionForRest`
+     * and is checked there; the single statement reads through nothing.
      */
     private assertFilteredWrite(
         table: RuntimeTable | undefined,
@@ -2378,6 +2384,8 @@ export class PostgresBackendDriver implements DataDriver {
             );
         }
         if ((!filter || Object.keys(filter).length === 0) && !logical) throw filterRequired(path);
+        const viewer = currentFieldViewer();
+        if (viewer !== undefined) assertReadRequestReadable({ filter, logical }, { slug: table.slug }, viewer, this.registry);
         return table;
     }
 

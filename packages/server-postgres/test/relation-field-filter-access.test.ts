@@ -124,10 +124,14 @@ describe("a filter on a related table's private column", () => {
         expect(socketCheck("posts", { filter: { "author.ssn": ["like", "123%"] } })).toBe("UNKNOWN_FILTER_FIELD");
     });
 
-    it("is refused by the driver itself on a door that runs no read check (a filtered write)", async () => {
-        const update = await outcome(() => withFieldViewer(editor, () =>
-            driver.updateWhere({ path: "posts", filter: { "author.ssn": ["like", "123%"] }, values: { title: "p1" } })));
-        expect(update).toBe("UNKNOWN_FILTER_FIELD");
+    it("is refused by the filter compiler itself, for any door that skips the check", () => {
+        const table = registry.getPgTable("posts");
+        if (!table) throw new Error("posts is not registered");
+        const compile = () => driver.dataService.getFetchService()
+            .buildFilterConditions({ "author.ssn": ["like", "123%"] }, table, "posts");
+        expect(() => withFieldViewer(editor, compile)).toThrow(expect.objectContaining({ code: "UNKNOWN_FILTER_FIELD" }));
+        // The trusted plane resolves it.
+        expect(compile()).toHaveLength(1);
     });
 
     it("still filters on the trusted server plane, which declares no viewer", async () => {
@@ -142,6 +146,17 @@ describe("a filter on a related table's role-restricted column", () => {
         expect(await count(editor, { path: "posts", filter: { "author.salary": [">", 200000] } })).toBe("FIELD_NOT_READABLE");
         expect(await read(editor, { path: "depts", filter: { "staff.salary": [">", 200000] } })).toBe("FIELD_NOT_READABLE");
         expect(socketCheck("posts", { filter: { "author.salary": [">", 200000] } })).toBe("FIELD_NOT_READABLE");
+    });
+
+    it("is refused in a filtered write, whose matched-row count answers the same question", async () => {
+        const update = await outcome(() => withFieldViewer(editor, () =>
+            driver.updateWhere({ path: "posts", filter: { "author.salary": [">", 200000] }, values: { title: "p1" } })));
+        expect(update).toBe("FIELD_NOT_READABLE");
+        // A filter on the table's own restricted column, on the single-statement
+        // delete (no history, no hook): the same door. Matches nothing either way.
+        const removed = await outcome(() => withFieldViewer(editor, () =>
+            driver.deleteWhere({ path: "staff", filter: { salary: [">", 1_000_000_000] } })));
+        expect(removed).toBe("FIELD_NOT_READABLE");
     });
 
     it("is refused as an aggregate sort over the relation", async () => {
