@@ -18,10 +18,12 @@ import { configureJwt, generateAccessToken } from "../src/auth/jwt";
 import { createAdminUsersRoute } from "../src/auth/admin-users-route";
 import { forgetRemovedPlatformRoles } from "../src/auth/platform-grants";
 import { signJwt } from "../src/auth/jwt-crypto";
-import { MemoryRateLimitStore } from "../src/auth/rate-limit-store";
+import { MemoryRateLimitStore, type RateLimitStore } from "../src/auth/rate-limit-store";
+import { createSqlRateLimitStore } from "../src/auth/sql-rate-limit-store";
 import { createAuthLimiters } from "../src/auth/rate-limiter";
 import { createPlatformTokenPreAuth } from "../src/auth/platform-token";
 import { MemoryAuthStore } from "./helpers/memory-auth-store";
+import { fakeDataDriver } from "./helpers/server-b-fakes";
 
 jest.mock("../src/utils/logger", () => ({
     logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn(), child: jest.fn().mockReturnThis() }
@@ -60,7 +62,7 @@ async function token(overrides: Record<string, unknown> = {}, key: KeyObject = p
     return `rpt_${await signJwt(claims, key, { algorithm: "ES256" })}`;
 }
 
-function world(options: { door?: boolean } = {}) {
+function world(options: { door?: boolean; usedTokens?: RateLimitStore } = {}) {
     const store = new MemoryAuthStore();
     const app = new Hono<HonoEnv>();
     app.onError(errorHandler);
@@ -73,7 +75,7 @@ function world(options: { door?: boolean } = {}) {
         ...(options.door === false ? {} : {
             platformSignIn: {
                 tokens: { publicKeys: [publicPem], audience: PROJECT },
-                usedTokens: new MemoryRateLimitStore()
+                usedTokens: options.usedTokens ?? new MemoryRateLimitStore()
             }
         })
     }));
@@ -137,6 +139,21 @@ describe("POST /auth/platform-signin", () => {
         const again = await signIn(t);
         expect(again.status).toBe(401);
         expect((await again.json() as { error: { code: string } }).error.code).toBe("INVALID_PLATFORM_TOKEN");
+    });
+
+    // `REBASE_RATE_LIMIT_STORE=sql` before a provisioning run made the table,
+    // or with a role that cannot: the spent mark used to be recorded nowhere,
+    // and the same token signed in again and again.
+    it("refuses the same token twice when the shared store has no table to remember it in", async () => {
+        const noTable = createSqlRateLimitStore(fakeDataDriver({
+            admin: { executeSql: async () => { throw new Error("permission denied for schema rebase"); } }
+        }));
+        if (!noTable) throw new Error("expected a SQL store");
+        const { signIn } = world({ usedTokens: noTable });
+        const t = await token();
+        expect((await signIn(t)).status).toBe(200);
+        expect((await signIn(t)).status).toBe(401);
+        noTable.dispose?.();
     });
 
     it.each([

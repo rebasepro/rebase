@@ -40,13 +40,23 @@
  * would tighten for reasons an operator would attribute to their traffic. So a
  * denial issues a compensating decrement. That is a second statement, on the
  * path that is by definition the rare one; the allowed path stays at one.
+ *
+ * ## When the table is not there
+ *
+ * Without a usable table — a backend that provisions nothing before a
+ * provisioning run made it, or a role that cannot create it — and on a request
+ * whose shared count cannot be read, the hit is counted in this process's
+ * memory instead, by a {@link MemoryRateLimitStore}: each replica enforces the
+ * limit on its own, which is what the log says. It used to allow the request,
+ * and so every auth limiter that counts here — password sign-in, the email
+ * code, the MFA budget, the platform door's one-use mark — limited nothing.
  */
 import type { DataDriver } from "@rebasepro/types";
 import { isSQLAdmin } from "@rebasepro/types";
 import { revokeInternalTableSql, firstSqlRow } from "@rebasepro/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, provisioningExec } from "../boot/ddl-bootstrap.js";
-import type { RateLimitDecision, RateLimitStore } from "./rate-limit-store.js";
+import { MemoryRateLimitStore, type RateLimitDecision, type RateLimitStore } from "./rate-limit-store.js";
 
 const SCHEMA = "rebase";
 const TABLE_NAME = "rate_limit_hits";
@@ -61,7 +71,7 @@ export interface SqlRateLimitStoreOptions {
     /**
      * Default `true`. `false` is a backend that changes nothing in its
      * database: the table is used if it is there, never created, and counts
-     * stay per-process without it.
+     * are kept in this process's memory without it.
      */
     provision?: boolean;
     /**
@@ -116,6 +126,15 @@ export function createSqlRateLimitStore(
     let ready: Promise<boolean> | undefined;
 
     /**
+     * Where a hit is counted when the shared count cannot be: this process's
+     * memory. Made on first use, so a store whose table works holds no timer
+     * for it.
+     */
+    let local: MemoryRateLimitStore | undefined;
+    const countLocally = (key: string, windowMs: number, limit: number): Promise<RateLimitDecision> =>
+        (local ??= new MemoryRateLimitStore(sweepMs, now)).hit(key, windowMs, limit);
+
+    /**
      * Create the table once, and remember whether it worked.
      *
      * Lazily rather than at boot because the store is constructed while routes
@@ -167,20 +186,21 @@ export function createSqlRateLimitStore(
                     } else if (options.provision === false) {
                         logger.error(
                             `[rate-limit] ${TABLE} does not exist, and this backend changes nothing in its ` +
-                            "database, so counts stay per-process. Every replica will enforce the limit " +
-                            "independently until a provisioning run creates the table."
+                            "database, so counts are kept in this process's memory. Every replica will enforce " +
+                            "the limit independently until a provisioning run creates the table."
                         );
                     } else {
                         logger.error(
-                            "[rate-limit] The shared rate-limit table could not be created, so counts " +
-                            "stay per-process. Every replica will enforce the limit independently."
+                            "[rate-limit] The shared rate-limit table could not be created, so counts are " +
+                            "kept in this process's memory. Every replica will enforce the limit independently."
                         );
                     }
                     return readable;
                 } catch (err) {
                     logger.error(
-                        "[rate-limit] Could not prepare the shared rate-limit table. Falling back " +
-                        "to per-process counts for the life of this process.",
+                        "[rate-limit] Could not prepare the shared rate-limit table. Counting in this " +
+                        "process's memory for the life of this process; every replica will enforce the " +
+                        "limit independently.",
                         { error: err instanceof Error ? err.message : String(err) }
                     );
                     return false;
@@ -210,11 +230,11 @@ export function createSqlRateLimitStore(
 
         async hit(key: string, windowMs: number, limit: number): Promise<RateLimitDecision> {
             if (!(await ensureReady())) {
-                // No table, so no shared count. Allowing is the right failure
-                // direction for a *floor*: refusing every request because the
-                // limiter's bookkeeping is broken turns a missing safety net
-                // into an outage.
-                return { allowed: true, remaining: limit, retryAfterMs: 0 };
+                // No table, so no shared count: count here instead. Refusing
+                // every request because the limiter's bookkeeping is broken
+                // would turn it into an outage; allowing every one switched
+                // the limit off while the log said it held per process.
+                return countLocally(key, windowMs, limit);
             }
             startSweeping();
 
@@ -246,10 +266,10 @@ export function createSqlRateLimitStore(
                 current = Number(row?.current ?? 1);
                 previous = Number(row?.previous ?? 0);
             } catch (err) {
-                logger.debug("[rate-limit] Shared count unavailable for this request", {
+                logger.debug("[rate-limit] Shared count unavailable for this request; counted in this process's memory", {
                     error: err instanceof Error ? err.message : String(err)
                 });
-                return { allowed: true, remaining: limit, retryAfterMs: 0 };
+                return countLocally(key, windowMs, limit);
             }
 
             const estimate = current + previous * carry;
@@ -282,6 +302,8 @@ export function createSqlRateLimitStore(
         dispose(): void {
             if (sweepTimer) clearInterval(sweepTimer);
             sweepTimer = undefined;
+            local?.dispose();
+            local = undefined;
         }
     };
 }

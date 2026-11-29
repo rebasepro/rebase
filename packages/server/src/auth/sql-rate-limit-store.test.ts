@@ -17,7 +17,7 @@ import { fakeDataDriver } from "../../test/helpers/server-b-fakes";
  * exactly the failure this store has to avoid, so this keeps real state and
  * applies the same increments the statement does.
  */
-function fakeSqlAdmin(options: { failDdl?: boolean } = {}) {
+function fakeSqlAdmin(options: { failDdl?: boolean; failCounts?: boolean } = {}) {
     const buckets = new Map<string, number>();
     const statements: string[] = [];
     let readable = !options.failDdl;
@@ -44,6 +44,7 @@ function fakeSqlAdmin(options: { failDdl?: boolean } = {}) {
                 if (/^DO \$rebase_revoke\$/i.test(sql.trim())) return [];
 
                 if (/^WITH bumped/i.test(sql.trim())) {
+                    if (options.failCounts) throw new Error("connection reset");
                     const [k, bucket, , prevBucket] = params as [string, number, string, number];
                     const cur = (buckets.get(key(k, bucket)) ?? 0) + 1;
                     buckets.set(key(k, bucket), cur);
@@ -63,9 +64,9 @@ function fakeSqlAdmin(options: { failDdl?: boolean } = {}) {
     };
 }
 
-function storeWithClock(now: () => number, fake = fakeSqlAdmin()) {
+function storeWithClock(now: () => number, fake = fakeSqlAdmin(), provision?: boolean) {
     const driver = fakeDataDriver({ admin: fake.admin });
-    const store = createSqlRateLimitStore(driver, { now })!;
+    const store = createSqlRateLimitStore(driver, { now, provision })!;
     return { store, fake };
 }
 
@@ -142,17 +143,44 @@ describe("createSqlRateLimitStore", () => {
         expect(later.allowed).toBe(true);
     });
 
-    // Fail open. A limiter is a floor against runaway clients; refusing every
-    // request because its own bookkeeping is broken converts a missing safety
-    // net into an outage.
-    it("allows requests when the table cannot be created", async () => {
+    // Without its table the store falls back to counting in this process's
+    // memory — what its log says it does. It used to allow every request, so
+    // `REBASE_RATE_LIMIT_STORE=sql` with no table switched off every auth
+    // limiter (login, email code, MFA, the platform door's one-use mark)
+    // while the log said "counts stay per-process". Refusing every request
+    // instead would turn the limiter's broken bookkeeping into an outage.
+    it("counts in this process's memory when the table cannot be created", async () => {
         let clock = 0;
         const fake = fakeSqlAdmin({ failDdl: true });
         const { store } = storeWithClock(() => clock, fake);
 
-        const decision = await store.hit("k", WINDOW, 1);
-        expect(decision.allowed).toBe(true);
-        expect(decision.remaining).toBe(1);
+        const first = await store.hit("k", WINDOW, 1);
+        expect(first.allowed).toBe(true);
+        expect(first.remaining).toBe(0);
+        const second = await store.hit("k", WINDOW, 1);
+        expect(second.allowed).toBe(false);
+        expect(second.retryAfterMs).toBe(WINDOW);
+        // A different caller has its own allowance, and the window still slides.
+        expect((await store.hit("other", WINDOW, 1)).allowed).toBe(true);
+        clock = WINDOW;
+        expect((await store.hit("k", WINDOW, 1)).allowed).toBe(true);
+    });
+
+    it("counts in this process's memory when the table is missing and the backend provisions nothing", async () => {
+        const fake = fakeSqlAdmin();
+        fake.setReadable(false);
+        const { store } = storeWithClock(() => 0, fake, false);
+
+        expect((await store.hit("k", WINDOW, 1)).allowed).toBe(true);
+        expect((await store.hit("k", WINDOW, 1)).allowed).toBe(false);
+    });
+
+    it("counts in this process's memory when a request's shared count cannot be read", async () => {
+        const fake = fakeSqlAdmin({ failCounts: true });
+        const { store } = storeWithClock(() => 0, fake);
+
+        expect((await store.hit("k", WINDOW, 1)).allowed).toBe(true);
+        expect((await store.hit("k", WINDOW, 1)).allowed).toBe(false);
     });
 
     // One broken permission must not become a per-request query storm: the

@@ -58,6 +58,10 @@ APIs, and the auth limiters on sign-in, password reset, one-time codes and MFA
 attempts — count in memory by default. A process cannot see how many peers it
 has, so three replicas on the default enforce three times every limit. Set
 `REBASE_RATE_LIMIT_STORE=sql` and the counters live in the database instead.
+Until its table exists (a backend with `REBASE_PROVISION=false` before a
+provisioning run, or a database role that cannot create it), or when a count
+cannot be read, each process counts in its own memory, as on the default, and
+logs that it does.
 
 Behind a load balancer the limiter also needs the real client address, which
 arrives in `X-Forwarded-For`. `TRUSTED_PROXY_HOPS` says how many proxies to look
