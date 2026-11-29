@@ -1126,21 +1126,59 @@ export async function getUndeclaredConstraintExcludes(
     return undeclaredConstraintExcludes(existing, desiredSql);
 }
 
+/** A type by schema and name. */
+export interface ExistingType {
+    schema: string;
+    name: string;
+}
+
 /** A table or view as the catalogue names it. */
 export interface ExistingTable {
     schema: string;
     table: string;
+    /**
+     * The enum, domain and range types its columns are of (an array column:
+     * its element type) — what Atlas would drop from under it were the table
+     * excluded and the type not.
+     */
+    types?: readonly ExistingType[];
 }
 
 export async function queryExistingTables(databaseUrl: string): Promise<ExistingTable[]> {
     return withAppClient(databaseUrl, async client => {
         const res = await client.query<ExistingTable>(`
-            SELECT table_schema AS "schema", table_name AS "table"
-            FROM information_schema.tables
-            WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
-              AND table_type IN ('BASE TABLE', 'VIEW');
+            SELECT t.table_schema AS "schema", t.table_name AS "table", COALESCE(used.types, '[]'::json) AS "types"
+            FROM information_schema.tables t
+            LEFT JOIN LATERAL (
+                SELECT json_agg(DISTINCT jsonb_build_object('schema', tn.nspname, 'name', ty.typname)) AS types
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+                JOIN pg_type col ON col.oid = a.atttypid
+                JOIN pg_type ty ON ty.oid = CASE WHEN col.typcategory = 'A' AND col.typelem <> 0 THEN col.typelem ELSE col.oid END
+                JOIN pg_namespace tn ON tn.oid = ty.typnamespace
+                WHERE n.nspname = t.table_schema AND c.relname = t.table_name AND ty.typtype IN ('e', 'd', 'r')
+            ) used ON true
+            WHERE t.table_schema NOT IN ('pg_catalog', 'information_schema')
+              AND t.table_type IN ('BASE TABLE', 'VIEW');
         `);
         return res.rows;
+    });
+}
+
+/**
+ * Every schema in the database that is not Postgres's own (`pg_*`,
+ * `information_schema`) — including the ones that hold no table, which
+ * {@link queryExistingTables} cannot see and Atlas still plans to drop.
+ */
+export async function queryExistingSchemas(databaseUrl: string): Promise<string[]> {
+    return withAppClient(databaseUrl, async client => {
+        const res = await client.query<{ schema: string }>(`
+            SELECT nspname AS "schema"
+            FROM pg_namespace
+            WHERE nspname <> 'information_schema' AND nspname NOT LIKE 'pg\\_%';
+        `);
+        return res.rows.map(row => row.schema);
     });
 }
 
@@ -1163,6 +1201,22 @@ export class ExcludeIntrospectionError extends Error {
  * the declarative apply. Anything not backing a collection (or its M2M
  * junctions) is excluded so Atlas never drops it.
  *
+ * A schema no declared table lives in is excluded whole — the schema object
+ * and everything in it — as `rebase` and `auth` are. Excluding only its tables
+ * left the schema itself in the diff, and Atlas planned `DROP SCHEMA … CASCADE`
+ * for it, which takes the excluded tables with it: another application's
+ * `legacy` schema, or a Supabase database's `storage`, `realtime`,
+ * `extensions`. The destructive gate then refused every non-interactive push
+ * over a change nobody made, and a push confirmed for a column the user did
+ * mean to drop dropped the other schema too. Everything the desired state
+ * creates lives in a declared table's schema, so nothing it needs is hidden.
+ *
+ * The same holds one level down: an enum (domain, range) type an excluded
+ * table's column is of is excluded too, unless a table Atlas manages uses it.
+ * Left in, Atlas planned `DROP TYPE` for another application's enum in
+ * `public` — refused by the gate, and failing on the dependency when
+ * confirmed, which rolled back the user's real change with it.
+ *
  * Fails **closed**: if the database can't be introspected we cannot know
  * which tables to protect, so we throw {@link ExcludeIntrospectionError}
  * instead of returning a near-empty list and letting the caller drop
@@ -1175,11 +1229,13 @@ export async function getTableExcludes(
     schemaDir: string,
     deps: {
         queryExistingTables?: (databaseUrl: string) => Promise<ExistingTable[]>;
+        queryExistingSchemas?: (databaseUrl: string) => Promise<string[]>;
         getIncludes?: (schemaDir: string) => Promise<string[]>;
     } = {}
 ): Promise<string[]> {
     const getIncludes = deps.getIncludes ?? getTableIncludes;
     const queryTables = deps.queryExistingTables ?? queryExistingTables;
+    const querySchemas = deps.queryExistingSchemas ?? queryExistingSchemas;
 
     const includes = await getIncludes(schemaDir);
     // Schemas the declarative apply must never touch. `rebase` holds the auth
@@ -1200,8 +1256,10 @@ export async function getTableExcludes(
     const excludes: string[] = ["atlas_schema_revisions.*", "auth", "auth.*", "rebase", "rebase.*"];
 
     let existingTables: ExistingTable[];
+    let existingSchemas: string[];
     try {
         existingTables = await queryTables(databaseUrl);
+        existingSchemas = await querySchemas(databaseUrl);
     } catch (err) {
         throw new ExcludeIntrospectionError(
             `Failed to introspect the database for unmapped tables: ${err instanceof Error ? err.message : String(err)}`,
@@ -1209,10 +1267,30 @@ export async function getTableExcludes(
         );
     }
 
-    for (const { schema, table } of existingTables) {
-        if (!includes.includes(`${schema}.${table}`)) {
-            excludes.push(atlasExcludePattern(schema, table));
-        }
+    // A schema is the project's when a declared table (or junction) names it.
+    // Read as a prefix, so a schema whose own name holds a dot is never taken
+    // for undeclared — the worst a near miss does is keep per-table excludes.
+    const declaredSchema = (schema: string): boolean => includes.some(include => include.startsWith(`${schema}.`));
+    const wholeSchemas = new Set(["auth", "rebase"]);
+    for (const schema of new Set([...existingSchemas, ...existingTables.map(t => t.schema)])) {
+        if (wholeSchemas.has(schema) || declaredSchema(schema)) continue;
+        wholeSchemas.add(schema);
+        excludes.push(atlasExcludePattern(schema), `${atlasExcludePattern(schema)}.*`);
+    }
+
+    const excluded = (t: ExistingTable): boolean => wholeSchemas.has(t.schema) || !includes.includes(`${t.schema}.${t.table}`);
+    for (const t of existingTables) {
+        if (!wholeSchemas.has(t.schema) && excluded(t)) excludes.push(atlasExcludePattern(t.schema, t.table));
+    }
+
+    const typeKey = (type: ExistingType): string => JSON.stringify([type.schema, type.name]);
+    const managedTypes = new Set(existingTables.filter(t => !excluded(t)).flatMap(t => (t.types ?? []).map(typeKey)));
+    const excludedTypes = new Set<string>();
+    for (const type of existingTables.filter(excluded).flatMap(t => t.types ?? [])) {
+        const key = typeKey(type);
+        if (wholeSchemas.has(type.schema) || managedTypes.has(key) || excludedTypes.has(key)) continue;
+        excludedTypes.add(key);
+        excludes.push(atlasExcludePattern(type.schema, type.name));
     }
 
     return excludes;

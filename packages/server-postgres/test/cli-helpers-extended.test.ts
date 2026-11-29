@@ -195,6 +195,7 @@ describe("CLI Helpers — Extended", () => {
         const runExcludes = () => getTableExcludes("postgres://x/db", "/collections", {
             getIncludes: () => includesOf(collections),
             queryExistingTables: async () => ["public.users", "public.sessions", "public.migrations"].map(asTable),
+            queryExistingSchemas: async () => ["public"],
         });
 
         it("should always include atlas_schema_revisions.* in excludes", async () => {
@@ -337,6 +338,7 @@ describe("CLI Helpers — Extended", () => {
                     "public.products", "catalog.categories", "public.products_categories",
                     "catalog.products_categories"
                 ].map(asTable),
+                queryExistingSchemas: async () => ["public", "catalog"],
             });
             expect(excludes).not.toContain("public.products_categories");
             // A table of that name in `catalog` is somebody else's, and stays protected.

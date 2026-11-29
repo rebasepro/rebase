@@ -80,9 +80,12 @@ describe("each exclude list, for a name that is not a glob as it stands", () => 
     it("tables no collection backs", async () => {
         const excludes = await getTableExcludes("postgres://x/db", "/collections", {
             getIncludes: async () => ["public.orders"],
-            queryExistingTables: async () => [{ schema: "public", table: "orders" }, { schema: "legacy", table: ODD }]
+            // In a declared schema, where tables are excluded one by one (an
+            // undeclared schema is excluded whole).
+            queryExistingTables: async () => [{ schema: "public", table: "orders" }, { schema: "public", table: ODD }],
+            queryExistingSchemas: async () => ["public"]
         });
-        const pattern = excludes.find(p => atlasMatches(p, ["legacy", ODD]));
+        const pattern = excludes.find(p => atlasMatches(p, ["public", ODD]));
         expect(pattern).toBeDefined();
         expect(excludes.some(p => atlasMatches(p, ["public", "orders"]))).toBe(false);
     });

@@ -45,7 +45,8 @@ describe("getTableExcludes fail-closed behaviour", () => {
 
         const excludes = await getTableExcludes("postgres://x/db", "/collections", {
             getIncludes,
-            queryExistingTables
+            queryExistingTables,
+            queryExistingSchemas: async () => ["public"]
         });
 
         // Always-present system excludes (framework-owned schemas).
@@ -64,7 +65,8 @@ describe("getTableExcludes fail-closed behaviour", () => {
     it("does not throw when introspection returns an empty database", async () => {
         const excludes = await getTableExcludes("postgres://x/db", "/collections", {
             getIncludes,
-            queryExistingTables: async () => []
+            queryExistingTables: async () => [],
+            queryExistingSchemas: async () => []
         });
         expect(excludes).toEqual(["atlas_schema_revisions.*", "auth", "auth.*", "rebase", "rebase.*"]);
     });

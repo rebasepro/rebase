@@ -389,6 +389,51 @@ describe("db push destructive-change gate E2E", () => {
     }, 150_000);
 
     /**
+     * A schema no declared table lives in — another application's, or a
+     * Supabase database's `storage` / `extensions` — is left alone. Its tables
+     * were excluded one by one but the schema was not, so Atlas planned
+     * `DROP SCHEMA … CASCADE` for it beside the user's change: the gate refused
+     * every non-interactive push, and `--allow-destructive` for a column the
+     * user meant to drop took the other schema and its rows with it. An enum
+     * only an excluded table uses was planned `DROP TYPE` the same way.
+     */
+    it("leaves a schema the project does not declare alone, and pushes past it", async () => {
+        await dropScratchDatabases();
+        for (const file of fs.readdirSync(schemaDir)) fs.rmSync(path.join(schemaDir, file));
+        fs.writeFileSync(path.join(schemaDir, "index.ts"), schemaIndex("tasks"));
+        fs.writeFileSync(path.join(schemaDir, "tasks.ts"), tasksTableTs(true));
+        await dbClient.query(`
+            CREATE SCHEMA legacy;
+            CREATE TABLE legacy.payroll (id integer PRIMARY KEY, amount integer);
+            INSERT INTO legacy.payroll VALUES (1, 100);
+            CREATE SCHEMA other_app_empty;
+            CREATE TYPE public.mood AS ENUM ('calm', 'busy');
+            CREATE TABLE public.other_app (id integer PRIMARY KEY, mood public.mood);
+        `);
+        try {
+            const pushed = await runPush();
+            expect(pushed.exitCode, pushed.all).toBe(0);
+            expect(pushed.all ?? "").not.toMatch(/DROP SCHEMA/);
+            expect((await dbClient.query("SELECT amount FROM legacy.payroll")).rows).toEqual([{ amount: 100 }]);
+            expect((await dbClient.query("SELECT 1 FROM pg_namespace WHERE nspname = 'other_app_empty'")).rows).toHaveLength(1);
+            // Another application's enum in `public`, which only its own (excluded) table uses.
+            expect(pushed.all ?? "").not.toMatch(/DROP TYPE/);
+
+            // And a push confirmed for a real drop drops only that.
+            fs.writeFileSync(path.join(schemaDir, "tasks.ts"), tasksTableTs(false));
+            const allowed = await runPush(["--allow-destructive"]);
+            expect(allowed.exitCode, allowed.all).toBe(0);
+            expect(await noteColumnExists()).toBe(false);
+            expect((await dbClient.query("SELECT amount FROM legacy.payroll")).rows).toEqual([{ amount: 100 }]);
+        } finally {
+            await dbClient.query(
+                "DROP SCHEMA IF EXISTS legacy CASCADE; DROP SCHEMA IF EXISTS other_app_empty; " +
+                "DROP TABLE IF EXISTS public.other_app; DROP TYPE IF EXISTS public.mood"
+            );
+        }
+    }, 150_000);
+
+    /**
      * A default that calls one of Rebase's own functions. Atlas builds the
      * desired state in an empty scratch database with no `rebase` schema, and
      * refuses both ways of giving it one (a scratch database that is not
