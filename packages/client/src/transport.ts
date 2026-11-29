@@ -1,5 +1,5 @@
-import { AggregateParams, FindParams as TypesFindParams, IMPERSONATE_HEADER, type IncludeSpec, type LogicalCondition, RebaseApiError, SCHEMA_VERSION_HEADER } from "@rebasepro/types";
-import { RESERVED_QUERY_KEYS, resolveFindWindow, serializeFilter, serializeInclude, serializeLogicalCondition, serializeOrderBy } from "@rebasepro/common";
+import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, type IncludeSpec, type LogicalCondition, RebaseApiError, SCHEMA_VERSION_HEADER } from "@rebasepro/types";
+import { type IncludeNode, IncludeSpecError, normalizeInclude, RESERVED_QUERY_KEYS, resolveFindWindow, serializeFilter, serializeInclude, serializeLogicalCondition, serializeOrderBy } from "@rebasepro/common";
 
 // The canonical client error now lives in `@rebasepro/types` so every package
 // (client, auth, …) throws one type. Re-exported here to preserve the historical
@@ -235,6 +235,81 @@ export function assertNoUndefinedFilterValues(where: Record<string, unknown>): v
     }
 }
 
+/** The operators that take no value, so an `undefined` one is not a mistake. */
+const VALUELESS_OPERATORS: ReadonlySet<string> = new Set(["is-null", "is-not-null"]);
+
+/**
+ * {@link assertNoUndefinedFilterValues} for an `and` / `or` / `not` group,
+ * walked to every leaf.
+ *
+ * The group is the second door to the same filter, and it had no check: a
+ * leaf's `undefined` was stringified into `owner_id.neq.undefined`, which the
+ * server reads as "not the literal word undefined" — every row. Inside an
+ * `or(...)` or a `not(...)` there is no reading of a missing value that does
+ * not change which rows match, so it is refused, as `where` refuses it.
+ */
+export function assertNoUndefinedInLogical(condition: LogicalCondition | FilterCondition): void {
+    if ("type" in condition) {
+        for (const child of condition.conditions ?? []) assertNoUndefinedInLogical(child);
+        return;
+    }
+    const { column, operator, value } = condition;
+    if (VALUELESS_OPERATORS.has(String(operator))) return;
+    if (value === undefined || (Array.isArray(value) && value.some(v => v === undefined))) {
+        throw new RebaseClientError(
+            `Filter on "${column}" in a \`logical\` group has an undefined value `
+            + `({ operator: "${String(operator)}", value: undefined }). `
+            + `Leave the condition out to skip it, or use the "is-null" operator to match SQL NULL.`,
+            { code: "INVALID_FILTER", details: { field: column, operator: String(operator) } }
+        );
+    }
+}
+
+/**
+ * The filters inside an `include` — each relation's `where` and `logical`, at
+ * every depth — through the same two checks.
+ *
+ * An include travels as JSON, where an `undefined` in a tuple becomes `null`:
+ * `["!=", uid]` with `uid` unset arrived as `["!=", null]`, IS NOT NULL, and
+ * loaded every related row with an author instead of refusing.
+ */
+function assertNoUndefinedInInclude(include: IncludeSpec | undefined): void {
+    if (include === undefined || include === null) return;
+    let normalized: ReturnType<typeof normalizeInclude>;
+    try {
+        normalized = normalizeInclude(include);
+    } catch (error) {
+        // An include that cannot be read is refused as itself, by the
+        // serializer on a listing and by the server on a subscription.
+        if (error instanceof IncludeSpecError) return;
+        throw error;
+    }
+    const walk = (tree: Record<string, IncludeNode>): void => {
+        for (const node of Object.values(tree)) {
+            if (node.where) assertNoUndefinedFilterValues(node.where);
+            if (node.logical) assertNoUndefinedInLogical(node.logical);
+            walk(node.children);
+        }
+    };
+    if (normalized) walk(normalized.tree);
+}
+
+/**
+ * Every filter a request can carry — `where`, the `logical` group, and the
+ * filters of an `include` — refused before anything is sent when one holds an
+ * `undefined` value. One check for every door a filter goes through: a
+ * listing, a count, an aggregate, a filtered write, a subscription.
+ */
+export function assertFilterValuesDefined(params: {
+    where?: Record<string, unknown>;
+    logical?: LogicalCondition;
+    include?: IncludeSpec;
+}): void {
+    if (params.where) assertNoUndefinedFilterValues(params.where);
+    if (params.logical) assertNoUndefinedInLogical(params.logical);
+    assertNoUndefinedInInclude(params.include);
+}
+
 /**
  * A find's parameters as `[name, value]` pairs, in the order the URL carries
  * them, values not yet URL-encoded.
@@ -253,6 +328,9 @@ function findParamPairs(params?: FindParams, deleted?: SoftDeletedRows): [string
     // Refuses `page` with `offset` (`PAGE_WITH_OFFSET`) before any request,
     // with the code the server would answer.
     resolveFindWindow(params);
+    // An `undefined` filter value in any of the three places a listing carries
+    // one, refused before a pair is built (`INVALID_FILTER`).
+    assertFilterValuesDefined(params);
 
     if (params.limit != null) pairs.push(["limit", String(params.limit)]);
     if (params.offset != null) pairs.push(["offset", String(params.offset)]);
@@ -353,15 +431,16 @@ export function buildQueryBody(params?: FindParams, deleted?: SoftDeletedRows): 
  * The filter of a filtered write (`updateWhere`, `deleteWhere`) and an
  * upsert's `where`, as the bulk routes read it from the body: `where` in the
  * `?where=` JSON dialect, `logical` as the `?or=` / `?and=` / `?not=` group
- * spells it. An `undefined` condition value is refused here, as it is on a
- * listing, rather than dropped on the way to the server.
+ * spells it. An `undefined` condition value — in `where` or anywhere in
+ * `logical` — is refused here, as it is on a listing, rather than sent as a
+ * filter that matches more rows than the caller named.
  */
 export function writeFilterBody(query: { where?: Record<string, unknown>; logical?: LogicalCondition }): { where?: Record<string, unknown>; logical?: string } {
+    // Before anything is built: a filtered write must never run with a
+    // condition that went missing on the way, in `where` or in `logical`.
+    assertFilterValuesDefined({ where: query.where, logical: query.logical });
     const body: { where?: Record<string, unknown>; logical?: string } = {};
-    if (query.where) {
-        assertNoUndefinedFilterValues(query.where);
-        body.where = query.where;
-    }
+    if (query.where) body.where = query.where;
     if (query.logical) {
         body.logical = `${query.logical.type}(${(query.logical.conditions ?? []).map(serializeLogicalCondition).join(",")})`;
     }
@@ -410,6 +489,7 @@ function appendWhere(pairs: [string, string][], where: Record<string, unknown>):
  * an aggregate's alias, in the spelling a `find()` sends.
  */
 export function buildAggregateQueryString<M extends Record<string, unknown>>(params: AggregateParams<M>): string {
+    assertFilterValuesDefined({ where: params.where, logical: params.logical });
     const pairs: [string, string][] = [];
 
     // An aggregate with a filter of its own has no SQL spelling here, so the

@@ -542,6 +542,33 @@ function viaReadElsewhere(relation: RelationOfKind<"via">): Error {
     );
 }
 
+/**
+ * Refuse a condition whose value is missing, rather than compile it.
+ *
+ * Every branch below reads `undefined` as `null`, so `["!=", undefined]` was
+ * `IS NOT NULL` — every row with an owner, from a filter meant to exclude one.
+ * A value is missing when a JSON leaf has no `value` key (an include's
+ * `logical`, a subscription frame: what `JSON.stringify` makes of `value: uid`
+ * with `uid` unset) or when a server-side caller hands the driver the unset
+ * variable itself. Either way the filter that would run matches more rows than
+ * the one written, and a filtered delete or update would run over all of them.
+ *
+ * `null` is a value and stays a null test. The null-test operators take no
+ * value. A field whose whole condition is `undefined` never gets here — that is
+ * the documented way to skip a filter.
+ */
+function assertFilterValuePresent(op: WhereFilterOp, value: unknown, field: string): void {
+    if (op === "is-null" || op === "is-not-null") return;
+    const missing = value === undefined || (Array.isArray(value) && value.some(item => item === undefined));
+    if (!missing) return;
+    throw ApiError.badRequest(
+        `The filter on '${field}' (${op}) has no value. Leave the condition out to skip it, ` +
+        "or compare with null (or use is-null) to match SQL NULL.",
+        "INVALID_FILTER_VALUE",
+        { field, operator: op }
+    );
+}
+
 export class DrizzleConditionBuilder {
 
     /**
@@ -1089,6 +1116,7 @@ export class DrizzleConditionBuilder {
         field: string,
         collectionPath: string
     ): SQL | null {
+        assertFilterValuePresent(op, value, field);
         if (target.kind === "column") {
             return this.buildSingleFilterCondition(target.column, op, value);
         }

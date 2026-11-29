@@ -1,5 +1,5 @@
 import {
-    assertNoUndefinedFilterValues,
+    assertFilterValuesDefined,
     buildAggregateQueryString,
     buildQueryBody,
     buildQueryString,
@@ -59,6 +59,24 @@ const NO_SOCKET =
     + "and not when it was created with realtime: false.";
 
 /**
+ * The refusal of a filter holding an `undefined` value — in `where`, in the
+ * `logical` group, or in an `include`'s per-relation filters — or `undefined`
+ * when every value is there. Every subscription asks this before it opens:
+ * a frame is JSON, where `undefined` becomes `null` or vanishes, and either
+ * reading matches rows the caller never named.
+ */
+function undefinedFilterRefusal(params: Pick<FindParams, "where" | "logical" | "include"> | undefined): RebaseClientError | undefined {
+    if (!params) return undefined;
+    try {
+        assertFilterValuesDefined(params);
+    } catch (error) {
+        if (error instanceof RebaseClientError) return error;
+        throw error;
+    }
+    return undefined;
+}
+
+/**
  * Why a live query cannot be opened for these parameters, or `undefined` when
  * it can.
  *
@@ -72,14 +90,8 @@ const NO_SOCKET =
  * asked for page two.
  */
 function listenRefusal(params: FindParams | undefined): RebaseClientError | undefined {
-    if (params?.where) {
-        try {
-            assertNoUndefinedFilterValues(params.where);
-        } catch (error) {
-            if (error instanceof RebaseClientError) return error;
-            throw error;
-        }
-    }
+    const filterRefusal = undefinedFilterRefusal(params);
+    if (filterRefusal) return filterRefusal;
     if (params?.after) {
         return new RebaseClientError(
             "listen() cannot continue from a cursor: a subscription re-runs its query on every write, and "
@@ -1172,6 +1184,18 @@ export function createTableClient<M extends Record<string, unknown> = Record<str
          */
         client.listenCount = (params: FindParams<M> | undefined, onCount: (total: number) => void, onError?: (error: Error) => void) => {
             let active = true;
+            // The count of the rows `listen()` would stream, so refused where
+            // `listen()` is: an `undefined` filter value would count rows the
+            // caller never named.
+            const refusal = undefinedFilterRefusal(params);
+            if (refusal) {
+                queueMicrotask(() => {
+                    if (active) onError?.(refusal);
+                });
+                return () => {
+                    active = false;
+                };
+            }
             let last: number | undefined;
             const emit = (total: number) => {
                 if (!active || total === last) return;
@@ -1203,6 +1227,18 @@ export function createTableClient<M extends Record<string, unknown> = Record<str
         };
 
         client.listenById = (id: string | number, onUpdate: (data: M | undefined) => void, onError?: (error: Error) => void, options?: ByIdReadOptions) => {
+            // `findById()` refuses an include whose filter holds an `undefined`
+            // value; the frame would carry it as `null` and load the wrong rows.
+            const refusal = undefinedFilterRefusal({ include: options?.include });
+            if (refusal) {
+                let active = true;
+                queueMicrotask(() => {
+                    if (active) onError?.(refusal);
+                });
+                return () => {
+                    active = false;
+                };
+            }
             return ws.listenOne(
                 {
                     path: slug,
