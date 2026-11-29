@@ -1172,7 +1172,7 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
         // Whatever arrived, whole or partial, anonymized or emptied: pg_dump
         // stripped its grants either way, and a pull that failed is pulled
         // again into a database that should still be readable meanwhile.
-        if (restored.started) await restoreAppRole(target);
+        if (restored.started) await restoreAppRole(target, projectRoot);
     } finally {
         fs.rmSync(dumpFile, { force: true });
     }
@@ -1218,9 +1218,9 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
  * accepting connections and answering none. With no bound this waited on it
  * for good, and the pull never printed the failure it had already found.
  */
-async function restoreAppRole(target: string): Promise<void> {
+async function restoreAppRole(target: string, projectRoot: string): Promise<void> {
     const { Client } = await import("pg");
-    const { provisionableSchemas } = await import("../dev-db/pull");
+    const { declaredTablesFor, provisionableSchemas, regrantRequestRoles } = await import("../dev-db/pull");
 
     const client = new Client({
         connectionString: target,
@@ -1234,7 +1234,7 @@ async function restoreAppRole(target: string): Promise<void> {
         // before the driver is loaded, which there is no point in doing for a
         // database that cannot be reached.
         await client.connect();
-        const { cliRlsSettings, detectConnectionPosture, ensureAppRole, readRecordedRequestRoles } =
+        const { cliRlsSettings, detectConnectionPosture, readRecordedRequestRoles } =
             await import("@rebasepro/server-postgres");
         const runSql = async (text: string) => (await client.query(text)).rows as Record<string, unknown>[];
         // The copy brought its recorded request roles with it.
@@ -1255,9 +1255,7 @@ async function restoreAppRole(target: string): Promise<void> {
             "SELECT nspname AS \"schema\" FROM pg_namespace"
         );
         const schemas = provisionableSchemas(rows);
-        for (const role of settings.roles) {
-            await ensureAppRole(runSql, schemas, { role, provisionRole: settings.provisionRole, grants: settings.grants });
-        }
+        await regrantRequestRoles(runSql, schemas, settings, await declaredTablesFor(projectRoot));
         console.log(chalk.gray(
             `  ✓ Re-granted ${roleList} on ${schemas.length} schema(s) — pg_dump strips privileges.`
         ));

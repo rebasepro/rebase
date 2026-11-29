@@ -667,6 +667,8 @@ export interface EnsureAppRoleOptions {
     managedTables?: readonly ManagedTable[];
     /** The project's declared tables — see {@link AppRoleGrantOptions.declaredTables}. */
     declaredTables?: readonly ManagedTable[];
+    /** See {@link AppRoleGrantOptions.declaredTablesUnknown}. */
+    declaredTablesUnknown?: boolean;
     /** Roles granted to the request role `WITH INHERIT TRUE` (PostgreSQL 16+). */
     inheritRoles?: readonly string[];
 }
@@ -784,7 +786,8 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
         role,
         mode: options.grants,
         managedTables: options.managedTables,
-        declaredTables: options.declaredTables
+        declaredTables: options.declaredTables,
+        declaredTablesUnknown: options.declaredTablesUnknown
     });
 
     logger.debug(`🔐 [rls] User role "${role}" provisioned (schemas: ${uniqueSchemas.join(", ")})`);
@@ -1065,6 +1068,15 @@ export interface AppRoleGrantOptions {
      * {@link managedTables}, which at boot is the same set.
      */
     declaredTables?: readonly ManagedTable[];
+    /**
+     * The caller could not tell which tables the project declares — `rebase db
+     * pull` before the project's schema loads, or one that declares none yet.
+     * Outside `rebase`, a table named like a Rebase table may then be the
+     * project's, so the internal-table sweep takes nothing back there. It is
+     * not granted on that guess either (in a custom auth schema the same names
+     * ARE Rebase's tokens); the next boot, which knows, settles it.
+     */
+    declaredTablesUnknown?: boolean;
 }
 
 /**
@@ -1558,6 +1570,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
         // already exists, and each creator revokes on the table it just made,
         // for the boot that creates them for the first time.
         if (state.internalGranted.length === 0) continue;
+        if (options.declaredTablesUnknown && schema !== REBASE_SCHEMA) continue;
         await revokeInternalTableAccess(async (text) => { await run(text); }, schema, {
             tables: state.internalGranted,
             onError: (table, error) => logger.warn(

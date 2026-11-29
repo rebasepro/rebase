@@ -69,6 +69,15 @@ describe("a declared table named like one of Rebase's own", () => {
         expect(await canSelect("public.jobs")).toBe(true);
     });
 
+    it("is never revoked when the declared tables are unknown (a pulled copy before its schema loads)", async () => {
+        await pg.exec("GRANT SELECT ON public.jobs, rebase.jobs TO rebase_user");
+        await ensureAppRole(run, ["public", "rebase"], { declaredTablesUnknown: true });
+        // Maybe the project's: left as the restore found it rather than taken away.
+        expect(await canSelect("public.jobs")).toBe(true);
+        // Rebase's own schema is Rebase's, known or not.
+        expect(await canSelect("rebase.jobs")).toBe(false);
+    });
+
     it("is not reported as an exposed framework table", async () => {
         await pg.exec("GRANT SELECT ON public.jobs, rebase.jobs TO rebase_user");
         expect(await findExposedInternalTables(run, ["public", "rebase"], "rebase_user", declared)).toEqual(["rebase.jobs"]);

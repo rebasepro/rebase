@@ -37,6 +37,7 @@
 import { execa } from "execa";
 import fs from "fs";
 import type { Client } from "pg";
+import type { GrantsMode, ProvisionRoleMode } from "@rebasepro/server-postgres";
 
 import { archiveEncoding, type AttverStrip, stripAttverFromArchive } from "./attver";
 import { banner, connectionErrorText, hostOf } from "./connection-banner";
@@ -384,6 +385,62 @@ export function provisionableSchemas(rows: readonly { schema: string }[]): strin
     const skip = (name: string) => name === "information_schema" || name.startsWith("pg_");
 
     return [...new Set(rows.map((row) => row.schema))].filter((name) => !skip(name)).sort();
+}
+
+/** A declared table, by schema and name. */
+export interface DeclaredTableName {
+    schema: string;
+    table: string;
+}
+
+/**
+ * The tables the project at `projectRoot` declares (views aside), or
+ * `undefined` when that cannot be said: its schema does not load, or it
+ * declares none yet — a pull taken before `rebase schema introspect`. The
+ * re-grant reads `undefined` as "unknown", never as "none".
+ *
+ * @param aliases module specifiers mapped to files, for tests (see `loadProjectSchema`).
+ */
+export async function declaredTablesFor(
+    projectRoot: string,
+    aliases?: Record<string, string>
+): Promise<DeclaredTableName[] | undefined> {
+    try {
+        const { loadProjectSchema } = await import("../utils/project-schema");
+        const { resolveSchemaDir } = await import("../utils/schema-dir");
+        const { compiled } = await loadProjectSchema(projectRoot, resolveSchemaDir(projectRoot), aliases);
+        const tables = compiled.descriptors
+            .filter((descriptor) => descriptor.kind !== "view")
+            .map((descriptor) => ({ schema: descriptor.schema, table: descriptor.table }));
+        return tables.length > 0 ? tables : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Give each request role back what `pg_dump --no-privileges` stripped, with
+ * the grant tier boot and `rebase db push` run — and, like them, the declared
+ * tables, so a project's `public.jobs` (RLS off, `rls: "unmanaged"`) is
+ * granted rather than withheld as if it were Rebase's queue. With the declared
+ * tables unknown, the internal-table sweep takes nothing back outside `rebase`.
+ */
+export async function regrantRequestRoles(
+    runSql: (text: string) => Promise<Record<string, unknown>[]>,
+    schemas: string[],
+    settings: { roles: readonly string[]; provisionRole: ProvisionRoleMode; grants: GrantsMode },
+    declared: readonly DeclaredTableName[] | undefined
+): Promise<void> {
+    const { ensureAppRole } = await import("@rebasepro/server-postgres");
+    for (const role of settings.roles) {
+        await ensureAppRole(runSql, schemas, {
+            role,
+            provisionRole: settings.provisionRole,
+            grants: settings.grants,
+            declaredTables: declared,
+            declaredTablesUnknown: declared === undefined
+        });
+    }
 }
 
 /**
