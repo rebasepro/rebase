@@ -1102,10 +1102,11 @@ export function NeatBackground({
             palette = next;
             cancelAnimationFrame(paletteRaf);
             const to = groundColors(next, lightHero);
-            if (prefersReducedMotion) {
-                writeColors(to);
-                return;
-            }
+            // Not skipped under reduced motion: a colour cross-fade moves
+            // nothing, and without it a reader with the preference on (Windows'
+            // "Animation effects" off sends it) saw every page change as a cut
+            // (Francesco, 2026-11-29: "yes, keep the fade"). The camera still
+            // jumps for them, and the ribbon still holds still.
             const from = liveColors;
             let startedAt = 0;
             const step = () => {
