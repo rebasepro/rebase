@@ -231,19 +231,114 @@ export const RIBBON_PALETTES = {
 export type RibbonPalette = keyof typeof RIBBON_PALETTES;
 const DEFAULT_PALETTE: RibbonPalette = "dawn";
 
-function paletteColors(palette: RibbonPalette) {
-    return RIBBON_PALETTES[palette].map((color) => ({ color, enabled: true }));
+function paletteColors(palette: RibbonPalette | readonly string[]) {
+    const list = typeof palette === "string" ? RIBBON_PALETTES[palette] : palette;
+    return list.map((color) => ({ color, enabled: true }));
+}
+
+// Mixing two palettes slot by slot during a navigation. In OKLab, not sRGB:
+// orange to cyan through sRGB passes a muddy grey halfway, through OKLab it
+// passes a clean mid-tone, so the ribbon never looks dimmed mid-flight.
+type Lab = [number, number, number];
+function hexToOklab(hex: string): Lab {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = (c: number) => {
+        const v = c / 255;
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const r = lin((n >> 16) & 255), g = lin((n >> 8) & 255), b = lin(n & 255);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+}
+function oklabToHex([L, A, B]: Lab): string {
+    const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+    const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+    const s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+    const enc = (v: number) => {
+        const c = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+        return Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, "0");
+    };
+    return "#" + enc(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)
+        + enc(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)
+        + enc(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+}
+function mixPalettes(from: readonly string[], to: readonly string[], k: number): string[] {
+    return to.map((hex, i) => {
+        const a = hexToOklab(from[i] ?? hex), b = hexToOklab(hex);
+        return oklabToHex([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]);
+    });
 }
 
 /**
- * The palette a hero asks for: `data-neat-palette` on the hero's own wrapper
- * (read the way `data-neat-tone` is, so a persisted canvas finds the new
- * page's after a swap). /brand changes it in place and says so with a
- * `neat:palette` event on the document.
+ * Which palette each page's hero is drawn in (Francesco, 2026-11-29: "apply
+ * the different color schemas to the different heroes of the pages"). By
+ * subject, so a reader moving between related pages stays in one light, and
+ * the four top-level nav pages (Product, Developers, Cloud, Pricing) each get
+ * a different one ("I want the main navigation items to be all different"):
+ *
+ *   Dawn      the home page and the product
+ *   Ice       security, the database and where it runs
+ *   Tide      the tools people work in, and who they are for
+ *   Graphite  the developer surface, the comparisons and the company
+ *
+ * Keys are paths without the locale; a key ending in `*` is a prefix. A page
+ * not listed is Dawn. docs/design/BRAND.md §5.2 carries the same table.
+ */
+const PAGE_PALETTES: Record<string, RibbonPalette> = {
+    "/": "dawn",
+    "/product": "dawn",
+    "/developers": "graphite",
+    "/cli": "graphite",
+    "/ui": "dawn",
+    "/blog*": "dawn",
+    "/security": "ice",
+    "/rls-check": "ice",
+    "/backend": "ice",
+    "/sdk": "ice",
+    "/cloud": "ice",
+    "/europe": "ice",
+    "/ai": "tide",
+    "/cms": "tide",
+    "/studio": "tide",
+    "/pricing": "tide",
+    "/agencies": "tide",
+    "/startups": "tide",
+    "/kit-digital": "tide",
+    "/contact": "tide",
+    "/compare": "graphite",
+    "/alternatives*": "graphite",
+    "/rebase-vs-*": "graphite",
+    "/about": "graphite",
+    "/manifesto": "graphite",
+};
+
+function paletteForPath(pathname: string): RibbonPalette {
+    const key = pageKey(pathname);
+    const exact = PAGE_PALETTES[key];
+    if (exact) return exact;
+    for (const [pattern, palette] of Object.entries(PAGE_PALETTES)) {
+        if (pattern.endsWith("*") && key.startsWith(pattern.slice(0, -1))) return palette;
+    }
+    return DEFAULT_PALETTE;
+}
+
+/**
+ * The palette a hero is drawn in: `data-neat-palette` on the hero's own
+ * wrapper when a page sets one (read the way `data-neat-tone` is, so a
+ * persisted canvas finds the new page's after a swap), else the page's entry
+ * in PAGE_PALETTES. /brand sets the attribute and changes it in place, saying
+ * so with a `neat:palette` event on the document.
  */
 function declaredPalette(canvas: HTMLCanvasElement): RibbonPalette {
     const asked = canvas.closest<HTMLElement>("[data-neat-palette]")?.dataset.neatPalette;
-    return asked && asked in RIBBON_PALETTES ? (asked as RibbonPalette) : DEFAULT_PALETTE;
+    if (asked && asked in RIBBON_PALETTES) return asked as RibbonPalette;
+    return paletteForPath(window.location.pathname);
 }
 
 // Neat frames a "ribbon" with an orthographic camera whose *vertical* extent is
@@ -952,22 +1047,52 @@ export function NeatBackground({
         // <html> in place — whenever that attribute changes.
         let tone: HeroTone = isHero ? resolvedTone : DEFAULT_TONE;
         let palette: RibbonPalette = DEFAULT_PALETTE;
-        // A palette is a set of live uniforms: written on the instance, no
-        // recompile. On the light ground the hero keeps HERO_LIGHT's.
+        // The colours on the ribbon right now, which mid-tween are neither
+        // palette: a second navigation picks up from here, as the pose does.
+        let liveColors: readonly string[] = RIBBON_PALETTES[DEFAULT_PALETTE];
+        let paletteRaf = 0;
+        const writeColors = (colors: readonly string[]) => {
+            if (!neat) return;
+            liveColors = colors;
+            neat.colors = paletteColors(colors);
+            // The procedural texture is baked with the palette in it, and the
+            // `colors` setter only refreshes the uniforms (Neat 1.1.0), so the
+            // ribbon kept its old facets. A texture field marks the texture for
+            // a rebake on the next frame; writing the seed away and back does
+            // that and leaves the pattern exactly as it was. The bake is one
+            // GPU pass, cheap enough to repeat on every frame of a tween.
+            const seed = neat.textureSeed;
+            neat.textureSeed = seed + 1;
+            neat.textureSeed = seed;
+        };
+        // A palette change travels with the camera (Francesco: "make sure the
+        // color animate between page change, just like the shape"): each slot
+        // mixes from what is showing to the new palette on the pose's length,
+        // curve and clock, so colour and shape arrive together. The facets keep
+        // their places; only their colour moves. On the light ground the hero
+        // keeps HERO_LIGHT's.
         const applyPalette = () => {
             if (!neat || !isHero || lightHero) return;
             const next = declaredPalette(canvas);
             if (next === palette) return;
             palette = next;
-            neat.colors = paletteColors(next);
-            // The procedural texture is baked with the palette in it, and the
-            // `colors` setter only refreshes the uniforms (Neat 1.1.0), so the
-            // ribbon kept its old facets. A texture field marks the texture for
-            // a rebake on the next frame; writing the seed away and back does
-            // that and leaves the pattern exactly as it was.
-            const seed = neat.textureSeed;
-            neat.textureSeed = seed + 1;
-            neat.textureSeed = seed;
+            cancelAnimationFrame(paletteRaf);
+            const to = RIBBON_PALETTES[next];
+            if (prefersReducedMotion) {
+                writeColors(to);
+                return;
+            }
+            const from = liveColors;
+            let startedAt = 0;
+            const step = () => {
+                if (!neat) return;
+                // Clocked from the first frame granted, for the reason in goToPose.
+                if (startedAt === 0) startedAt = performance.now();
+                const k = Math.min(1, (performance.now() - startedAt) / POSE_TWEEN_MS);
+                writeColors(k < 1 ? mixPalettes(from, to, easeInOutCubic(k)) : to);
+                if (k < 1) paletteRaf = requestAnimationFrame(step);
+            };
+            paletteRaf = requestAnimationFrame(step);
         };
         let pose = poseKey ? poseForKey(poseKey) : poseForPath(window.location.pathname, tone);
 
@@ -1148,6 +1273,7 @@ export function NeatBackground({
                 if (isHero) {
                     if (!lightHero) {
                         palette = declaredPalette(canvas);
+                        liveColors = RIBBON_PALETTES[palette];
                         config.colors = paletteColors(palette);
                     }
                     tone = toneProp ?? declaredTone(canvas);
@@ -1358,6 +1484,7 @@ export function NeatBackground({
             clearTimeout(resizeTimer);
             cancelAnimationFrame(poseRaf);
             cancelAnimationFrame(toneRaf);
+            cancelAnimationFrame(paletteRaf);
             assignmentObserver?.disconnect();
             removeEventListener("load", scheduleGradient);
             window.removeEventListener("resize", onResize);

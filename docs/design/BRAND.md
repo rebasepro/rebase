@@ -220,10 +220,10 @@ invented for a campaign, a season or a launch.
 
 | Palette | Colours, in slot order | Character | Used for |
 |---|---|---|---|
-| **Dawn** | `#0B3FA8` `#38BDF8` `#36CCD6` `#FFC600` `#FF9A4D` `#0A2A6E` | deep blue and navy, azure and cyan, yellow shards, broad orange | the default: every page hero unless it picks another, the home page always, the preview cards |
-| **Ice** | `#0A2A6E` `#164E63` `#36CCD6` `#A5F3FC` `#E0F2FE` `#0B3FA8` | navy and deep teal under cyan, near-white shards, pale cyan facets. The brightest and coolest | a page or episode that picks it |
-| **Tide** | `#082F49` `#0E7490` `#36CCD6` `#FCD34D` `#0B3FA8` `#0F3D4C` | deep sea and teal with one warm thread of amber | a page or episode that picks it |
-| **Graphite** | `#1F2937` `#374151` `#0E7490` `#36CCD6` `#111827` `#0B3FA8` | graphite with a cyan thread; barely colour | a page or episode that picks it; the quietest, for a frame that must stay out of the way |
+| **Dawn** | `#0B3FA8` `#38BDF8` `#36CCD6` `#FFC600` `#FF9A4D` `#0A2A6E` | deep blue and navy, azure and cyan, yellow shards, broad orange | the home page and the product; any page not listed below; the preview cards |
+| **Ice** | `#0A2A6E` `#164E63` `#36CCD6` `#A5F3FC` `#E0F2FE` `#0B3FA8` | navy and deep teal under cyan, near-white shards, pale cyan facets. The brightest and coolest | security, the database and where it runs |
+| **Tide** | `#082F49` `#0E7490` `#36CCD6` `#FCD34D` `#0B3FA8` `#0F3D4C` | deep sea and teal with one warm thread of amber | the tools people work in, and who they are for |
+| **Graphite** | `#1F2937` `#374151` `#0E7490` `#36CCD6` `#111827` `#0B3FA8` | graphite with a cyan thread; barely colour | the developer surface, the comparisons and the company |
 | **Daylight** (light ground) | `#36CCD6` `#7DD3FC` `#FFFFFF` `#FFC600` `#FF8A3D` `#38BDF8` | cyan, sky and white, yellow shards, broad orange | every hero on the light ground, whatever palette the page picks on dark |
 
 Daylight is Dawn at a different time of day: the same cyan, azure, yellow and
@@ -235,6 +235,21 @@ colour an equal share, ignores `influence`, and draws slot 4 as the smallest
 shards and slot 5 as the broad facets. So a palette puts its accent in slot 4
 and its widest colour in slot 5. Reordering a palette is a new palette.
 
+Which page uses which, on the dark ground (`PAGE_PALETTES` in
+`NeatBackground.tsx`, by path without the locale):
+
+| Palette | Pages |
+|---|---|
+| Dawn | `/`, `/product`, `/ui`, `/blog` and every post, `/brand` (its switcher starts here), the 404 |
+| Ice | `/security`, `/rls-check`, `/backend`, `/sdk`, `/cloud`, `/europe` |
+| Tide | `/ai`, `/cms`, `/studio`, `/pricing`, `/agencies`, `/startups`, `/kit-digital`, `/contact` |
+| Graphite | `/developers`, `/cli`, `/compare`, `/alternatives/*`, every `/rebase-vs-*`, `/about`, `/manifesto` |
+
+The four top-level navigation pages never share one: Product is Dawn,
+Developers Graphite, Cloud Ice, Pricing Tide. A new page gets a row there in the same commit; one with no row is Dawn.
+Moving between two pages in different palettes changes the colours as the
+camera travels to the new page's seat.
+
 Rules:
 
 - One palette in view. Two ribbons in two palettes on one screen is never
@@ -242,8 +257,10 @@ Rules:
 - A series picks per episode, and may use all four. The 2026 films rotate:
   00 Dawn, 01 Ice, 02 Tide, 03 Graphite, 04 Dawn, and on.
 - The palettes live in one place, `RIBBON_PALETTES` in `NeatBackground.tsx`.
-  A hero asks for one with `data-neat-palette` on its wrapper; a film with
-  `palette` on its spec, read through `pnpm -C tooling/videos neat:config`.
+  A page's hero takes its palette from `PAGE_PALETTES`, or from
+  `data-neat-palette` on its wrapper where a page sets one (only `/brand`
+  does); a film from `palette` on its spec, read through
+  `pnpm -C tooling/videos neat:config`.
 
 Not palettes, and rejected on 2026-11-29: an indigo and violet set (violet is
 not a neighbour of the blue), and an all-cool set of blues alone (it read as
