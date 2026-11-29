@@ -120,7 +120,7 @@ const Why: React.FC = () => {
 
     return (
         <>
-            <Headline text={H_WHY} at={0} accent={CORAL} mark={["proprietary"]} />
+            <Headline text={H_WHY} at={0} accent={ACCENT} mark={["proprietary"]} />
             <At x={x} y={y} w={w}>
                 <div
                     style={{

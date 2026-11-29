@@ -101,7 +101,7 @@ const Guess: React.FC = () => {
 
     return (
         <>
-            <Headline text={H_GUESS} at={0} accent={CORAL} mark={["hides", "leaks."]} />
+            <Headline text={H_GUESS} at={0} accent={ACCENT} mark={["hides", "leaks."]} />
             <At x={x} y={y} w={w}>
                 <div style={{ position: "relative" }}>
                     <Editor
@@ -801,7 +801,7 @@ const Loop: React.FC = () => {
 
     return (
         <>
-            <Headline text={H_LOOP} at={0} accent={CORAL} mark={["recursion"]} />
+            <Headline text={H_LOOP} at={0} accent={ACCENT} mark={["recursion"]} />
             <At x={x} y={y} w={w}>
                 <div
                     style={{
