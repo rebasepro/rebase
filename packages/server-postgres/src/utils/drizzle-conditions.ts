@@ -413,6 +413,13 @@ function parseRelationFieldPath(field: string): { relationKey: string; fieldKey:
     return { relationKey: field.slice(0, dot), fieldKey: field.slice(dot + 1) };
 }
 
+/**
+ * A filter value written as a plain decimal number — the shape a JSON path's
+ * leaf must have to be compared numerically (the guard in
+ * `buildJsonPathCondition`), so both sides are read by one rule.
+ */
+const NUMERIC_TEXT = /^-?[0-9]+(\.[0-9]+)?$/;
+
 function parseJsonFieldPath(field: string): { columnKey: string; path: string[] } | undefined {
     if (!field.includes("->")) return undefined;
 
@@ -1149,11 +1156,13 @@ export class DrizzleConditionBuilder {
      *    JSON simply holds a string.
      *
      * So the *filter value* decides. A number on an ordering comparison casts
-     * both sides to numeric; everything else compares as text, with booleans
-     * rendered the way `->>` renders them (`"true"` / `"false"`). A row whose
-     * JSON holds a non-numeric value at a path being compared numerically is
-     * excluded rather than fatal, which is what `IS NOT NULL`-style filtering
-     * means everywhere else in this file.
+     * both sides to numeric, and a row whose JSON holds a non-numeric value at
+     * that path is excluded rather than fatal, which is what `IS NOT NULL`-style
+     * filtering means everywhere else in this file. A *string* that reads as a
+     * decimal number — every value that arrived over HTTP, which carries no
+     * types — compares numerically against a row holding a number and as text
+     * against any other. Everything else compares as text, with booleans
+     * rendered the way `->>` renders them (`"true"` / `"false"`).
      *
      * The path segments are bound as parameters, never interpolated: they come
      * from a query string, and `->>` takes a text parameter perfectly well.
@@ -1172,19 +1181,31 @@ export class DrizzleConditionBuilder {
         }
         const leaf = sql`${expr} ->> ${path[path.length - 1]}`;
 
-        const numericComparison = typeof value === "number" &&
-            (op === ">" || op === ">=" || op === "<" || op === "<=");
-
-        if (numericComparison) {
+        const ordering = op === ">" || op === ">=" || op === "<" || op === "<=";
+        const holdsNumber = sql`${leaf} ~ '^-?[0-9]+(\\.[0-9]+)?$'`;
+        const compareNumbers = (operand: SQL): SQL => {
             // The guard is what keeps this from being a 500: rows whose value
             // at this path is not a number are excluded, not fatal.
-            const numeric = sql`CASE WHEN ${leaf} ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN (${leaf})::numeric END`;
+            const numeric = sql`CASE WHEN ${holdsNumber} THEN (${leaf})::numeric END`;
             switch (op) {
-                case ">": return sql`${numeric} > ${value}`;
-                case ">=": return sql`${numeric} >= ${value}`;
-                case "<": return sql`${numeric} < ${value}`;
-                case "<=": return sql`${numeric} <= ${value}`;
+                case ">": return sql`${numeric} > ${operand}`;
+                case ">=": return sql`${numeric} >= ${operand}`;
+                case "<": return sql`${numeric} < ${operand}`;
+                default: return sql`${numeric} <= ${operand}`;
             }
+        };
+
+        if (ordering && typeof value === "number") return compareNumbers(sql`${value}`);
+
+        // A filter that came over HTTP carries no number: `?metadata->>score=gt.100`,
+        // and the SDK's `.where("metadata->>score", ">", 100)` serialised to it,
+        // arrive as the string "100". Compared as text, "9" > "100". So a value
+        // that reads as a number compares numerically against a row holding a
+        // number there, and as text against any other row — where it compared
+        // as text before, so `version > "1.2"` still matches "2.0.0".
+        if (ordering && typeof value === "string" && NUMERIC_TEXT.test(value)) {
+            const asText = this.buildTextCondition(leaf, op, value, "a JSON path");
+            return sql`(CASE WHEN ${holdsNumber} THEN ${compareNumbers(sql`CAST(${value} AS numeric)`)} ELSE ${asText} END)`;
         }
 
         return this.buildTextCondition(leaf, op, value, "a JSON path");

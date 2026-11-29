@@ -224,16 +224,25 @@ Path segments are always sent as bound parameters, never spliced into SQL.
 ### How values compare
 
 `->>` yields **text**, so comparisons are text comparisons — except that an
-ordering operator (`>`, `>=`, `<`, `<=`) given a **number** casts to numeric:
+ordering operator (`>`, `>=`, `<`, `<=`) given a value that reads as a decimal
+number (`100`, `"100"`, `-2.5`) compares numerically against every row that
+holds a number at that path:
 
 ```typescript
-await client.data.orders.where("metadata->>score", ">", 100).find();     // numeric: 9 < 100
-await client.data.orders.where("metadata->>version", ">", "1.2").find(); // text
+await client.data.orders.where("metadata->>score", ">", 100).find();       // numeric: 9 < 100
+await client.data.orders.where("metadata->>version", ">", "1.2.0").find(); // text
 ```
 
-Rows whose value at that path is not a number are excluded from a numeric
-comparison rather than failing the query. Booleans compare as `"true"` /
-`"false"`, which is how `->>` renders them.
+```bash
+GET /api/data/orders?metadata->>score=gt.100
+```
+
+A query string carries no types, so `gt.100` and the SDK's `100` arrive as
+the same value and answer the same rows. A row whose value at that path is not
+a number (`"2.0.0"`, `"n/a"`) is compared as text against that value instead of
+failing the query; in server code (`context.data`), where a JavaScript number
+reaches the database as a number, such rows are left out instead. Booleans
+compare as `"true"` / `"false"`, which is how `->>` renders them.
 
 :::note
 `array-contains` and the other whole-column operators are not available on a

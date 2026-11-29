@@ -1,5 +1,8 @@
-import { describe, expect, it } from "@jest/globals";
-import { SQL } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
+import { PGlite } from "@electric-sql/pglite";
+import { SQL, and } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
+import { deserializeFilter } from "@rebasepro/common";
 import { integer, jsonb, pgTable, PgDialect, serial, varchar } from "drizzle-orm/pg-core";
 import { ApiError } from "@rebasepro/server";
 import type { FilterValues } from "@rebasepro/types";
@@ -135,10 +138,68 @@ describe("comparing numbers", () => {
         expect(sql).toContain("~");
     });
 
-    it("still compares as text when the value is a string", () => {
-        const { sql } = render(compile({ "metadata->>version": [">", "1.2"] }));
+    it("still compares as text when the value is a string that is not a number", () => {
+        const { sql } = render(compile({ "metadata->>version": [">", "1.2.0"] }));
 
         expect(sql).not.toContain("numeric");
+    });
+});
+
+/**
+ * What a filter that arrived over HTTP answers, on a real Postgres.
+ *
+ * The wire carries no number: `?metadata->>score=gt.100`, and the SDK's
+ * `.where("metadata->>score", ">", 100)` serialised to it, both reach the
+ * builder as the string "100". Judged by `typeof value === "number"` alone,
+ * that compared as text — "9" > "100", "50" > "100" — and the documented
+ * example returned every row (sweep 2026-11-29, PGDATA-2).
+ */
+describe("comparing numbers that arrived as text", () => {
+    let pg: PGlite;
+    let db: ReturnType<typeof drizzle>;
+
+    beforeAll(async () => {
+        pg = new PGlite();
+        await pg.waitReady;
+        await pg.exec(`
+            CREATE TABLE orders (id serial PRIMARY KEY, total integer, title varchar, metadata jsonb);
+            INSERT INTO orders (metadata) VALUES
+                ('{"score": 9, "version": "1.10.3"}'),
+                ('{"score": 150, "version": "2.0.0"}'),
+                ('{"score": 50, "version": "10.0"}'),
+                ('{"score": "1000", "version": "9.5"}'),
+                ('{"score": null}');
+        `);
+        db = drizzle(pg);
+    });
+
+    afterAll(async () => {
+        await pg.close();
+    });
+
+    async function scores(query: Record<string, string>, pick: "score" | "version" = "score"): Promise<unknown[]> {
+        const conditions = DrizzleConditionBuilder.buildFilterConditions(deserializeFilter(query), orders, "orders");
+        const rows = await db.select().from(orders).where(and(...conditions)).orderBy(orders.id);
+        return rows.map(row => (row.metadata as Record<string, unknown>)[pick]);
+    }
+
+    it("compares a numeric-looking value numerically against rows holding a number", async () => {
+        expect(await scores({ "metadata->>score": "gt.100" })).toEqual([150, "1000"]);
+        expect(await scores({ "metadata->>score": "lt.100" })).toEqual([9, 50]);
+        expect(await scores({ "metadata->>score": "gte.150" })).toEqual([150, "1000"]);
+        expect(await scores({ "metadata->>score": "lte.9" })).toEqual([9]);
+    });
+
+    it("answers as an in-process number does", async () => {
+        const conditions = DrizzleConditionBuilder.buildFilterConditions({ "metadata->>score": [">", 100] }, orders, "orders");
+        const rows = await db.select().from(orders).where(and(...conditions)).orderBy(orders.id);
+        expect(rows.map(row => (row.metadata as Record<string, unknown>).score)).toEqual(await scores({ "metadata->>score": "gt.100" }));
+    });
+
+    it("still compares as text against a row whose value is not a number", async () => {
+        // "1.10.3" and "2.0.0" are not numbers, so they compare as text, as
+        // they did before; "10.0" and "9.5" are, so they compare numerically.
+        expect(await scores({ "metadata->>version": "gt.1.2" }, "version")).toEqual(["2.0.0", "10.0", "9.5"]);
     });
 });
 
