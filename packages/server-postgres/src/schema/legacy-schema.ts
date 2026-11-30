@@ -294,8 +294,9 @@ async function syncCompatViewGrants(session: RawSqlRunner): Promise<void> {
 /**
  * A wrapper (or copy) in the compatibility schema for every function in
  * `cora`, recreated when its definition no longer matches. Plain functions
- * with only `IN` arguments are wrapped; everything else — trigger functions,
- * `OUT` arguments, procedures — is copied from `pg_get_functiondef`.
+ * with only `IN` arguments are wrapped; everything else — trigger and event
+ * trigger functions, `OUT` arguments, procedures — is copied from
+ * `pg_get_functiondef`.
  */
 async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
     const functions = await session(`
@@ -305,7 +306,7 @@ async function syncCompatFunctions(session: RawSqlRunner): Promise<void> {
                pg_get_function_identity_arguments(p.oid) AS identity,
                pg_get_function_result(p.oid) AS result,
                p.prokind AS kind,
-               p.prorettype = 'trigger'::regtype AS trigger,
+               p.prorettype IN ('trigger'::regtype, 'event_trigger'::regtype) AS trigger,
                p.proretset AS setof,
                p.provolatile AS volatility,
                p.proparallel AS parallel,

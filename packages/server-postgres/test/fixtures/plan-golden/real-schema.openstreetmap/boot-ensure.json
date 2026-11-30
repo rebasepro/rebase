@@ -77,8 +77,8 @@
     },
     {
       "kind": "create-function",
-      "target": "cora.set_updated_at",
-      "sql": "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
+      "target": "rebase.set_updated_at",
+      "sql": "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
     },
     {
       "kind": "create-table",
@@ -2588,7 +2588,7 @@
     {
       "kind": "create-trigger",
       "target": "public.ar_internal_metadata.ar_internal_metadata_updated_at_touch",
-      "sql": "CREATE TRIGGER \"ar_internal_metadata_updated_at_touch\" BEFORE UPDATE ON \"public\".\"ar_internal_metadata\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"ar_internal_metadata_updated_at_touch\" BEFORE UPDATE ON \"public\".\"ar_internal_metadata\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2598,7 +2598,7 @@
     {
       "kind": "create-trigger",
       "target": "public.delayed_jobs.delayed_jobs_updated_at_touch",
-      "sql": "CREATE TRIGGER \"delayed_jobs_updated_at_touch\" BEFORE UPDATE ON \"public\".\"delayed_jobs\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"delayed_jobs_updated_at_touch\" BEFORE UPDATE ON \"public\".\"delayed_jobs\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2608,7 +2608,7 @@
     {
       "kind": "create-trigger",
       "target": "public.diary_comments.diary_comments_updated_at_touch",
-      "sql": "CREATE TRIGGER \"diary_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_comments\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"diary_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_comments\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2618,7 +2618,7 @@
     {
       "kind": "create-trigger",
       "target": "public.diary_entries.diary_entries_updated_at_touch",
-      "sql": "CREATE TRIGGER \"diary_entries_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_entries\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"diary_entries_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_entries\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2628,7 +2628,7 @@
     {
       "kind": "create-trigger",
       "target": "public.issue_comments.issue_comments_updated_at_touch",
-      "sql": "CREATE TRIGGER \"issue_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issue_comments\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"issue_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issue_comments\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2638,7 +2638,7 @@
     {
       "kind": "create-trigger",
       "target": "public.issues.issues_updated_at_touch",
-      "sql": "CREATE TRIGGER \"issues_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issues\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"issues_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issues\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2648,7 +2648,7 @@
     {
       "kind": "create-trigger",
       "target": "public.notes.notes_updated_at_touch",
-      "sql": "CREATE TRIGGER \"notes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"notes\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"notes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"notes\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2658,7 +2658,7 @@
     {
       "kind": "create-trigger",
       "target": "public.noticed_events.noticed_events_updated_at_touch",
-      "sql": "CREATE TRIGGER \"noticed_events_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_events\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"noticed_events_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_events\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2668,7 +2668,7 @@
     {
       "kind": "create-trigger",
       "target": "public.noticed_notifications.noticed_notifications_updated_at_touch",
-      "sql": "CREATE TRIGGER \"noticed_notifications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_notifications\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"noticed_notifications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_notifications\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2678,7 +2678,7 @@
     {
       "kind": "create-trigger",
       "target": "public.oauth_applications.oauth_applications_updated_at_touch",
-      "sql": "CREATE TRIGGER \"oauth_applications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"oauth_applications\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"oauth_applications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"oauth_applications\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2688,7 +2688,7 @@
     {
       "kind": "create-trigger",
       "target": "public.redactions.redactions_updated_at_touch",
-      "sql": "CREATE TRIGGER \"redactions_updated_at_touch\" BEFORE UPDATE ON \"public\".\"redactions\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"redactions_updated_at_touch\" BEFORE UPDATE ON \"public\".\"redactions\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2698,7 +2698,7 @@
     {
       "kind": "create-trigger",
       "target": "public.reports.reports_updated_at_touch",
-      "sql": "CREATE TRIGGER \"reports_updated_at_touch\" BEFORE UPDATE ON \"public\".\"reports\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"reports_updated_at_touch\" BEFORE UPDATE ON \"public\".\"reports\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2708,7 +2708,7 @@
     {
       "kind": "create-trigger",
       "target": "public.social_links.social_links_updated_at_touch",
-      "sql": "CREATE TRIGGER \"social_links_updated_at_touch\" BEFORE UPDATE ON \"public\".\"social_links\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"social_links_updated_at_touch\" BEFORE UPDATE ON \"public\".\"social_links\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2718,7 +2718,7 @@
     {
       "kind": "create-trigger",
       "target": "public.spammy_phrases.spammy_phrases_updated_at_touch",
-      "sql": "CREATE TRIGGER \"spammy_phrases_updated_at_touch\" BEFORE UPDATE ON \"public\".\"spammy_phrases\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"spammy_phrases_updated_at_touch\" BEFORE UPDATE ON \"public\".\"spammy_phrases\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2728,7 +2728,7 @@
     {
       "kind": "create-trigger",
       "target": "public.user_blocks.user_blocks_updated_at_touch",
-      "sql": "CREATE TRIGGER \"user_blocks_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_blocks\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"user_blocks_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_blocks\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2738,7 +2738,7 @@
     {
       "kind": "create-trigger",
       "target": "public.user_mutes.user_mutes_updated_at_touch",
-      "sql": "CREATE TRIGGER \"user_mutes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_mutes\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"user_mutes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_mutes\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -2748,7 +2748,7 @@
     {
       "kind": "create-trigger",
       "target": "public.user_roles.user_roles_updated_at_touch",
-      "sql": "CREATE TRIGGER \"user_roles_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_roles\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"user_roles_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_roles\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     }
   ],
   "statements": [
@@ -2767,7 +2767,7 @@
     "CREATE TYPE \"public\".\"user_roles_role\" AS ENUM ('administrator', 'moderator', 'importer');",
     "CREATE TYPE \"public\".\"users_status\" AS ENUM ('pending', 'active', 'confirmed', 'suspended', 'deleted');",
     "CREATE TYPE \"public\".\"users_description_format\" AS ENUM ('html', 'markdown', 'text');",
-    "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
+    "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"acls\" (\"id\" BIGSERIAL PRIMARY KEY);",
     "ALTER TABLE \"public\".\"acls\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"active_storage_attachments\" (\"id\" BIGSERIAL PRIMARY KEY);",
@@ -3269,39 +3269,39 @@
     "CREATE INDEX IF NOT EXISTS \"user_roles_granter_id_ix_d8f7900\" ON \"public\".\"user_roles\" (\"granter_id\");",
     "CREATE INDEX IF NOT EXISTS \"user_roles_user_id_ix_efdb825\" ON \"public\".\"user_roles\" (\"user_id\");",
     "DROP TRIGGER IF EXISTS \"ar_internal_metadata_updated_at_touch\" ON \"public\".\"ar_internal_metadata\";",
-    "CREATE TRIGGER \"ar_internal_metadata_updated_at_touch\" BEFORE UPDATE ON \"public\".\"ar_internal_metadata\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"ar_internal_metadata_updated_at_touch\" BEFORE UPDATE ON \"public\".\"ar_internal_metadata\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"delayed_jobs_updated_at_touch\" ON \"public\".\"delayed_jobs\";",
-    "CREATE TRIGGER \"delayed_jobs_updated_at_touch\" BEFORE UPDATE ON \"public\".\"delayed_jobs\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"delayed_jobs_updated_at_touch\" BEFORE UPDATE ON \"public\".\"delayed_jobs\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"diary_comments_updated_at_touch\" ON \"public\".\"diary_comments\";",
-    "CREATE TRIGGER \"diary_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_comments\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"diary_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_comments\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"diary_entries_updated_at_touch\" ON \"public\".\"diary_entries\";",
-    "CREATE TRIGGER \"diary_entries_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_entries\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"diary_entries_updated_at_touch\" BEFORE UPDATE ON \"public\".\"diary_entries\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"issue_comments_updated_at_touch\" ON \"public\".\"issue_comments\";",
-    "CREATE TRIGGER \"issue_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issue_comments\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"issue_comments_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issue_comments\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"issues_updated_at_touch\" ON \"public\".\"issues\";",
-    "CREATE TRIGGER \"issues_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issues\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"issues_updated_at_touch\" BEFORE UPDATE ON \"public\".\"issues\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"notes_updated_at_touch\" ON \"public\".\"notes\";",
-    "CREATE TRIGGER \"notes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"notes\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"notes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"notes\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"noticed_events_updated_at_touch\" ON \"public\".\"noticed_events\";",
-    "CREATE TRIGGER \"noticed_events_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_events\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"noticed_events_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_events\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"noticed_notifications_updated_at_touch\" ON \"public\".\"noticed_notifications\";",
-    "CREATE TRIGGER \"noticed_notifications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_notifications\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"noticed_notifications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"noticed_notifications\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"oauth_applications_updated_at_touch\" ON \"public\".\"oauth_applications\";",
-    "CREATE TRIGGER \"oauth_applications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"oauth_applications\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"oauth_applications_updated_at_touch\" BEFORE UPDATE ON \"public\".\"oauth_applications\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"redactions_updated_at_touch\" ON \"public\".\"redactions\";",
-    "CREATE TRIGGER \"redactions_updated_at_touch\" BEFORE UPDATE ON \"public\".\"redactions\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"redactions_updated_at_touch\" BEFORE UPDATE ON \"public\".\"redactions\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"reports_updated_at_touch\" ON \"public\".\"reports\";",
-    "CREATE TRIGGER \"reports_updated_at_touch\" BEFORE UPDATE ON \"public\".\"reports\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"reports_updated_at_touch\" BEFORE UPDATE ON \"public\".\"reports\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"social_links_updated_at_touch\" ON \"public\".\"social_links\";",
-    "CREATE TRIGGER \"social_links_updated_at_touch\" BEFORE UPDATE ON \"public\".\"social_links\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"social_links_updated_at_touch\" BEFORE UPDATE ON \"public\".\"social_links\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"spammy_phrases_updated_at_touch\" ON \"public\".\"spammy_phrases\";",
-    "CREATE TRIGGER \"spammy_phrases_updated_at_touch\" BEFORE UPDATE ON \"public\".\"spammy_phrases\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"spammy_phrases_updated_at_touch\" BEFORE UPDATE ON \"public\".\"spammy_phrases\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"user_blocks_updated_at_touch\" ON \"public\".\"user_blocks\";",
-    "CREATE TRIGGER \"user_blocks_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_blocks\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"user_blocks_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_blocks\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"user_mutes_updated_at_touch\" ON \"public\".\"user_mutes\";",
-    "CREATE TRIGGER \"user_mutes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_mutes\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"user_mutes_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_mutes\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"user_roles_updated_at_touch\" ON \"public\".\"user_roles\";",
-    "CREATE TRIGGER \"user_roles_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_roles\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+    "CREATE TRIGGER \"user_roles_updated_at_touch\" BEFORE UPDATE ON \"public\".\"user_roles\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
   ],
   "legacyForeignKeys": [],
   "searchDrift": [],

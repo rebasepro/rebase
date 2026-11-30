@@ -2,7 +2,7 @@
  * `db restore` into a database that already holds what the backup creates.
  *
  * Without `--clean`, pg_restore stops at the first object that exists. The
- * restore ended in pg_restore's own `schema "cora" already exists` and
+ * restore ended in pg_restore's own `schema "rebase" already exists` and
  * execa's `Command failed with exit code 1: /opt/homebrew/bin/pg_restore …`,
  * with no word about `--clean` or a new database, and only after the cluster
  * roles from the backup's sidecar had been applied. The conflict is read from
@@ -106,9 +106,9 @@ describe("the objects a dump creates", () => {
 describe("the refusal", () => {
     it("names what is in the way and both ways round it", () => {
         const { message, hint } = describeRestoreConflict("shop", "./backups/x.dump",
-            ["schema cora", "table public.tags", "table cora.users"]);
+            ["schema rebase", "table public.tags", "table rebase.users"]);
         expect(message).toBe(
-            "\"shop\" already holds schema cora, table public.tags, table cora.users, which this backup creates. " +
+            "\"shop\" already holds schema rebase, table public.tags, table rebase.users, which this backup creates. " +
             "Without --clean, pg_restore stops at the first of them. Nothing was restored or changed."
         );
         expect(hint).toContain("cora db restore ./backups/x.dump --clean");
@@ -116,7 +116,7 @@ describe("the refusal", () => {
     });
 
     it("keeps the database the user named, and the --yes they typed, in both commands", () => {
-        const { hint } = describeRestoreConflict("shop", "x.dump", ["schema cora"], {
+        const { hint } = describeRestoreConflict("shop", "x.dump", ["schema rebase"], {
             targetDb: "shop",
             carried: ["--docker", "--yes"]
         });
@@ -161,12 +161,12 @@ describe("restore --clean", () => {
     });
 
     it("names what it drops that the backup does not hold, and counts past ten", () => {
-        expect(describeCleanExtras(["rebase"], ["table cora.atlas_schema_revisions"])).toEqual([
-            "--clean replaces schema cora whole, so it also drops what this backup does not hold:",
-            "  table cora.atlas_schema_revisions"
+        expect(describeCleanExtras(["rebase"], ["table rebase.atlas_schema_revisions"])).toEqual([
+            "--clean replaces schema rebase whole, so it also drops what this backup does not hold:",
+            "  table rebase.atlas_schema_revisions"
         ]);
         expect(describeCleanExtras(["rebase"], [])).toEqual([]);
-        const many = Array.from({ length: 12 }, (_, i) => `table cora.t${i}`);
+        const many = Array.from({ length: 12 }, (_, i) => `table rebase.t${i}`);
         expect(describeCleanExtras(["rebase", "audit"], many).at(-1)).toBe("  and 2 more");
         expect(describeCleanExtras(["rebase", "audit"], many)[0]).toMatch(/^--clean replaces schemas rebase, audit whole/);
     });

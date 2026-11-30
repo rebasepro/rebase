@@ -19,6 +19,7 @@ import { backupActionOf } from "./backup-argv";
 import { parseBackupLine, parseBackupsListLine, parseRestoreLine } from "./backup/backup-cli";
 import { isDriverDbSubcommand, type DriverDbSubcommand } from "./db-subcommands";
 import { parseProvisionLine, parseRequestRoleLine } from "./request-role-cli";
+import { parseSchemaRenameLine } from "./schema-rename-cli";
 
 /**
  * The check each subcommand's line gets. A `Record` over the union, so a
@@ -54,7 +55,8 @@ const LINE_CHECKS: Record<DriverDbSubcommand, (args: string[]) => void> = {
         if (args[2] === "list") parseBackupsListLine(args);
     },
     "request-role": (args) => { parseRequestRoleLine(args); },
-    provision: (args) => { parseProvisionLine(args); }
+    provision: (args) => { parseProvisionLine(args); },
+    "schema-rename": (args) => { parseSchemaRenameLine(args); }
 };
 
 /**

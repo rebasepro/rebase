@@ -32,13 +32,13 @@
     },
     {
       "kind": "create-function",
-      "target": "cora.set_updated_at",
-      "sql": "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
+      "target": "rebase.set_updated_at",
+      "sql": "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
     },
     {
       "kind": "create-function",
       "target": "public.rebase_search_text",
-      "sql": "CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;"
+      "sql": "CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;"
     },
     {
       "kind": "create-table",
@@ -733,7 +733,7 @@
     {
       "kind": "create-trigger",
       "target": "public.tenant_documents.tenant_documents_keep_tenant",
-      "sql": "CREATE TRIGGER \"tenant_documents_keep_tenant\" BEFORE UPDATE ON \"public\".\"tenant_documents\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');"
+      "sql": "CREATE TRIGGER \"tenant_documents_keep_tenant\" BEFORE UPDATE ON \"public\".\"tenant_documents\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');"
     },
     {
       "kind": "create-trigger",
@@ -743,7 +743,7 @@
     {
       "kind": "create-trigger",
       "target": "public.touched_rows.touched_rows_updated_at_touch",
-      "sql": "CREATE TRIGGER \"touched_rows_updated_at_touch\" BEFORE UPDATE ON \"public\".\"touched_rows\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');"
+      "sql": "CREATE TRIGGER \"touched_rows_updated_at_touch\" BEFORE UPDATE ON \"public\".\"touched_rows\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');"
     },
     {
       "kind": "create-trigger",
@@ -753,7 +753,7 @@
     {
       "kind": "create-trigger",
       "target": "public.players_teams.players_teams_changed_at_touch",
-      "sql": "CREATE TRIGGER \"players_teams_changed_at_touch\" BEFORE UPDATE ON \"public\".\"players_teams\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('changed_at');"
+      "sql": "CREATE TRIGGER \"players_teams_changed_at_touch\" BEFORE UPDATE ON \"public\".\"players_teams\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('changed_at');"
     }
   ],
   "statements": [
@@ -763,8 +763,8 @@
     "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;",
     "CREATE OR REPLACE FUNCTION public.rebase_search_text(text[]) RETURNS text\n    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS\n    $$ SELECT array_to_string($1, ' ') $$;",
     "CREATE OR REPLACE FUNCTION public.rebase_search_text(jsonb) RETURNS text\n    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS\n    $$ SELECT coalesce(string_agg(v, ' '), '')\n       FROM jsonb_array_elements_text(jsonb_path_query_array($1, 'strict $.**?(@.type() == \"string\")')) AS v $$;",
-    "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
-    "CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;",
+    "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;",
+    "CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF row_security_active(TG_RELID) THEN\n        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n            IF NOT (string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && TG_ARGV[1:TG_NARGS - 1]) THEN\n                RAISE EXCEPTION 'TENANT_IMMUTABLE: an update cannot move a row of \"%\" to another tenant (column \"%\")', TG_TABLE_NAME, TG_ARGV[0]\n                    USING ERRCODE = '42501',\n                          HINT = 'Move it as a role listed in the collection''s tenant.bypassRoles.';\n            END IF;\n        END IF;\n    END IF;\n    RETURN NEW;\nEND;\n$$;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"accounts\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
     "ALTER TABLE \"public\".\"accounts\" ENABLE ROW LEVEL SECURITY;",
     "CREATE TABLE IF NOT EXISTS \"public\".\"addresses\" (\"id\" UUID PRIMARY KEY DEFAULT gen_random_uuid());",
@@ -903,11 +903,11 @@
     "CREATE INDEX IF NOT EXISTS \"tenant_documents_org_id_ix_1e31255\" ON \"public\".\"tenant_documents\" (\"org_id\");",
     "CREATE INDEX IF NOT EXISTS \"inventory_items_sku_ix_808e20a\" ON \"shop\".\"inventory_items\" (\"sku\");",
     "DROP TRIGGER IF EXISTS \"tenant_documents_keep_tenant\" ON \"public\".\"tenant_documents\";",
-    "CREATE TRIGGER \"tenant_documents_keep_tenant\" BEFORE UPDATE ON \"public\".\"tenant_documents\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');",
+    "CREATE TRIGGER \"tenant_documents_keep_tenant\" BEFORE UPDATE ON \"public\".\"tenant_documents\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');",
     "DROP TRIGGER IF EXISTS \"touched_rows_updated_at_touch\" ON \"public\".\"touched_rows\";",
-    "CREATE TRIGGER \"touched_rows_updated_at_touch\" BEFORE UPDATE ON \"public\".\"touched_rows\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');",
+    "CREATE TRIGGER \"touched_rows_updated_at_touch\" BEFORE UPDATE ON \"public\".\"touched_rows\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');",
     "DROP TRIGGER IF EXISTS \"players_teams_changed_at_touch\" ON \"public\".\"players_teams\";",
-    "CREATE TRIGGER \"players_teams_changed_at_touch\" BEFORE UPDATE ON \"public\".\"players_teams\" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('changed_at');"
+    "CREATE TRIGGER \"players_teams_changed_at_touch\" BEFORE UPDATE ON \"public\".\"players_teams\" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('changed_at');"
   ],
   "legacyForeignKeys": [],
   "searchDrift": [],

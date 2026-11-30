@@ -598,6 +598,12 @@ async function dbCommand(subcommand: string, rawArgs: string[]): Promise<void> {
         return;
     }
 
+    if (subcommand === "schema-rename") {
+        const { schemaRenameCommand } = await import("./schema-rename-cli");
+        await schemaRenameCommand(rawArgs);
+        return;
+    }
+
     if (subcommand === "provision") {
         const { provisionCommand } = await import("./request-role-cli");
         await provisionCommand(rawArgs);

@@ -116,5 +116,5 @@ export const BASELINE_HANDWRITTEN_SQL: readonly string[] = [
         SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin']
     $$`,
     `CREATE POLICY notes_handwritten_admin ON public.notes FOR DELETE USING (public.is_admin() AND rebase.uid() IS NOT NULL)`,
-    `CREATE TRIGGER notes_touch BEFORE UPDATE ON public.notes FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at()`
+    `CREATE TRIGGER notes_touch BEFORE UPDATE ON public.notes FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at')`
 ];

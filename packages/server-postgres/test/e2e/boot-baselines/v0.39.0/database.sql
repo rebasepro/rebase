@@ -899,7 +899,7 @@ COPY "rebase"."app_config" ("key", "value", "updated_at") FROM stdin;
 --
 
 COPY "rebase"."cron_claims" ("job_id", "slot", "claimed_at") FROM stdin;
-rebase:auth:expired-tokens	2026-11-30 23:00:00+00	2026-11-30 23:13:05.57074+00
+rebase:auth:expired-tokens	2026-11-30 23:00:00+00	2026-11-30 23:52:11.200315+00
 \.
 
 
@@ -940,7 +940,7 @@ COPY "rebase"."magic_link_tokens" ("id", "uid", "token_hash", "expires_at", "use
 --
 
 COPY "rebase"."metric_samples" ("at", "series", "instance", "value") FROM stdin;
-2026-11-30 23:13:00+00	memory_bytes	pid-70694	194691072
+2026-11-30 23:52:00+00	memory_bytes	pid-39235	246349824
 \.
 
 
@@ -981,7 +981,7 @@ COPY "rebase"."recovery_codes" ("id", "uid", "code_hash", "used_at", "created_at
 --
 
 COPY "rebase"."refresh_tokens" ("id", "uid", "session_id", "token_hash", "expires_at", "revoked", "rotated_at", "session_started_at", "user_agent", "ip_address", "created_at", "aal", "method") FROM stdin;
-9cea6b3b-fc5a-4fd5-86a2-bc8ba6511403	00000000-0000-4000-8000-00000000000a	00000000-0000-4000-8000-0000000000f1	baseline-token-hash	2026-12-30 23:13:05.584184+00	f	\N	2026-11-30 23:13:05.584184+00	\N	\N	2026-11-30 23:13:05.584184+00	\N	\N
+1d93d061-e484-4cb6-8583-2202eb576249	00000000-0000-4000-8000-00000000000a	00000000-0000-4000-8000-0000000000f1	baseline-token-hash	2026-12-30 23:52:11.235086+00	f	\N	2026-11-30 23:52:11.235086+00	\N	\N	2026-11-30 23:52:11.235086+00	\N	\N
 \.
 
 
@@ -998,8 +998,8 @@ COPY "rebase"."roles" ("name", "description", "scopes", "is_default", "assignabl
 --
 
 COPY "rebase"."schema_meta" ("key", "value", "updated_at") FROM stdin;
-auth_schema_version	2	2026-11-30 23:13:05.354861+00
-collections_schema_version	v2:53ec9942152f0791	2026-11-30 23:13:05.421518+00
+auth_schema_version	2	2026-11-30 23:52:10.786363+00
+collections_schema_version	v2:53ec9942152f0791	2026-11-30 23:52:10.892407+00
 \.
 
 
@@ -1040,9 +1040,9 @@ COPY "rebase"."user_identities" ("id", "uid", "provider", "provider_id", "profil
 --
 
 COPY "rebase"."users" ("id", "email", "display_name", "roles", "password_hash", "email_verified", "created_at", "updated_at", "photo_url", "email_verification_token", "email_verification_sent_at", "is_anonymous", "metadata", "tokens_valid_after", "disabled_at", "pending_email", "email_change_token", "email_change_sent_at") FROM stdin;
-00000000-0000-4000-8000-00000000000a	ada@example.com	Ada	{user}	\N	f	2026-11-30 23:13:05.58116+00	2026-11-30 23:13:05.58116+00	\N	\N	\N	f	{}	\N	\N	\N	\N	\N
-00000000-0000-4000-8000-00000000000b	bob@example.com	Bob	{user}	\N	f	2026-11-30 23:13:05.58116+00	2026-11-30 23:13:05.58116+00	\N	\N	\N	f	{}	\N	\N	\N	\N	\N
-00000000-0000-4000-8000-0000000000ad	root@example.com	Root	{admin}	\N	f	2026-11-30 23:13:05.58116+00	2026-11-30 23:13:05.58116+00	\N	\N	\N	f	{}	\N	\N	\N	\N	\N
+00000000-0000-4000-8000-00000000000a	ada@example.com	Ada	{user}	\N	f	2026-11-30 23:52:11.22977+00	2026-11-30 23:52:11.22977+00	\N	\N	\N	f	{}	\N	\N	\N	\N	\N
+00000000-0000-4000-8000-00000000000b	bob@example.com	Bob	{user}	\N	f	2026-11-30 23:52:11.22977+00	2026-11-30 23:52:11.22977+00	\N	\N	\N	f	{}	\N	\N	\N	\N	\N
+00000000-0000-4000-8000-0000000000ad	root@example.com	Root	{admin}	\N	f	2026-11-30 23:52:11.22977+00	2026-11-30 23:52:11.22977+00	\N	\N	\N	f	{}	\N	\N	\N	\N	\N
 \.
 
 
@@ -1431,7 +1431,7 @@ CREATE INDEX "users_email_verification_token_idx" ON "rebase"."users" USING "btr
 -- Name: notes notes_touch; Type: TRIGGER; Schema: public; Owner: app
 --
 
-CREATE TRIGGER "notes_touch" BEFORE UPDATE ON "public"."notes" FOR EACH ROW EXECUTE FUNCTION "rebase"."set_updated_at"();
+CREATE TRIGGER "notes_touch" BEFORE UPDATE ON "public"."notes" FOR EACH ROW EXECUTE FUNCTION "rebase"."set_updated_at"('updated_at');
 
 
 --

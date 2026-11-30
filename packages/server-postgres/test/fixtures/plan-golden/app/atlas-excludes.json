@@ -11,6 +11,6 @@
     "public.posts.posts_updated_at_touch",
     "public.products.products_updated_at_touch",
     "public.tickets.tickets_updated_at_touch",
-    "cora.users.users_updated_at_touch"
+    "rebase.users.users_updated_at_touch"
   ]
 }

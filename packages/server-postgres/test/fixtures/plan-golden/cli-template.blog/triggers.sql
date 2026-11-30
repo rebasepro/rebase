@@ -5,7 +5,7 @@
 -- Applied by Corabase, not by Atlas — a trigger is a function plus a binding,
 -- and Atlas's free tier refuses to parse a desired state containing one.
 
-CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));
@@ -13,6 +13,6 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS "users_updated_at_touch" ON "cora"."users";
-CREATE TRIGGER "users_updated_at_touch" BEFORE UPDATE ON "cora"."users" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
+DROP TRIGGER IF EXISTS "users_updated_at_touch" ON "rebase"."users";
+CREATE TRIGGER "users_updated_at_touch" BEFORE UPDATE ON "rebase"."users" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
 

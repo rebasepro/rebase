@@ -2252,6 +2252,21 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
         return db;
     };
 
+    /**
+     * 0.40: move a pre-0.40 database from `rebase` to `cora` before a schema
+     * or policy hook touches either. Both hooks can run BEFORE
+     * `initializeDriver` (the boot's provision-first step), which makes the
+     * same move; whichever comes first does it, the rest find nothing to do.
+     */
+    const prepareSchemaOn = async (driverResult?: InitializedDriver): Promise<void> => {
+        const db = provisioningDb(driverResult);
+        if (!db || !("$client" in db)) return;
+        await prepareCoraSchema(db.$client, {
+            provision: true,
+            rls: resolveRlsSettings({ ...declaredDatabaseRls(), ...pgConfig.rls })
+        });
+    };
+
     const provisioningQueryable = (driverResult?: InitializedDriver) => {
         const db = requireProvisioningDb(driverResult);
         return {
@@ -2623,6 +2638,7 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             driverResult?: InitializedDriver,
             log?: (message: string) => void
         ): Promise<{ applied: number }> {
+            await prepareSchemaOn(driverResult);
             const { ensureTables } = await import("./schema/ensure-tables");
             // Runs through the drizzle handle the driver already bootstrapped
             // with, so it uses exactly the connection and privileges that were
@@ -2745,6 +2761,7 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             driverResult?: InitializedDriver,
             log?: (message: string) => void
         ): Promise<{ applied: number }> {
+            await prepareSchemaOn(driverResult);
             const { ensureTablePolicies, describeRulesDropped, describeRlsEnabled } = await import("./schema/ensure-policies");
             const queryable = provisioningQueryable(driverResult);
             // The order this depends on is set by the caller, and a caller that

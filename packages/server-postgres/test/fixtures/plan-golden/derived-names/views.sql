@@ -34,7 +34,7 @@ SELECT rows.*, rows.xmin AS xmin FROM "public"."product_rollups_rebase_rows" row
 WHERE NULLIF(current_setting('app.uid', true), '') IS NULL
    OR string_to_array(COALESCE(current_setting('app.user_roles', true), ''), ',') && ARRAY['admin']::text[]$rebase_view$;
         EXECUTE $rebase_view$COMMENT ON VIEW "public"."product_rollups" IS 'rebase:view:9ea72fc849dd2352'$rebase_view$;
-        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_user') THEN EXECUTE 'REVOKE ALL ON "public"."product_rollups_rebase_rows" FROM cora_user'; END IF;
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rebase_user') THEN EXECUTE 'REVOKE ALL ON "public"."product_rollups_rebase_rows" FROM rebase_user'; END IF;
     END IF;
     IF to_regclass('"public"."product_titles"') IS NULL THEN
         EXECUTE $rebase_view$CREATE VIEW "public"."product_titles" WITH (security_invoker = true) AS

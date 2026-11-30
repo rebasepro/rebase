@@ -1795,6 +1795,17 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
             DATABASE_FLAGS_HELP
         ]
     },
+    "schema-rename": {
+        usage: "cora db schema-rename [--revert] [--yes]",
+        summary: "Move a database from the pre-0.40 rebase schema to cora, or back to rebase for a rollback to 0.39.",
+        notes: [
+            "A provisioning boot, cora db push and cora db migrate already make this move the first time they meet a 0.39 database; run it on its own when your servers do not provision.",
+            "Forward: renames the rebase schema to cora in place (policies follow by OID) and builds the rebase compatibility schema, so the old names keep working. Refuses, changing nothing, when cora_user does not exist and the connection cannot create it, and prints the SQL.",
+            "--revert: drops the compatibility schema (refused, naming them, if anything of yours depends on it), renames cora back to rebase and lowers the auth schema stamp to 2. Stop every 0.40 server first: the next one moves the database forward again.",
+            "On a terminal --revert asks first; with no terminal it refuses without --yes.",
+            DATABASE_FLAGS_HELP
+        ]
+    },
     provision: {
         usage: "cora db provision --print",
         summary: "Print the SQL that sets up the request role(s) for this database, for an administrator to run. Runs nothing.",
@@ -1917,6 +1928,7 @@ ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("backups")}    List stored backups (db backup list is the same)
   ${chalk.blue.bold("request-role")} Move requests to another Postgres role (migrate --to <role>)
   ${chalk.blue.bold("provision")}  Print the SQL that sets up the request role (--print)
+  ${chalk.blue.bold("schema-rename")} Move a 0.39 database to the cora schema (--revert goes back)
 
 ${chalk.green.bold("Examples")}
 ${dbExamples(devDatabaseKind())}

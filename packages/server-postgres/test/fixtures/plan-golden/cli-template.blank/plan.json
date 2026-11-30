@@ -10,7 +10,7 @@
     {
       "schema": "rebase",
       "table": "users",
-      "qualified": "cora.users",
+      "qualified": "rebase.users",
       "declaredSchema": "rebase",
       "varName": "users",
       "kind": "collection",
@@ -342,7 +342,7 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])",
+          "using": "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])",
           "withCheck": null,
           "ruleKey": "#0",
           "injected": false
@@ -355,7 +355,7 @@
             "public"
           ],
           "using": null,
-          "withCheck": "(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])",
+          "withCheck": "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])",
           "ruleKey": "#1",
           "injected": false
         },
@@ -366,8 +366,8 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])",
-          "withCheck": "(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])",
+          "using": "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])",
+          "withCheck": "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])",
           "ruleKey": "#1",
           "injected": false
         },
@@ -378,7 +378,7 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])",
+          "using": "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])",
           "withCheck": null,
           "ruleKey": "#1",
           "injected": false
@@ -390,7 +390,7 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "users_default_admin_read",
           "injected": true
@@ -403,7 +403,7 @@
             "public"
           ],
           "using": null,
-          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "users_default_admin_write",
           "injected": true
         },
@@ -414,8 +414,8 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "users_default_admin_write",
           "injected": true
         },
@@ -426,7 +426,7 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "users_default_admin_write",
           "injected": true
@@ -438,7 +438,7 @@
           "roles": [
             "public"
           ],
-          "using": "(id)::text = (SELECT cora.uid())",
+          "using": "(id)::text = (SELECT rebase.uid())",
           "withCheck": null,
           "ruleKey": "users_default_self_read",
           "injected": true
@@ -451,7 +451,7 @@
             "public"
           ],
           "using": null,
-          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "users_require_admin_write",
           "injected": true
         },
@@ -462,8 +462,8 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
-          "withCheck": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
+          "withCheck": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
           "ruleKey": "users_require_admin_write",
           "injected": true
         },
@@ -474,7 +474,7 @@
           "roles": [
             "public"
           ],
-          "using": "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))",
+          "using": "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))",
           "withCheck": null,
           "ruleKey": "users_require_admin_write",
           "injected": true
@@ -495,7 +495,7 @@
   "relations": [],
   "extensions": [],
   "functions": [
-    "CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
+    "CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n    NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));\n    RETURN NEW;\nEND;\n$$;"
   ],
   "options": {
     "databaseExtensions": []

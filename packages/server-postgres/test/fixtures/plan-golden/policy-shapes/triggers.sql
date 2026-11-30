@@ -5,7 +5,7 @@
 -- Applied by Corabase, not by Atlas — a trigger is a function plus a binding,
 -- and Atlas's free tier refuses to parse a desired state containing one.
 
-CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger
+CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF row_security_active(TG_RELID) THEN
@@ -22,8 +22,8 @@ END;
 $$;
 
 DROP TRIGGER IF EXISTS "projects_keep_tenant" ON "public"."projects";
-CREATE TRIGGER "projects_keep_tenant" BEFORE UPDATE ON "public"."projects" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');
+CREATE TRIGGER "projects_keep_tenant" BEFORE UPDATE ON "public"."projects" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');
 
 DROP TRIGGER IF EXISTS "tasks_keep_tenant" ON "public"."tasks";
-CREATE TRIGGER "tasks_keep_tenant" BEFORE UPDATE ON "public"."tasks" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin', 'support');
+CREATE TRIGGER "tasks_keep_tenant" BEFORE UPDATE ON "public"."tasks" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin', 'support');
 

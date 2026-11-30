@@ -5,7 +5,7 @@
 -- Applied by Corabase, not by Atlas — a trigger is a function plus a binding,
 -- and Atlas's free tier refuses to parse a desired state containing one.
 
-CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));
@@ -13,7 +13,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger
+CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF row_security_active(TG_RELID) THEN
@@ -30,14 +30,14 @@ END;
 $$;
 
 DROP TRIGGER IF EXISTS "bdm_d_update_touch" ON "public"."bdm";
-CREATE TRIGGER "bdm_d_update_touch" BEFORE UPDATE ON "public"."bdm" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('d_update');
+CREATE TRIGGER "bdm_d_update_touch" BEFORE UPDATE ON "public"."bdm" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('d_update');
 
 DROP TRIGGER IF EXISTS "claim_tenanted_keep_tenant" ON "public"."claim_tenanted";
-CREATE TRIGGER "claim_tenanted_keep_tenant" BEFORE UPDATE ON "public"."claim_tenanted" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');
+CREATE TRIGGER "claim_tenanted_keep_tenant" BEFORE UPDATE ON "public"."claim_tenanted" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');
 
 DROP TRIGGER IF EXISTS "membership_tenanted_keep_tenant" ON "public"."membership_tenanted";
-CREATE TRIGGER "membership_tenanted_keep_tenant" BEFORE UPDATE ON "public"."membership_tenanted" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');
+CREATE TRIGGER "membership_tenanted_keep_tenant" BEFORE UPDATE ON "public"."membership_tenanted" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');
 
 DROP TRIGGER IF EXISTS "org_members_touched_at_touch" ON "public"."org_members";
-CREATE TRIGGER "org_members_touched_at_touch" BEFORE UPDATE ON "public"."org_members" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('touched_at');
+CREATE TRIGGER "org_members_touched_at_touch" BEFORE UPDATE ON "public"."org_members" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('touched_at');
 
