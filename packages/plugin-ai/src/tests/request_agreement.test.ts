@@ -22,7 +22,7 @@ import { Properties } from "@rebasepro/cms-types";
 import { getValueInPath } from "@rebasepro/utils";
 
 import { getSimplifiedProperties } from "../utils/properties";
-import { flatMapEntityValues, omitDisabledValues, type PropertyMap } from "../utils/values";
+import { flatMapEntityValues, isRequestedSuggestion, omitDisabledValues, type PropertyMap } from "../utils/values";
 import { InputProperty } from "../types/data_enhancement_controller";
 
 /**
@@ -258,5 +258,60 @@ fieldConfigId: "number_field" } })).toEqual({ a: 1 });
         // aString` throws.
         const properties: PropertyMap = { "blocks.0.type": "images" };
         expect(() => omitDisabledValues({ "blocks.0.type": "images" }, properties)).not.toThrow();
+    });
+});
+
+describe("isRequestedSuggestion", () => {
+    // What getSimplifiedProperties builds for a map `seo` with a locked child.
+    const map: PropertyMap = {
+        seo: { name: "SEO", type: "map", fieldConfigId: "group", disabled: false },
+        "seo.title": { name: "Title", type: "string", fieldConfigId: "text_field", disabled: false },
+        "seo.internalId": { name: "Internal id", type: "string", fieldConfigId: "text_field", disabled: true }
+    };
+
+    it("refuses a container whose child is locked, and the locked child itself", () => {
+        expect(isRequestedSuggestion("seo.title", map)).toBe(true);
+        expect(isRequestedSuggestion("seo.internalId", map)).toBe(false);
+        expect(isRequestedSuggestion("seo", map)).toBe(false);
+    });
+
+    it("accepts a container with nothing locked under it", () => {
+        const open: PropertyMap = {
+            seo: { type: "map", fieldConfigId: "group", disabled: false },
+            "seo.title": { type: "string", fieldConfigId: "text_field", disabled: false }
+        };
+        expect(isRequestedSuggestion("seo", open)).toBe(true);
+    });
+
+    it("refuses a block list or repeat list whose item property is locked", () => {
+        const blocks: PropertyMap = {
+            blocks: {
+                type: "array",
+                fieldConfigId: "block",
+                disabled: false,
+                oneOf: {
+                    properties: {
+                        text: { type: "string", fieldConfigId: "text_field", disabled: false },
+                        stamp: { type: "string", fieldConfigId: "text_field", disabled: true }
+                    }
+                }
+            },
+            tags: {
+                type: "array",
+                fieldConfigId: "repeat",
+                disabled: false,
+                of: { type: "string", fieldConfigId: "text_field", disabled: true }
+            }
+        };
+        expect(isRequestedSuggestion("blocks", blocks)).toBe(false);
+        expect(isRequestedSuggestion("tags", blocks)).toBe(false);
+    });
+
+    it("does not treat a sibling sharing a name prefix as a descendant", () => {
+        const siblings: PropertyMap = {
+            seo: { type: "string", fieldConfigId: "text_field", disabled: false },
+            seoLocked: { type: "string", fieldConfigId: "text_field", disabled: true }
+        };
+        expect(isRequestedSuggestion("seo", siblings)).toBe(true);
     });
 });

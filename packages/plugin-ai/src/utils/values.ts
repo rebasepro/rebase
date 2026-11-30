@@ -75,8 +75,9 @@ export function omitDisabledValues(
 
 /**
  * Whether a suggestion the service sent for `key` may reach the review: `key`
- * is a property the request described, and neither it nor a map above it is
- * disabled.
+ * is a property the request described, neither it nor a map above it is
+ * disabled, and nothing below it is either — a suggestion keyed on a map or a
+ * list writes every child, so a locked child locks the container.
  *
  * The service answers with whatever keys it likes, steered by the record's
  * other values — which visitors may have written. A suggestion for a locked
@@ -86,8 +87,22 @@ export function omitDisabledValues(
 export function isRequestedSuggestion(key: string, properties: PropertyMap): boolean {
     const property = Object.hasOwn(properties ?? {}, key) ? properties[key] : undefined;
     if (!property || typeof property !== "object" || isDisabledEntry(property)) return false;
-    return !Object.entries(properties).some(([prefix, other]) =>
-        other && typeof other === "object" && isDisabledEntry(other) && key.startsWith(`${prefix}.`));
+    if (hasLockedItem(property)) return false;
+    return !Object.entries(properties).some(([other, entry]) =>
+        entry && typeof entry === "object" && isDisabledEntry(entry) &&
+        (key.startsWith(`${other}.`) || other.startsWith(`${key}.`)));
+}
+
+/**
+ * Whether a list property locks something inside its items: a suggestion for
+ * the whole list replaces every item, locked parts included.
+ */
+function hasLockedItem(property: InputProperty): boolean {
+    const inner = [
+        ...(property.of ? [property.of] : []),
+        ...Object.values(property.oneOf?.properties ?? {})
+    ];
+    return inner.some(item => isDisabledEntry(item) || hasLockedItem(item));
 }
 
 function isDisabledEntry(entry: object): boolean {

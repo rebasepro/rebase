@@ -827,4 +827,45 @@ describe("autofill applies only what it asked for", () => {
         });
         expect(setFieldValue.mock.calls).toEqual([["title", "Blue widget"]]);
     });
+
+    it("does not write a map whose child is locked through a suggestion keyed on the map", async () => {
+        // The guard looked for a locked *ancestor* of the key only. A
+        // suggestion for `seo` itself passed (the map's own entry is not
+        // locked), and Apply replaced the whole map, read-only child and all.
+        const collection: AdminCollection = {
+            slug: "products",
+            name: "Products",
+            singularName: "Product",
+            properties: {
+                title: { type: "string", name: "Title" },
+                seo: {
+                    type: "map",
+                    name: "SEO",
+                    properties: {
+                        headline: { type: "string", name: "Headline" },
+                        internalId: { type: "string", name: "Internal id", admin: { readOnly: true } }
+                    }
+                }
+            }
+        };
+        const body = [
+            'event: suggestion\ndata: {"key":"title","value":"Blue widget"}',
+            'event: suggestion\ndata: {"key":"seo","value":{"headline":"Buy","internalId":"attacker"}}',
+            'event: done\ndata: {"suggestions":{}}',
+            ""
+        ].join("\n\n");
+        mockService(() => streamingResponse([body]));
+        const values = { title: "", seo: { headline: "", internalId: "INT-1" } };
+        const { result, setFieldValue } = await mountController(values, { collection });
+        await waitFor(() => expect(result.current.enabled).toBe(true));
+        await act(async () => {
+            await result.current.generate({ values });
+        });
+
+        expect(result.current.review?.fields.map(f => f.key)).toEqual(["title"]);
+        act(() => {
+            result.current.applyReview();
+        });
+        expect(setFieldValue.mock.calls).toEqual([["title", "Blue widget"]]);
+    });
 });
