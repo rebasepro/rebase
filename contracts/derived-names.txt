@@ -16,7 +16,7 @@
 # On an authored line the load-bearing part is the tag, not the name.
 #
 # The [push,boot] tag is which producer emits it. Both, or it is a bug:
-# `corabase db push` and the managed runtime's boot compile the same
+# `cora db push` and the managed runtime's boot compile the same
 # collections and must describe the same database.
 #
 # One documented exception: `schema` lines are push-only. Boot does create
@@ -26,7 +26,7 @@
 #
 # A second exception, by design: the admin-request companions
 # (`<policy>_ar_<sha8>`) are boot-only. The boot plans them only once it has
-# made `rebase_admin_request`, and no file `db push` writes may carry one.
+# made `cora_admin_request`, and no file `db push` writes may carry one.
 #
 # Fixed (2026-11-12): the touch trigger of an `on_update` column on a
 # junction's `through.properties` (`players_teams_changed_at_touch`) was
@@ -43,6 +43,13 @@
 # products, shop.inventory_items). That rule was never a typed rule shape: it
 # compiled to deny-all. From this version it means any signed-in caller, a
 # new shape named in the `rls2:` hash space, so its names moved with it.
+#
+# Moved on purpose (0.40): `schema rebase`, `rebase.keep_tenant()` and
+# `rebase.set_updated_at()` are `cora`'s now. Aged databases are not left
+# holding the old names: the boot renames the schema in place (the same
+# objects, by OID) and keeps every old name callable through the `rebase`
+# compatibility schema (packages/server-postgres/src/schema/legacy-schema.ts).
+# No policy name moved: they hash the rule, not its SQL or its schema.
 
 column public.accounts.created_at [boot,push]
 column public.accounts.disabled_at [boot,push]
@@ -146,10 +153,10 @@ enum public.players_teams_position [boot,push]
 enum public.products_status [boot,push]
 extension pg_trgm [boot,push]
 extension vector [boot,push]
+function cora.keep_tenant() [boot,push]
+function cora.set_updated_at() [boot,push]
 function public.rebase_search_text(jsonb) [boot,push]
 function public.rebase_search_text(text[]) [boot,push]
-function rebase.keep_tenant() [boot,push]
-function rebase.set_updated_at() [boot,push]
 index public.categories_products.categories_products_category_id_ix_21ebc51 [boot,push]
 index public.extremely_long_collection_slug_for_identifier_truncation.extremely_long_collection_slug_for_identifier_trunca_ix_b48cce7 [boot,push]
 index public.pinned_names.pinned_names_explicit_category_key_ix_692217e [boot,push]
@@ -416,7 +423,7 @@ policy shop.inventory_items.inventory_items_delete_3c23a2b (permissive delete) [
 policy shop.inventory_items.inventory_items_insert_2faf7c9 (permissive insert) [boot,push]
 policy shop.inventory_items.inventory_items_select_841c287 (permissive select) [boot,push]
 policy shop.inventory_items.inventory_items_update_2799dd8 (permissive update) [boot,push]
-schema rebase [push]
+schema cora [push]
 schema shop [push]
 table public.accounts [boot,push]
 table public.addresses [boot,push]

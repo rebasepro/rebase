@@ -520,6 +520,13 @@ export async function render(): Promise<string> {
         "# products, shop.inventory_items). That rule was never a typed rule shape: it",
         "# compiled to deny-all. From this version it means any signed-in caller, a",
         "# new shape named in the `rls2:` hash space, so its names moved with it.",
+        "#",
+        "# Moved on purpose (0.40): `schema rebase`, `rebase.keep_tenant()` and",
+        "# `rebase.set_updated_at()` are `cora`'s now. Aged databases are not left",
+        "# holding the old names: the boot renames the schema in place (the same",
+        "# objects, by OID) and keeps every old name callable through the `rebase`",
+        "# compatibility schema (packages/server-postgres/src/schema/legacy-schema.ts).",
+        "# No policy name moved: they hash the rule, not its SQL or its schema.",
         "",
         ...lines,
         ""
