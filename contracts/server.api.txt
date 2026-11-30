@@ -96,6 +96,8 @@ function assertNestedWriteAllowed
 function assertNoFieldOpsOnCreate
 function assertNoUserUpsert
 function assertQueryFieldsReadable
+function assertRelationReadScopes
+function assertRelationWriteScopes
 function assertUploadWithinColumnLimits
 function assertUploadWithinPathLimits
 function assertUserCreationBodyValid
@@ -313,6 +315,8 @@ function storagePoliciesFromRules
 function storageRuleProblems
 function subscriptionIdOf
 function summarizeRlsScan { level, message }
+function tablesReachedByRead
+function tablesReachedByWrite
 function transformImage
 function tryVerifyOidcIdToken
 function unbindableKinds
@@ -429,7 +433,7 @@ interface McpScopeVocabulary { defaultScope, supported }
 interface McpStorageAccess { authorize, authorizeData, registry }
 interface McpToolAnnotations { destructiveHint, idempotentHint, openWorldHint, readOnlyHint }
 interface McpToolContext { authAdapter, caller, compileApp, driver, storage, tables, uiPreferences }
-interface McpToolDefinition { annotations, confirm, description, inputSchema, modelResult, name, offeredWithView, outputSchema, ownText, requiredScope, run, structuredContent, title, ui }
+interface McpToolDefinition { annotations, confirm, description, inputSchema, modelResult, name, offeredWithView, outputSchema, ownText, requiredScope, run, structuredContent, title, ui, wholeScope }
 interface MetricsHandle { middleware, registry, setKnownCollections }
 interface MfaChallengeInfo { attempts, createdAt, factorId, id, ipAddress, verifiedAt }
 interface MfaFactor { createdAt, factorType, friendlyName, id, lastUsedCounter, uid, updatedAt, verified }
@@ -473,6 +477,8 @@ interface RebaseRoutes { admin, auth, cron, data, functions, meta, push, rpc, sc
 interface RecoveryCode { id, uid, usedAt }
 interface RefreshTokenInfo { aal, createdAt, expiresAt, id, ipAddress, method, revoked, rotatedAt, sessionId, sessionStartedAt, tokenHash, uid, userAgent }
 interface RefreshTokenSession { aal, id, method, rotatedFrom, startedAt }
+interface RelationReach { table, via }
+interface RelationReadRequest { include, logical, orderBy, where }
 interface ResolveContext { defaultBasePath, production }
 interface ResolveStorageOptions { production }
 interface ResolvedDataSourceConfig { adminConnectionString, connectionString, directConnectionString, driverPackage, engine, isDefault, key, poolConfig, pooled, readConnectionString }
@@ -587,6 +593,7 @@ type RebaseBackendInstance
 type RebaseBootEnv
 type RebaseEnv
 type RelationDescriptor
+type RelationWriteReach
 type RelationsShape
 type ResolveUploadConstraints
 type ResolveUploadPathConstraints
@@ -921,7 +928,7 @@ interface BackupsAPI { download, downloadUrl, list, stream }
 interface BaseValidation { requiredMessage }
 interface BatchRef { $ref }
 interface BatchResult { data, meta }
-interface BatchWriteOperation { id, onConflict, op, path, ref, values }
+interface BatchWriteOperation { id, onConflict, op, path, precondition, ref, values }
 interface BatchWriteProps { operations }
 interface BelongsToDef { access, brand, constraint, index, kind, localKey, notNull, onDelete, onUpdate, private, target, unique }
 interface BelongsToOptions { access, constraint, index, localKey, notNull, onDelete, onUpdate, private, unique }
