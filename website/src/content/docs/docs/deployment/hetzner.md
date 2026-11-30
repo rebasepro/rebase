@@ -123,7 +123,7 @@ The module is not on the Terraform Registry. Use it from the Corabase repository
 
 ```hcl
 module "rebase" {
-  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
+  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]
@@ -141,7 +141,7 @@ module "rebase" {
 
 One thing to get right before the first apply: the A record for `domain` must already point at the server, or Caddy's Let's Encrypt challenge fails. The address is created independently of the server, so you can get it first with `terraform apply -target=module.rebase.hcloud_primary_ip.ipv4`, set DNS, then apply properly.
 
-The module's [README](https://github.com/rebasepro/rebase/tree/main/infra/terraform-hcloud-rebase) lists every variable.
+The module's [README](https://github.com/corabase/corabase/tree/main/infra/terraform-hcloud-rebase) lists every variable.
 
 ## File storage
 

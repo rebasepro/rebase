@@ -1,5 +1,5 @@
 ---
-sourceHash: ca26ddbbd82e2354
+sourceHash: d0327bd8fb6d4101
 title: Auto-hébergement
 sidebar_label: Auto-hébergement
 description: Exécutez Corabase n'importe où avec l'image runtime officielle et le bundle de votre projet — Docker Compose, Fly, Railway ou un simple VPS.
@@ -22,7 +22,7 @@ docker compose up -d
 ```
 
 Le reste de cette page présente le même déploiement sans structure préexistante — le projet de quelqu'un d'autre, un bundle compilé en CI, ou les deux éléments que le fichier généré omet délibérément : un pooler de connexions et les configurations en processus séparés.
-Celui-ci se trouve dans le dépôt, à l'adresse [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml).
+Celui-ci se trouve dans le dépôt, à l'adresse [`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml).
 Utilisez-le plutôt que de copier un extrait de cette page : les deux fichiers sont démarrés par les tests d'acceptation du projet à chaque push, aucun ne peut donc dériver de ce qui fonctionne réellement.
 
 Les deux concordent sur chaque variable d'environnement à l'exception du mot de passe de la base de données, et cela s'explique par le fait que chacun est conçu pour son propre générateur : celui-ci lit `POSTGRES_PASSWORD`, généré par `quickstart.sh` ; celui généré lit `DATABASE_PASSWORD`, que `cora init` intègre également dans le `DATABASE_URL` qu'il écrit dans votre `.env`.

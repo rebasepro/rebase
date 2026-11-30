@@ -127,7 +127,7 @@ is the useful part; keep it stated as a fact about what gets installed.
 
 **Durable constraints**
 
-- Open source, MIT, at `github.com/rebasepro/rebase`. Packages publish to npm
+- Open source, MIT, at `github.com/corabase/corabase`. Packages publish to npm
   under `@corabase/*`, all at one version, and the line is still `0.x`: a
   public beta, not a 1.0.
 - **Self-hosting ships without conditions; Corabase Cloud is a private beta.**

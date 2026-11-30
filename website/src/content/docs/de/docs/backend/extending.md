@@ -1,5 +1,5 @@
 ---
-sourceHash: 73ece67f7e3f1295
+sourceHash: d29a30e656470766
 title: Corabase unterstützt X nicht
 sidebar_label: Server erweitern
 description: Die serverseitige Erweiterungsleiter – Deklaration, Tabellen-Hook, benutzerdefinierte Funktion, eigene Routen, eigener Server, Eject – und worauf die jeweilige Stufe zugreifen kann und worauf nicht.
@@ -306,7 +306,7 @@ Realtime-Sockets, über das das `executeSql` eines Admin-Clients läuft, setzt f
 **Etwas, das das Framework können sollte, aber nicht kann.** Wenn Sie sich dabei wiederfinden,
 `@corabase/server-postgres` zu patchen oder für ein bestimmtes Verhalten zu ejecten, ist das
 eher einen Issue wert als einen Fork –
-[github.com/rebasepro/rebase/issues](https://github.com/rebasepro/rebase/issues).
+[github.com/corabase/corabase/issues](https://github.com/corabase/corabase/issues).
 Sowohl `beforeQuery` als auch `search.mode: "hybrid"` existieren nur deshalb, weil ein gepatchter Driver
 zuvor die einzige Alternative war.
 

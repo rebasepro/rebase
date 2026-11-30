@@ -425,4 +425,4 @@ Tested against PostgreSQL 12 through 18. On servers older than 15 the `security_
 
 ---
 
-MIT licensed. Built and maintained by the team behind [Corabase](https://corabase.dev), a Postgres-backed application backend — it is free, it is not a trial, and it does not need Corabase to be useful. Issues and check suggestions: [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase).
+MIT licensed. Built and maintained by the team behind [Corabase](https://corabase.dev), a Postgres-backed application backend — it is free, it is not a trial, and it does not need Corabase to be useful. Issues and check suggestions: [github.com/corabase/corabase](https://github.com/corabase/corabase).

@@ -24,7 +24,7 @@ packages/app/src/debug/crm-dashboard/       # dashboard composition
 packages/app/src/debug/collection-views/    # table, card, kanban
 ```
 
-The npm package publishes only its build, so in your project the same code is `node_modules/@corabase/app/dist/debug.js` — compiled but not minified, class strings intact, and each file headed by a `// src/debug/…` comment. Read that, or the TSX on GitHub (`github.com/rebasepro/rebase`, same paths).
+The npm package publishes only its build, so in your project the same code is `node_modules/@corabase/app/dist/debug.js` — compiled but not minified, class strings intact, and each file headed by a `// src/debug/…` comment. Read that, or the TSX on GitHub (`github.com/corabase/corabase`, same paths).
 
 Its header says the markup and classes are copied from the source files they name, with no invented styles — that makes it the highest-fidelity reference available. **When this document and `UIReferenceView` disagree, the reference wins.**
 
@@ -820,7 +820,7 @@ Before submitting UI code, verify you have NONE of these:
 
 ## 20. Reference Components
 
-When building new views, always reference these existing implementations. The paths are in the Corabase repository (read them on GitHub, `github.com/rebasepro/rebase`): the npm packages publish only `dist`, not `src`, so none of these files is in your `node_modules`. The reference itself is the exception — its compiled, readable copy is `node_modules/@corabase/app/dist/debug.js` (see §0).
+When building new views, always reference these existing implementations. The paths are in the Corabase repository (read them on GitHub, `github.com/corabase/corabase`): the npm packages publish only `dist`, not `src`, so none of these files is in your `node_modules`. The reference itself is the exception — its compiled, readable copy is `node_modules/@corabase/app/dist/debug.js` (see §0).
 
 | Component            | Location (in the Corabase repository)                         | What it demonstrates           |
 |----------------------|-------------------------------------------------------------|--------------------------------|

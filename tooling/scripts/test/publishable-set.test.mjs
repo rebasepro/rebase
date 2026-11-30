@@ -446,12 +446,12 @@ function withRegistry(root, dir, { name, version, mcpName, ...overrides } = {}) 
     const file = path.join(root, dir, "package.json");
     const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
     if (mcpName !== null) {
-        manifest.mcpName = mcpName ?? "io.github.rebasepro/rebase";
+        manifest.mcpName = mcpName ?? "io.github.corabase/corabase";
         fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
     }
     fs.writeFileSync(path.join(root, dir, "server.json"), `${JSON.stringify({
         $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        name: name ?? "io.github.rebasepro/rebase",
+        name: name ?? "io.github.corabase/corabase",
         description: "Tools for a Corabase backend project.",
         version: version ?? manifest.version,
         packages: [{
@@ -475,10 +475,10 @@ test("mcpName with no server.json is a name nothing publishes", () => {
     // The state `@corabase/mcp` shipped in for its whole life: the field was
     // on npm, and no manifest ever claimed the name it reserved.
     const root = workspace({
-        "packages/mcp": ok("@corabase/mcp", "1.0.0", { mcpName: "io.github.rebasepro/rebase" })
+        "packages/mcp": ok("@corabase/mcp", "1.0.0", { mcpName: "io.github.corabase/corabase" })
     });
     assert.deepEqual(messages(root),
-        ['@corabase/mcp declares mcpName "io.github.rebasepro/rebase" but has no server.json']);
+        ['@corabase/mcp declares mcpName "io.github.corabase/corabase" but has no server.json']);
 });
 
 test("a server.json with no mcpName cannot prove ownership", () => {
@@ -525,7 +525,7 @@ test("a description over the registry's limit is caught before the release", () 
 test("a stale repository.subfolder is the same class as repository.directory", () => {
     const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp", {
-        repository: { url: "https://github.com/rebasepro/rebase", source: "github", subfolder: "mcp" }
+        repository: { url: "https://github.com/corabase/corabase", source: "github", subfolder: "mcp" }
     });
     assert.deepEqual(messages(root), ['packages/mcp/server.json declares repository.subfolder "mcp"']);
 });

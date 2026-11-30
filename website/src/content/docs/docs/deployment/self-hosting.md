@@ -31,7 +31,7 @@ The rest of this page is the same deployment without a scaffold behind it —
 somebody else's project, a bundle built in CI, or the two things the generated
 file deliberately leaves out: a connection pooler and the split-process shapes.
 That one lives in the repository, at
-[`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml).
+[`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml).
 Use it rather than copying a snippet out of this page: both files are booted by
 the project's own acceptance gate on every push, so neither can drift from what
 actually works.

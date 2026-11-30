@@ -727,7 +727,7 @@ The following email failures are logged but do **not** cause the API request to 
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **Nodemailer:** [nodemailer.com](https://nodemailer.com)
 - **AWS SES SDK:** [docs.aws.amazon.com/ses](https://docs.aws.amazon.com/ses/latest/dg/send-email-api.html)
 - **Resend:** [resend.com/docs](https://resend.com/docs)

@@ -28,7 +28,7 @@ export const RELEASE_BODY_LIMIT = 120_000;
 /** The order sections are kept in when not all of them fit. */
 export const SECTION_PRIORITY = ["Breaking", "Security", "Deprecated", "Added", "Changed", "Removed", "Fixed", "Documentation"];
 
-const REPOSITORY_URL = "https://github.com/rebasepro/rebase";
+const REPOSITORY_URL = "https://github.com/corabase/corabase";
 
 /** GitHub's anchor for a Markdown heading: `## [0.25.0] - 2026-10-14` → `0250---2026-10-14`. */
 export function headingAnchor(heading) {

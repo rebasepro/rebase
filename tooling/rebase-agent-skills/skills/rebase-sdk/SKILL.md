@@ -1083,7 +1083,7 @@ export function useAuth() {
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **Client package source:** `packages/client/src/`
 - **SDK generator source:** `packages/codegen/src/`
 - **Query builder source:** the in-process one in `packages/common/src/data/sdk-data.ts` (`SdkQueryBuilder`); `or` / `and` / `cond` in `packages/common/src/data/query_builder.ts`

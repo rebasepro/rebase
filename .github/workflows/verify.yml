@@ -157,7 +157,7 @@ jobs:
         if: steps.saas-access.outputs.available == 'true'
         uses: actions/checkout@v4
         with:
-          repository: rebasepro/saas
+          repository: corabase/saas
           path: saas
           token: ${{ secrets.SAAS_REPO_TOKEN }}
           fetch-depth: 1
@@ -205,7 +205,7 @@ jobs:
         run: |
           echo "::notice::Skipped the Cloud console's suite: no SAAS_REPO_TOKEN on this runner." \
                "A fork's pull request cannot read it. Run \`pnpm test:saas-console\` locally with" \
-               "rebasepro/saas checked out at ./saas."
+               "corabase/saas checked out at ./saas."
 
   # The unit suites. `pnpm -r test` runs with --workspace-concurrency=1, so this
   # is ~3.5 minutes of strictly serial work; on its own runner it costs nothing,

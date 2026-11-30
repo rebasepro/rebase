@@ -163,7 +163,7 @@ Measured against raw SQL on the same 30,000-row table, every call under row-leve
 | `updateMany`, 30 rows | 333.1 | 10.4 | 5.0 |
 | `createMany`, 1,000 rows | 3,804 | 179 | 88 |
 
-Where the gap to raw SQL remains: a write is still two round trips (the statement, then `COMMIT`) against autocommit's one; `find` with its default count is three, because the page and its count share a snapshot (`count: "none"` is one); and what is left of the CPU is building statements and mapping rows. The [benchmark](https://github.com/rebasepro/rebase/blob/main/docs/benchmarks/data-plane.md) has every case and the command to reproduce it.
+Where the gap to raw SQL remains: a write is still two round trips (the statement, then `COMMIT`) against autocommit's one; `find` with its default count is three, because the page and its count share a snapshot (`count: "none"` is one); and what is left of the CPU is building statements and mapping rows. The [benchmark](https://github.com/corabase/corabase/blob/main/docs/benchmarks/data-plane.md) has every case and the command to reproduce it.
 
 New in the same work: collections backed by a SQL [view or materialized view](/docs/collections/views/), `array-contains-all` and `array-contained-by` filters, more aggregate functions, and `fingerprint()`, a string that changes whenever a covered row does, without reading the rows.
 

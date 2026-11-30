@@ -245,7 +245,7 @@ Add to your AI assistant's MCP config (e.g. `.gemini/settings.json`):
 
 A stable release publishes this server to the
 [MCP Registry](https://registry.modelcontextprotocol.io) as
-`io.github.rebasepro/rebase` — the listing MCP clients read when they offer an
+`io.github.corabase/corabase` — the listing MCP clients read when they offer an
 install. Two files carry that identity, and they must agree:
 
 | | |

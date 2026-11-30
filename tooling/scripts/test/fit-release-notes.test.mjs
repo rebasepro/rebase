@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitReleaseNotes, headingAnchor, changelogUrlFor, RELEASE_BODY_LIMIT } from "../fit-release-notes.mjs";
 
-const url = "https://github.com/rebasepro/rebase/blob/v0.25.0/CHANGELOG.md#0250---2026-10-14";
+const url = "https://github.com/corabase/corabase/blob/v0.25.0/CHANGELOG.md#0250---2026-10-14";
 const section = (title, n, size) =>
     `### ${title}\n\n` + Array.from({ length: n }, (_, i) => `- **${title} ${i}.** ${"x".repeat(size)}`).join("\n\n");
 
@@ -29,5 +29,5 @@ test("the real limit is under GitHub's 125,000", () => {
 test("the anchor is the one GitHub gives a version heading", () => {
     assert.equal(headingAnchor("## [0.25.0] - 2026-10-14"), "0250---2026-10-14");
     assert.equal(changelogUrlFor("0.25.0", "# Changelog\n\n## [Unreleased]\n\n## [0.25.0] - 2026-10-14\n"), url);
-    assert.equal(changelogUrlFor("0.9.9", "## [0.25.0] - 2026-10-14\n"), "https://github.com/rebasepro/rebase/blob/v0.9.9/CHANGELOG.md");
+    assert.equal(changelogUrlFor("0.9.9", "## [0.25.0] - 2026-10-14\n"), "https://github.com/corabase/corabase/blob/v0.9.9/CHANGELOG.md");
 });

@@ -436,7 +436,7 @@ Two things are left out on purpose:
 
 ## What changes where
 
-**Framework (`rebasepro/rebase`, this repo):**
+**Framework (`corabase/corabase`, this repo):**
 
 1. `McpToolDefinition` gains `annotations` and `title`. `tools/list` sends them,
    and the per-app tools get accurate annotations too.
@@ -457,7 +457,7 @@ Two things are left out on purpose:
 7. The consent screen: the app's scope descriptions, and "Continue as you"
    from the session the app's own frontend keeps in the browser.
 
-**Control plane (`rebasepro/saas`):** branch `feat/hosted-mcp-connector` (on
+**Control plane (`corabase/saas`):** branch `feat/hosted-mcp-connector` (on
 `main`), and `feat/hosted-mcp-connector-audit` (the same two commits stacked on
 `sweep/2026-10-24`, plus the activity log). Ship the second once the sweep
 branch is merged; until then the first ships without the activity log.

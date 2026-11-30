@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f8e287f4edf66bb
+sourceHash: 6d9312b4f5ca56ea
 title: Despliegue de Corabase en Hetzner Cloud
 description: Despliega un proyecto de Corabase en un único servidor de Hetzner Cloud con su propio archivo Docker Compose y Caddy para HTTPS, o aprovisiónalo con Terraform, para alojamiento basado en la UE.
 sidebar_label: Hetzner Cloud
@@ -124,7 +124,7 @@ El módulo no está en el Terraform Registry. Úsalo directamente desde el repos
 
 ```hcl
 module "rebase" {
-  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
+  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v0.39.0"
 
   domain          = "api.example.com"
   cors_origins    = ["https://app.example.com"]
@@ -142,7 +142,7 @@ module "rebase" {
 
 Un detalle a tener en cuenta antes del primer apply: el registro A para `domain` ya debe apuntar al servidor, o de lo contrario el desafío de Let's Encrypt de Caddy fallará. La dirección se crea de forma independiente al servidor, por lo que puedes obtenerla primero con `terraform apply -target=module.rebase.hcloud_primary_ip.ipv4`, configurar el DNS y luego aplicar los cambios por completo.
 
-El [README](https://github.com/rebasepro/rebase/tree/main/infra/terraform-hcloud-rebase) del módulo lista todas las variables.
+El [README](https://github.com/corabase/corabase/tree/main/infra/terraform-hcloud-rebase) del módulo lista todas las variables.
 
 ## Almacenamiento de archivos
 

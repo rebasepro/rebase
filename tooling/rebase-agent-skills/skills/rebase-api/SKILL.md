@@ -683,7 +683,7 @@ A `?limit` above the maximum is a **400, not a clamp** — the request is reject
 ## References
 
 - **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
-- **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
+- **GitHub:** [github.com/corabase/corabase](https://github.com/corabase/corabase)
 - **REST API Generator:** `packages/server/src/api/rest/api-generator.ts`
 - **Query Parser:** `packages/server/src/api/rest/query-parser.ts`
 - **OpenAPI Generator:** `packages/server/src/api/openapi-generator.ts`

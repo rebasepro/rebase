@@ -1,5 +1,5 @@
 ---
-sourceHash: 7febd0099ae65dfb
+sourceHash: a8afdb7ca2dd6a1f
 title: Implantação
 sidebar_label: Implantação
 description: Implante seu projeto Corabase em produção usando Docker, plataformas em nuvem ou configurações manuais.
@@ -29,7 +29,7 @@ Uma nova implantação em **produção** não oferece uma tela de bootstrap (ini
 
 O projeto gerado já inclui um arquivo `docker-compose.yml` funcional — **esse arquivo é o que deve ser usado para um projeto baseado no scaffold**, no formato em que se encontra, em vez de ser escrito à mão ou copiado de outro lugar. O comando `cora init` preencheu seus segredos, sua primeira conta de administrador e sua versão fixada do runtime, sendo inicializado pelo próprio gate de aceitação do framework a cada push. Ele executa **dois** contêineres: Postgres e o runtime publicado do Corabase com seu bundle compilado montado nele. Não há imagem de aplicação para compilar.
 
-[Auto-hospedagem (Self-Hosting)](/docs/deployment/self-hosting) aborda a mesma implantação sem um scaffold de base, usando [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml) do repositório Corabase — e os dois pontos que este arquivo deixa de fora deliberadamente: um pooler de conexões e a execução de functions e do job worker como processos próprios.
+[Auto-hospedagem (Self-Hosting)](/docs/deployment/self-hosting) aborda a mesma implantação sem um scaffold de base, usando [`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml) do repositório Corabase — e os dois pontos que este arquivo deixa de fora deliberadamente: um pooler de conexões e a execução de functions e do job worker como processos próprios.
 
 ```bash
 cora build          # produces ./dist-bundle

@@ -44,7 +44,7 @@ pnpm add -D @corabase/agent-skills
 Clone the monorepo and copy the `tooling/rebase-agent-skills/skills` directory:
 
 ```bash
-git clone https://github.com/rebasepro/rebase.git
+git clone https://github.com/corabase/corabase.git
 ```
 
 Common destinations:

@@ -275,4 +275,4 @@ cora cloud link --project <slug>   # `cora cloud projects list` names the slugs
 ## Documentation
 
 - [Corabase Docs](https://corabase.dev/docs)
-- [GitHub](https://github.com/rebasepro/rebase)
+- [GitHub](https://github.com/corabase/corabase)

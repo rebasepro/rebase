@@ -9,7 +9,7 @@ REPORTS="$HOME/.rebase-audits/loop"
 section() { printf '\n## %s\n' "$1"; }
 
 section "GitHub CI on main"
-for r in rebasepro/rebase rebasepro/saas; do
+for r in corabase/corabase corabase/saas; do
   printf '%s: ' "$r"
   gh -R "$r" run list --branch main --limit 1 --json conclusion,status,workflowName,headSha,createdAt \
     --jq '.[0] | "\(.workflowName) \(.status)/\(.conclusion // "-") \(.headSha[0:10]) \(.createdAt)"' 2>&1

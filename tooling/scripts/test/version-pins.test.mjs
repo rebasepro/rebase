@@ -159,12 +159,12 @@ test("a git tag of the Corabase repository moves with the release, in every form
     const rel = "infra/terraform-hcloud-rebase/README.md";
     const pinned = (v) => [
         "```hcl",
-        `  source = "git::https://github.com/rebasepro/rebase.git//infra/terraform-hcloud-rebase?ref=v${v}"`,
+        `  source = "git::https://github.com/corabase/corabase.git//infra/terraform-hcloud-rebase?ref=v${v}"`,
         "```",
         // Prose too: a link to a tagged tree or release names a version to use.
-        `See [the module at v${v}](https://github.com/rebasepro/rebase/tree/v${v}/infra/terraform-hcloud-rebase),`,
-        `[its release](https://github.com/rebasepro/rebase/releases/tag/v${v}) and`,
-        `https://github.com/rebasepro/rebase/archive/refs/tags/v${v}.tar.gz.`,
+        `See [the module at v${v}](https://github.com/corabase/corabase/tree/v${v}/infra/terraform-hcloud-rebase),`,
+        `[its release](https://github.com/corabase/corabase/releases/tag/v${v}) and`,
+        `https://github.com/corabase/corabase/archive/refs/tags/v${v}.tar.gz.`,
         ""
     ].join("\n");
     // Somebody else's tag is theirs to choose, and history stays history.

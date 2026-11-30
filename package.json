@@ -5,7 +5,7 @@
   "author": "Corabase",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rebasepro/rebase.git"
+    "url": "https://github.com/corabase/corabase.git"
   },
   "homepage": "https://corabase.dev",
   "scripts": {

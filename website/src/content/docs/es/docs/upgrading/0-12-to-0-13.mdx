@@ -1,5 +1,5 @@
 ---
-sourceHash: 5f3aafa144c836a6
+sourceHash: 124e19c0779521e1
 slug: es/docs/upgrading/0-12-to-0-13
 title: Actualización de 0.12 a 0.13
 sidebar_label: 0.12 → 0.13
@@ -367,7 +367,7 @@ Cada suite afectada falla en la **carga del módulo, con cero pruebas ejecutadas
 la salida parece una configuración rota de Jest en lugar de un problema de formato de dependencias.
 La solución es un transformador que elimina la protección de HMR después de que ts-jest se ejecute y
 transpila `.mjs` bajo un nombre de archivo `.js`; el propio de Corabase es
-[`scripts/jest/react-router-esm-transform.cjs`](https://github.com/rebasepro/rebase/blob/main/scripts/jest/react-router-esm-transform.cjs)
+[`scripts/jest/react-router-esm-transform.cjs`](https://github.com/corabase/corabase/blob/main/scripts/jest/react-router-esm-transform.cjs)
 y está pensado para ser copiado. También necesitarás excluir a react-router y `cookie-es`
 de la regla general de exclusión de `node_modules` en
 `transformIgnorePatterns`, y añadir `mjs` a `moduleFileExtensions`.

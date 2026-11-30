@@ -22,13 +22,13 @@ describe("the one-time star line init closes on", () => {
         const result = initRepoLine(false, tty);
         expect(result.nudge).toBe(true);
         expect(result.line).toContain("a star helps");
-        expect(result.line).toContain("https://github.com/rebasepro/rebase");
+        expect(result.line).toContain("https://github.com/corabase/corabase");
     });
 
     it("prints the plain GitHub link every time after that", () => {
         const result = initRepoLine(true, tty);
         expect(result.nudge).toBe(false);
-        expect(result.line).toBe("GitHub: https://github.com/rebasepro/rebase");
+        expect(result.line).toBe("GitHub: https://github.com/corabase/corabase");
     });
 
     it("does not use up the one showing when nobody is reading", () => {

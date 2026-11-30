@@ -1,5 +1,5 @@
 ---
-sourceHash: ca26ddbbd82e2354
+sourceHash: d0327bd8fb6d4101
 title: Autoalojamiento
 sidebar_label: Autoalojamiento
 description: Ejecuta Corabase en cualquier lugar con la imagen oficial del runtime y el bundle de tu proyecto — Docker Compose, Fly, Railway o un VPS estándar.
@@ -22,7 +22,7 @@ docker compose up -d
 ```
 
 El resto de esta página trata sobre el mismo despliegue sin un scaffold detrás: el proyecto de otra persona, un bundle compilado en CI, o las dos cosas que el archivo generado omite deliberadamente: un agrupador de conexiones (connection pooler) y las variantes de procesos divididos. Este se encuentra en el repositorio, en
-[`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml).
+[`infra/docker/docker-compose.selfhost.yml`](https://github.com/corabase/corabase/blob/main/infra/docker/docker-compose.selfhost.yml).
 Úsalo en lugar de copiar un fragmento de esta página: ambos archivos son arrancados por el propio control de aceptación del proyecto en cada push, por lo que ninguno puede desviarse de lo que realmente funciona.
 
 Ambos coinciden en todas las variables de entorno excepto en la contraseña de la base de datos, y esto se debe a que cada uno está diseñado para su propio generador: este lee `POSTGRES_PASSWORD`, generado por `quickstart.sh`; el generado lee `DATABASE_PASSWORD`, que `cora init` también inserta en la `DATABASE_URL` que escribe en tu `.env`.

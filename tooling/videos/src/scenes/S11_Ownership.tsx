@@ -93,7 +93,7 @@ export const S11_Ownership: React.FC = () => {
                         opacity: ramp(frame, 74, 24),
                     }}
                 >
-                    github.com/rebasepro/rebase
+                    github.com/corabase/corabase
                 </div>
             </Stage>
         </Scene>

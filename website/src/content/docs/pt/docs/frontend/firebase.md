@@ -1,5 +1,5 @@
 ---
-sourceHash: 93bb75483e96831a
+sourceHash: 6a9104e87bf37953
 title: Firestore ao lado do Postgres
 sidebar_label: Firebase
 description: "Exiba coleções do Firestore no CMS ao lado das suas tabelas Postgres: defineFirestoreCollection, useFirestoreDataSource, externalCollections e referências que cruzam documentos do Firestore e linhas do Postgres em ambas as direções."
@@ -235,7 +235,7 @@ export default function App() {
 ```
 
 Um exemplo funcional está disponível em
-[`examples/firebase`](https://github.com/rebasepro/rebase/tree/main/examples/firebase).
+[`examples/firebase`](https://github.com/corabase/corabase/tree/main/examples/firebase).
 Nessa configuração, nada nas páginas de backend deste site se aplica: as Firebase
 Security Rules substituem o row-level security, o Firebase SDK substitui a API REST
 e o SDK gerado, Cloud Functions substituem functions e crons, e o
