@@ -397,8 +397,12 @@ export interface JwtService {
      * specifically, and a default would be the thing that quietly turns that
      * check off — the caller has to say what it is, every time, so a new call
      * site cannot forget by omission.
+     *
+     * A list names the same resource under each of the deployment's public
+     * origins (`REBASE_PUBLIC_URL_ALIASES`): a token minted under any of them
+     * is this resource's. An empty list accepts nothing.
      */
-    verifyMcpAccessToken(token: string, expectedAudience: string): Promise<McpAccessTokenPayload | null>;
+    verifyMcpAccessToken(token: string, expectedAudience: string | readonly string[]): Promise<McpAccessTokenPayload | null>;
 }
 
 /** Secrets that are somebody's example, not a secret. */
@@ -841,7 +845,8 @@ function jwtServiceFrom(state: JwtState): JwtService {
                 const decoded = await verifyJwt(token, key, { algorithms: ["HS256"] }) as Record<string, unknown> | undefined;
                 if (!decoded || decoded.purpose !== MCP_ACCESS_PURPOSE) return null;
                 if (typeof decoded.uid !== "string" || !decoded.uid) return null;
-                if (typeof decoded.aud !== "string" || decoded.aud !== expectedAudience) {
+                const allowed: readonly string[] = typeof expectedAudience === "string" ? [expectedAudience] : expectedAudience;
+                if (typeof decoded.aud !== "string" || !allowed.includes(decoded.aud)) {
                     logger.error("[JWT] MCP token rejected: audience mismatch", {
                         expected: expectedAudience,
                         got: decoded.aud
@@ -1147,7 +1152,7 @@ export async function generateMcpAccessToken(
 /** See {@link JwtService.verifyMcpAccessToken}. Answers for the process default. */
 export async function verifyMcpAccessToken(
     token: string,
-    expectedAudience: string
+    expectedAudience: string | readonly string[]
 ): Promise<McpAccessTokenPayload | null> {
     return processJwt.verifyMcpAccessToken(token, expectedAudience);
 }

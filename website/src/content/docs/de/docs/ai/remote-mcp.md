@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd25aef20f9cf6b
+sourceHash: 94903637e19db24e
 title: Der Remote-MCP-Endpunkt
 sidebar_label: Remote-MCP-Endpunkt
 description: Stellen Sie MCP über ein bereitgestelltes Backend unter /mcp bereit, sodass Nutzer Ihrer App Claude oder Cursor unter ihrer eigenen Identität verbinden können – OAuth mit Genehmigungsbildschirm, siebzehn Tools unter drei Scopes, jeder Aufruf unter ihrer eigenen Row-Level-Security.
@@ -19,6 +19,15 @@ REBASE_PUBLIC_URL=https://app.example.com   # this deployment's real origin
 ```
 
 Ohne `REBASE_PUBLIC_URL`, ein JWT-Secret oder einen Datentreiber, der eine Abfrage auf einen einzelnen Benutzer beschränken kann, verweigert der Endpunkt die Bereitstellung und gibt den Grund im Boot-Log an. Keine `REBASE_ROLE` schaltet ihn ein.
+
+Ein Deployment, das unter mehr als einem Namen antwortet, etwa eine alte Domain, die bleibt, während die Clients auf eine neue umziehen, nennt die weiteren in `REBASE_PUBLIC_URL_ALIASES`:
+
+```bash
+REBASE_PUBLIC_URL=https://app.example.com
+REBASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
+```
+
+Eine Anfrage an einen Alias erhält Dokumente, einen Issuer und eine Challenge, die diesen Alias nennen, sodass ein unter einer der beiden URLs verbundener Client weiter funktioniert, und ein unter einem dieser Ursprünge ausgestelltes Token wird akzeptiert. Ein Host, der nicht aufgeführt ist, wird als `REBASE_PUBLIC_URL` beantwortet. Ein Eintrag, der kein Ursprung ist, wird mit einer Warnung übersprungen.
 
 `rebase dev` ist die einzige Ausnahme: Es aktiviert `/mcp` für den Server, den es startet, und dieser Server gibt seine eigene Adresse, `http://localhost:<port>`, als öffentliche URL an, sodass nichts konfiguriert werden muss. Eine `REBASE_MCP_ENABLED`-Zeile in der Shell oder in `.env` entscheidet weiterhin, einschließlich `false`. Das Dev-Banner gibt den Endpunkt auf einer `MCP:`-Zeile aus, sobald er eingebunden ist.
 

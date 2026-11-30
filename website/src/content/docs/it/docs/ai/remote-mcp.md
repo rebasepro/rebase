@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd25aef20f9cf6b
+sourceHash: 94903637e19db24e
 title: L'endpoint MCP remoto
 sidebar_label: Endpoint MCP remoto
 description: Esponi MCP da un backend distribuito su /mcp, in modo che gli utenti della tua app possano connettere Claude o Cursor a proprio nome — OAuth con schermata di consenso, diciassette tool sotto tre scope, ogni chiamata regolata dalla propria row-level security.
@@ -27,6 +27,15 @@ REBASE_PUBLIC_URL=https://app.example.com   # this deployment's real origin
 Senza `REBASE_PUBLIC_URL`, un segreto JWT o un data driver in grado di limitare l'ambito di una query
 a un singolo utente, l'endpoint rifiuta l'avvio e ne indica il motivo nel log di avvio. Nessun
 `REBASE_ROLE` lo attiva.
+
+Un deployment che risponde con più di un nome, come un vecchio dominio mantenuto mentre i client passano a uno nuovo, elenca gli altri in `REBASE_PUBLIC_URL_ALIASES`:
+
+```bash
+REBASE_PUBLIC_URL=https://app.example.com
+REBASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
+```
+
+Una richiesta a un alias riceve documenti, un issuer e una challenge che nominano quell'alias, così un client connesso con l'uno o l'altro URL continua a funzionare, e un token emesso con uno qualsiasi di essi viene accettato. Un Host non elencato riceve la risposta di `REBASE_PUBLIC_URL`. Una voce che non è un'origine viene saltata con un avviso.
 
 `rebase dev` è l'unica eccezione: attiva `/mcp` per il server che
 avvia, e tale server assegna il proprio indirizzo, `http://localhost:<port>`, come

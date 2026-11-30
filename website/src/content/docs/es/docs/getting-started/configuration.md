@@ -1,5 +1,5 @@
 ---
-sourceHash: 4f7239e707f52f06
+sourceHash: 883d63ab0d72a5e5
 title: Entorno y Configuración
 sidebar_label: Configuración
 description: Todas las variables de entorno y opciones de configuración para proyectos de Corabase.
@@ -331,6 +331,7 @@ Ningún otro comando hace esto: un proceso en producción requiere ambas variabl
 |----------|-------------|-------------|
 | `REBASE_MCP_ENABLED` | Monta la superficie MCP. Requiere `REBASE_PUBLIC_URL`; sin ella, la superficie declina montarse y lo notifica en el log de arranque. | `false` |
 | `REBASE_PUBLIC_URL` | El origen accesible externamente para este despliegue, por ejemplo `https://app.example.com`. La superficie MCP no puede inferirlo: obtener el origen desde la cabecera `Host` convertiría la identidad del emisor y la audiencia con la que se comprueban sus propios tokens en un valor suministrado por el cliente. | — |
+| `REBASE_PUBLIC_URL_ALIASES` | Los demás orígenes públicos del despliegue, separados por comas, p. ej. `https://app.example.org`. Una petición a uno de ellos recibe documentos MCP, un emisor y un desafío que lo nombran, y se acepta un token emitido con cualquiera de ellos, de modo que un cliente conectado con un dominio antiguo sigue funcionando. Una entrada que no es un origen se omite con un aviso. | — |
 | `REBASE_MCP_VIEW` | Ruta a la vista de MCP App propia del proyecto (`rebase-view.html`, generada por `rebaseMcpViewPlugin()`), servida a Claude en lugar de la vista genérica para que renderice tus vistas, campos y acciones personalizadas. Sin ella, el backend busca junto al frontend que sirve. | — |
 | `REBASE_MCP_OPEN_REGISTRATION` | Permite el registro dinámico de clientes OAuth (RFC 7591), para que un cliente pueda registrarse por sí mismo. Configúralo en `false` para requerir que los clientes se registren con antelación. | `true` |
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 1fd25aef20f9cf6b
+sourceHash: 94903637e19db24e
 title: Le point de terminaison MCP distant
 sidebar_label: Point de terminaison MCP distant
 description: Servez MCP depuis un backend déployé sur /mcp, afin que les personnes utilisant votre application puissent connecter Claude ou Cursor en leur propre nom — OAuth avec écran de consentement, dix-sept outils sous trois scopes, chaque appel sous leur propre sécurité au niveau des lignes (RLS).
@@ -27,6 +27,15 @@ REBASE_PUBLIC_URL=https://app.example.com   # this deployment's real origin
 Sans `REBASE_PUBLIC_URL`, un secret JWT ou un pilote de données capable de restreindre une requête
 à un seul utilisateur, le point de terminaison refuse de se monter et en explique la raison dans le journal de démarrage. Aucun
 `REBASE_ROLE` ne l'active.
+
+Un déploiement qui répond sous plusieurs noms, par exemple un ancien domaine conservé pendant que les clients passent à un nouveau, liste les autres dans `REBASE_PUBLIC_URL_ALIASES` :
+
+```bash
+REBASE_PUBLIC_URL=https://app.example.com
+REBASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
+```
+
+Une requête adressée à un alias reçoit des documents, un émetteur et un challenge qui nomment cet alias : un client connecté sous l'une ou l'autre URL continue donc de fonctionner, et un jeton émis sous n'importe laquelle d'entre elles est accepté. Un Host qui n'est pas listé reçoit la réponse de `REBASE_PUBLIC_URL`. Une entrée qui n'est pas une origine est ignorée avec un avertissement.
 
 `rebase dev` est la seule exception : il active `/mcp` pour le serveur qu'il
 démarre, et ce serveur définit sa propre adresse, `http://localhost:<port>`, comme

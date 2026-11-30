@@ -225,6 +225,8 @@ export function unscopableDriver(): DataDriver {
 }
 
 export interface HarnessOptions {
+    /** The deployment's other public origins (`REBASE_PUBLIC_URL_ALIASES`). */
+    publicUrlAliases?: string[];
     /** show_app's compiler, as `@rebasepro/mcp-apps` gives it. */
     appCompiler?: McpRouteConfigAppCompiler;
     allowDynamicRegistration?: boolean;
@@ -261,6 +263,7 @@ export function buildApp(options: HarnessOptions = {}) {
     const app = new Hono();
     const mcpConfig = {
         publicUrl: PUBLIC_URL,
+        publicUrlAliases: options.publicUrlAliases,
         mcpPath: "/mcp",
         oauthBasePath: "/api/oauth",
         getDriver: () => driver,
@@ -285,6 +288,7 @@ export function buildApp(options: HarnessOptions = {}) {
     app.route("/api/oauth", createOAuthRoutes({
         store,
         publicUrl: PUBLIC_URL,
+        publicUrlAliases: options.publicUrlAliases,
         mcpPath: "/mcp",
         authBasePath: "/api/auth",
         allowDynamicRegistration: options.allowDynamicRegistration ?? true,

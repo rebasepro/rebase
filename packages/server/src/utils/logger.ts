@@ -212,6 +212,7 @@ const LEADING_BULLET = /^\s*[\u2022\u00B7]\s+/;
 /** Tags that name the product or a class rather than a subsystem, and what they are. */
 const COMPONENT_ALIASES: Record<string, string | null> = {
     rebase: null,
+    corabase: null,
     api: "http",
     "websocket-server": "websocket",
     realtimeservice: "realtime",

@@ -48,6 +48,7 @@ import {
 } from "./oauth-metadata.js";
 import { intersectScopes, parseScope } from "@rebasepro/types";
 import { renderConsentPage, consentPageHeaders } from "./consent-page.js";
+import { publicUrlForRequest } from "./public-origins.js";
 
 /** How long an issued MCP access token lives. */
 const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
@@ -80,6 +81,12 @@ export interface OAuthRoutesConfig {
     jwt?: JwtService;
     /** The externally reachable origin of this deployment. */
     publicUrl: string;
+    /**
+     * Its other public origins (`REBASE_PUBLIC_URL_ALIASES`). A request to one
+     * is answered as that origin: the issuer in redirects and tokens, and the
+     * resource a grant may name. See `public-origins.ts`.
+     */
+    publicUrlAliases?: readonly string[];
     /** Where `/mcp` is mounted, e.g. `/mcp`. */
     mcpPath: string;
     /** Where the auth routes live, e.g. `/api/auth` — the consent page posts there. */
@@ -149,8 +156,11 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
     // Read from `config` on every request, not once here: under `rebase dev`
     // the public URL is the port the server bound, which is not known until
     // after these routes are built (`devLoopbackOrigin`).
-    const issuer = (): string => issuerFor(config.publicUrl);
-    const canonicalResource = (): string => canonicalResourceUri(config.publicUrl, mcpPath);
+    /** The configured origin this request was sent to; the primary otherwise. */
+    const origin = <E extends HonoEnv>(c: Context<E>): string =>
+        publicUrlForRequest(config.publicUrl, config.publicUrlAliases, { url: c.req.url, host: c.req.header("host") });
+    const issuer = <E extends HonoEnv>(c: Context<E>): string => issuerFor(origin(c));
+    const canonicalResource = <E extends HonoEnv>(c: Context<E>): string => canonicalResourceUri(origin(c), mcpPath);
     const vocabulary = config.vocabulary ?? DATA_SCOPE_VOCABULARY;
 
     // The limiters are created PER ROUTER, not at module scope.
@@ -343,7 +353,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
         }
 
         const fail = (error: string, description: string) =>
-            c.redirect(errorRedirect(redirectUri, error, description, state, issuer()), 302);
+            c.redirect(errorRedirect(redirectUri, error, description, state, issuer(c)), 302);
 
         if (q.response_type !== "code") {
             return fail("unsupported_response_type", "Only the authorization code flow is supported.");
@@ -369,8 +379,8 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
         if (!resource) {
             return fail("invalid_request", "resource is required (RFC 8707).");
         }
-        if (!resourceMatches(resource, canonicalResource())) {
-            return fail("invalid_target", `resource must identify ${canonicalResource()}.`);
+        if (!resourceMatches(resource, canonicalResource(c))) {
+            return fail("invalid_target", `resource must identify ${canonicalResource(c)}.`);
         }
 
         const scope = narrowScope(q.scope, vocabulary);
@@ -383,7 +393,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
                 codeChallenge,
                 codeChallengeMethod,
                 scope,
-                resource: canonicalResource(),
+                resource: canonicalResource(c),
                 ...(state ? { state } : {})
             },
             AUTHORIZE_REQUEST_TTL_SECONDS
@@ -403,7 +413,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
             mfaVerifyUrl: `${config.authBasePath}/mfa/challenge/verify`,
             redirectUri,
             decisionUrl: `${c.req.path}/decision`,
-            resource: canonicalResource(),
+            resource: canonicalResource(c),
             nonce
         }), 200, consentPageHeaders(nonce, redirectUri));
     });
@@ -431,7 +441,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
 
         if (!approved) {
             return c.redirect(
-                errorRedirect(request.redirectUri, "access_denied", "The user declined.", request.state, issuer()),
+                errorRedirect(request.redirectUri, "access_denied", "The user declined.", request.state, issuer(c)),
                 302
             );
         }
@@ -441,7 +451,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
         const session = await verifiedSession(sessionToken);
         if (!session) {
             return c.redirect(
-                errorRedirect(request.redirectUri, "access_denied", "Not signed in.", request.state, issuer()),
+                errorRedirect(request.redirectUri, "access_denied", "Not signed in.", request.state, issuer(c)),
                 302
             );
         }
@@ -454,7 +464,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
             return c.redirect(
                 errorRedirect(request.redirectUri, "access_denied",
                     "A guest session cannot connect an application. Sign in with an account.",
-                    request.state, issuer()),
+                    request.state, issuer(c)),
                 302
             );
         }
@@ -479,7 +489,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
         // RFC 9207. The metadata advertises support, which obliges us to emit it
         // on every authorization response — a client that sees the advertisement
         // and no `iss` MUST reject the response.
-        target.searchParams.set("iss", issuer());
+        target.searchParams.set("iss", issuer(c));
 
         logger.info("[oauth] Authorization code issued", {
             clientId: request.clientId,
@@ -724,7 +734,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
             scope: grant.scope,
             clientId: grant.clientId,
             aud: grant.resource,
-            iss: issuer()
+            iss: issuer(c)
         }, ACCESS_TOKEN_TTL_SECONDS);
 
         const refreshToken = randomHex(32);

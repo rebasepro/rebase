@@ -82,6 +82,7 @@ import {
 import type { ApiKeyIdentity, ApiKeyRefusal } from "../auth/api-keys/api-key-middleware.js";
 import { isAccessTokenRevoked } from "../auth/token-revocation.js";
 import type { McpGrantIdentity } from "./oauth-routes.js";
+import { configuredPublicOrigins, publicUrlForRequest } from "./public-origins.js";
 
 /**
  * The protocol revisions this server implements.
@@ -201,6 +202,12 @@ export interface McpRoutesConfig {
     resolveApiKey?: (token: string) => Promise<ApiKeyIdentity | ApiKeyRefusal>;
     /** The externally reachable origin. */
     publicUrl: string;
+    /**
+     * The deployment's other public origins (`REBASE_PUBLIC_URL_ALIASES`). A
+     * request to one of them is answered as that origin: its documents, its
+     * challenge, its resource. See `public-origins.ts`.
+     */
+    publicUrlAliases?: readonly string[];
     /** Where this router is mounted. */
     mcpPath: string;
     /** Where the OAuth endpoints live, for the AS metadata document. */
@@ -315,8 +322,10 @@ export function createMcpWellKnownRoutes(config: McpRoutesConfig): Hono<HonoEnv>
     const resourcePath = protectedResourceMetadataPath(config.mcpPath);
 
     const vocabulary = config.vocabulary ?? DATA_SCOPE_VOCABULARY;
+    const origin = <E extends HonoEnv>(c: Context<E>): string =>
+        publicUrlForRequest(config.publicUrl, config.publicUrlAliases, { url: c.req.url, host: c.req.header("host") });
     const serveResourceMetadata = (c: Context<HonoEnv>) =>
-        c.json(protectedResourceMetadata(config.publicUrl, config.mcpPath, vocabulary));
+        c.json(protectedResourceMetadata(origin(c), config.mcpPath, vocabulary));
 
     // The path-suffixed form is the one RFC 9728 §3.1 specifies for a resource
     // with a path. The bare form is served too, because clients in the wild ask
@@ -325,7 +334,7 @@ export function createMcpWellKnownRoutes(config: McpRoutesConfig): Hono<HonoEnv>
     wellKnown.get("/.well-known/oauth-protected-resource", serveResourceMetadata);
 
     wellKnown.get("/.well-known/oauth-authorization-server", (c) =>
-        c.json(authorizationServerMetadata(config.publicUrl, config.oauthBasePath, vocabulary)));
+        c.json(authorizationServerMetadata(origin(c), config.oauthBasePath, vocabulary)));
 
     return wellKnown;
 }
@@ -347,6 +356,12 @@ export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
     // Per request, not once: under `rebase dev` the public URL is the port the
     // server bound, known only after these routes are built (`devLoopbackOrigin`).
     const canonicalResource = (): string => canonicalResourceUri(config.publicUrl, config.mcpPath);
+    /** The configured origin this request was sent to; the primary otherwise. */
+    const origin = <E extends HonoEnv>(c: Context<E>): string =>
+        publicUrlForRequest(config.publicUrl, config.publicUrlAliases, { url: c.req.url, host: c.req.header("host") });
+    /** This resource under every configured origin: a token minted under any of them is this resource's. */
+    const acceptedResources = (): string[] =>
+        configuredPublicOrigins(config.publicUrl, config.publicUrlAliases).map((url) => canonicalResourceUri(url, config.mcpPath));
     const jwt = config.jwt ?? processJwtService;
     const vocabulary = config.vocabulary ?? DATA_SCOPE_VOCABULARY;
     const defaultScope = vocabulary.defaultScope;
@@ -464,7 +479,7 @@ export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
             return c.json(
                 { error: "unauthorized", error_description: "An OAuth access token or an API key is required." },
                 401,
-                { "WWW-Authenticate": bearerChallenge(config.publicUrl, config.mcpPath, defaultScope) }
+                { "WWW-Authenticate": bearerChallenge(origin(c), config.mcpPath, defaultScope) }
             );
         }
 
@@ -476,7 +491,7 @@ export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
                 return c.json(
                     { error: "invalid_token", error_description: resolved.message },
                     401,
-                    { "WWW-Authenticate": bearerChallenge(config.publicUrl, config.mcpPath, defaultScope) }
+                    { "WWW-Authenticate": bearerChallenge(origin(c), config.mcpPath, defaultScope) }
                 );
             }
             // The request is authenticated by this key, so the rate limiter
@@ -496,12 +511,12 @@ export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
         // The audience is passed explicitly on every call. `verifyMcpAccessToken`
         // has no default for it, so this is the check the specification requires
         // — a token minted for another Corabase project cannot be spent here.
-        const payload = await jwt.verifyMcpAccessToken(token, canonicalResource());
+        const payload = await jwt.verifyMcpAccessToken(token, acceptedResources());
         if (!payload) {
             return c.json(
                 { error: "invalid_token", error_description: "The access token is invalid, expired, or for another resource." },
                 401,
-                { "WWW-Authenticate": bearerChallenge(config.publicUrl, config.mcpPath, defaultScope) }
+                { "WWW-Authenticate": bearerChallenge(origin(c), config.mcpPath, defaultScope) }
             );
         }
 
@@ -515,7 +530,7 @@ export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
             const refused = () => c.json(
                 { error: "invalid_token", error_description: "The account behind this access token is no longer active, or signed out." },
                 401,
-                { "WWW-Authenticate": bearerChallenge(config.publicUrl, config.mcpPath, defaultScope) }
+                { "WWW-Authenticate": bearerChallenge(origin(c), config.mcpPath, defaultScope) }
             );
             const revocation = config.identity.revocation;
             if (revocation && await isAccessTokenRevoked(revocation, { uid: payload.uid, iat: payload.iat })) {
@@ -846,7 +861,7 @@ error });
             const outOfScope = known && await viewServed(known) ? known : undefined;
             if (outOfScope) {
                 c.header("WWW-Authenticate", insufficientScopeChallenge(
-                    config.publicUrl, config.mcpPath, outOfScope.requiredScope,
+                    origin(c), config.mcpPath, outOfScope.requiredScope,
                     `${name} requires the ${outOfScope.requiredScope} scope`
                 ));
                 return rpcError(id, INVALID_PARAMS,

@@ -31,6 +31,8 @@ describe("shapeMessage", () => {
         expect(shapeMessage("🔐 RLS enforcement active")).toEqual({ message: "RLS enforcement active", component: null });
         expect(shapeMessage("✅ Cron logs table ready")).toEqual({ message: "Cron logs table ready", component: null });
         expect(shapeMessage("[Corabase] Refused a request")).toEqual({ message: "Refused a request", component: null });
+        // The name before the 2026-11-30 rename, still printed by older plugins.
+        expect(shapeMessage("[Rebase] Refused a request")).toEqual({ message: "Refused a request", component: null });
     });
 
     it("leaves a sentence that merely contains brackets or emoji alone", () => {

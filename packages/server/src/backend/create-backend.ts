@@ -174,6 +174,7 @@ import {
 } from "../storage/orphan-scans";
 import { supportsRlsScoping } from "../auth/rls-scope";
 import { createOAuthStore, type OAuthStore } from "../mcp/oauth-store";
+import { parsePublicUrlAliases } from "../mcp/public-origins";
 import { devLoopbackOrigin } from "../utils/dev-port";
 import { createDeviceLoginStore } from "../auth/device-login-store";
 import { createUiPreferencesStore } from "../ui-config/ui-preferences-store";
@@ -1930,9 +1931,12 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // Prepared here — the checks, and the tables — and mounted by `mount()`,
     // because its documents name the URLs of the auth and OAuth routes, and
     // only a mount knows where those are.
-    let mcpReady: { store: OAuthStore; publicUrl: () => string; configured: boolean } | undefined;
+    let mcpReady: { store: OAuthStore; publicUrl: () => string; publicUrlAliases: string[]; configured: boolean } | undefined;
     if (surfaces.mcp) {
         const configuredPublicUrl = process.env.REBASE_PUBLIC_URL;
+        // The deployment's other public origins, answered as themselves (a
+        // rename, a second domain): see mcp/public-origins.ts.
+        const publicUrlAliases = parsePublicUrlAliases(process.env.REBASE_PUBLIC_URL_ALIASES, (message) => logger.warn(`[mcp] ${message}`));
         // Under `rebase dev`, with no URL configured, the server's own loopback
         // address: the one exception to precondition 1. The origin is not read
         // from the request (that is what the rule forbids); it is the address
@@ -1972,7 +1976,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
                     ready = false;
                     logger.error("[mcp] Could not prepare the OAuth tables — not mounting.", { error });
                 }
-                if (ready) mcpReady = { store, publicUrl, configured: Boolean(configuredPublicUrl) };
+                if (ready) mcpReady = { store, publicUrl, publicUrlAliases, configured: Boolean(configuredPublicUrl) };
             }
         }
     }
@@ -1984,7 +1988,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
      */
     const mountMcp = (app: Hono<HonoEnv>, basePath: string, announce: boolean): void => {
         if (!mcpReady) return;
-        const { store, publicUrl, configured } = mcpReady;
+        const { store, publicUrl, publicUrlAliases, configured } = mcpReady;
         const mcpPath = "/mcp";
         const oauthBasePath = `${basePath}/oauth`;
         // The repository the admin gate re-reads from, so a grant answers to
@@ -1997,6 +2001,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             jwt,
             identity,
             get publicUrl() { return publicUrl(); },
+            publicUrlAliases,
             mcpPath,
             oauthBasePath,
             getDriver: () => defaultDriver,
@@ -2059,6 +2064,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             store,
             jwt,
             get publicUrl() { return publicUrl(); },
+            publicUrlAliases,
             mcpPath,
             authBasePath: `${basePath}/auth`,
             // Open registration is what makes the Claude connector flow work at
@@ -2073,7 +2079,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
 
         if (announce) {
             logger.info(configured
-                ? `MCP endpoint mounted at ${publicUrl()}${mcpPath} (OAuth at ${oauthBasePath})`
+                ? `MCP endpoint mounted at ${publicUrl()}${mcpPath}${publicUrlAliases.length > 0 ? `, also answering as ${publicUrlAliases.join(", ")}` : ""} (OAuth at ${oauthBasePath})`
                 // The port is not bound yet, so no URL to print: `rebase dev`
                 // prints it once the server is up, and `rebase mcp connect`
                 // reads it from the server.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 4f7239e707f52f06
+sourceHash: 883d63ab0d72a5e5
 title: Umgebung & Konfiguration
 sidebar_label: Konfiguration
 description: Alle Umgebungsvariablen und Konfigurationsoptionen für Corabase-Projekte.
@@ -313,6 +313,7 @@ Ein Opt-in-Endpunkt für das Model Context Protocol unter `/mcp`, damit ein KI-C
 |----------|--------------|----------|
 | `REBASE_MCP_ENABLED` | Bindet die MCP-Oberfläche ein. Erfordert `REBASE_PUBLIC_URL`; ohne diese verweigert die Oberfläche die Einbindung und meldet dies im Startprotokoll. | `false` |
 | `REBASE_PUBLIC_URL` | Der extern erreichbare Origin dieses Deployments, z. B. `https://app.example.com`. Die MCP-Oberfläche kann diesen nicht ableiten — würde der Origin aus dem `Host`-Header übernommen, wären die Ausstelleridentität und die Audience, gegen die die eigenen Tokens geprüft werden, Werte, die der Aufrufer vorgibt. | — |
+| `REBASE_PUBLIC_URL_ALIASES` | Die weiteren öffentlichen Origins des Deployments, durch Kommas getrennt, z. B. `https://app.example.org`. Eine Anfrage an einen davon erhält MCP-Dokumente, einen Issuer und eine Challenge, die ihn nennen, und ein unter einem davon ausgestelltes Token wird akzeptiert, sodass ein unter einer alten Domain verbundener Client weiter funktioniert. Ein Eintrag, der kein Origin ist, wird mit einer Warnung übersprungen. | — |
 | `REBASE_MCP_VIEW` | Pfad zur projekteigenen MCP-App-Ansicht (`rebase-view.html`, geschrieben von `rebaseMcpViewPlugin()`), die Claude anstelle der generischen Ansicht bereitgestellt wird, damit Ihre benutzerdefinierten Ansichten, Felder und Aktionen dargestellt werden. Ohne diesen Pfad sucht das Backend neben dem Frontend, das es ausliefert. | — |
 | `REBASE_MCP_OPEN_REGISTRATION` | Erlaubt dynamische OAuth-Client-Registrierung (RFC 7591), sodass sich ein Client selbst registrieren kann. Auf `false` setzen, um eine vorherige Registrierung der Clients zu erzwingen. | `true` |
 

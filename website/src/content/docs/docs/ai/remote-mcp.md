@@ -27,6 +27,20 @@ Without `REBASE_PUBLIC_URL`, a JWT secret, or a data driver that can scope a que
 to one user, the endpoint declines to mount and says why in the boot log. No
 `REBASE_ROLE` turns it on.
 
+A deployment that answers on more than one name, such as an old domain kept
+while clients move to a new one, lists the others in
+`REBASE_PUBLIC_URL_ALIASES`:
+
+```bash
+REBASE_PUBLIC_URL=https://app.example.com
+REBASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
+```
+
+A request to an alias gets documents, an issuer and a challenge naming that
+alias, so a client connected under either URL keeps working, and a token minted
+under any of them is accepted. A Host that is not listed is answered as
+`REBASE_PUBLIC_URL`. An entry that is not an origin is skipped with a warning.
+
 `rebase dev` is the one exception: it switches `/mcp` on for the server it
 starts, and that server names its own address, `http://localhost:<port>`, as
 the public URL, so there is nothing to configure. A `REBASE_MCP_ENABLED` line
