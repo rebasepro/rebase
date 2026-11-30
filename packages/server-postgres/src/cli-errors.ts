@@ -559,7 +559,7 @@ export function reportCommandFailure(error: unknown): void {
  * terminal, not for a container that has just failed to start.
  * ------------------------------------------------------------------------- */
 
-/** The table Atlas keeps its migration history in, in the `rebase` schema. */
+/** The table Atlas keeps its migration history in, in the `cora` schema. */
 const ATLAS_REVISIONS_TABLE = "atlas_schema_revisions";
 
 /**

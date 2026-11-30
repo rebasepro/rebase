@@ -92,7 +92,7 @@ export const anonymousWriteAllowed: Check = {
                 finding({
                     id: ID,
                     severity: "high",
-                    // Only `rebase_user` reached it: whether a signed-out caller
+                    // Only `cora_user` reached it: whether a signed-out caller
                     // arrives as that role is the deployment's switch, which the
                     // catalog does not hold.
                     confidence: certain ? "certain" : "heuristic",
@@ -141,8 +141,8 @@ export const anonymousWriteAllowed: Check = {
 
 /**
  * The role(s) a Corabase app runs every request as, signed-in or not: what the
- * scan resolved (`--request-role`, the roles recorded in `rebase.schema_meta`),
- * or `rebase_user` for a snapshot that carries none.
+ * scan resolved (`--request-role`, the roles recorded in `cora.schema_meta`),
+ * or `cora_user` for a snapshot that carries none.
  */
 const requestRolesOf = (snapshot: DbSnapshot): string[] =>
     snapshot.requestRoles && snapshot.requestRoles.length > 0 ? snapshot.requestRoles : [DEFAULT_REBASE_REQUEST_ROLE];
@@ -151,7 +151,7 @@ interface AnonymousIdentity {
     role: string;
     /**
      * Anonymous only when the deployment admits signed-out callers — Corabase's
-     * `rebase_user`, which the API gate decides about, not the database.
+     * `cora_user`, which the API gate decides about, not the database.
      */
     conditional: boolean;
 }
@@ -167,7 +167,7 @@ interface AnonymousIdentity {
  * A named role covers an anonymous one that is a member of it: `TO app_writer`
  * applies to `anon` when anon inherits app_writer, which a comparison of names
  * missed. And on Corabase, which has no `anon`, the role a signed-out request
- * runs as is `rebase_user` — so a Corabase database used to scan clean here
+ * runs as is `cora_user` — so a Corabase database used to scan clean here
  * whatever its write policies said.
  */
 function anonymousIdentities(snapshot: DbSnapshot, policyRoles: string[]): AnonymousIdentity[] {

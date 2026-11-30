@@ -136,9 +136,9 @@ beforeEach(async () => {
     db = new PGlite();
     await db.waitReady;
     await db.exec(`
-        CREATE SCHEMA IF NOT EXISTS rebase;
+        CREATE SCHEMA IF NOT EXISTS cora;
         CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
-        CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text
+        CREATE OR REPLACE FUNCTION cora.uid() RETURNS text
             LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '') $$;
         CREATE TABLE contacts (
             id serial PRIMARY KEY, name text, email text, handle text, secret text,
@@ -147,12 +147,12 @@ beforeEach(async () => {
         ALTER TABLE contacts ENABLE ROW LEVEL SECURITY;
         ALTER TABLE contacts FORCE ROW LEVEL SECURITY;
         -- Read: your own rows and the shared ones. Write: your own.
-        CREATE POLICY read_rows ON contacts FOR SELECT USING (owner_id = rebase.uid() OR shared);
-        CREATE POLICY write_rows ON contacts FOR UPDATE USING (owner_id = rebase.uid()) WITH CHECK (owner_id = rebase.uid());
+        CREATE POLICY read_rows ON contacts FOR SELECT USING (owner_id = cora.uid() OR shared);
+        CREATE POLICY write_rows ON contacts FOR UPDATE USING (owner_id = cora.uid()) WITH CHECK (owner_id = cora.uid());
         GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};
         GRANT SELECT, INSERT, UPDATE, DELETE ON contacts TO ${CORABASE_USER_ROLE};
         GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ${CORABASE_USER_ROLE};
-        GRANT EXECUTE ON FUNCTION rebase.uid() TO ${CORABASE_USER_ROLE};
+        GRANT EXECUTE ON FUNCTION cora.uid() TO ${CORABASE_USER_ROLE};
         INSERT INTO contacts (name, email, handle, secret, salary, code, owner_id, shared) VALUES
             ('Ann', 'ann@example.com', 'ann', 's3cret', 90000, 'C-1', 'u-owner', true),
             ('Bob', 'bob@example.com', 'bob', 'hidden', 50000, 'C-2', 'u-owner', false);
@@ -178,7 +178,7 @@ beforeEach(async () => {
     // An entry recorded while the table still had a column it has since
     // dropped (`ssn`), and a key an old `afterRead` once added (`displayName`).
     await db.query(`
-        INSERT INTO rebase.entity_history (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, updated_at)
+        INSERT INTO cora.entity_history (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by, updated_at)
         VALUES ('contacts', '1', 'update', ARRAY['ssn','name'],
             '{"id":1,"name":"Ann","ssn":"123-45-6789","displayName":"Ann (owner)"}',
             '{"name":"A.","ssn":"000-00-0000"}', 'u-legacy', now() - interval '1 day')

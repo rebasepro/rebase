@@ -6,7 +6,7 @@
  * That is the user managed Postgres hands out: RDS's master user, Cloud SQL's
  * `postgres`, Neon's owner, Hostman's `gen_user`. On 16+ a role such a user
  * creates is recorded with the creator as a member `WITH ADMIN TRUE,
- * SET FALSE`, so `rebase_user` existed, `pg_has_role(…, 'MEMBER')` said yes, the
+ * SET FALSE`, so `cora_user` existed, `pg_has_role(…, 'MEMBER')` said yes, the
  * boot logged RLS enforcement as active, and the first signed-in request
  * failed with 42501 "permission denied to set role". 15 has no SET option and
  * was never affected; it is here so the fix is proven not to break it — the
@@ -89,7 +89,7 @@ describe.each([
         const posture = await detectConnectionPosture(runSql);
         expect(posture.superuser).toBe(false);
         expect(posture.privileged).toBe(true);
-        await ensureAppRole(runSql, ["public", "rebase"]);
+        await ensureAppRole(runSql, ["public", "cora"]);
         const applied = await ensureTablePolicies(queryable, compileSet([notesCollection]));
         expect(applied.failures).toEqual([]);
 
@@ -112,7 +112,7 @@ describe.each([
         if (container) await stopPgContainer(container.containerName);
     }, 30_000);
 
-    it("serves a signed-in read, as rebase_user, with the policy applied", async () => {
+    it("serves a signed-in read, as cora_user, with the policy applied", async () => {
         const asU1 = await driver.withAuth(testUser("u1", []));
         const entities = await asU1.fetchCollection({ path: "notes" });
         // The owner would see both; the request role sees its own.
@@ -142,7 +142,7 @@ describe.each([
             const runSql: RawSqlRunner = async (text) => (await other.query(text)).rows as Record<string, unknown>[];
             const error = await ensureAppRole(runSql, []).catch((err: unknown) => err);
             expect(error).toBeInstanceOf(AppRoleSetupError);
-            expect((error as Error).message).toMatch(/"other_app" may not switch to "rebase_user"/);
+            expect((error as Error).message).toMatch(/"other_app" may not switch to "cora_user"/);
 
             // What the operator is told to run, run by an administrator, on this major.
             const instructions = (error as AppRoleSetupError).instructions;

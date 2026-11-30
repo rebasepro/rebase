@@ -1043,7 +1043,7 @@ export const errorHandler: ErrorHandler<HonoEnv> = (err, c) => {
  *
  * One SQLSTATE covers two different failures. A policy refusing a row says
  * "… violates row-level security policy …"; a role that was never granted an
- * object says "permission denied for schema rebase" (or table, function, …).
+ * object says "permission denied for schema cora" (or table, function, …).
  * Answering the second with "check the RLS policies" sent people looking at
  * policies that were fine, for a grant that was missing.
  */

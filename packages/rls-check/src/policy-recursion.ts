@@ -16,7 +16,7 @@
  * So a statement on T fails when a policy it applies reads, in a sub-select, a
  * table from which SELECT policies lead back to T, every table on the way — T
  * included — having a sub-select among its SELECT policies. Since 0.25 Corabase
- * writes `rebase.uid()` as `(SELECT rebase.uid())`, and the admin baseline is a
+ * writes `cora.uid()` as `(SELECT cora.uid())`, and the admin baseline is a
  * sub-select too, so nearly every table's policies qualify: a rule that reads
  * its own table, or two tables whose rules read each other, fails on every such
  * statement — for signed-in users, the service key and `dataAsAdmin` alike.
@@ -43,7 +43,7 @@ export type RecursionPolicy = Pick<DbPolicy, "schema" | "table" | "name" | "role
 
 /** A role requests run as, by the policy roles that apply to it. */
 export interface RoleContext {
-    /** How a finding names it: `rebase_user`, `rebase_user_admin`. */
+    /** How a finding names it: `cora_user`, `cora_user_admin`. */
     name: string;
     /**
      * The roles whose policies apply to it besides PUBLIC: itself and every

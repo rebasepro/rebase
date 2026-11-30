@@ -32,8 +32,8 @@ export {
 
 /**
  * The admin baseline's condition, compiled by the framework's policy compiler
- * as `db push` compiles it. `rebase.roles()` returns the roles as one
- * comma-separated text, so the hand-written `'admin' = ANY(rebase.roles())`
+ * as `db push` compiles it. `cora.roles()` returns the roles as one
+ * comma-separated text, so the hand-written `'admin' = ANY(cora.roles())`
  * this replaced was refused by Postgres ("op ANY/ALL (array) requires array on
  * right side") and every table create failed.
  */
@@ -179,11 +179,11 @@ export interface DbAdminRoutesOptions {
 }
 
 /**
- * Direct PostgreSQL DDL + `rebase.table_meta` + RLS policy admin API (`/api/admin/db`).
+ * Direct PostgreSQL DDL + `cora.table_meta` + RLS policy admin API (`/api/admin/db`).
  *
  * Designed for zero-code BaaS mode: every mutation previews SQL with
  * `dryRun: true`, runs DDL directly against PostgreSQL, persists optional
- * `rebase.table_meta`, broadcasts `NOTIFY rebase_schema_changed`, and
+ * `cora.table_meta`, broadcasts `NOTIFY rebase_schema_changed`, and
  * hot-reloads the running server without restarting.
  */
 export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: DbAdminRoutesOptions): Hono<HonoEnv> {
@@ -305,7 +305,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
         let metaRows: Record<string, unknown>[] = [];
         try {
             metaRows = await admin.executeSql(
-                `SELECT * FROM "rebase"."table_meta" WHERE schema_name = $1`,
+                `SELECT * FROM "cora"."table_meta" WHERE schema_name = $1`,
                 { params: [schema] }
             );
         } catch {
@@ -492,7 +492,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
         return c.json({ table: `${schema}.${table}`, ...result }, dryRun ? 200 : 201);
     });
 
-    // ── Update table RLS status, rename, or rebase.table_meta ──
+    // ── Update table RLS status, rename, or cora.table_meta ──
     router.patch("/tables/:table", async (c) => {
         const table = assertIdent(c.req.param("table"), "Table name");
         const body: unknown = await c.req.json().catch(() => undefined);
@@ -523,7 +523,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
 
         if (!dryRun && renamed) {
             await admin.executeSql(
-                `UPDATE "rebase"."table_meta" SET table_name = $3, updated_at = NOW() WHERE schema_name = $1 AND table_name = $2`,
+                `UPDATE "cora"."table_meta" SET table_name = $3, updated_at = NOW() WHERE schema_name = $1 AND table_name = $2`,
                 { params: [schema, table, activeTable] }
             ).catch(() => undefined);
         }
@@ -563,7 +563,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
         const result = await runStatements(statements, dryRun, `drop_table:${schema}.${table}`);
         if (!dryRun) {
             await admin.executeSql(
-                `DELETE FROM "rebase"."table_meta" WHERE schema_name = $1 AND table_name = $2`,
+                `DELETE FROM "cora"."table_meta" WHERE schema_name = $1 AND table_name = $2`,
                 { params: [schema, table] }
             ).catch(() => undefined);
         }
@@ -743,7 +743,7 @@ export function createDbAdminRoutes({ admin, getServedTables, reloadSchema }: Db
 }
 
 /**
- * The `rebase.table_meta` columns `upsertTableMeta` writes, in INSERT order,
+ * The `cora.table_meta` columns `upsertTableMeta` writes, in INSERT order,
  * each with the `meta` key it is read from.
  */
 const TABLE_META_FIELDS = [
@@ -820,7 +820,7 @@ async function upsertTableMeta(
         .map(field => `${field.column} = EXCLUDED.${field.column}`);
 
     await admin.executeSql(
-        `INSERT INTO "rebase"."table_meta" (
+        `INSERT INTO "cora"."table_meta" (
             schema_name, table_name, ${TABLE_META_FIELDS.map(field => field.column).join(", ")}, updated_at
         ) VALUES (
             $1, $2, ${TABLE_META_FIELDS.map((field, i) => `$${i + 3}${field.cast}`).join(", ")}, NOW()

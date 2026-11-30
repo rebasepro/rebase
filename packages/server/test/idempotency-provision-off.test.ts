@@ -16,7 +16,7 @@ function driverWith(tableExists: boolean) {
             executeSql: jest.fn(async (sql: string) => {
                 sent.push(sql);
                 if (/WHERE false/.test(sql) && !tableExists) {
-                    throw new Error('relation "rebase.idempotency_keys" does not exist');
+                    throw new Error('relation "cora.idempotency_keys" does not exist');
                 }
                 if (/^\s*INSERT/i.test(sql)) return [{ claimed: 1 }];
                 return [];

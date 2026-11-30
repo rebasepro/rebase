@@ -87,9 +87,9 @@ describe("drizzle policy clauses survive the TypeScript file", () => {
     it("leaves an ordinary clause untouched", async () => {
         // Recognised by the parser, so it comes back with the uid cast the
         // compiler adds — but with no escaping applied to any of it.
-        const schema = await generateSchema(compileSet([collectionWith("owner_id = rebase.uid()")]));
+        const schema = await generateSchema(compileSet([collectionWith("owner_id = cora.uid()")]));
 
-        expect(schema).toContain("sql`(owner_id)::text = (SELECT rebase.uid())`");
+        expect(schema).toContain("sql`(owner_id)::text = (SELECT cora.uid())`");
         expect(schema).not.toContain("\\");
     });
 });

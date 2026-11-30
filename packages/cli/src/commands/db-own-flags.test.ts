@@ -103,8 +103,8 @@ vi.mock("pg", () => {
 });
 
 vi.mock("@corabase/server-postgres", () => ({
-    CORABASE_USER_ROLE: "rebase_user",
-    cliRlsSettings: () => ({ roles: ["rebase_user"], defaultRole: "rebase_user", provisionRole: "auto", grants: "schema" }),
+    CORABASE_USER_ROLE: "cora_user",
+    cliRlsSettings: () => ({ roles: ["cora_user"], defaultRole: "cora_user", provisionRole: "auto", grants: "schema" }),
     readRecordedRequestRoles: async () => undefined,
     detectConnectionPosture: async () => ({ privileged: false }),
     ensureAppRole: async () => undefined
@@ -240,7 +240,7 @@ describe("cora db pull refuses a flag it does not take", () => {
         ));
 
         expect(state.dumped).toHaveLength(1);
-        expect(state.dumped[0]).toMatchObject({ source: PROD, anonymize: true, schemas: ["public", "rebase"] });
+        expect(state.dumped[0]).toMatchObject({ source: PROD, anonymize: true, schemas: ["public", "cora"] });
         expect(printed.join("\n")).toContain("✓ Local database now holds a copy of prod.example.com/app");
     });
 

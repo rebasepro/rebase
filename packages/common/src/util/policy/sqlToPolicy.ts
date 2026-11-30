@@ -39,9 +39,9 @@ function isKeywordAt(upper: string, i: number, keyword: string): boolean {
  *
  * This used to be `sql.split(/ AND /i)`, which tore subqueries in half: the
  * `AND` inside
- *   `EXISTS (SELECT 1 FROM organization_members m WHERE m.org = t.org AND m.user_id = rebase.uid())`
+ *   `EXISTS (SELECT 1 FROM organization_members m WHERE m.org = t.org AND m.user_id = cora.uid())`
  * split the expression, and re-emitting the halves produced
- *   `(EXISTS (...) AND m.user_id = rebase.uid())`
+ *   `(EXISTS (...) AND m.user_id = cora.uid())`
  * where `m` is no longer in scope — SQL that Postgres rejects outright with
  * "missing FROM-clause entry for table". Returning null instead keeps such a
  * clause as a `raw` expression, which round-trips verbatim.
@@ -189,12 +189,12 @@ export function sqlToPolicy(sql: string): PolicyExpression {
 
     // Handle roles overlap (&&) and containment (@>), as the compiler writes
     // them and as Postgres stores them:
-    //   string_to_array(rebase.roles(), ',') && ARRAY['admin', 'editor']
-    //   string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text, 'editor'::text]
+    //   string_to_array(cora.roles(), ',') && ARRAY['admin', 'editor']
+    //   string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text, 'editor'::text]
     // The second is what `pg_policies` holds, so what `schema introspect`
     // writes as a rule's `using`. Read as raw, a junction could not inherit
     // the rule, and its derived edge-write policies were left with none.
-    const rolesMatch = trimmed.match(/^string_to_array\s*\(\s*rebase\.roles\(\)\s*,\s*','(?:::text)?\s*\)\s*(&&|@>)\s*ARRAY\s*\[(.+)\]$/i);
+    const rolesMatch = trimmed.match(/^string_to_array\s*\(\s*cora\.roles\(\)\s*,\s*','(?:::text)?\s*\)\s*(&&|@>)\s*ARRAY\s*\[(.+)\]$/i);
     const roles = rolesMatch ? roleArrayElements(rolesMatch[2]) : null;
     if (rolesMatch && roles) {
         return rolesMatch[1] === "&&" ? policy.rolesOverlap(roles) : policy.rolesContain(roles);
@@ -226,7 +226,7 @@ export function sqlToPolicy(sql: string): PolicyExpression {
 }
 
 /**
- * Literals from other BaaS platforms that people compare `rebase.uid()` against
+ * Literals from other BaaS platforms that people compare `cora.uid()` against
  * out of habit. Mirrors the driver's `FOREIGN_CONVENTION_ROLES` guard on
  * `pgRoles`, one surface over: the same muscle memory inside a `using:` string
  * is the more dangerous spelling, because it inverts a rule instead of
@@ -237,7 +237,7 @@ export function sqlToPolicy(sql: string): PolicyExpression {
  *
  * As `Record<string, string>` this was indexed with a literal taken straight
  * out of a policy, so every key on `Object.prototype` answered: a rule
- * comparing `rebase.uid()` to `"valueOf"`, `"toString"`, `"constructor"` or
+ * comparing `cora.uid()` to `"valueOf"`, `"toString"`, `"constructor"` or
  * `"hasOwnProperty"` found a truthy "platform" and reported an anonymous-grant
  * risk that does not exist — with the matched function interpolated into the
  * explanation as the platform's name. A security warning that fires on
@@ -259,7 +259,7 @@ const FOREIGN_CONVENTION_UIDS = new Map<string, string>([
  * back into structure.
  */
 const FOREIGN_UID_LITERAL_SQL = new RegExp(
-    String.raw`rebase\.uid\(\)\s*=\s*'(${[...FOREIGN_CONVENTION_UIDS.keys()].join("|")})'`,
+    String.raw`cora\.uid\(\)\s*=\s*'(${[...FOREIGN_CONVENTION_UIDS.keys()].join("|")})'`,
     "i"
 );
 
@@ -274,14 +274,14 @@ export interface AnonymousGrantRisk {
 }
 
 /**
- * `rebase.uid() IS NOT NULL` in raw SQL, the clause that is always true.
+ * `cora.uid() IS NOT NULL` in raw SQL, the clause that is always true.
  *
  * Both schema spellings, because this runs over policy bodies read back from a
  * database, and one migrated by a pre-1.0 release still holds `auth.uid()`.
  * A security check that stops recognising a dangerous clause because the
  * framework renamed a function is a check that silently turns off.
  */
-const UID_NOT_NULL = /\b(?:rebase|auth)\.uid\(\)\s+IS\s+NOT\s+NULL/i;
+const UID_NOT_NULL = /\b(?:cora|rebase|auth)\.uid\(\)\s+IS\s+NOT\s+NULL/i;
 
 /**
  * Find clauses that read as "signed-in users only" but admit anonymous callers.
@@ -291,8 +291,8 @@ const UID_NOT_NULL = /\b(?:rebase|auth)\.uid\(\)\s+IS\s+NOT\s+NULL/i;
  * {@link ANONYMOUS_USER_ID} instead (a blank id would read back as NULL, which
  * is how the trusted *server* context is recognised), so:
  *
- *  - `rebase.uid() IS NOT NULL` is a tautology on the user path, and
- *  - `rebase.uid() != 'anon'` excludes one spelling of anonymous and admits the
+ *  - `cora.uid() IS NOT NULL` is a tautology on the user path, and
+ *  - `cora.uid() != 'anon'` excludes one spelling of anonymous and admits the
  *    other. This one is not hypothetical and was not only a foreign habit:
  *    rebase's own request path reported `'anon'` while everything that compiled
  *    or checked a policy used `'anonymous'`, so whichever literal an author
@@ -326,7 +326,7 @@ export function findAnonymousGrants(expr: PolicyExpression): AnonymousGrantRisk[
                     found.push({
                         pattern: "uid-not-null",
                         detail: e.sql,
-                        explanation: "`rebase.uid() IS NOT NULL` is true for every request that came from a client, " +
+                        explanation: "`cora.uid() IS NOT NULL` is true for every request that came from a client, " +
                             `including anonymous ones — they carry '${ANONYMOUS_USER_ID}', not NULL. ` +
                             "Use `condition: policy.authenticated()` to mean \"signed in\"."
                     });
@@ -336,7 +336,7 @@ export function findAnonymousGrants(expr: PolicyExpression): AnonymousGrantRisk[
                 // it cannot structure — an `EXISTS (...)` subquery always does —
                 // so a policy read back from the database arrives as one opaque
                 // string. Checking only the tautology meant a genuine
-                // `rebase.uid() = 'anon'` inside an `existsIn` was structurally
+                // `cora.uid() = 'anon'` inside an `existsIn` was structurally
                 // undetectable once round-tripped, and the caller read the empty
                 // result as "no risks found".
                 const foreign = FOREIGN_UID_LITERAL_SQL.exec(e.sql);
@@ -380,7 +380,7 @@ export function findAnonymousGrants(expr: PolicyExpression): AnonymousGrantRisk[
 }
 
 function parseOperand(str: string) {
-    // current_setting('app.uid') or rebase.uid(). `app.user_id` is the
+    // current_setting('app.uid') or cora.uid(). `app.user_id` is the
     // pre-rename spelling and stays parseable: policies are data, so a
     // database provisioned before the rename still holds rules written
     // against it, and round-tripping one must not silently drop the operand.
@@ -391,11 +391,11 @@ function parseOperand(str: string) {
     // Everything else in the expression was discarded with it, including a
     // leading `NOT (`:
     //
-    //   NOT (rebase.uid() = rebase.uid())   parsed as   rebase.uid() = rebase.uid()
+    //   NOT (cora.uid() = cora.uid())   parsed as   cora.uid() = cora.uid()
     //
     // A deny became an unconditional grant. The realistic spelling is a
     // hand-written defensive rule with a uid call on both sides —
-    //   COALESCE(rebase.uid(), '') = COALESCE(owner_id, rebase.uid())
+    //   COALESCE(cora.uid(), '') = COALESCE(owner_id, cora.uid())
     // — which collapsed to the same tautology. This is not confined to the
     // admin UI: `securityRuleToConditions` feeds a rule's raw `using:` string
     // through here, and the Postgres DDL generators compile the result, so the
@@ -404,13 +404,13 @@ function parseOperand(str: string) {
     // An operand this cannot identify exactly must return null, which drops the
     // whole clause to `raw` and reproduces it verbatim. That is the rule the
     // rest of this file already follows: when in doubt, prefer `raw`.
-    if (/^current_setting\s*\(\s*'app\.(uid|user_id)'\s*\)$/i.test(str) || /^rebase\.uid\(\)$/i.test(str)) {
+    if (/^current_setting\s*\(\s*'app\.(uid|user_id)'\s*\)$/i.test(str) || /^cora\.uid\(\)$/i.test(str)) {
         return policy.authUid();
     }
     // The same call as an initPlan — the compiler's spelling, `(SELECT
-    // rebase.uid())`, and Postgres's re-rendering of it, `( SELECT rebase.uid()
+    // cora.uid())`, and Postgres's re-rendering of it, `( SELECT cora.uid()
     // AS uid)`. Anchored like the line above, for the same reason.
-    if (/^\(\s*select\s+rebase\.uid\(\)(?:\s+as\s+"?uid"?)?\s*\)$/i.test(str)) {
+    if (/^\(\s*select\s+cora\.uid\(\)(?:\s+as\s+"?uid"?)?\s*\)$/i.test(str)) {
         return policy.authUid();
     }
 

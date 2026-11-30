@@ -13,7 +13,7 @@ import type { PostgresPolicy, SecurityOperation, SecurityRule, SecurityRuleBase 
  * the way back:
  *
  * - The `TO` list names *database* roles, which is `pgRoles`. `roles` holds
- *   *application* roles and compiles to a `rebase.roles()` check: filed there,
+ *   *application* roles and compiles to a `cora.roles()` check: filed there,
  *   `TO public` is a check no user passes, and on a restrictive policy — which
  *   compiles to `NOT (roles) OR condition` — a gate every user passes.
  *   `pgRoles` is omitted at the `public` default, so a rule that targets every

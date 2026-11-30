@@ -61,12 +61,14 @@ import { collectJunctionLinks } from "./services/cdc/junction-tables";
 import { tableKeyColumns } from "./services/cdc/identity-columns";
 import type { RuntimeTable } from "./model/runtime-table";
 import { createChannelBus, resolveChannelBusSetting } from "./services/channel-bus";
-import { declaredDatabaseRls, declaredRlsPolicyShape, isChannelBusInstance } from "@corabase/types";
+import { CORABASE_SCHEMA, declaredDatabaseRls, declaredRlsPolicyShape, isChannelBusInstance } from "@corabase/types";
 import { configureUnknownFilterFields, type UnknownFilterFieldsMode } from "./utils/drizzle-conditions";
 import { isPooledPool, closeWithPool } from "./connection";
 import { labelConnectionDemand, readConnectionLimits, watchConnectionBudget } from "./connection-budget";
 import { ReadRouter, readReplicaLagMs, readRoutingOptionsFromEnv, sameDatabaseTarget, type ReadRoutingOptions } from "./read-routing";
 import { ensurePooledRoleDefaults } from "./pooled-database";
+import { prepareCoraSchema, syncCompatSchemaOn } from "./schema/cora-schema-boot";
+import { bridgeLegacyAdminRoles, moveLegacyDefaultRequestRole } from "./security/legacy-roles";
 
 export interface PostgresDriverConfig {
     connectionString?: string;
@@ -74,7 +76,7 @@ export interface PostgresDriverConfig {
      * The project's own SQL — `backend/sql`, the functions, triggers and
      * CHECKs a table declaration cannot say — for a provisioning boot to apply
      * as `cora db push` does (each new or changed file once, in name order,
-     * recorded in `rebase.sql_files`). For an application that builds this
+     * recorded in `cora.sql_files`). For an application that builds this
      * adapter itself; a bundle boot hands the directory the bundle carries,
      * which wins. Unset, and with no bundle, no files are applied.
      */
@@ -199,13 +201,13 @@ export interface PostgresDriverInternals {
     /**
      * Whether this driver's admin switch is live (`settleAdminSwitch`): admin
      * requests run as `<request role>_admin` and the connection passes
-     * `rebase_admin`. The policies step writes the server-or-admin policies
-     * `TO rebase_admin` only then, and `TO public` otherwise. Absent reads as
+     * `cora_admin`. The policies step writes the server-or-admin policies
+     * `TO cora_admin` only then, and `TO public` otherwise. Absent reads as
      * not live.
      */
     adminPoliciesLive?: boolean;
     /**
-     * Whether `rebase_admin_request` is the admin request roles' alone
+     * Whether `cora_admin_request` is the admin request roles' alone
      * (`settleAdminRequestGroup`), so the admin-only policies may have their
      * `USING (true)` companions and an admin request plans as the owner's.
      * Absent reads as not: no companions, and the policies step drops any.
@@ -437,7 +439,7 @@ export function isScaffoldedLocalDatabase(connectionString: string | undefined):
  * `introspectionSchema` by construction, so nothing here is ever served as a
  * collection.
  */
-const SCHEMA_META_SCHEMA = "rebase";
+const SCHEMA_META_SCHEMA = "cora";
 
 /**
  * One line about a statement the ensure could not apply and chose to survive.
@@ -772,6 +774,15 @@ export async function openPostgresDriver(
         ? (connection as Record<string, unknown>).$client
         : connection) as import("pg").Pool;
 
+    // ── 0.40: the `rebase` schema becomes `cora` ──────────────────────
+    // Before anything reads either schema: a database provisioned by 0.39 or
+    // earlier is renamed in place, and the old names kept working through a
+    // compatibility schema. See schema/legacy-schema.ts.
+    await prepareCoraSchema(rawClient, {
+        provision,
+        rls: resolveRlsSettings({ ...declaredDatabaseRls(config.dataSourceKey ?? DEFAULT_DATA_SOURCE_KEY), ...pgConfig.rls })
+    });
+
     // ── No declared collections: derive the schema from the database ──
     // No collection files and no generated drizzle schema exist, so read
     // the live database and build both from what is actually there.
@@ -790,7 +801,7 @@ export async function openPostgresDriver(
         const pgSchemaName = pgConfig.introspectionSchema ?? "public";
 
         // ── Only serve what the database protects ────────────────
-        // Requests run as rebase_user, which is granted DML on the
+        // Requests run as cora_user, which is granted DML on the
         // schema. A table with RLS disabled therefore has no
         // authorization model at all: serving it hands every row to
         // every authenticated user. baas never runs `db push`, so
@@ -851,7 +862,7 @@ export async function openPostgresDriver(
             );
         }
 
-        // Overlay any BaaS-level table metadata stored in `rebase.table_meta`
+        // Overlay any BaaS-level table metadata stored in `cora.table_meta`
         // (description, softDelete, history, tenant, search, column access, exposed).
         const metaOverlays = await readTableMetaOverlays(rawClient, pgSchemaName);
         const overlaidDescriptors = applyTableMetaOverlays(introspected.tables, metaOverlays);
@@ -1158,12 +1169,12 @@ export async function openPostgresDriver(
     // Authenticated requests are authorized entirely by RLS policies,
     // but a privileged connection (superuser / BYPASSRLS / table owner)
     // bypasses RLS. Detect the posture and, when privileged, provision
-    // the restricted `rebase_user` role and route authenticated
+    // the restricted `cora_user` role and route authenticated
     // requests (reads AND writes) through it. The server context (base
     // driver / auth flows / `rebase.sql`) stays on the owner connection
     // and bypasses; `rebase.dataAsAdmin` does NOT — it is scoped with
     // `withAuth({ uid: "service", roles: ["admin"] })` at boot, so it
-    // runs as `rebase_user` and its policies are evaluated.
+    // runs as `cora_user` and its policies are evaluated.
     // Default-on: a privileged connection that cannot be
     // isolated fails the boot rather than serving unenforced requests.
     let rlsEnforcement: string | undefined;
@@ -1218,7 +1229,7 @@ export async function openPostgresDriver(
         // `rebase`, and granting USAGE on a schema Corabase does not
         // own would, on a Supabase database, hand the end-user role
         // access to theirs.
-        const managedSchemas = ["public", "rebase", ...collectionSchemas];
+        const managedSchemas = ["public", "cora", ...collectionSchemas];
 
         const posture = await detectConnectionPosture(runSql, managedSchemas);
         if (posture.privileged) {
@@ -1296,17 +1307,25 @@ export async function openPostgresDriver(
                 }
             } else {
                 try {
+                    // 0.40: a database whose requests ran as the old default,
+                    // `rebase_user`, moves to `cora_user` — its grants copied,
+                    // the old role's kept for processes of the previous release.
+                    await moveLegacyDefaultRequestRole(runSql, managedSchemas, rls);
                     // Recorded before anything is granted: every store's
                     // revoke on its own tables reads this record to know whom
                     // to take them back from.
                     const recorded = await readRecordedRequestRoles(runSql);
                     assertRecordedRequestRoles(rls.roles, recorded, await roleHoldsTableGrants(runSql, managedSchemas));
-                    // Nothing recorded reads as the default role, so the
-                    // default is not written: that would create the `rebase`
-                    // schema at connect, before provisioning owns it.
+                    // Written once the `cora` schema exists — never at connect
+                    // on a fresh database, which would create the schema before
+                    // provisioning owns it. Always written then, the default
+                    // too: a runtime of 0.39 or earlier, which reads it through
+                    // the compatibility schema, must find `cora_user` and refuse
+                    // rather than grant on whole schemas as `rebase_user`.
+                    const [coraSchema] = await runSql(`SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS present`);
                     const differs = recorded
                         ? recorded.join(",") !== rls.roles.join(",")
-                        : rls.roles.join(",") !== CORABASE_USER_ROLE;
+                        : coraSchema?.present === true || rls.roles.join(",") !== CORABASE_USER_ROLE;
                     if (differs) await recordRequestRoles(runSql, rls.roles);
                     for (const role of rls.roles) {
                         await ensureAppRole(runSql, managedSchemas, {
@@ -1332,9 +1351,12 @@ export async function openPostgresDriver(
             if (switched) {
                 // Admin requests switch to `<role>_admin` once those roles are
                 // ready (`rls.adminPolicies: "adminRole"`); the connection
-                // inherits `rebase_admin` for the tables it does not own. Only
-                // when all of it holds do the policies go TO rebase_admin.
+                // inherits `cora_admin` for the tables it does not own. Only
+                // when all of it holds do the policies go TO cora_admin.
                 const settled = await settleAdminSwitch(runSql, managedSchemas, rls, { provision });
+                // 0.40: the old admin roles inherit the new ones, so admin
+                // requests of a process of the previous release still pass.
+                if (provision) await bridgeLegacyAdminRoles(runSql);
                 const request = settled.request;
                 adminPoliciesLive = settled.adminPoliciesLive;
                 adminRequestPoliciesLive = settled.adminRequestPoliciesLive;
@@ -1400,9 +1422,9 @@ export async function openPostgresDriver(
             rlsEnforcement = `🔐 RLS enforcement: connection role "${posture.role}" is subject to RLS natively; no role switch needed.`;
             // Requests run as the connection itself, so its server context and
             // its admin requests pass the server-or-admin policies only through
-            // `rebase_admin` — what `TO public` used to give it. They stay TO
+            // `cora_admin` — what `TO public` used to give it. They stay TO
             // public here (`adminPoliciesLive` false): every request is this
-            // connection, so `TO rebase_admin` would narrow nothing, and no
+            // connection, so `TO cora_admin` would narrow nothing, and no
             // admin request role is settled for `db push` or `doctor` to see.
             if (rls.adminPolicies === "adminRole") await ensureConnectionInheritsAdminRole(runSql, { provision });
         }
@@ -1771,11 +1793,11 @@ export async function openPostgresDriver(
                 capture === "off"
                     ? "⚠️ [CDC] REALTIME_CDC=off, but the change-capture triggers an earlier boot attached could not be " +
                       "removed; they keep firing on every write. Remove them with " +
-                      "`DROP FUNCTION rebase.rebase_cdc_notify() CASCADE; DROP FUNCTION rebase.rebase_cdc_notify_statement() CASCADE`."
+                      "`DROP FUNCTION cora.rebase_cdc_notify() CASCADE; DROP FUNCTION cora.rebase_cdc_notify_statement() CASCADE`."
                     : "⚠️ [CDC] A change-capture trigger function from an earlier boot is installed and could not be " +
                       "brought up to date. Older versions of it send every changed row on a channel any database " +
                       "login can LISTEN to; if capture is not wanted, set REALTIME_CDC=off, or remove it with " +
-                      "`DROP FUNCTION rebase.rebase_cdc_notify() CASCADE`.",
+                      "`DROP FUNCTION cora.rebase_cdc_notify() CASCADE`.",
                 { detail: err instanceof Error ? err.message : String(err) }
             );
         }
@@ -1996,7 +2018,7 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
             if (driver.rlsUserRole) {
                 // A table in a schema the role had no usage on, or any new
                 // table under `grants: "managed"`, is unreachable until granted.
-                const schemas = ["public", "rebase", ...next.tables()
+                const schemas = ["public", "cora", ...next.tables()
                     .map(({ descriptor }) => declaredSchemaOf(descriptor))
                     .filter((s): s is string => typeof s === "string")];
                 try {
@@ -2085,7 +2107,7 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
                 return (res.rows ?? []) as Record<string, unknown>[];
             };
             if (driver.rlsUserRole) {
-                const schemas = ["public", "rebase", pgSchemaName];
+                const schemas = ["public", "cora", pgSchemaName];
                 try {
                     for (const role of rls.roles) {
                         await ensureAppRoleGrants(runSql, schemas, { role, mode: rls.grants, managedTables: managedTablesOf(next) });
@@ -2271,8 +2293,8 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
     let pendingIndexBuild: ScheduledIndexBuild | undefined;
 
     /**
-     * Create the `rebase` schema and the helper functions every generated
-     * policy calls — `rebase.uid()`, `rebase.roles()` and their siblings — on
+     * Create the `cora` schema and the helper functions every generated
+     * policy calls — `cora.uid()`, `cora.roles()` and their siblings — on
      * whichever database the queryable points at.
      *
      * Idempotent and cheap to repeat: `CREATE SCHEMA IF NOT EXISTS` plus a
@@ -2351,7 +2373,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
     return {
         type: "postgres",
 
-        // `rebase.users`, which `initializeAuth` creates: the auth table of a
+        // `cora.users`, which `initializeAuth` creates: the auth table of a
         // project on built-in auth that declares none.
         defaultAuthTable,
 
@@ -2387,7 +2409,7 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
             // The auth table: the one this driver serves that `defineAuthTable`
             // declared (`descriptor.auth`), read off the registry — never off a
             // collection the server hands over. Its descriptor says its name,
-            // schema and key type; none means the default `rebase.users`.
+            // schema and key type; none means the default `cora.users`.
             const authRuntime = registry.tables().find(table => table.descriptor.auth !== undefined);
             const authDescriptor = authRuntime?.descriptor;
 
@@ -2402,9 +2424,9 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
                 // And the tables themselves, with every column auth reads: a
                 // missing one would otherwise be met as a 500 on the first
                 // sign-in. Placed where `ensureAuthTablesExist` puts them.
-                const usersSchema = authDescriptor ? authDescriptor.schema : "rebase";
+                const usersSchema = authDescriptor ? authDescriptor.schema : "cora";
                 const usersTableName = authDescriptor ? authDescriptor.table : "users";
-                const authTablesSchema = usersSchema === "public" ? "rebase" : usersSchema;
+                const authTablesSchema = usersSchema === "public" ? "cora" : usersSchema;
                 const expected = createAuthSchema(authTablesSchema);
                 const problems = await findUnusableAuthTables(db, [
                     usersExpectation(usersSchema === "public" ? `"${usersTableName}"` : `"${usersSchema}"."${usersTableName}"`),
@@ -2661,8 +2683,8 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
          *
          * The companion to {@link ensureTableSchema}: that creates the
          * tables, this makes them servable. Boot runs it *after* auth
-         * initialization, because the generated policies call `rebase.uid()` /
-         * `rebase.roles()`, and `CREATE POLICY` validates those functions exist.
+         * initialization, because the generated policies call `cora.uid()` /
+         * `cora.roles()`, and `CREATE POLICY` validates those functions exist.
          *
          * Runs through the same drizzle handle, one transaction per table under
          * a lock budget (see `schema/ensure-policies`). Failures are
@@ -2671,8 +2693,8 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
          * held throughout is left exactly as it was.
          */
         /**
-         * The helper functions every generated policy calls — `rebase.uid()`,
-         * `rebase.roles()` and their siblings — on THIS database.
+         * The helper functions every generated policy calls — `cora.uid()`,
+         * `cora.roles()` and their siblings — on THIS database.
          *
          * On the default source they arrive with the auth tables, because auth
          * lives there. A second database (`database("analytics")`) has no auth
@@ -2735,10 +2757,10 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             // policies are actually written, instead of being an ordering rule
             // three modules away. One catalogue lookup when it already holds.
             const { rows } = await queryable.query<{ present: boolean }>(
-                "SELECT to_regprocedure('rebase.roles()') IS NOT NULL AS present"
+                "SELECT to_regprocedure('cora.roles()') IS NOT NULL AS present"
             );
             if (!rows[0]?.present) await provisionRlsRuntime(driverResult);
-            // The server-or-admin policies go TO rebase_admin only where this
+            // The server-or-admin policies go TO cora_admin only where this
             // driver's admin switch is live; no driver, no switch, TO public.
             const internals = driverResult?.internals as PostgresDriverInternals | undefined;
             const outcome = await ensureTablePolicies(
@@ -2899,6 +2921,10 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             // and granting is DDL this process was told not to run.
             if (internals.provisioned === false) return;
 
+            // The compatibility schema, kept in step with `cora` now that
+            // provisioning has made every function it mirrors.
+            if ("$client" in db) await syncCompatSchemaOn(db.$client);
+
             const runSql: RawSqlRunner = async (text) => {
                 const res = await db.execute(sql.raw(text));
                 return (res.rows ?? []) as Record<string, unknown>[];
@@ -2907,12 +2933,12 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             const collectionSchemas = registry.tables()
                 .map(({ descriptor }) => declaredSchemaOf(descriptor))
                 .filter((s): s is string => typeof s === "string");
-            const managedSchemas = ["public", "rebase", ...collectionSchemas];
+            const managedSchemas = ["public", "cora", ...collectionSchemas];
 
             // The switch was configured at connect — and its grants were made
             // then, on the schemas that existed then. On a fresh database that
             // is `public` alone: `rebase` (the RLS helpers, the history table,
-            // `rebase.record_history`, the job store) and a collection's own
+            // `cora.record_history`, the job store) and a collection's own
             // schema are created by provisioning, after. The grant skipped for
             // a missing schema was never made, so every write to a
             // `history: true` collection answered "permission denied for schema

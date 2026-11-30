@@ -126,7 +126,7 @@ describe("rule redaction", () => {
     });
 
     it("withholds a check-only raw rule, keeping whom it concerns", () => {
-        expect(redactRule({ operation: "insert", mode: "restrictive", roles: ["editor"], withCheck: "owner_id = rebase.uid()" }))
+        expect(redactRule({ operation: "insert", mode: "restrictive", roles: ["editor"], withCheck: "owner_id = cora.uid()" }))
             .toEqual({ operation: "insert", mode: "restrictive", roles: ["editor"], redacted: true });
     });
 });

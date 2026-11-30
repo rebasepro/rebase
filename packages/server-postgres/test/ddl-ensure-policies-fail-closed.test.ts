@@ -139,7 +139,7 @@ describe("rules whose compiled SQL Postgres used to refuse", () => {
             name: "Notes", slug: "notes", table: "notes",
             properties: { id: { type: "string", isId: true }, owner_id: { type: "string" } },
             securityRules: [
-                { name: "notes_own", operation: "all", using: "owner_id = rebase.uid() -- the owner only" },
+                { name: "notes_own", operation: "all", using: "owner_id = cora.uid() -- the owner only" },
                 {
                     name: "notes_staff",
                     operation: "select",

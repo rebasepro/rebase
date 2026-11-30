@@ -127,7 +127,7 @@ describe("diffCatalogs", () => {
                 table: "posts",
                 rls: true,
                 columns: [...table({ table: "x" }).columns, { ...title, notNull: true }, { ...title, name: "body" }],
-                policies: [{ ...read, using: "(owner = rebase.uid())" }, { ...read, name: "write", command: "INSERT", using: null, withCheck: "true" }]
+                policies: [{ ...read, using: "(owner = cora.uid())" }, { ...read, name: "write", command: "INSERT", using: null, withCheck: "true" }]
             }),
             table({ table: "new", primaryKey: [] })
         );
@@ -195,12 +195,12 @@ describe("the SQL a change is shown as", () => {
     });
 
     it("writes a policy as CREATE POLICY, quoting every role but public", () => {
-        expect(policySql("public", "posts", { name: "own", permissive: "RESTRICTIVE", roles: ["rebase_user", "public"], command: "UPDATE", using: "(a = b)", withCheck: "(c)" }))
+        expect(policySql("public", "posts", { name: "own", permissive: "RESTRICTIVE", roles: ["cora_user", "public"], command: "UPDATE", using: "(a = b)", withCheck: "(c)" }))
             .toBe([
                 "CREATE POLICY \"own\" ON \"public\".\"posts\"",
                 "    AS RESTRICTIVE",
                 "    FOR UPDATE",
-                "    TO \"rebase_user\", public",
+                "    TO \"cora_user\", public",
                 "    USING ((a = b))",
                 "    WITH CHECK ((c));"
             ].join("\n"));

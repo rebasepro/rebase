@@ -115,7 +115,7 @@ describe.each(["docker", "managed"] as const)("with the %s database not running"
         [["migrate", "--baselin", "1"], "`cora db migrate` has no option --baselin — did you mean --baseline?"],
         [["branch", "create", "x", "--froce"], "`cora db branch create` has no option --froce — did you mean --force?"],
         [["restore", "x.dump", "--targt-db", "y", "--yes"], "`cora db restore` has no option --targt-db — did you mean --target-db?"],
-        [["backup", "--exclude-schema", "rebase"], "--exclude-schema rebase leaves out the rebase schema"],
+        [["backup", "--exclude-schema", "rebase"], "--exclude-schema cora leaves out the rebase schema"],
         [["backups", "list", "--ot", "x"], "`cora db backups list` has no option --ot — did you mean --out?"]
     ])("refuses db %j and starts nothing", async (words, message) => {
         const refused = await dbCommand(words[0], argv(...words)).catch((error: unknown) => error);

@@ -14,7 +14,7 @@ import { tablesFrom } from "./helpers/tables";
  * What a process *owns*, as distinct from what it serves.
  *
  * Ownership is not a correctness control — the cron scheduler claims each
- * `(job, slot)` pair in `rebase.cron_claims` and the job store claims rows
+ * `(job, slot)` pair in `cora.cron_claims` and the job store claims rows
  * `FOR UPDATE SKIP LOCKED`, so several processes doing both is already safe.
  * It is about not handing scheduled work to a process whose replica count is a
  * scaling decision, and about not paying for a poll loop in a process that will

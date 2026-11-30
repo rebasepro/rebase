@@ -33,10 +33,10 @@ describe("backup pg-tools", () => {
             const sql = [
                 "\\restrict AbC123",
                 "-- a comment",
-                "CREATE ROLE rebase_user NOLOGIN;",
+                "CREATE ROLE cora_user NOLOGIN;",
                 "\\unrestrict AbC123"
             ].join("\n");
-            expect(splitGlobalsStatements(sql)).toEqual(["CREATE ROLE rebase_user NOLOGIN"]);
+            expect(splitGlobalsStatements(sql)).toEqual(["CREATE ROLE cora_user NOLOGIN"]);
         });
 
         it("keeps ordinary statements intact", () => {
@@ -266,14 +266,14 @@ describe("backup pg-tools", () => {
         it("splits statements and drops comment lines so each role runs independently", () => {
             const sql = [
                 "-- roles",
-                "CREATE ROLE rebase_user NOLOGIN;",
-                "ALTER ROLE rebase_user WITH NOSUPERUSER;",
-                "GRANT rebase_user TO postgres;"
+                "CREATE ROLE cora_user NOLOGIN;",
+                "ALTER ROLE cora_user WITH NOSUPERUSER;",
+                "GRANT cora_user TO postgres;"
             ].join("\n");
             expect(splitGlobalsStatements(sql)).toEqual([
-                "CREATE ROLE rebase_user NOLOGIN",
-                "ALTER ROLE rebase_user WITH NOSUPERUSER",
-                "GRANT rebase_user TO postgres"
+                "CREATE ROLE cora_user NOLOGIN",
+                "ALTER ROLE cora_user WITH NOSUPERUSER",
+                "GRANT cora_user TO postgres"
             ]);
         });
     });

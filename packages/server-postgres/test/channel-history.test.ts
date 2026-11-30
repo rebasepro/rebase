@@ -46,7 +46,7 @@ function createDb(): PgSqlDatabase {
     let seq = 0;
     const { db, execute } = spiedDrizzle();
     answerStatements(execute, async (query) => {
-        if (sqlTextOf(query).includes("INSERT INTO rebase.channel_cursors")) {
+        if (sqlTextOf(query).includes("INSERT INTO cora.channel_cursors")) {
             seq += 1;
             return queryResult([{ seq, created_at: new Date("2026-07-20T00:00:00Z") }], "INSERT");
         }

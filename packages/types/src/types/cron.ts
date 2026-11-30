@@ -164,10 +164,10 @@ export interface CronJobContext<DB = RegisteredDatabase> {
      *
      * Its data plane is {@link CorabaseServerClient.dataAsAdmin}, scoped as
      * `{ uid: "service", roles: ["admin"] }` — **admin-scoped, not
-     * RLS-bypassing**. Statements still run as `rebase_user` with the policies
+     * RLS-bypassing**. Statements still run as `cora_user` with the policies
      * evaluated against that identity; the admin role merely clears the default
      * policies through their `rolesOverlap(['admin'])` arm, and
-     * `policy.serverContext()` (`rebase.uid() IS NULL`) is *false* for it.
+     * `policy.serverContext()` (`cora.uid() IS NULL`) is *false* for it.
      * `rebase.sql()` is the unconditional bypass. A cron has no per-request
      * user, so there is no user-scoped alternative here: scope every query's
      * filters yourself.

@@ -157,7 +157,7 @@ Run `npx @corabase/rls-check --list-checks` for the catalog on your installed ve
 | `view-bypasses-rls` | critical | certain | A view granted to an untrusted role that selects from an RLS-protected table and runs with its owner's privileges. Heuristic on servers before PG15, where `security_invoker` does not exist, and when the view's owner is itself subject to the base table's policies. |
 | `policy-anonymous-tautology` | varies | heuristic | An `auth.uid() IS NOT NULL`-shaped policy: it separates signed-in from signed-out callers and scopes no rows. Critical when a signed-out caller still has a value there — Corabase's and PostgREST's sentinel id, or `auth.role()` / `auth.jwt()` on Supabase, which the anon key fills; low for `auth.uid()` on Supabase, which is NULL for a signed-out caller; medium where the scan cannot tell. |
 | `policy-authenticated-tautology` | high | heuristic | The corrected form of the above — `auth.uid() IS NOT NULL AND auth.uid() <> 'anonymous'` — which excludes signed-out callers and still scopes no rows. Every account reads every row; with open registration that is everybody. Corabase's `policy.registered()` alone (which also excludes guests) is this shape too. So is a role test alone — `auth.role() = 'authenticated'`, or the `role` claim of `auth.jwt()` — reported at `policy-always-true`'s severity (critical), since it is `TO authenticated USING (true)` written as an expression. |
-| `anonymous-write-allowed` | high | certain | A permissive INSERT/UPDATE/DELETE policy reachable without authentication whose check expression accepts any row, backed by a matching grant. A policy for a role that `anon` inherits counts. Heuristic on Corabase when only `rebase_user` reaches it: whether a signed-out caller runs as that role is the API's `AUTH_REQUIRE` setting, which the database cannot see. |
+| `anonymous-write-allowed` | high | certain | A permissive INSERT/UPDATE/DELETE policy reachable without authentication whose check expression accepts any row, backed by a matching grant. A policy for a role that `anon` inherits counts. Heuristic on Corabase when only `cora_user` reaches it: whether a signed-out caller runs as that role is the API's `AUTH_REQUIRE` setting, which the database cannot see. |
 | `matview-bypasses-rls` | high | certain | A materialized view granted to an untrusted role whose defining query reads an RLS-protected table. Materialized views have no `security_invoker`. |
 | `unqualified-column-in-subquery` | high | heuristic | A bare column name in an `EXISTS`/`IN` subquery that exists on both the inner relation and the policy's own table, so Postgres binds it to the inner one. Postgres stores it with every column qualified, so on a live database it is found as the inner column compared with itself (`m.org_id = m.org_id`). |
 | `junction-table-unprotected` | high | heuristic | A table that is essentially two foreign keys pointing at RLS-protected tables, with no row-level security of its own. |
@@ -185,13 +185,13 @@ npx @corabase/rls-check [connection-string] [options]
                          no network requests, safe to attach to a ticket.
   --schema <name>        Restrict the scan to a schema. Repeatable or comma-separated.
   --role <name>          Treat this role as one an untrusted caller arrives as, in
-                         addition to anon, authenticated, web_anon and rebase_user.
+                         addition to anon, authenticated, web_anon and cora_user.
                          A name that is not in pg_roles is an error, not a no-op.
                          Repeatable or comma-separated.
   --request-role <name>  The role a Corabase app on this database runs requests as, in
-                         place of rebase_user (rls.requestRole). Without it, the roles
-                         the database recorded in rebase.schema_meta are used, then
-                         rebase_user. Repeatable or comma-separated.
+                         place of cora_user (rls.requestRole). Without it, the roles
+                         the database recorded in cora.schema_meta are used, then
+                         cora_user. Repeatable or comma-separated.
   --fail-on <severity>   Exit 1 at or above this severity: info, low, medium, high,
                          critical, or none to never fail. Default: high.
   --only <id>            Run only these checks. Repeatable or comma-separated.
@@ -258,7 +258,7 @@ To keep the machine-readable result as an artifact:
 
 ### On a Corabase database, change the rule, not the policy
 
-Every policy on a Corabase deployment is compiled from a table's `rls` (a `defineTable` in `backend/schema/`), and the runtime re-applies them on every boot — it drops each generated policy and creates it again from the definition. SQL run against one of them survives exactly until the next restart, so `rls-check` recognises those policies (a `<table>_<operation>_<hash>` name, or a call to `rebase.uid()` / `rebase.roles()` in the expression) and prescribes the rule instead: edit the table's `rls` under `backend/schema/`, or `defaultRls` in `backend/schema/index.ts` when the table says `rls: "inherit"`, then redeploy. A policy you wrote by hand in a migration is untouched by this, and its fix is still the SQL.
+Every policy on a Corabase deployment is compiled from a table's `rls` (a `defineTable` in `backend/schema/`), and the runtime re-applies them on every boot — it drops each generated policy and creates it again from the definition. SQL run against one of them survives exactly until the next restart, so `rls-check` recognises those policies (a `<table>_<operation>_<hash>` name, or a call to `cora.uid()` / `cora.roles()` in the expression) and prescribes the rule instead: edit the table's `rls` under `backend/schema/`, or `defaultRls` in `backend/schema/index.ts` when the table says `rls: "inherit"`, then redeploy. A policy you wrote by hand in a migration is untouched by this, and its fix is still the SQL.
 
 A stock Corabase scaffold reports three `policy-always-true` criticals on its first scan — `posts`, `authors` and `tags` inherit a `{ operation: "select", access: "public" }` rule — so decide whether to replace those rules or to `--skip policy-always-true` before you make this a gate.
 
@@ -370,7 +370,7 @@ Every finding names the check id (one of the fifteen `--list-checks` prints) and
       "applicable": true,
       "rls": "[\n    { operation: \"all\", ownerField: \"user_id\" }\n]",
       "snippet": "defineTable(\"todos\", {\n    // …columns, relations and the rest stay as they are…\n    rls: [ … ]\n});",
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy … `ownerField` compiles to `<column>::text = rebase.uid()` …"
+      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy … `ownerField` compiles to `<column>::text = cora.uid()` …"
     }
   }
 }
@@ -393,7 +393,7 @@ Being clear about this is the point of the tool. It is a **static audit of the c
 - **It does not execute queries as other roles.** It never connects as `anon`, never sets a JWT claim, and never tries to read a row it should not be able to read. Everything it reports is inferred from what the catalogs say, not observed.
 - **It cannot prove a policy is correct.** Deciding whether `owner_id = auth.uid()` is the right rule for your application requires knowing your application. `rls-check` can only tell you that certain *shapes* are wrong — a policy that is always true, a view that runs as its owner, a table with RLS switched off.
 - **A clean report is not a security certification.** It means these fifteen checks found nothing. It does not mean your authorization model is sound, your API layer enforces what it should, or your data is safe.
-- **It recognises app roles by name, and yours may not be one of them.** A check calls a table exposed only when a role an untrusted caller can arrive as holds privileges on it and `USAGE` on its schema. Out of the box that means `PUBLIC`, Supabase's `anon` and `authenticated`, PostgREST's `web_anon`, and Corabase's request role — `rebase_user`, or the role a Corabase boot recorded in `rebase.schema_meta`, or the one you name with `--request-role`. If your application connects as `app_user`, `api` or anything else, name it — `--role app_user` — or the checks have nothing to gate on. A scan that finds a write-holding role it cannot account for says so in a `Note` rather than printing a clean report.
+- **It recognises app roles by name, and yours may not be one of them.** A check calls a table exposed only when a role an untrusted caller can arrive as holds privileges on it and `USAGE` on its schema. Out of the box that means `PUBLIC`, Supabase's `anon` and `authenticated`, PostgREST's `web_anon`, and Corabase's request role — `cora_user`, or the role a Corabase boot recorded in `cora.schema_meta`, or the one you name with `--request-role`. If your application connects as `app_user`, `api` or anything else, name it — `--role app_user` — or the checks have nothing to gate on. A scan that finds a write-holding role it cannot account for says so in a `Note` rather than printing a clean report.
 - **It does not model your API layer.** Whether a table is actually reachable depends on PostgREST, your server, or your gateway. Findings say "if this table is exposed over an API" when reachability depends on something outside the database — believe that qualifier.
 - **It does not see what your connection sees.** Almost every connection string handed to a tool like this belongs to a superuser or a table owner, which RLS cannot constrain. That is what lets it read the true catalog; it also means the findings describe what *other* roles get. The report says so, prominently, every time it applies.
 - **Heuristic checks produce false positives by design.** Junction-table inference and unqualified-column detection match a shape, not a proof. They are reported in a separate section for exactly that reason.

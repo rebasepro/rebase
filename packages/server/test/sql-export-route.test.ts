@@ -76,7 +76,7 @@ function stubDriver(withCursor: boolean): DataDriver {
     return fakeDataDriver({
         admin: {
             executeSql: async (sql: string, options?: { params?: unknown[] }) =>
-                sql.includes("rebase.api_keys") && sql.includes("key_hash = $1") && options?.params?.[0] === hash(SERVICE_API_KEY)
+                sql.includes("cora.api_keys") && sql.includes("key_hash = $1") && options?.params?.[0] === hash(SERVICE_API_KEY)
                     ? [serviceKey]
                     : [],
             ...(withCursor ? {

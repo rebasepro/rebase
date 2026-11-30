@@ -70,7 +70,7 @@ describe("the doctor's orphaned-junction check", () => {
     beforeEach(async () => {
         mockDb = new PGlite();
         await mockDb.waitReady;
-        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "rebase";');
+        await mockDb.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
     });
 
     afterEach(async () => {

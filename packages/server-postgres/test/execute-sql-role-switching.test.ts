@@ -100,16 +100,16 @@ describe("executeSql role switching", () => {
     });
 
     it("switches inside a transaction when the role differs", async () => {
-        await driver.executeSql("SELECT 1", { role: "rebase_user" });
+        await driver.executeSql("SELECT 1", { role: "cora_user" });
 
         expect(transaction).toHaveBeenCalledTimes(1);
         expect(txStatements[0]?.text).toContain("SET LOCAL ROLE");
     });
 
     it("refuses rather than running as the owner when SET ROLE is denied", async () => {
-        txFailures.push(pgError("permission denied to set role \"rebase_user\"", "42501"));
+        txFailures.push(pgError("permission denied to set role \"cora_user\"", "42501"));
 
-        await expect(driver.executeSql("SELECT * FROM notes", { role: "rebase_user" }))
+        await expect(driver.executeSql("SELECT * FROM notes", { role: "cora_user" }))
             .rejects.toBeInstanceOf(RoleSwitchUnavailableError);
 
         // THE point of the fix: the statement must not have been retried on the
@@ -119,13 +119,13 @@ describe("executeSql role switching", () => {
     });
 
     it("keeps refusing on later calls without re-asking the database", async () => {
-        txFailures.push(pgError("must be member of role \"rebase_user\"", "42501"));
-        await expect(driver.executeSql("SELECT 1", { role: "rebase_user" })).rejects.toBeInstanceOf(RoleSwitchUnavailableError);
+        txFailures.push(pgError("must be member of role \"cora_user\"", "42501"));
+        await expect(driver.executeSql("SELECT 1", { role: "cora_user" })).rejects.toBeInstanceOf(RoleSwitchUnavailableError);
 
         execute.mockClear();
         transaction.mockClear();
 
-        await expect(driver.executeSql("SELECT 2", { role: "rebase_user" }))
+        await expect(driver.executeSql("SELECT 2", { role: "cora_user" }))
             .rejects.toBeInstanceOf(RoleSwitchUnavailableError);
         // Fails fast — but fails. The latch must not become a licence to run
         // the statement unscoped, which is what it used to be.
@@ -134,13 +134,13 @@ describe("executeSql role switching", () => {
     });
 
     it("keeps Postgres's reason, and the SET-option grant, on the refusals that follow", async () => {
-        txFailures.push(pgError("permission denied to set role \"rebase_user\"", "42501"));
-        await expect(driver.executeSql("SELECT 1", { role: "rebase_user" })).rejects.toThrow();
+        txFailures.push(pgError("permission denied to set role \"cora_user\"", "42501"));
+        await expect(driver.executeSql("SELECT 1", { role: "cora_user" })).rejects.toThrow();
 
-        const later = await driver.executeSql("SELECT 2", { role: "rebase_user" }).catch((error: unknown) => error);
+        const later = await driver.executeSql("SELECT 2", { role: "cora_user" }).catch((error: unknown) => error);
         expect(later).toBeInstanceOf(RoleSwitchUnavailableError);
-        expect((later as Error).message).toContain("permission denied to set role \"rebase_user\"");
-        expect((later as Error).message).toContain("GRANT \"rebase_user\" TO <connection user> WITH SET TRUE");
+        expect((later as Error).message).toContain("permission denied to set role \"cora_user\"");
+        expect((later as Error).message).toContain("GRANT \"cora_user\" TO <connection user> WITH SET TRUE");
     });
 
     it("refuses only the role that was refused, not every role after it", async () => {
@@ -148,15 +148,15 @@ describe("executeSql role switching", () => {
         txFailures.push(pgError("permission denied to set role \"analyst\"", "42501"));
         await expect(driver.executeSql("SELECT 1", { role: "analyst" })).rejects.toBeInstanceOf(RoleSwitchUnavailableError);
 
-        // …says nothing about `rebase_user`, which is asked again and works.
+        // …says nothing about `cora_user`, which is asked again and works.
         transaction.mockClear();
-        await expect(driver.executeSql("SELECT 1", { role: "rebase_user" })).resolves.toBeDefined();
+        await expect(driver.executeSql("SELECT 1", { role: "cora_user" })).resolves.toBeDefined();
         expect(transaction).toHaveBeenCalledTimes(1);
     });
 
     it("still serves the role the session already has after a switch failure", async () => {
         txFailures.push(pgError("permission denied to set role", "42501"));
-        await expect(driver.executeSql("SELECT 1", { role: "rebase_user" })).rejects.toThrow();
+        await expect(driver.executeSql("SELECT 1", { role: "cora_user" })).rejects.toThrow();
 
         // Asking for the role the connection already holds needs no switch, so
         // the latch has nothing to say about it. Refusing here would take the
@@ -170,20 +170,20 @@ describe("executeSql role switching", () => {
         txFailures.push(undefined, pgError("syntax error at or near \"SELCT\"", "42601"));
 
         // Drizzle names the failed query and carries the database's error as its cause.
-        await expect(driver.executeSql("SELCT 1", { role: "rebase_user" }))
+        await expect(driver.executeSql("SELCT 1", { role: "cora_user" }))
             .rejects.toMatchObject({ cause: { message: expect.stringMatching(/syntax error/), code: "42601" } });
     });
 
     it("runs as the owner when an operator opted out, and says so", async () => {
         process.env.DISABLE_DB_ROLE_SWITCHING = "true";
 
-        const rows = await driver.executeSql("SELECT 1", { role: "rebase_user" });
+        const rows = await driver.executeSql("SELECT 1", { role: "cora_user" });
 
         expect(rows).toEqual([{ n: 1 }]);
         expect(transaction).not.toHaveBeenCalled();
         // The audit line must report the role that applied, not the one asked
         // for — this is the only case where they legitimately differ.
-        expect(effectiveSqlRole("rebase_user")).toBe(CONNECTION_OWNER);
+        expect(effectiveSqlRole("cora_user")).toBe(CONNECTION_OWNER);
     });
 });
 
@@ -197,7 +197,7 @@ describe("effectiveSqlRole", () => {
     it("reports the requested role when switching is available", () => {
         delete process.env.DISABLE_DB_ROLE_SWITCHING;
         expect(isRoleSwitchingOptedOut()).toBe(false);
-        expect(effectiveSqlRole("rebase_user")).toBe("rebase_user");
+        expect(effectiveSqlRole("cora_user")).toBe("cora_user");
     });
 
     it("reports the owner when no role was requested", () => {

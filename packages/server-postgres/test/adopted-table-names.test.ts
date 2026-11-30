@@ -43,7 +43,7 @@ describe("tables Corabase does not manage, with names it would not choose", () =
     beforeEach(async () => {
         db = new PGlite();
         await db.waitReady;
-        await db.exec('CREATE SCHEMA IF NOT EXISTS "rebase";');
+        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
         await db.exec(`
             CREATE TABLE "public"."2024_archive" (id int);
             INSERT INTO "public"."2024_archive" VALUES (1);

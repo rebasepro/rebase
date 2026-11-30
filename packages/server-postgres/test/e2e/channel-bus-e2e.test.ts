@@ -146,9 +146,9 @@ describe("Channel bus (E2E, two backend instances)", () => {
     beforeEach(async () => {
         for (const client of openClients) client.disconnect(true);
         openClients = [];
-        await inspect.query("DELETE FROM rebase.channel_messages");
-        await inspect.query("DELETE FROM rebase.channel_cursors");
-        await inspect.query("DELETE FROM rebase.channel_presence");
+        await inspect.query("DELETE FROM cora.channel_messages");
+        await inspect.query("DELETE FROM cora.channel_cursors");
+        await inspect.query("DELETE FROM cora.channel_presence");
     });
 
     // =========================================================================
@@ -260,7 +260,7 @@ describe("Channel bus (E2E, two backend instances)", () => {
         // diffs went out before she was there to receive them.
         await waitFor(async () => {
             const rows = await inspect.query(
-                "SELECT 1 FROM rebase.channel_presence WHERE channel = $1", [RETAINED]
+                "SELECT 1 FROM cora.channel_presence WHERE channel = $1", [RETAINED]
             );
             return rows.rowCount === 2;
         }, "Alice's and Bob's presence reached the shared table");
@@ -309,7 +309,7 @@ describe("Channel bus (E2E, two backend instances)", () => {
         aliceClient.disconnect(true);
 
         await waitFor(() => Object.keys(roster).length === 0, "Bob saw Alice leave");
-        const rows = await inspect.query("SELECT * FROM rebase.channel_presence WHERE channel = $1", [RETAINED]);
+        const rows = await inspect.query("SELECT * FROM cora.channel_presence WHERE channel = $1", [RETAINED]);
         expect(rows.rowCount).toBe(0);
     });
 
@@ -319,13 +319,13 @@ describe("Channel bus (E2E, two backend instances)", () => {
 
         await waitFor(async () => {
             const rows = await inspect.query(
-                "SELECT state FROM rebase.channel_presence WHERE channel = $1", [RETAINED]
+                "SELECT state FROM cora.channel_presence WHERE channel = $1", [RETAINED]
             );
             return rows.rowCount === 1;
         }, "Alice's presence reached the database");
 
         const rows = await inspect.query(
-            "SELECT state, instance_id FROM rebase.channel_presence WHERE channel = $1", [RETAINED]
+            "SELECT state, instance_id FROM cora.channel_presence WHERE channel = $1", [RETAINED]
         );
         expect(rows.rows[0].state).toEqual({ name: "Alice", cursor: 7 });
         expect(rows.rows[0].instance_id).toMatch(/^inst_/);
@@ -343,14 +343,14 @@ describe("Channel bus (E2E, two backend instances)", () => {
 
         // Exactly what a pod that died leaves behind: a row nobody refreshes.
         await inspect.query(
-            `INSERT INTO rebase.channel_presence (channel, client_id, instance_id, state, last_seen)
+            `INSERT INTO cora.channel_presence (channel, client_id, instance_id, state, last_seen)
              VALUES ($1, 'ghost', 'inst_dead', '{"name":"Ghost"}'::jsonb, NOW() - INTERVAL '5 minutes')`,
             [RETAINED]
         );
 
         await waitFor(async () => {
             const rows = await inspect.query(
-                "SELECT 1 FROM rebase.channel_presence WHERE client_id = 'ghost'"
+                "SELECT 1 FROM cora.channel_presence WHERE client_id = 'ghost'"
             );
             return rows.rowCount === 0;
         }, "the dead instance's row was reaped", 30_000);

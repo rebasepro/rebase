@@ -29,7 +29,7 @@ export const PRUNE_BATCH_SIZE = 5_000;
 
 /**
  * Service for recording and querying row change history.
- * Stores history entries in the `rebase.entity_history` table.
+ * Stores history entries in the `cora.entity_history` table.
  */
 export class HistoryService {
     public retention: HistoryRetentionConfig;
@@ -51,7 +51,7 @@ export class HistoryService {
 
     /**
      * What the database lacks for history to be recorded, when it lacks
-     * something — `the rebase.entity_history table`. Set for a driver opened
+     * something — `the cora.entity_history table`. Set for a driver opened
      * without provisioning on a database no boot with history has prepared:
      * writes to a `history: true` collection are then refused before they
      * start (see {@link assertRecordable}), rather than made without their
@@ -121,7 +121,7 @@ export class HistoryService {
      * row's entry behind, describing a row that never existed. Inside a write
      * it now goes through {@link RECORD_HISTORY_FUNCTION} on the write's own
      * transaction (found through `currentWriteScope`). That is a
-     * real trade — a broken `rebase.entity_history` now fails writes to the
+     * real trade — a broken `cora.entity_history` now fails writes to the
      * collections that declare history, where before it failed quietly — and it
      * is the right side of it for a table that exists to answer "who changed
      * this". The table is created at boot (`ensureHistoryTableExists`), so the
@@ -177,7 +177,7 @@ export class HistoryService {
                     )
                 `));
             } else await this.db.execute(sql`
-                INSERT INTO rebase.entity_history
+                INSERT INTO cora.entity_history
                     (table_name, entity_id, action, changed_fields, "values", previous_values, updated_by${compact ? sql`, format` : sql``}, updated_at)
                 SELECT
                     ${tableName},
@@ -210,7 +210,7 @@ export class HistoryService {
         // which is not a loss and is fixed by the next write to this row.
         // Deferred until after commit when inside a write transaction so it
         // never races the commit or runs on a single-connection DB (e.g. PGlite)
-        // while `SET LOCAL ROLE rebase_user` is still active.
+        // while `SET LOCAL ROLE cora_user` is still active.
         if (!this.pruneOnRecord) return;
         const runPrune = () => {
             this.pruneEntity(tableName, id).catch(err =>
@@ -230,7 +230,7 @@ export class HistoryService {
      *
      * `id` breaks a tie in `updated_at`, so the order is the same on every
      * read and `offset` pages neither repeat nor skip an entry. Entries written
-     * by `rebase.record_history` carry the moment they were written, so one
+     * by `cora.record_history` carry the moment they were written, so one
      * write's entries do not tie; the tiebreak covers those that do.
      */
     async fetchHistory(
@@ -244,14 +244,14 @@ export class HistoryService {
         const [countResult, dataResult] = await Promise.all([
             this.db.execute(sql`
                 SELECT COUNT(*) as count
-                FROM rebase.entity_history
+                FROM cora.entity_history
                 WHERE table_name = ${tableName}
                   AND entity_id = ${String(id)}
             `),
             this.db.execute(sql`
                 SELECT id, table_name, entity_id, action, changed_fields,
                        "values", previous_values, updated_by, updated_at, ${this.formatColumn()}
-                FROM rebase.entity_history
+                FROM cora.entity_history
                 WHERE table_name = ${tableName}
                   AND entity_id = ${String(id)}
                 ORDER BY updated_at DESC, id DESC
@@ -278,7 +278,7 @@ export class HistoryService {
         const result = await this.db.execute(sql`
             SELECT id, table_name, entity_id, action, changed_fields,
                    "values", previous_values, updated_by, updated_at, ${this.formatColumn()}
-            FROM rebase.entity_history
+            FROM cora.entity_history
             WHERE id = ${historyId}
         `);
 
@@ -297,7 +297,7 @@ export class HistoryService {
         for (;;) {
             const result = await this.db.execute(sql`
                 SELECT id, "values", previous_values
-                FROM rebase.entity_history
+                FROM cora.entity_history
                 ${after === undefined ? sql`` : sql`WHERE id > ${after}`}
                 ORDER BY id
                 LIMIT ${limit}
@@ -331,13 +331,13 @@ export class HistoryService {
         // them are the newest of the live ones whenever there are that many,
         // and otherwise every entry past them has expired anyway.
         const result = await this.db.execute(sql`
-            DELETE FROM rebase.entity_history
+            DELETE FROM cora.entity_history
             WHERE table_name = ${tableName}
               AND entity_id = ${String(id)}
               AND (
                 updated_at < NOW() - MAKE_INTERVAL(days => ${this.retention.ttlDays})
                 OR id IN (
-                    SELECT id FROM rebase.entity_history
+                    SELECT id FROM cora.entity_history
                     WHERE table_name = ${tableName}
                       AND entity_id = ${String(id)}
                     ORDER BY updated_at DESC, id DESC
@@ -374,9 +374,9 @@ export class HistoryService {
         for (;;) {
             if (options?.signal?.aborted) return total;
             const result = await this.db.execute(sql`
-                DELETE FROM rebase.entity_history
+                DELETE FROM cora.entity_history
                 WHERE id IN (
-                    SELECT id FROM rebase.entity_history
+                    SELECT id FROM cora.entity_history
                     WHERE updated_at < NOW() - MAKE_INTERVAL(days => ${this.retention.ttlDays})
                     LIMIT ${PRUNE_BATCH_SIZE}
                     FOR UPDATE SKIP LOCKED

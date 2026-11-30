@@ -259,7 +259,7 @@ describe("introspect, then push: adopting a database changes nothing", () => {
         expect(planned.exitCode, planned.all).toBe(0);
         expect(planned.all).toMatch(/No changes: the database already matches these tables/);
         // A role rule reads back deparsed — `( SELECT (string_to_array(
-        // rebase.roles(), ','::text) && ARRAY['admin'::text]))` — and the stamp
+        // cora.roles(), ','::text) && ARRAY['admin'::text]))` — and the stamp
         // over the statement it renders then differed from the push's, so each
         // was planned as a replacement of itself.
         expect(planned.all).not.toMatch(/Planned row-level security changes/);

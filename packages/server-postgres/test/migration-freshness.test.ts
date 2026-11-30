@@ -32,7 +32,7 @@ CREATE TABLE "public"."notes" (
   PRIMARY KEY ("id"),
   CONSTRAINT "notes_title_key" UNIQUE ("title")
 );
-CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text AS $$
+CREATE OR REPLACE FUNCTION cora.uid() RETURNS text AS $$
   -- not a comment we should read; CREATE TABLE "public"."ghost" ("x" int);
   SELECT current_setting('app.user_id', true);
 $$ LANGUAGE sql STABLE;

@@ -553,7 +553,7 @@ async function resetPassword() {
     const passwordColumn = quote((usersTable.passwordHash ?? usersTable.password_hash).name);
     // Where \`ensureAuthTablesExist\` puts the tables that hang off the users
     // table: beside it, or in \`rebase\` when it lives in \`public\`.
-    const authSchema = usersSchema === "public" ? "rebase" : usersSchema;
+    const authSchema = usersSchema === "public" ? "cora" : usersSchema;
 
     const client = await pool.connect();
     try {

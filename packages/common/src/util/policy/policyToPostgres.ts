@@ -52,8 +52,8 @@ interface CompileScope {
  * Every part of a policy that does not read the row — `serverContext()`, a
  * roles test, a comparison of the caller with a literal, a claim — is wrapped
  * in a scalar subquery: the default baseline compiles to
- * `(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))`,
- * and an owner rule to `owner_id = (SELECT rebase.uid())`. Postgres plans an
+ * `(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))`,
+ * and an owner rule to `owner_id = (SELECT cora.uid())`. Postgres plans an
  * uncorrelated scalar subquery as an initPlan, computed once per statement.
  *
  * Bare, the same clause is a security-barrier qual Postgres evaluates per row,
@@ -136,11 +136,11 @@ function callsAuthHelper(expr: PolicyExpression): boolean {
  * helper (a constant has nothing to save).
  *
  * `authenticated()` and `registered()` on their own are the exception: they
- * wrap each helper call instead — `(SELECT rebase.uid()) IS NOT NULL AND …`.
+ * wrap each helper call instead — `(SELECT cora.uid()) IS NOT NULL AND …`.
  * Their estimate is already near 100%, so there is no plan to fix, and the
  * per-call spelling is the one RLS linters can still read: `rls-check` flags a
  * policy that is nothing but "signed in" (every account reads every row) by
- * splitting it on AND, and it reads `( SELECT rebase.uid() AS uid)` as the
+ * splitting it on AND, and it reads `( SELECT cora.uid() AS uid)` as the
  * caller id — but a whole conjunction inside one subquery is opaque to it.
  * Inside a larger hoisted subtree they are emitted bare, like everything else
  * there.
@@ -175,7 +175,7 @@ function compile(expr: PolicyExpression, scope: CompileScope): string {
         case "not":
             return `NOT (${compile(expr.operand, scope)})`;
         case "compare": {
-            // `rebase.uid()` returns text; cast the column side so uuid / integer
+            // `cora.uid()` returns text; cast the column side so uuid / integer
             // id columns compare cleanly instead of failing with
             // "operator does not exist: uuid = text" at CREATE POLICY time.
             const castForAuthUid = (operand: PolicyOperand, sqlText: string, other: PolicyOperand): string =>
@@ -220,7 +220,7 @@ function compile(expr: PolicyExpression, scope: CompileScope): string {
             // sign-in used not to put anywhere the database could see, so a
             // guest and an account were one principal inside every policy.
             //
-            // `rebase.is_anonymous()` defaults to false when its GUC is unset,
+            // `cora.is_anonymous()` defaults to false when its GUC is unset,
             // so a policy compiled here and enforced by an older server reads
             // every session as an account — which is the behaviour that
             // deployment already had, rather than a lockout.
@@ -443,7 +443,7 @@ function claimCastType(operand: PolicyOperand, scope: CompileScope): ClaimCastTy
 }
 
 /**
- * `NULLIF(rebase.jwt() ->> 'name', '')`, cast to the column's type.
+ * `NULLIF(cora.jwt() ->> 'name', '')`, cast to the column's type.
  *
  * Two things here are load-bearing beyond the cast:
  *
@@ -458,7 +458,7 @@ function claimCastType(operand: PolicyOperand, scope: CompileScope): ClaimCastTy
  *   instead of an empty list. `CASE` rather than an `AND` guard because only
  *   `CASE` is guaranteed not to evaluate its arms out of order.
  *
- * The whole expression is STABLE (`rebase.jwt()` is), so Postgres evaluates it
+ * The whole expression is STABLE (`cora.jwt()` is), so Postgres evaluates it
  * once per query and can still use a btree index on the column it is compared
  * against — which is the entire reason the cast is on this side.
  */
@@ -549,7 +549,7 @@ const BARE_IDENTIFIER = /^[a-z_][a-z0-9_$]*$/;
  *   and friends are *valid bare expressions*, so the policy compiles, applies,
  *   and is reported as a success — while comparing against the connected role
  *   or the wall clock instead of the column. Under RLS every request runs as the
- *   same `rebase_user` role, so `USING (user = rebase.uid())` is a constant: it
+ *   same `cora_user` role, so `USING (user = cora.uid())` is a constant: it
  *   denies everything, and its negation admits everything.
  *
  * Only the names that need it are quoted, so an ordinary snake_case policy body

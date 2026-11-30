@@ -11,7 +11,7 @@
  *   "user"       → compiles, applies, and compares `current_user`
  *
  * The last one is the reason this is a correctness fix and not a tidying one:
- * every RLS request runs as the same `rebase_user` role, so the clause is a
+ * every RLS request runs as the same `cora_user` role, so the clause is a
  * constant. It denies every row, and its negation admits every row, while the
  * deploy logs a policy applied successfully.
  *
@@ -53,7 +53,7 @@ describe("policyToPostgres — column identifiers", () => {
             policy.compare(policy.field("ownerId"), "eq", policy.authUid()),
             legacyDocs
         );
-        expect(sql).toBe(`("ownerId")::text = (SELECT rebase.uid())`);
+        expect(sql).toBe(`("ownerId")::text = (SELECT cora.uid())`);
     });
 
     it("quotes a column named after a bare SQL expression", () => {
@@ -126,7 +126,7 @@ describe("policyToPostgres — column identifiers", () => {
             ),
             plainDocs
         );
-        expect(sql).toBe(`((owner_id)::text = (SELECT rebase.uid())) AND (team_id != 'none')`);
+        expect(sql).toBe(`((owner_id)::text = (SELECT cora.uid())) AND (team_id != 'none')`);
     });
 
     it("leaves a snake_cased property key unquoted", () => {

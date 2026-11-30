@@ -9,7 +9,7 @@
  * batch of its own with no `BEGIN` or `COMMIT` at all. What is pinned here:
  *
  * - a user's read and write are filtered and checked by their policies, and
- *   `rebase.uid()` reads the caller inside the batch;
+ *   `cora.uid()` reads the caller inside the batch;
  * - a role the connection may not assume fails the request with the same
  *   error `SET ROLE` raises, before the query runs, and nothing runs as the
  *   connection owner;

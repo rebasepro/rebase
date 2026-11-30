@@ -1,5 +1,5 @@
 /**
- * A declared users table is `rebase.users` exactly as auth creates it.
+ * A declared users table is `cora.users` exactly as auth creates it.
  *
  * A project shows Users in the admin by declaring an auth table — the
  * scaffold's `users.ts`, or the one `schema introspect --users` writes. That
@@ -9,7 +9,7 @@
  * `text` one planned exactly that. `defaultAuthTable` is that table stated
  * once; the scaffold and introspection are held to it here.
  *
- * Asked of a real Postgres (PGlite): `rebase.users` is created the way auth
+ * Asked of a real Postgres (PGlite): `cora.users` is created the way auth
  * creates it, then
  *  - the boot planner (the same plan `db push` renders `schema.sql` from)
  *    finds nothing to do to its columns, and
@@ -53,7 +53,7 @@ const normalizeDefault = (value: string | null): string | null =>
 async function usersColumns(db: PGlite): Promise<ColumnShape[]> {
     const { rows } = await db.query<ColumnShape>(
         "SELECT column_name, udt_name, is_nullable, column_default FROM information_schema.columns " +
-        "WHERE table_schema = 'rebase' AND table_name = 'users' ORDER BY column_name"
+        "WHERE table_schema = 'cora' AND table_name = 'users' ORDER BY column_name"
     );
     return rows.map(row => ({ ...row, column_default: normalizeDefault(row.column_default) }));
 }
@@ -73,14 +73,14 @@ afterAll(async () => {
     await ensured.close();
 });
 
-/** The `rebase.users` of these tables. */
+/** The `cora.users` of these tables. */
 const usersOf = (tables: readonly CompiledTable[]): CompiledTable[] => {
     const users = tables.filter(table => table.descriptor.schema === "rebase" && table.descriptor.table === "users");
     expect(users).toHaveLength(1);
     return users;
 };
 
-/** What the boot planner would do to `rebase.users`, planned against a database auth provisioned. */
+/** What the boot planner would do to `cora.users`, planned against a database auth provisioned. */
 async function plannedActions(db: PGlite, tables: readonly CompiledTable[]): Promise<{ kind: string; sql: string }[]> {
     const users = usersOf(tables);
     const plan = planTableSchemaEnsure(users, await readSchemaFactsFor(db, users));
@@ -88,7 +88,7 @@ async function plannedActions(db: PGlite, tables: readonly CompiledTable[]): Pro
 }
 
 /**
- * The boot planner, against a fresh `rebase.users` made by auth: nothing to do
+ * The boot planner, against a fresh `cora.users` made by auth: nothing to do
  * to the table itself. The one thing planned is `.onUpdateNow()`'s touch
  * trigger on `updated_at` (and the function it calls), added once: planned
  * again after it is applied, there is nothing at all.
@@ -107,13 +107,13 @@ async function expectNoTableChanges(tables: readonly CompiledTable[]): Promise<v
     }
 }
 
-/** The columns the planner's DDL for these tables gives `rebase.users` in an empty database. */
+/** The columns the planner's DDL for these tables gives `cora.users` in an empty database. */
 async function plannedColumns(tables: readonly CompiledTable[]): Promise<ColumnShape[]> {
     const users = usersOf(tables);
     const db = new PGlite();
     try {
         await db.waitReady;
-        await db.exec("CREATE SCHEMA IF NOT EXISTS rebase;");
+        await db.exec("CREATE SCHEMA IF NOT EXISTS cora;");
         await db.exec(renderPostgresDdl(planSchema(users), { includePolicies: false }));
         return await usersColumns(db);
     } finally {
@@ -142,7 +142,7 @@ describe("the default users table", () => {
         expect(builtin.descriptor.schema).toBe("rebase");
     });
 
-    it("plans no change to the rebase.users auth created", async () => {
+    it("plans no change to the cora.users auth created", async () => {
         await expectNoTableChanges([builtin]);
     });
 
@@ -171,7 +171,7 @@ describe("the scaffold's users.ts", () => {
         expect(template).toBeDefined();
     });
 
-    it("plans no change to the rebase.users auth created", async () => {
+    it("plans no change to the cora.users auth created", async () => {
         await expectNoTableChanges(compileSchema([template!]));
     });
 
@@ -187,7 +187,7 @@ describe("the scaffold's users.ts", () => {
 });
 
 describe("schema introspect's users.ts", () => {
-    it("is the default table, for a fresh rebase.users", async () => {
+    it("is the default table, for a fresh cora.users", async () => {
         const generated = generateAuthTableModule(await readSchemaMetadata(ensured, "rebase", { forGeneration: true }));
         expect(generated?.table).toBe("users");
         expect(generated?.schemaModule).toContain("defineAuthTable(\"users\"");
@@ -201,12 +201,12 @@ describe("schema introspect's users.ts", () => {
         expect(await plannedColumns([compiled])).toEqual(ensuredColumns);
     });
 
-    it("keeps a column the project added to rebase.users", async () => {
+    it("keeps a column the project added to cora.users", async () => {
         const db = new PGlite();
         try {
             await db.waitReady;
             await ensureAuthTablesExist(drizzle(db));
-            await db.exec("ALTER TABLE rebase.users ADD COLUMN agency_name text");
+            await db.exec("ALTER TABLE cora.users ADD COLUMN agency_name text");
             const generated = generateAuthTableModule(await readSchemaMetadata(db, "rebase", { forGeneration: true }));
             expect(generated?.remarks.join(" ")).toContain("\"agency_name\"");
             const [compiled] = compileSchema(evaluateSchemaModules([generated!.schemaModule]) as AnyTableDef[]);
@@ -219,11 +219,11 @@ describe("schema introspect's users.ts", () => {
         }
     });
 
-    it("writes nothing for a database with no rebase.users", async () => {
+    it("writes nothing for a database with no cora.users", async () => {
         const db = new PGlite();
         try {
             await db.waitReady;
-            await db.exec("CREATE SCHEMA rebase; CREATE TABLE rebase.app_config (key text PRIMARY KEY);");
+            await db.exec("CREATE SCHEMA cora; CREATE TABLE cora.app_config (key text PRIMARY KEY);");
             expect(generateAuthTableModule(await readSchemaMetadata(db, "rebase", { forGeneration: true }))).toBeUndefined();
         } finally {
             await db.close();

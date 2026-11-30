@@ -60,15 +60,15 @@ describe("finishNewMigration", () => {
 });
 
 describe("makeAuthTableCreateIdempotent", () => {
-    it("skips creating rebase.users when auth already made it", () => {
-        const migration = 'CREATE TABLE "rebase"."users" (\n  "id" text NOT NULL\n);\nCREATE TABLE "public"."posts" ("id" uuid);';
+    it("skips creating cora.users when auth already made it", () => {
+        const migration = 'CREATE TABLE "cora"."users" (\n  "id" text NOT NULL\n);\nCREATE TABLE "public"."posts" ("id" uuid);';
         expect(makeAuthTableCreateIdempotent(migration)).toBe(
-            'CREATE TABLE IF NOT EXISTS "rebase"."users" (\n  "id" text NOT NULL\n);\nCREATE TABLE "public"."posts" ("id" uuid);'
+            'CREATE TABLE IF NOT EXISTS "cora"."users" (\n  "id" text NOT NULL\n);\nCREATE TABLE "public"."posts" ("id" uuid);'
         );
     });
 
     it("leaves a migration that already says IF NOT EXISTS, or another users table, alone", () => {
-        const already = 'CREATE TABLE IF NOT EXISTS "rebase"."users" ("id" text);';
+        const already = 'CREATE TABLE IF NOT EXISTS "cora"."users" ("id" text);';
         expect(makeAuthTableCreateIdempotent(already)).toBe(already);
         const mine = 'CREATE TABLE "public"."users" ("id" uuid);';
         expect(makeAuthTableCreateIdempotent(mine)).toBe(mine);

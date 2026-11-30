@@ -65,21 +65,21 @@ describe("managedTablesOf", () => {
 
 describe("preflightSchemasOf", () => {
     it("is public, rebase and every schema a table names", () => {
-        expect(preflightSchemasOf(described([posts, tags]))).toEqual(["public", "rebase", "content"]);
-        expect(preflightSchemasOf([])).toEqual(["public", "rebase"]);
+        expect(preflightSchemasOf(described([posts, tags]))).toEqual(["public", "cora", "content"]);
+        expect(preflightSchemasOf([])).toEqual(["public", "cora"]);
     });
 });
 
 describe("renderPreflightFindings", () => {
     const findings: PreflightFinding[] = [
-        { level: "ok", check: "Request role \"rebase_user\"", detail: "Exists." },
+        { level: "ok", check: "Request role \"cora_user\"", detail: "Exists." },
         { level: "warn", check: "Tables Corabase does not serve", detail: "3 table(s).", setting: "rls.grants = \"managed\"" },
         { level: "fail", check: "Request role \"x\"", detail: "Does not exist.", sql: "CREATE ROLE x;\nGRANT x TO app;" },
         { level: "warn", check: "Who can connect", detail: "PUBLIC holds CONNECT.", sql: "REVOKE CONNECT ON DATABASE \"d\" FROM PUBLIC;", setting: "rls.sharedRole = \"refuse\"" }
     ];
 
     it("groups failures first, then warnings, then what is fine", () => {
-        const text = plain(renderPreflightFindings(findings, { roles: ["rebase_user"], nonDefaults: [] }));
+        const text = plain(renderPreflightFindings(findings, { roles: ["cora_user"], nonDefaults: [] }));
         const fail = text.indexOf("Needs fixing");
         const warn = text.indexOf("Worth a look");
         const ok = text.indexOf("Fine");

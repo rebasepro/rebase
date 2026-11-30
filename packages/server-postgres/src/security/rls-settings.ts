@@ -19,7 +19,7 @@ import type { AuthContext } from "./rls-enforcement";
  */
 export interface PostgresRlsConfig {
     /**
-     * The role signed-in and anonymous requests run as. Default `"rebase_user"`.
+     * The role signed-in and anonymous requests run as. Default `"cora_user"`.
      *
      * - A name: every request runs as it. Give each project on a shared cluster
      *   its own, because a role belongs to the whole cluster and any login that
@@ -78,13 +78,13 @@ export interface PostgresRlsConfig {
      * to — the injected `<table>_default_admin_*` baseline, and any permissive
      * rule whose every clause needs one of the two, such as `roles: ["admin"]`.
      *
-     * - `"adminRole"` (default): `TO rebase_admin`, a role that holds nothing
+     * - `"adminRole"` (default): `TO cora_admin`, a role that holds nothing
      *   and cannot log in. Admin requests run as `<request role>_admin`, which
-     *   inherits the request role and `rebase_admin`; a signed-in user's plan
+     *   inherits the request role and `cora_admin`; a signed-in user's plan
      *   never sees those policies, so an owner-scoped list or count uses the
      *   owner index instead of scanning the table.
      * - `"public"`: `TO public`, every request as the request role — what
-     *   Corabase did before. For a database where `rebase_admin` cannot be
+     *   Corabase did before. For a database where `cora_admin` cannot be
      *   created, or a connection that is subject to RLS and cannot be granted it.
      *
      * Env: `CORABASE_RLS_ADMIN_POLICIES`.
@@ -442,7 +442,7 @@ export function cliRlsSettings(
     const declared = declaredDatabaseRls();
     const settings = resolveRlsSettings(rlsConfigFromEnv(declared, read));
     if (read("CORABASE_RLS_REQUEST_ROLE") || declared.requestRole !== undefined || !recordedRoles?.length) return settings;
-    const roles = recordedRoles.map((r) => checkRoleName(r, "rebase.schema_meta request_roles"));
+    const roles = recordedRoles.map((r) => checkRoleName(r, "cora.schema_meta request_roles"));
     // Which recorded role is an anonymous one is not recorded, so each gets
     // its admin counterpart: a superset of what the boot provisions.
     const adminRoles = settings.adminPolicies === "adminRole"

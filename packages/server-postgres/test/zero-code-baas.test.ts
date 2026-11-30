@@ -3,7 +3,7 @@
  *  - `createZeroCodeBundle()` produces a valid bundle with no manifest/code
  *  - `ensureBaasCatalogTables()` provisions `rebase.{table_meta,storage_policies,webhooks,cron_jobs,roles}`
  *  - `/api/admin/db/*` creates, alters, adds columns/indexes/policies, previews SQL via `dryRun`,
- *    persists `rebase.table_meta`, and triggers `reloadSchema()`
+ *    persists `cora.table_meta`, and triggers `reloadSchema()`
  *  - `readTableMetaOverlays()` + `applyTableMetaOverlays()` overlay zero-code metadata onto
  *    introspected `TableDescriptor`s (`description`, `softDelete`, `history`, `exposed: false`, `columnAccess`)
  *  - `createStoragePoliciesStore()` evaluates declarative owner/roles/public/claim rules deny-by-default
@@ -67,7 +67,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
     beforeAll(async () => {
         db = new PGlite();
         await db.waitReady;
-        // The real `rebase.uid()` / `rebase.roles()` the admin baseline policy
+        // The real `cora.uid()` / `cora.roles()` the admin baseline policy
         // calls. A stand-in `roles()` returning text[] once let this suite pass
         // while every table create on a real database failed: the real one
         // returns comma-separated text.
@@ -420,7 +420,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
                 Authorization: `Bearer ${adminAuth.tokens.accessToken}`
             };
 
-            // 2b. Users are a table like any other: `rebase.users`, described as
+            // 2b. Users are a table like any other: `cora.users`, described as
             //     the auth table, and readable by an admin through the data API.
             const bootSchemaRes = await app.request("/api/schema/tables", { headers: authHeaders });
             expect(bootSchemaRes.status).toBe(200);
@@ -507,7 +507,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
             const patchedRow = await patchRowRes.json() as { priority: number };
             expect(patchedRow.priority).toBe(9);
 
-            // 6b. Per-table history enabled via `rebase.table_meta` records create + update automatically
+            // 6b. Per-table history enabled via `cora.table_meta` records create + update automatically
             const historyRes = await app.request(`/api/data/tasks/${rowId}/history`, {
                 headers: authHeaders
             });
@@ -515,7 +515,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
             const historyBody = await historyRes.json() as { data: Array<{ action: string }> };
             expect(historyBody.data.map(h => h.action)).toEqual(expect.arrayContaining(["create", "update"]));
 
-            // 7. Create a default signup role in `rebase.roles` via POST /api/admin/roles and verify GET /api/admin/roles is not shadowed
+            // 7. Create a default signup role in `cora.roles` via POST /api/admin/roles and verify GET /api/admin/roles is not shadowed
             const createRoleRes = await app.request("/api/admin/roles", {
                 method: "POST",
                 headers: authHeaders,
@@ -781,7 +781,7 @@ describe("Database view routes: /api/admin/db/catalog and /api/admin/db/insights
         admin = makePgliteSqlAdmin(db);
         await ensureBaasCatalogTables(admin);
         await db.exec(`
-            CREATE ROLE rebase_user NOLOGIN;
+            CREATE ROLE cora_user NOLOGIN;
             CREATE TYPE public.mood AS ENUM ('sad', 'happy');
             CREATE DOMAIN public.positive_int AS integer CHECK (VALUE > 0);
             CREATE FUNCTION public.add_one(n integer) RETURNS integer LANGUAGE sql IMMUTABLE AS $$ SELECT n + 1 $$;
@@ -801,7 +801,7 @@ describe("Database view routes: /api/admin/db/catalog and /api/admin/db/insights
             CREATE TRIGGER books_touch BEFORE INSERT OR UPDATE ON public.books FOR EACH ROW EXECUTE FUNCTION public.touch();
 
             CREATE TABLE public.event_log (happened_at timestamptz NOT NULL DEFAULT now(), message text);
-            GRANT SELECT, INSERT ON public.event_log TO rebase_user;
+            GRANT SELECT, INSERT ON public.event_log TO cora_user;
 
             CREATE TABLE public.articles (id serial PRIMARY KEY, body text NOT NULL);
             ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;

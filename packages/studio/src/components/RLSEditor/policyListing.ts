@@ -181,13 +181,13 @@ export function listPolicies(
     for (const served of declared.policies) {
         if (served.rule !== undefined) compiledRules.add(served.rule);
         const existing = livePolicies.get(served.name);
-        // The `TO rebase_admin_request USING (true)` companion a server writes
+        // The `TO cora_admin_request USING (true)` companion a server writes
         // beside an admin-only policy where it made that role safe: Corabase's,
         // and compared like any declared policy when it is there. Not listed
         // when absent — a server that cannot make the role safe writes none.
         if (served.roles.includes(CORABASE_ADMIN_REQUEST_ROLE) && !existing) continue;
         const compiled = servedAsPostgresPolicy(served, tableName);
-        // A policy compiled TO rebase_admin is written TO public by a server
+        // A policy compiled TO cora_admin is written TO public by a server
         // whose admin switch is not live — its documented fallback, not drift.
         // Only that one form is accepted.
         const fellBack = existing !== undefined && sameRoles(compiled.roles, [CORABASE_ADMIN_ROLE]) && sameRoles(existing.roles, ["public"]);

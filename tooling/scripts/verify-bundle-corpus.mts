@@ -559,7 +559,7 @@ async function runSkewPass(): Promise<void> {
 
             // Seeded with the server-or-admin policies TO public, as every driver
             // before `rls.adminPolicies` wrote them. The current driver would
-            // write them TO rebase_admin and switch its admins into that role; a
+            // write them TO cora_admin and switch its admins into that role; a
             // driver of this era does neither, and one before the floor cannot
             // rewrite them either, so its admins would be refused by policies no
             // project of its era ever had.

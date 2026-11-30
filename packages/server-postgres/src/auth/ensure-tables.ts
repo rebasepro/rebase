@@ -120,7 +120,7 @@ export function authUidSqlType(table: TableDescriptor | undefined): "UUID" | "IN
  *
  * @param db    — Drizzle database instance
  * @param table — The descriptor of the table defined with `defineAuthTable`.
- *                When omitted, a default `rebase.users` table is created.
+ *                When omitted, a default `cora.users` table is created.
  */
 export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDescriptor): Promise<void> {
     logger.debug("🔍 Checking auth tables...");
@@ -135,7 +135,7 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
     try {
         // The users table's name and key type, from its descriptor.
         const resolvedTable = table ? table.table : "users";
-        const usersSchema = table ? table.schema : "rebase";
+        const usersSchema = table ? table.schema : "cora";
         const usersTableName = usersSchema === "public"
             ? `"${resolvedTable}"`
             : `"${usersSchema}"."${resolvedTable}"`;
@@ -171,9 +171,9 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         if (usersSchema !== "public") {
             await db.execute(sql`CREATE SCHEMA IF NOT EXISTS ${sql.raw(usersSchema)}`);
         }
-        await db.execute(sql`CREATE SCHEMA IF NOT EXISTS rebase`);
+        await db.execute(sql`CREATE SCHEMA IF NOT EXISTS cora`);
 
-        const authSchema = usersSchema === "public" ? "rebase" : usersSchema;
+        const authSchema = usersSchema === "public" ? "cora" : usersSchema;
         const indexNames = await readIndexNames(db, [usersSchema, authSchema]);
         const runRaw = async (text: string): Promise<Record<string, unknown>[]> =>
             (await db.execute(sql.raw(text))).rows as Record<string, unknown>[];
@@ -836,13 +836,13 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         }
 
         // ── Migration: Copy roles from legacy junction table to inline column ──
-        // If the old rebase.user_roles and rebase.roles tables exist, migrate
+        // If the old cora.user_roles and cora.roles tables exist, migrate
         // the data into the new TEXT[] column then drop the legacy tables.
         try {
             const legacyCheck = await db.execute(sql`
                 SELECT EXISTS (
                     SELECT 1 FROM information_schema.tables
-                    WHERE table_schema = 'rebase' AND table_name = 'user_roles'
+                    WHERE table_schema = 'cora' AND table_name = 'user_roles'
                 ) AS has_user_roles
             `);
             const hasLegacyTables = (legacyCheck.rows[0] as { has_user_roles: boolean }).has_user_roles;
@@ -854,15 +854,15 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
                     UPDATE ${sql.raw(usersTableName)} u
                     SET roles = COALESCE((
                         SELECT array_agg(ur.role_id)
-                        FROM "rebase"."user_roles" ur
+                        FROM "cora"."user_roles" ur
                         WHERE ur.user_id = u.id
                     ), '{}')
                     WHERE u.roles = '{}' OR u.roles IS NULL
                 `);
 
                 // Drop legacy tables (junction first due to FK)
-                await db.execute(sql`DROP TABLE IF EXISTS "rebase"."user_roles" CASCADE`);
-                await db.execute(sql`DROP TABLE IF EXISTS "rebase"."roles" CASCADE`);
+                await db.execute(sql`DROP TABLE IF EXISTS "cora"."user_roles" CASCADE`);
+                await db.execute(sql`DROP TABLE IF EXISTS "cora"."roles" CASCADE`);
                 logger.info("✅ Legacy roles tables migrated and dropped");
             }
         } catch (migrationError: unknown) {
@@ -1022,7 +1022,7 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         // These carry session token hashes, TOTP secrets and recovery codes, and
         // none of them has RLS — they are not collections, so nothing ever
         // compiled a policy for them. Meanwhile the role provisioning grants
-        // `rebase_user` DML on every table in this schema, and its
+        // `cora_user` DML on every table in this schema, and its
         // ALTER DEFAULT PRIVILEGES reaches the ones created right here, after it
         // ran. So the grant has to come back off; see `revokeInternalTableSql`
         // for why a revoke rather than an empty RLS policy set.

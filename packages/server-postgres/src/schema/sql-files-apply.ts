@@ -73,7 +73,7 @@ const SQL_FILE_READ_TIMEOUT_MS = 16 * 60 * 1000;
 const quote = (value: string): string => `'${value.replace(/'/g, "''")}'`;
 
 const recordSql = (file: SqlFile): string =>
-    "INSERT INTO rebase.sql_files (name, hash, applied_at) " +
+    "INSERT INTO cora.sql_files (name, hash, applied_at) " +
     `VALUES (${quote(file.name)}, ${quote(file.hash)}, now()) ` +
     "ON CONFLICT (name) DO UPDATE SET hash = EXCLUDED.hash, applied_at = EXCLUDED.applied_at";
 
@@ -89,10 +89,10 @@ export class SqlFileError extends Error {
 }
 
 async function readLedger(session: SqlFilesSession): Promise<Map<string, string> | undefined> {
-    const { rows } = await session.query("SELECT to_regclass('rebase.sql_files') IS NOT NULL AS present");
+    const { rows } = await session.query("SELECT to_regclass('cora.sql_files') IS NOT NULL AS present");
     if (rows[0]?.present !== true) return undefined;
     const ledger = new Map<string, string>();
-    for (const row of (await session.query("SELECT name, hash FROM rebase.sql_files")).rows) {
+    for (const row of (await session.query("SELECT name, hash FROM cora.sql_files")).rows) {
         if (typeof row.name === "string" && typeof row.hash === "string") ledger.set(row.name, row.hash);
     }
     return ledger;
@@ -101,7 +101,7 @@ async function readLedger(session: SqlFilesSession): Promise<Map<string, string>
 /**
  * Apply `files` (already read and filtered, in order) through `session`: each
  * new or changed one in its own transaction, under {@link SQL_FILES_LOCK_KEY},
- * recorded in `rebase.sql_files`. Throws a {@link SqlFileError} for the first
+ * recorded in `cora.sql_files`. Throws a {@link SqlFileError} for the first
  * file that fails, which was rolled back; nothing after it runs.
  *
  * Returns what THIS call did: `apply` lists the files it ran, and a file
@@ -135,7 +135,7 @@ export async function applySqlFilesOn(
                 for (const statement of SQL_FILES_LEDGER_SQL) await session.query(statement);
                 ledgerExists = true;
             }
-            const { rows } = await session.query(`SELECT hash FROM rebase.sql_files WHERE name = ${quote(file.name)}`);
+            const { rows } = await session.query(`SELECT hash FROM cora.sql_files WHERE name = ${quote(file.name)}`);
             if (rows[0]?.hash === file.hash) {
                 // Another instance applied this content while we waited.
                 await session.query("COMMIT");

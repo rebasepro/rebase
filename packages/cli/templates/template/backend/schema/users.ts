@@ -9,14 +9,14 @@ import { defineAuthTable, col, json, sql } from "@corabase/server/schema";
  * Optional. This file is what shows Users in the admin as a table; delete it
  * (and its line in index.ts) and accounts are still managed in the Studio's
  * Users & Roles. Keep it to add your own columns or to list your roles. The
- * columns below are `rebase.users` exactly as auth creates it (a `text` key
+ * columns below are `cora.users` exactly as auth creates it (a `text` key
  * included), so `db push` changes nothing in an existing database.
  *
  * `roles` lists the roles this project knows. `backend/storage.ts` and the
  * policies in the other tables name them; add yours here first.
  */
 export const users = defineAuthTable("users", {
-    schema: "rebase",
+    schema: "cora",
     columns: {
         id: col.text().primaryKey().default(sql`gen_random_uuid()::text`),
         email: col.text().notNull(),

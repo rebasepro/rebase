@@ -126,7 +126,7 @@ describe("S-1: the policy compiler is total — no clause is dropped for another
         const rule = untyped({ operation: "select", access: "authenticated" }, { ownerField: "owner" });
         const using = usingOf(rule) ?? "";
         expect(using).toContain("owner");
-        expect(using).toContain("rebase.uid()");
+        expect(using).toContain("cora.uid()");
         expect(using).toContain("NOT IN ('anonymous', 'anon')");
     });
 
@@ -142,9 +142,9 @@ describe("S-1: the policy compiler is total — no clause is dropped for another
             policy.compare(policy.field("owner"), "eq", policy.authUid()),
             statusIs("x")
         ));
-        const check = checkOf(untyped({ operation: "update", condition: { status: "x" } }, { withCheck: "owner = rebase.uid()" })) ?? "";
+        const check = checkOf(untyped({ operation: "update", condition: { status: "x" } }, { withCheck: "owner = cora.uid()" })) ?? "";
         expect(check).toContain("status");
-        expect(check).toContain("rebase.uid()");
+        expect(check).toContain("cora.uid()");
     });
 
     it("admits nobody for an `access` value it does not know", () => {
@@ -201,7 +201,7 @@ describe("S-1: the migration lift refuses a legacy rule it would widen", () => {
         ])]));
         expect(message).toContain("notes.securityRules");
         expect(message).toContain("combines `access` with `ownerField`");
-        expect(message).toContain("owner-only rows (`owner = rebase.uid()`)");
+        expect(message).toContain("owner-only rows (`owner = cora.uid()`)");
         expect(message).toContain("`{ ownerField }`");
     });
 
@@ -303,7 +303,7 @@ describe("S-6: access: \"registered\"", () => {
 
     it("compiles alone to the account test, which excludes a guest", () => {
         expect(securityRuleToConditions(registered).usingExpr).toEqual(policy.registered());
-        expect(usingOf(registered)).toContain("NOT (SELECT rebase.is_anonymous())");
+        expect(usingOf(registered)).toContain("NOT (SELECT cora.is_anonymous())");
         expect(usingOf({ operation: "select", access: "authenticated" })).not.toContain("is_anonymous");
     });
 

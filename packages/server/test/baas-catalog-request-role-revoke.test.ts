@@ -1,9 +1,9 @@
 /**
  * The zero-code catalog is out of the request role's reach.
  *
- * `rebase.table_meta`, `storage_policies`, `webhooks`, `cron_jobs` and `roles`
+ * `cora.table_meta`, `storage_policies`, `webhooks`, `cron_jobs` and `roles`
  * are the server's, read and written on the owner connection. The driver
- * grants `rebase_user` DML across `rebase`, and default privileges hand it the
+ * grants `cora_user` DML across `rebase`, and default privileges hand it the
  * tables created later, so these five shipped readable and writable by any
  * signed-in caller's SQL — `rls:check` failed the self-host lane with five
  * `[critical] rls-disabled` findings. Every boot revokes on each of them.
@@ -31,8 +31,8 @@ describe("the zero-code catalog and the request role", () => {
         await ensureBaasCatalogTables(admin);
 
         for (const table of CATALOG) {
-            const created = statements.findIndex(s => s.includes(`CREATE TABLE IF NOT EXISTS "rebase"."${table}"`));
-            const revoked = statements.findIndex(s => s.includes("$rebase_revoke$") && s.includes(`"rebase"."${table}"`));
+            const created = statements.findIndex(s => s.includes(`CREATE TABLE IF NOT EXISTS "cora"."${table}"`));
+            const revoked = statements.findIndex(s => s.includes("$rebase_revoke$") && s.includes(`"cora"."${table}"`));
             expect({ table, created: created >= 0 }).toEqual({ table, created: true });
             expect({ table, revokedAfterCreate: revoked > created }).toEqual({ table, revokedAfterCreate: true });
         }

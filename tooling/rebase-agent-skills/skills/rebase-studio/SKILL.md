@@ -326,7 +326,7 @@ interface CollectionEditorOptions {
 
 What a save does: schema facts become `TablePatch` edits written into
 `backend/schema/<table>.ts`; presentation becomes UI preferences
-(`frontend/src/cms/ui-config.json` in development, `rebase.ui_preferences` on a
+(`frontend/src/cms/ui-config.json` in development, `cora.ui_preferences` on a
 deployment). The composition order in the panel is: the table as served →
 `tableCustomizations` → `uiConfig` (the JSON file) → workspace preferences →
 the user's own. `cora build` ships `ui-config.json` in the bundle

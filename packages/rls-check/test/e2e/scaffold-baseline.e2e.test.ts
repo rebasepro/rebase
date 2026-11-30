@@ -50,7 +50,7 @@ if (!dockerAvailable) {
  *
  * Two unfiltered reads: `authors` and `tags` say `rls: "inherit"` and take
  * `defaultRls`, whose select rule is `access: "public"`. `posts` does not — it reads only
- * published rows to everyone, every row to an editor — nor does `rebase.users`,
+ * published rows to everyone, every row to an editor — nor does `cora.users`,
  * which declares admin-only rules of its own, and `posts_tags`, the junction the
  * many-to-many derives, is scoped to its edges. The five mediums are the
  * container superuser owning the tables, which FORCE cannot constrain and which
@@ -63,7 +63,7 @@ const EXPECTED_BASELINE = [
     "medium rls-enabled-not-forced public.posts",
     "medium rls-enabled-not-forced public.posts_tags",
     "medium rls-enabled-not-forced public.tags",
-    "medium rls-enabled-not-forced rebase.users"
+    "medium rls-enabled-not-forced cora.users"
 ];
 
 const describeFinding = (f: Finding): string =>
@@ -83,9 +83,9 @@ describe.skipIf(!dockerAvailable)("rls-check against a freshly provisioned scaff
         if (container) await stopPgContainer(container.containerName);
     });
 
-    it("recognises the deployment as Corabase, and rebase_user as exposed", () => {
+    it("recognises the deployment as Corabase, and cora_user as exposed", () => {
         expect(result.platform).toBe("rebase");
-        expect(result.exposedRoles).toEqual(["PUBLIC", "rebase_user"]);
+        expect(result.exposedRoles).toEqual(["PUBLIC", "cora_user"]);
         expect(result.diagnostics.degraded).toEqual([]);
         expect(result.diagnostics.unrecognizedGrantees).toEqual([]);
     });
@@ -93,13 +93,13 @@ describe.skipIf(!dockerAvailable)("rls-check against a freshly provisioned scaff
     it("reads the whole provisioned schema", () => {
         expect(result.stats.schemas).toBe(2);
         // 20 since the 2026-11-12 recording: boot also provisions the cron
-        // and UI-preference tables in `rebase`, which grant rebase_user nothing.
+        // and UI-preference tables in `rebase`, which grant cora_user nothing.
         // 25 since the 2026-11-22 recording: the zero-code catalog
-        // (`rebase.cron_jobs`, `roles`, `storage_policies`, `table_meta`,
-        // `webhooks`), which grants rebase_user nothing either.
+        // (`cora.cron_jobs`, `roles`, `storage_policies`, `table_meta`,
+        // `webhooks`), which grants cora_user nothing either.
         expect(result.stats.tables).toBe(25);
-        // 70: the auth table's eight `rebase_admin_request` companions went
-        // when its grants stopped being written `TO rebase_admin`.
+        // 70: the auth table's eight `cora_admin_request` companions went
+        // when its grants stopped being written `TO cora_admin`.
         expect(result.stats.policies).toBe(70);
     });
 

@@ -111,9 +111,9 @@ import { ACTIVE_BRANCH_DATABASE_ENV, planIsEmpty, planPrune, parseOlderThan } fr
 
 /**
  * The RLS helpers a migration or a push creates ahead of the policies — with
- * `rebase.is_request_role` for a project that declared
+ * `cora.is_request_role` for a project that declared
  * `rls.policyTarget: "requestRole"`, whose every permissive policy calls it.
- * (`policies.sql` itself creates the `rebase_admin` role its server-or-admin
+ * (`policies.sql` itself creates the `cora_admin` role its server-or-admin
  * policies are written `TO` — `adminRolePreamble`.)
  */
 const rlsBootstrapSql = (): string =>
@@ -827,7 +827,7 @@ async function dbSchemaCommand(
 
                 // Append RLS policies, preceded by the RLS bootstrap so the
                 // migration is self-contained: Atlas replays migrations
-                // against a clean dev database where `rebase.uid()` would
+                // against a clean dev database where `cora.uid()` would
                 // not otherwise exist.
                 const policiesFile = path.join(generatedSqlDir(), "policies.sql");
                 if (fs.existsSync(policiesFile)) {
@@ -1220,7 +1220,7 @@ async function dbSchemaCommand(
                     // which may call a function one of the files defines.
                     reportSqlFiles(await applySqlFiles(databaseUrl, sqlFilesDir(schemaDir)), false, draftSqlFiles(sqlFilesDir(schemaDir)));
                     // Before the policies: where the server-or-admin policies go
-                    // (TO rebase_admin or TO public) follows from whether the admin
+                    // (TO cora_admin or TO public) follows from whether the admin
                     // switch is live, which this sets up as a boot would. After
                     // them, a fresh database got them TO public and its first boot
                     // moved every one.
@@ -1513,9 +1513,9 @@ async function prebuildForeignKeyIndexes(databaseUrl: string, schemaDir: string,
 async function ensureAuthSchemaAndFunctions(databaseUrl: string): Promise<void> {
     try {
         await withAppClient(databaseUrl, async client => {
-            // Creates the `rebase` schema as its first statement, which also
+            // Creates the `cora` schema as its first statement, which also
             // covers the schema Atlas puts its revision table in
-            // (`--revisions-schema rebase`). That used to need a separate,
+            // (`--revisions-schema cora`). That used to need a separate,
             // deliberately migration-stream-excluded statement here, because the
             // helper functions lived in `auth` and creating `rebase` from the
             // preamble would have made Atlas plan a DROP for it. The generator
@@ -1542,7 +1542,7 @@ async function ensureAuthSchemaAndFunctions(databaseUrl: string): Promise<void> 
  *
  * Atlas cannot carry `ENABLE ROW LEVEL SECURITY` in `schema.sql`: its free tier
  * neither plans it nor reads it back, so a table it creates is born with RLS
- * off — and `rebase_user`, the role every authenticated request runs as, holds
+ * off — and `cora_user`, the role every authenticated request runs as, holds
  * DML on it from that moment through the schema's default privileges. RLS used
  * to arrive with the policies, the last step of the push; a refusal from the
  * vector, search or trigger step in between left the new table readable and
@@ -1602,19 +1602,19 @@ async function lockManagedTables(databaseUrl: string, schemaDir: string): Promis
 }
 
 /**
- * Create the framework auth tables (e.g. `rebase.users`) that the generated RLS
+ * Create the framework auth tables (e.g. `cora.users`) that the generated RLS
  * policies reference, before `applyPolicies` runs. Mirrors what the server does
  * at boot (`PostgresBootstrapper.initializeAuth` → `ensureAuthTablesExist`).
  *
  * Without this, `cora db push` against a database that has never booted the
- * server fails while applying policies with `relation "rebase.users" does not
+ * server fails while applying policies with `relation "cora.users" does not
  * exist` — the documented first-run does `db push` *before* the first `dev`.
  * `ensureAuthTablesExist` is idempotent (CREATE TABLE IF NOT EXISTS), so it is
  * safe to run on every push and harmless once the server has also created them.
  */
 /**
  * Record the schema version this push applied, as a provisioning boot does
- * (`rebase.schema_meta`, key `collections_schema_version`), computed the way
+ * (`cora.schema_meta`, key `collections_schema_version`), computed the way
  * the server computes it (`defaultDatabaseSchemaVersion`). Without it a
  * database a push provisioned read as unstamped to every process, and one a
  * pre-0.31 runtime stamped kept its `v1:` version, which every boot reports
@@ -1651,7 +1651,7 @@ async function ensureAuthTables(databaseUrl: string, schemaDir: string): Promise
 }
 
 /**
- * Provision the restricted `rebase_user` role right after schema changes land,
+ * Provision the restricted `cora_user` role right after schema changes land,
  * so grants cover freshly created tables (default privileges cover future
  * ones). Only needed — and only possible without extra setup — when the
  * connection would bypass RLS (superuser / BYPASSRLS / table owner).
@@ -1670,7 +1670,7 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
     // No `auth`: the RLS helpers live in `rebase` now, and a schema the
     // framework no longer creates must not be granted on — on a Supabase
     // database that would hand the end-user role USAGE on their auth schema.
-    const schemas = ["public", "rebase"];
+    const schemas = ["public", "cora"];
     let rls: typeof import("./security/rls-enforcement");
     try {
         rls = await import("./security/rls-enforcement");
@@ -1717,7 +1717,7 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
                 for (const role of settings.roles) {
                     await rls.ensureAppRole(runSql, schemas, { role, provisionRole: settings.provisionRole, grants: settings.grants, declaredTables });
                 }
-                // The admin request roles and the connection's rebase_admin, as
+                // The admin request roles and the connection's cora_admin, as
                 // the boot settles them (`settleAdminSwitch`), so the policies
                 // this command writes or stamps land where the boot expects them.
                 await rls.settleAdminSwitch(runSql, schemas, settings, { provision: true });
@@ -1740,7 +1740,7 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
  *
  * Runs last on purpose. Postgres refuses to drop a function an RLS policy still
  * calls, so this only succeeds after the policies above have been rewritten to
- * `rebase.uid()`. See `dropLegacyAuthSchema` for what it reports when something
+ * `cora.uid()`. See `dropLegacyAuthSchema` for what it reports when something
  * hand-written is still holding the schema open, and DROP_LEGACY_AUTH_SCHEMA_SQL
  * for the guards that keep it off a Supabase `auth` schema.
  */
@@ -1770,7 +1770,7 @@ async function applyPolicies(databaseUrl: string, schemaDir: string, pruned: rea
         out("");
         
         let policiesContent = fs.readFileSync(policiesPath, "utf-8");
-        // The server-or-admin policies are `TO rebase_admin` only where the
+        // The server-or-admin policies are `TO cora_admin` only where the
         // admin switch is set up for this database's request roles, as the
         // boot decides: written there while admin requests still run as the
         // request role, they refuse every admin caller. Otherwise the ones the
@@ -1810,7 +1810,7 @@ async function applyPolicies(databaseUrl: string, schemaDir: string, pruned: rea
 }
 
 /**
- * Whether the server-or-admin policies belong `TO rebase_admin` on this
+ * Whether the server-or-admin policies belong `TO cora_admin` on this
  * database (`adminPoliciesLiveForCli`): the one answer the push writes, plans
  * and reconciles against, so its dry run and the next push agree with what it
  * wrote. Anything unreadable answers `false`, `TO public`.
@@ -1851,7 +1851,7 @@ async function dropStaleCompanions(databaseUrl: string, schemaDir: string, admin
 }
 
 /**
- * After a migration: the server-or-admin policies it wrote `TO rebase_admin`
+ * After a migration: the server-or-admin policies it wrote `TO cora_admin`
  * go `TO public` where the admin switch is not live, as `applyPolicies` writes
  * them on a push. Fatal when it fails — those policies refuse every admin
  * caller, and a boot without provisioning would leave them so.
@@ -1885,9 +1885,9 @@ async function moveAdminPoliciesToPublic(databaseUrl: string, schemaDir: string)
  * here, which costs only the shortcut: the next boot re-applies, as before.
  */
 /**
- * `policies.sql` with each policy the compiler wrote `TO rebase_admin`
+ * `policies.sql` with each policy the compiler wrote `TO cora_admin`
  * rewritten `TO public` — statement for statement, from the two plans, so a
- * rule that names `rebase_admin` itself is left exactly as written.
+ * rule that names `cora_admin` itself is left exactly as written.
  */
 async function policiesToPublic(schemaDir: string, policiesSql: string): Promise<string> {
     const { loadTables } = await import("./schema/load-tables");

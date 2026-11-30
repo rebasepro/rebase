@@ -4,7 +4,7 @@ import { getEffectiveSecurityRules, getInjectedSecurityRules } from "./helpers/l
 import { compileSet } from "./helpers/plan-tables";
 
 describe("auth collection default RLS policies", () => {
-    const adminWrite = "string_to_array(rebase.roles(), ',') && ARRAY['admin']";
+    const adminWrite = "string_to_array(cora.roles(), ',') && ARRAY['admin']";
 
     it("injects admin write policies (permissive grant + restrictive gate) when an auth collection has no security rules", () => {
         const collection: LegacyPostgresCollectionConfig = {
@@ -20,7 +20,7 @@ describe("auth collection default RLS policies", () => {
 
         const ddl = generatePostgresPoliciesDdl(compileSet([collection]));
 
-        // No FORCE: user requests run as the non-owner rebase_user role, which
+        // No FORCE: user requests run as the non-owner cora_user role, which
         // plain ENABLE binds; the owner is the trusted server context.
         expect(ddl).toContain("ENABLE ROW LEVEL SECURITY");
         expect(ddl).not.toContain("FORCE ROW LEVEL SECURITY");
@@ -67,7 +67,7 @@ describe("auth collection default RLS policies", () => {
         expect(ddl).toContain("AS RESTRICTIVE FOR UPDATE");
     });
 
-    it("injects a self-read policy on auth collections (id = rebase.uid())", () => {
+    it("injects a self-read policy on auth collections (id = cora.uid())", () => {
         const collection: LegacyPostgresCollectionConfig = {
             slug: "users",
             table: "users",
@@ -80,9 +80,9 @@ describe("auth collection default RLS policies", () => {
         expect(selfRead).toBeDefined();
         expect(selfRead?.operations).toEqual(["select"]);
 
-        // uuid id column must compare against text rebase.uid() via a cast.
+        // uuid id column must compare against text cora.uid() via a cast.
         const ddl = generatePostgresPoliciesDdl(compileSet([collection]));
-        expect(ddl).toContain("(id)::text = (SELECT rebase.uid())");
+        expect(ddl).toContain("(id)::text = (SELECT cora.uid())");
     });
 
     /**
@@ -163,7 +163,7 @@ describe("auth collection default RLS policies", () => {
             properties: { name: { type: "string" } }
         };
 
-        // User requests run under the restricted rebase_user role, so RLS
+        // User requests run under the restricted cora_user role, so RLS
         // default-denies. Without these baselines a rule-less collection would
         // be locked to everyone including the admin studio. Both are permissive
         // (mode undefined) so author rules broaden access from here.

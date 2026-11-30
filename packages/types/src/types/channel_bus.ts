@@ -43,7 +43,7 @@ export type ChannelBusFrame =
     }
     /**
      * A broadcast too large for the transport to carry inline: the body is
-     * already durable in `rebase.channel_messages`, so the frame carries only
+     * already durable in `cora.channel_messages`, so the frame carries only
      * its address and each receiver reads it back. Only ever emitted for
      * retained channels, and only by a transport with a finite
      * {@link ChannelBus.maxFrameBytes}.
@@ -177,7 +177,7 @@ export type ChannelBusConfig =
      *
      * `pg_notify` caps a payload at 8000 bytes. On a *retained* channel the
      * notification carries a pointer (`seq`) instead of the message and each
-     * receiver reads the body back from `rebase.channel_messages`. On an
+     * receiver reads the body back from `cora.channel_messages`. On an
      * ephemeral channel a broadcast over the cap travels in parts, sent
      * together in one statement and put back together by each receiver, up to
      * 1 MiB; only a larger one is refused to its sender.

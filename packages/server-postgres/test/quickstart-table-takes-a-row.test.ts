@@ -247,7 +247,7 @@ describe("the quickstart's `products` table, read from the page", () => {
 
     it("takes a row in a database built from `schema.sql`, the state `db push` converges to", async () => {
         const products = quickstartTable();
-        await db.exec('CREATE SCHEMA IF NOT EXISTS "rebase";');
+        await db.exec('CREATE SCHEMA IF NOT EXISTS "cora";');
         await db.exec(renderPostgresDdl(planSchema([products]), { includePolicies: false }));
         await createProducts(db, products);
     });

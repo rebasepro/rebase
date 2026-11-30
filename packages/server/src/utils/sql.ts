@@ -2,11 +2,11 @@ import { sql, SQL } from "drizzle-orm";
 import { RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL } from "@corabase/types";
 
 /**
- * Returns a SQL chunk calling `rebase.uid()` — the current user's ID.
- * This is a PostgreSQL RLS helper function created in the `rebase` schema
+ * Returns a SQL chunk calling `cora.uid()` — the current user's ID.
+ * This is a PostgreSQL RLS helper function created in the `cora` schema
  * that reads `app.uid` set per-transaction by `withAuth()`.
  *
- * The function moved from `auth.uid()` to `rebase.uid()` in 1.0 — `auth` is
+ * The function moved from `auth.uid()` to `cora.uid()` in 1.0 — `auth` is
  * Supabase's schema, and taking it meant Corabase could not be pointed at a
  * database that already had one. Use this helper rather than writing the call
  * by hand and the move costs you nothing.
@@ -19,7 +19,7 @@ export const authUid = (): SQL => {
 };
 
 /**
- * Returns a SQL chunk calling `rebase.roles()` — the current user's roles
+ * Returns a SQL chunk calling `cora.roles()` — the current user's roles
  * as a comma-separated string.
  * Reads `app.user_roles` set per-transaction by `withAuth()`.
  *
@@ -31,7 +31,7 @@ export const authRoles = (): SQL => {
 };
 
 /**
- * Returns a SQL chunk calling `rebase.jwt()` — the full JWT claims as JSONB.
+ * Returns a SQL chunk calling `cora.jwt()` — the full JWT claims as JSONB.
  * Reads `app.jwt` set per-transaction by `withAuth()`.
  *
  * @example

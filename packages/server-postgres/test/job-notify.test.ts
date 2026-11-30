@@ -61,7 +61,7 @@ describe("an enqueue's notification", () => {
         const runAt = new Date();
         await db.exec("BEGIN");
         await db.query(
-            "SELECT rebase.enqueue_job($1::text, $2::jsonb, $3::timestamptz, $4::integer, $5::text) AS id",
+            "SELECT cora.enqueue_job($1::text, $2::jsonb, $3::timestamptz, $4::integer, $5::text) AS id",
             ["report", "{}", runAt.toISOString(), 3, null]
         );
         await settle();
@@ -72,7 +72,7 @@ describe("an enqueue's notification", () => {
 
         await db.exec("BEGIN");
         await db.query(
-            "SELECT rebase.enqueue_job($1::text, $2::jsonb, $3::timestamptz, $4::integer, $5::text) AS id",
+            "SELECT cora.enqueue_job($1::text, $2::jsonb, $3::timestamptz, $4::integer, $5::text) AS id",
             ["report", "{}", runAt.toISOString(), 3, null]
         );
         await db.exec("ROLLBACK");

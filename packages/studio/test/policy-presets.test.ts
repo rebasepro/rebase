@@ -49,7 +49,7 @@ describe("the RLS editor's preset policies", () => {
     });
 
     it("does not hand out the tautology `authenticated()` used to compile to", () => {
-        // `rebase.uid() IS NOT NULL` alone is true for anonymous visitors: the
+        // `cora.uid() IS NOT NULL` alone is true for anonymous visitors: the
         // request path gives them a sentinel uid rather than NULL. A preset that
         // froze the old spelling would still be granting to everyone.
         expect(SIGNED_IN_SQL).toContain("NOT IN");
@@ -86,7 +86,7 @@ describe("the RLS editor's preset policies", () => {
 describe("roleOptionsFor", () => {
 
     it("keeps the defaults when the database answers", () => {
-        const options = roleOptionsFor(["postgres", "rebase_user", "app_read"], undefined);
+        const options = roleOptionsFor(["postgres", "cora_user", "app_read"], undefined);
         expect(options).toContain("public");
         expect(options).toContain("app_read");
     });
@@ -104,8 +104,8 @@ describe("roleOptionsFor", () => {
     });
 
     it("does not repeat a role reported by more than one source", () => {
-        const options = roleOptionsFor(["rebase_user"], ["rebase_user", "public"]);
-        expect(options.filter((r) => r === "rebase_user")).toHaveLength(1);
+        const options = roleOptionsFor(["cora_user"], ["cora_user", "public"]);
+        expect(options.filter((r) => r === "cora_user")).toHaveLength(1);
         expect(options.filter((r) => r === "public")).toHaveLength(1);
     });
 });

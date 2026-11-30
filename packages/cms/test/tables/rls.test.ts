@@ -140,7 +140,7 @@ describe("declared rules", () => {
 
 describe("raw SQL", () => {
     it("a raw rule is unknown, so it hides nothing", () => {
-        const t = notes(rules([{ operation: "update", using: "owner_id = rebase.uid() AND exists (select 1)" }], false));
+        const t = notes(rules([{ operation: "update", using: "owner_id = cora.uid() AND exists (select 1)" }], false));
         expect(can(t, member).update).toBe(true);
     });
 

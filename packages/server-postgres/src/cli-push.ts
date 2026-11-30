@@ -73,7 +73,7 @@ export interface PolicyStamping {
      * The `search_path` a boot reads policies under, when the connection's own
      * differs. A stamp hashes `pg_get_expr`, which spells a function on the
      * path unqualified: read under `"$user", public` with a `rebase` role, the
-     * boot's `rebase.uid()` prints as `uid()` and no stamp would ever match.
+     * boot's `cora.uid()` prints as `uid()` and no stamp would ever match.
      */
     searchPath?: string;
 }

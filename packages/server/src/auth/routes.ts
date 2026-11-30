@@ -80,7 +80,7 @@ export interface AuthModuleConfig {
     allowUserLookup?: boolean;
     /** Default role ID to assign to new users (default: none). Must NOT be "admin". */
     defaultRole?: string;
-    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `rebase.roles`). */
+    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `cora.roles`). */
     resolveDefaultRole?: () => string | undefined;
     /** Optional array of OAuth providers */
     oauthProviders?: OAuthProvider<unknown>[];
@@ -605,7 +605,7 @@ export function createAuthRoutes(config: AuthModuleConfig): Hono<HonoEnv> {
         //
         // It goes into the token because everything that needs it downstream
         // has no database: the RLS identity carries it into
-        // `rebase.is_anonymous()`, and the WebSocket path has only the token.
+        // `cora.is_anonymous()`, and the WebSocket path has only the token.
         // Read once here rather than per request.
         //
         // The lookup below already happens whenever a custom-claims hook is
@@ -1183,7 +1183,7 @@ displayName: user.displayName });
                 // account: not a guest, with the provider's address when the
                 // provider vouches for it, and a session that says so. Linked
                 // and left a guest, every later sign-in with that provider
-                // returned the guest, and `rebase.is_anonymous()` kept refusing it.
+                // returned the guest, and `cora.is_anonymous()` kept refusing it.
                 const linking = await authRepo.getUserById(userCtx.uid);
                 if (linking?.isAnonymous) {
                     if (!isRegistrationAllowed()) {

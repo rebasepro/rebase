@@ -8,7 +8,7 @@
  *  - **8000 bytes per payload.** Presence and cursors fit with room to spare; a
  *    scene snapshot does not. A message on a *retained* channel never travels
  *    here at all, whatever its size: the statement that numbers it notifies a
- *    pointer — the body is already in `rebase.channel_messages` with a sequence
+ *    pointer — the body is already in `cora.channel_messages` with a sequence
  *    number, so the receiver reads it back (`ChannelHistoryStore.append`). That
  *    is the same trick the entity path uses (notify an address, refetch the
  *    row), applied to a different table, and for the same reason: any database

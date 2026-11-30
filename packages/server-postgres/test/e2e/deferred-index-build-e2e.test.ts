@@ -75,9 +75,9 @@ async function preUpgradeDatabase(rows: number): Promise<{ url: string; names: s
     await client.connect();
     try {
         await client.query(
-            "CREATE SCHEMA IF NOT EXISTS rebase;" +
-            "CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
-            "CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
+            "CREATE SCHEMA IF NOT EXISTS cora;" +
+            "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
+            "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
         );
         await client.query(ddl.split("\n").filter(line => !names.some(n => line.includes(`"${n}"`))).join("\n"));
         await client.query(

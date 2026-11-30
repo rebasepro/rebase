@@ -44,12 +44,12 @@ describe("recreatePolicySql", () => {
             table: "notes",
             command: "w",
             permissive: false,
-            roles: ["rebase_user", "public"],
-            using: "(owner_id = rebase.uid())",
-            withCheck: "(owner_id = rebase.uid())",
+            roles: ["cora_user", "public"],
+            using: "(owner_id = cora.uid())",
+            withCheck: "(owner_id = cora.uid())",
             comment: "rebase:stamp 'v1'"
         })).toEqual([
-            `CREATE POLICY "notes_guard" ON "public"."notes" AS RESTRICTIVE FOR UPDATE TO "rebase_user", PUBLIC USING ((owner_id = rebase.uid())) WITH CHECK ((owner_id = rebase.uid()))`,
+            `CREATE POLICY "notes_guard" ON "public"."notes" AS RESTRICTIVE FOR UPDATE TO "cora_user", PUBLIC USING ((owner_id = cora.uid())) WITH CHECK ((owner_id = cora.uid()))`,
             `COMMENT ON POLICY "notes_guard" ON "public"."notes" IS 'rebase:stamp ''v1'''`
         ]);
     });

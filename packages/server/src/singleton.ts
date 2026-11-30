@@ -127,14 +127,14 @@ export function _resetCorabaseMock(): void {
  * JSON serialization, HTTP dispatch, or middleware overhead. The driver is
  * scoped once as `{ uid: "service", roles: ["admin"] }` (`SERVICE_IDENTITY`),
  * which makes it **admin-scoped, not RLS-bypassing**: every read and write runs
- * in a transaction that has done `SET LOCAL ROLE rebase_user` with
+ * in a transaction that has done `SET LOCAL ROLE cora_user` with
  * `app.uid = 'service'`, and policies are evaluated against that. No
  * `CORABASE_SERVICE_KEY` is required.
  *
  * It clears the default policies through their `rolesOverlap(['admin'])` arm —
  * which is why the difference rarely shows. It shows when you write your own:
  *
- * - `policy.serverContext()` compiles to `rebase.uid() IS NULL` and is therefore
+ * - `policy.serverContext()` compiles to `cora.uid() IS NULL` and is therefore
  *   **false** for this accessor. A collection with `disableDefaultPolicies:
  *   true` whose rule is `serverContext()` denies these writes (`42501`) and
  *   returns zero rows — HTTP 200, empty — for these reads.

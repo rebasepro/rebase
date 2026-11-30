@@ -106,11 +106,11 @@ export async function stampPoliciesStoredAsRendered(
 
 /**
  * Where the admin switch is not live, move the server-or-admin policies a
- * migration just wrote `TO rebase_admin` back `TO public`, as `db push` and a
+ * migration just wrote `TO cora_admin` back `TO public`, as `db push` and a
  * provisioning boot write them.
  *
  * A migration replays `policies.sql` as `db generate` wrote it, and that cannot
- * know the database it will run on. Left `TO rebase_admin` while admin requests
+ * know the database it will run on. Left `TO cora_admin` while admin requests
  * still run as the request role, those policies refuse every admin caller —
  * `dataAsAdmin` in crons, jobs and functions included — and a boot with
  * `CORABASE_PROVISION=false` never puts them right.

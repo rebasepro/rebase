@@ -28,9 +28,9 @@ import { SqlBlock } from "./SqlBlock";
 /**
  * The "Owner only" preset's condition: the row's `user_id` is the signed-in
  * user. Compiled, as `SIGNED_IN_SQL` is, rather than written out: the
- * hand-written `user_id = rebase.uid()` compared a uuid column with text and
+ * hand-written `user_id = cora.uid()` compared a uuid column with text and
  * Postgres refused the table, and the old "signed in" clause — a bare
- * `rebase.uid() IS NOT NULL` — let anonymous visitors through.
+ * `cora.uid() IS NOT NULL` — let anonymous visitors through.
  */
 const OWNS_ROW_BY_USER_ID_SQL = compilePolicyExpression(
     policyExpr.compare(policyExpr.field("user_id"), "eq", policyExpr.authUid())

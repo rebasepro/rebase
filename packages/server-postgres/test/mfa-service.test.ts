@@ -249,7 +249,7 @@ describe("MfaService", () => {
             // table verified, which is exactly the shape a call-count
             // assertion cannot see.
             expect(text).toBe(
-                'UPDATE "rebase"."mfa_factors" SET verified = TRUE, updated_at = NOW() WHERE id = $1'
+                'UPDATE "cora"."mfa_factors" SET verified = TRUE, updated_at = NOW() WHERE id = $1'
             );
             expect(params).toEqual(["factor-1"]);
         });
@@ -272,7 +272,7 @@ describe("MfaService", () => {
             // for. Both terms are asserted, and so is the order of the bound
             // values, so dropping either half fails here.
             expect(text).toBe(
-                'DELETE FROM "rebase"."mfa_factors" WHERE id = $1 AND uid = $2'
+                'DELETE FROM "cora"."mfa_factors" WHERE id = $1 AND uid = $2'
             );
             expect(params).toEqual(["factor-1", "user-123"]);
         });
@@ -442,7 +442,7 @@ describe("MfaService", () => {
             // unscoped UPDATE here would satisfy every outstanding challenge in
             // the table at once.
             expect(text).toBe(
-                'UPDATE "rebase"."mfa_challenges" SET verified_at = NOW() WHERE id = $1'
+                'UPDATE "cora"."mfa_challenges" SET verified_at = NOW() WHERE id = $1'
             );
             expect(params).toEqual(["challenge-1"]);
         });
@@ -473,12 +473,12 @@ describe("MfaService", () => {
             // the inserts and the user is left with no recovery codes at all,
             // yet the call count is identical either way.
             const delete0 = statementAt(0);
-            expect(delete0.text).toBe('DELETE FROM "rebase"."recovery_codes" WHERE uid = $1');
+            expect(delete0.text).toBe('DELETE FROM "cora"."recovery_codes" WHERE uid = $1');
             expect(delete0.params).toEqual(["user-123"]);
 
             expect([1, 2, 3].map(i => statementAt(i))).toEqual(
                 ["hash-1", "hash-2", "hash-3"].map(hash => ({
-                    text: 'INSERT INTO "rebase"."recovery_codes" (uid, code_hash) VALUES ($1, $2)',
+                    text: 'INSERT INTO "cora"."recovery_codes" (uid, code_hash) VALUES ($1, $2)',
                     params: ["user-123", hash]
                 }))
             );
@@ -491,7 +491,7 @@ describe("MfaService", () => {
 
             expect(queries).toHaveLength(1);
             expect(statementAt(0).text).toBe(
-                'DELETE FROM "rebase"."recovery_codes" WHERE uid = $1'
+                'DELETE FROM "cora"."recovery_codes" WHERE uid = $1'
             );
         });
     });
@@ -514,7 +514,7 @@ describe("MfaService", () => {
             // the hash, and without `used_at IS NULL` a single code is reusable
             // forever. The boolean return is identical in all three cases.
             expect(text).toBe(
-                'UPDATE "rebase"."recovery_codes" SET used_at = NOW() '
+                'UPDATE "cora"."recovery_codes" SET used_at = NOW() '
                 + "WHERE uid = $1 AND code_hash = $2 AND used_at IS NULL RETURNING id"
             );
             expect(params).toEqual(["user-123", "hash-abc"]);
@@ -546,7 +546,7 @@ describe("MfaService", () => {
             // which is exactly the replay this exists to stop. The boolean
             // return looks identical either way.
             expect(text).toBe(
-                'UPDATE "rebase"."mfa_factors" SET last_used_counter = $1, updated_at = NOW() '
+                'UPDATE "cora"."mfa_factors" SET last_used_counter = $1, updated_at = NOW() '
                 + "WHERE id = $2 AND (last_used_counter IS NULL OR last_used_counter < $3) RETURNING id"
             );
             expect(params).toEqual([58000000, "factor-1", 58000000]);
@@ -574,7 +574,7 @@ describe("MfaService", () => {
             // arriving in parallel — the shape any real brute force takes —
             // would otherwise share one increment and the cap would never bite.
             expect(text).toBe(
-                'UPDATE "rebase"."mfa_challenges" SET attempts = attempts + 1 WHERE id = $1 RETURNING attempts'
+                'UPDATE "cora"."mfa_challenges" SET attempts = attempts + 1 WHERE id = $1 RETURNING attempts'
             );
             expect(params).toEqual(["challenge-1"]);
         });
@@ -624,7 +624,7 @@ describe("MfaService", () => {
             const { text, params } = statementAt(0);
             // "delete ALL recovery codes" means all of ONE user's — without the
             // uid predicate this truncates the table for every account.
-            expect(text).toBe('DELETE FROM "rebase"."recovery_codes" WHERE uid = $1');
+            expect(text).toBe('DELETE FROM "cora"."recovery_codes" WHERE uid = $1');
             expect(params).toEqual(["user-123"]);
         });
     });

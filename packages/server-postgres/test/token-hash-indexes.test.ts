@@ -64,7 +64,7 @@ describe("the token tables carry one index on their hash", () => {
                  JOIN pg_class t ON t.oid = i.indrelid
                  JOIN pg_namespace n ON n.oid = t.relnamespace
                  JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = i.indkey[0]
-                 WHERE n.nspname = 'rebase' AND t.relname = $1 AND a.attname = $2 AND i.indnatts = 1
+                 WHERE n.nspname = 'cora' AND t.relname = $1 AND a.attname = $2 AND i.indnatts = 1
                  ORDER BY 1`,
                 [table, column]
             );
@@ -114,8 +114,8 @@ describe("the token tables carry one index on their hash", () => {
         // thing serving `token_hash = $1`, and dropping it would turn every
         // refresh into a sequential scan.
         await pglite.exec(`
-            ALTER TABLE rebase.refresh_tokens DROP CONSTRAINT refresh_tokens_token_hash_key;
-            ALTER TABLE rebase.api_keys DROP CONSTRAINT api_keys_key_hash_key;
+            ALTER TABLE cora.refresh_tokens DROP CONSTRAINT refresh_tokens_token_hash_key;
+            ALTER TABLE cora.api_keys DROP CONSTRAINT api_keys_key_hash_key;
         `);
 
         await boot();
@@ -129,14 +129,14 @@ describe("the token tables carry one index on their hash", () => {
     it("answer every hash lookup from the unique index", async () => {
         await boot();
         await pglite.exec(`
-            INSERT INTO rebase.users (id, email) VALUES ('u1', 'a@b.c');
-            INSERT INTO rebase.refresh_tokens (uid, token_hash, expires_at)
+            INSERT INTO cora.users (id, email) VALUES ('u1', 'a@b.c');
+            INSERT INTO cora.refresh_tokens (uid, token_hash, expires_at)
                 SELECT 'u1', md5(g::text), now() + interval '1 day' FROM generate_series(1, 5000) g;
-            INSERT INTO rebase.password_reset_tokens (uid, token_hash, expires_at)
+            INSERT INTO cora.password_reset_tokens (uid, token_hash, expires_at)
                 SELECT 'u1', md5(g::text), now() FROM generate_series(1, 5000) g;
-            INSERT INTO rebase.magic_link_tokens (uid, token_hash, expires_at)
+            INSERT INTO cora.magic_link_tokens (uid, token_hash, expires_at)
                 SELECT 'u1', md5(g::text), now() FROM generate_series(1, 5000) g;
-            INSERT INTO rebase.api_keys (name, key_prefix, key_hash, created_by)
+            INSERT INTO cora.api_keys (name, key_prefix, key_hash, created_by)
                 SELECT 'k', 'rk_', md5(g::text), 'u1' FROM generate_series(1, 5000) g;
             ANALYZE;
         `);

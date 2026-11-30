@@ -52,16 +52,16 @@ describe("recordSchemaChanges", () => {
         const { pool } = fakePool();
         const recorder = recordSchemaChanges([pool]);
 
-        await pool.query("CREATE SCHEMA IF NOT EXISTS rebase");
-        await pool.query("SELECT 1 FROM rebase.api_keys WHERE false");
+        await pool.query("CREATE SCHEMA IF NOT EXISTS cora");
+        await pool.query("SELECT 1 FROM cora.api_keys WHERE false");
         const client = await pool.connect() as { query: (config: { text: string }) => Promise<unknown> };
-        await client.query({ text: "ALTER TABLE rebase.api_keys ADD COLUMN IF NOT EXISTS kind TEXT" });
-        await client.query({ text: "INSERT INTO rebase.schema_meta (key, value) VALUES ('v', '1')" });
+        await client.query({ text: "ALTER TABLE cora.api_keys ADD COLUMN IF NOT EXISTS kind TEXT" });
+        await client.query({ text: "INSERT INTO cora.schema_meta (key, value) VALUES ('v', '1')" });
         await expect(pool.query("CREATE TABLE fail (id int)")).rejects.toThrow(/rejected/);
 
         expect(recorder.statements()).toEqual([
-            "CREATE SCHEMA IF NOT EXISTS rebase",
-            "ALTER TABLE rebase.api_keys ADD COLUMN IF NOT EXISTS kind TEXT"
+            "CREATE SCHEMA IF NOT EXISTS cora",
+            "ALTER TABLE cora.api_keys ADD COLUMN IF NOT EXISTS kind TEXT"
         ]);
     });
 
@@ -137,11 +137,11 @@ describe("splitStatements", () => {
 describe("renderSchemaChangeScript", () => {
     it("is a script psql can run: each statement terminated once, indentation of the source removed", () => {
         const script = renderSchemaChangeScript([
-            "\n            CREATE TABLE IF NOT EXISTS rebase.jobs (\n                id TEXT PRIMARY KEY\n            )\n        ",
+            "\n            CREATE TABLE IF NOT EXISTS cora.jobs (\n                id TEXT PRIMARY KEY\n            )\n        ",
             "DO $grant$ BEGIN NULL; END $grant$;"
         ], { runtimeVersion: "0.26.0", database: "db.internal:5432/app" });
 
-        expect(script).toContain("CREATE TABLE IF NOT EXISTS rebase.jobs (\n    id TEXT PRIMARY KEY\n);");
+        expect(script).toContain("CREATE TABLE IF NOT EXISTS cora.jobs (\n    id TEXT PRIMARY KEY\n);");
         expect(script).toContain("DO $grant$ BEGIN NULL; END $grant$;");
         expect(script).not.toContain(";;");
         expect(script).toContain("-- Runtime: @corabase/server 0.26.0");

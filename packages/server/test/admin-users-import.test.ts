@@ -1,7 +1,7 @@
 /**
  * `POST /admin/users/import`: accounts from another system, keeping their ids.
  *
- * Moving an app from Supabase meant inserting into `rebase.users` by SQL, so
+ * Moving an app from Supabase meant inserting into `cora.users` by SQL, so
  * the uuids every `owner_id` pointed at survived; `cora users create` could
  * not keep an id and emailed each account a set-password invitation, the
  * wrong mail for a magic-link app. The import keeps the id, sets no password,

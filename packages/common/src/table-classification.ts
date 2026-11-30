@@ -11,7 +11,7 @@ import { CORABASE_INTERNAL_TABLES } from "./util/internal-tables";
 export type TableCategory = "rebase-internal" | "junction" | "user";
 
 /** Schemas that are always considered Corabase-internal. */
-export const CORABASE_INTERNAL_SCHEMAS: readonly string[] = ["rebase", "auth"];
+export const CORABASE_INTERNAL_SCHEMAS: readonly string[] = ["cora", "rebase", "auth"];
 
 /** Table-name prefixes that mark a table as Corabase-internal regardless of schema. */
 export const CORABASE_INTERNAL_PREFIXES: readonly string[] = [
@@ -34,7 +34,7 @@ export const CORABASE_INTERNAL_PREFIXES: readonly string[] = [
  * the set of junction tables, then reclassify as needed.
  */
 /** The schema Corabase puts both its own tables and the tenant's collections in. */
-const CORABASE_SCHEMA = "rebase";
+const CORABASE_SCHEMA = "cora";
 
 /**
  * Corabase's own tables, by unqualified name.

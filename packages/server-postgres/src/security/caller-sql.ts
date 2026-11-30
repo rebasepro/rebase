@@ -1,10 +1,10 @@
 /**
  * What SQL may run as a caller (`DataDriver.sql` on the authenticated driver).
  *
- * That SQL runs in the caller's transaction, as `rebase_user`, with the
+ * That SQL runs in the caller's transaction, as `cora_user`, with the
  * caller's identity in transaction-local settings — the same footing as every
  * SDK read and write, so the tables' policies decide each row. Those settings
- * are the weak point: a statement running as `rebase_user` can change them.
+ * are the weak point: a statement running as `cora_user` can change them.
  * `RESET ROLE` returns to the connection's owner role, and
  * `set_config('app.uid', …)` makes the policies see somebody else. Postgres
  * offers no way to stop a role from doing either.
@@ -21,7 +21,7 @@
  *   transaction control;
  * - never calling `set_config` or naming `pg_settings`, the two ways a query
  *   can write a setting;
- * - never calling a function of the `rebase` schema but the identity readers
+ * - never calling a function of the `cora` schema but the identity readers
  *   (`uid`, `roles`, `jwt`, `is_anonymous`) — the rest are the server's doors;
  * - never calling a built-in that runs a string as SQL (`query_to_xml` and its
  *   kin, `ts_stat`, `ts_rewrite`, `crosstab`, `dblink`): the string is a
@@ -40,14 +40,19 @@ const SETS_A_SETTING = /(?:^|[^\w$])"?set_config"?\s*\(/i;
 /** `pg_settings`, which an `UPDATE` writes through to `set_config`. */
 const NAMES_PG_SETTINGS = /(?:^|[^\w$])"?pg_settings"?(?:[^\w$]|$)/i;
 /**
- * The functions in the `rebase` schema a caller may name: the ones policies
+ * The functions in the `cora` schema a caller may name: the ones policies
  * read the identity through. Everything else there is the server's —
  * `record_history` and `enqueue_job` are `SECURITY DEFINER` doors the request
  * role can execute, because a write's history and jobs commit in the write's
  * own transaction, and a statement calling one forges an entry or starts a job.
  */
 const CALLER_REBASE_FUNCTIONS = new Set(["uid", "roles", "jwt", "is_anonymous"]);
-const CORABASE_FUNCTION_CALL = /(?:^|[^\w$])"?rebase"?\s*\.\s*"?([A-Za-z_][\w$]*)"?\s*\(/gi;
+/**
+ * A call into `cora`, or into `rebase` — the compatibility schema, whose
+ * wrappers reach the same doors (`rebase.enqueue_job()` calls
+ * `cora.enqueue_job()`), so it is refused alike.
+ */
+const CORABASE_FUNCTION_CALL = /(?:^|[^\w$])"?(cora|rebase)"?\s*\.\s*"?([A-Za-z_][\w$]*)"?\s*\(/gi;
 /**
  * Functions that execute a string argument as a query in the same transaction:
  * `SELECT query_to_xml('select set_config(''app.uid'', …)', …)` reads, after
@@ -56,7 +61,7 @@ const CORABASE_FUNCTION_CALL = /(?:^|[^\w$])"?rebase"?\s*\.\s*"?([A-Za-z_][\w$]*
  * others come with the `tablefunc` and `dblink` extensions.
  */
 const RUNS_A_STRING_AS_SQL = /(?:^|[^\w$])"?(query_to_xml(?:schema|_and_xmlschema)?|cursor_to_xml(?:schema)?|ts_stat|ts_rewrite|crosstab\d?|connectby|dblink(?:_\w+)?)"?\s*\(/i;
-/** The doors by their bare names, for a `search_path` that reaches `rebase`. */
+/** The doors by their bare names, for a `search_path` that reaches `cora` or `rebase`. */
 const NAMES_A_SERVER_DOOR = /(?:^|[^\w$.])"?(record_history|enqueue_job)"?\s*\(/i;
 
 /**
@@ -142,7 +147,7 @@ export function assertCallerSql(text: string): void {
     if (SETS_A_SETTING.test(code)) refuse("The query calls set_config.");
     if (NAMES_PG_SETTINGS.test(code)) refuse("The query names pg_settings.");
     for (const call of code.matchAll(CORABASE_FUNCTION_CALL)) {
-        if (!CALLER_REBASE_FUNCTIONS.has(call[1].toLowerCase())) refuse(`The query calls rebase.${call[1]}, which is the server's.`);
+        if (!CALLER_REBASE_FUNCTIONS.has(call[2].toLowerCase())) refuse(`The query calls ${call[1].toLowerCase()}.${call[2]}, which is the server's.`);
     }
     const dynamic = RUNS_A_STRING_AS_SQL.exec(code);
     if (dynamic) refuse(`The query calls ${dynamic[1]}, which runs a string as SQL.`);

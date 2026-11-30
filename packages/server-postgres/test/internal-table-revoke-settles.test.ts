@@ -20,8 +20,8 @@ describe("revoking the end-user role from an internal table", () => {
         db = new PGlite();
         await db.exec(
             `CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;` +
-            "CREATE SCHEMA rebase;" +
-            "CREATE TABLE rebase.api_keys (id text PRIMARY KEY, key_hash text);"
+            "CREATE SCHEMA cora;" +
+            "CREATE TABLE cora.api_keys (id text PRIMARY KEY, key_hash text);"
         );
     });
 
@@ -31,20 +31,20 @@ describe("revoking the end-user role from an internal table", () => {
 
     /** The transaction that last wrote the table's `pg_class` row. */
     const rowVersion = async (): Promise<string> =>
-        (await db.query<{ xmin: string }>("SELECT xmin::text AS xmin FROM pg_class WHERE oid = 'rebase.api_keys'::regclass")).rows[0].xmin;
+        (await db.query<{ xmin: string }>("SELECT xmin::text AS xmin FROM pg_class WHERE oid = 'cora.api_keys'::regclass")).rows[0].xmin;
 
     const acl = async (): Promise<string | null> =>
-        (await db.query<{ acl: string | null }>("SELECT relacl::text AS acl FROM pg_class WHERE oid = 'rebase.api_keys'::regclass")).rows[0].acl;
+        (await db.query<{ acl: string | null }>("SELECT relacl::text AS acl FROM pg_class WHERE oid = 'cora.api_keys'::regclass")).rows[0].acl;
 
     const holds = async (privilege: string): Promise<boolean> =>
         (await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'rebase.api_keys', '${privilege}') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'cora.api_keys', '${privilege}') AS holds`
         )).rows[0].holds;
 
-    const revoke = () => db.exec(revokeInternalTableSql("rebase", "api_keys"));
+    const revoke = () => db.exec(revokeInternalTableSql("cora", "api_keys"));
 
     it("takes a grant away, and then leaves the table's catalogue row alone", async () => {
-        await db.exec(`GRANT SELECT, INSERT, UPDATE, DELETE ON rebase.api_keys TO ${CORABASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT, INSERT, UPDATE, DELETE ON cora.api_keys TO ${CORABASE_USER_ROLE}`);
         await revoke();
         expect(await holds("SELECT")).toBe(false);
         expect(await holds("INSERT")).toBe(false);
@@ -70,36 +70,36 @@ describe("revoking the end-user role from an internal table", () => {
 
     it("takes back a column grant, which the table's own ACL does not show", async () => {
         await revoke();
-        await db.exec(`GRANT SELECT (key_hash) ON rebase.api_keys TO ${CORABASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT (key_hash) ON cora.api_keys TO ${CORABASE_USER_ROLE}`);
         expect((await db.query<{ holds: boolean }>(
-            `SELECT has_column_privilege('${CORABASE_USER_ROLE}', 'rebase.api_keys', 'key_hash', 'SELECT') AS holds`
+            `SELECT has_column_privilege('${CORABASE_USER_ROLE}', 'cora.api_keys', 'key_hash', 'SELECT') AS holds`
         )).rows[0].holds).toBe(true);
 
         await revoke();
 
         expect((await db.query<{ holds: boolean }>(
-            `SELECT has_column_privilege('${CORABASE_USER_ROLE}', 'rebase.api_keys', 'key_hash', 'SELECT') AS holds`
+            `SELECT has_column_privilege('${CORABASE_USER_ROLE}', 'cora.api_keys', 'key_hash', 'SELECT') AS holds`
         )).rows[0].holds).toBe(false);
     });
 
     it("takes back a grant made by hand after it settled", async () => {
         await revoke();
-        await db.exec(`GRANT SELECT ON rebase.api_keys TO ${CORABASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT ON cora.api_keys TO ${CORABASE_USER_ROLE}`);
         await revoke();
         expect(await holds("SELECT")).toBe(false);
     });
 
     it("still leaves a collection table alone, granted or not", async () => {
         await db.exec(
-            "ALTER TABLE rebase.api_keys ENABLE ROW LEVEL SECURITY;" +
-            `GRANT SELECT ON rebase.api_keys TO ${CORABASE_USER_ROLE}`
+            "ALTER TABLE cora.api_keys ENABLE ROW LEVEL SECURITY;" +
+            `GRANT SELECT ON cora.api_keys TO ${CORABASE_USER_ROLE}`
         );
         await revoke();
         expect(await holds("SELECT")).toBe(true);
     });
 
     it("is a no-op for a table that does not exist, or a role that does not", async () => {
-        await expect(db.exec(revokeInternalTableSql("rebase", "cron_logs"))).resolves.toBeDefined();
+        await expect(db.exec(revokeInternalTableSql("cora", "cron_logs"))).resolves.toBeDefined();
         await db.exec(`DROP ROLE ${CORABASE_USER_ROLE}`);
         await expect(revoke()).resolves.toBeDefined();
     });

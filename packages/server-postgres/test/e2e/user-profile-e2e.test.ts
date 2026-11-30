@@ -4,7 +4,7 @@
  * in with — through the real boot and functions mount.
  *
  * An application that needed to know whether its caller signs in with Google
- * read `rebase.user_identities` with raw SQL. What must hold here:
+ * read `cora.user_identities` with raw SQL. What must hold here:
  *
  * - password first, then linked providers in the order they were linked;
  * - a provider linked after the token was minted is in the next request;

@@ -6,7 +6,7 @@ description: Comprehensive guide to the Corabase backend security architecture a
 # Corabase Security Architecture
 
 **Authorization is PostgreSQL Row-Level Security.** Every authenticated request
-runs as the `rebase_user` role, which holds table grants precisely so that RLS —
+runs as the `cora_user` role, which holds table grants precisely so that RLS —
 not the grant — decides which rows it may see. A table with RLS disabled has no
 authorization model at all, so Corabase **does not serve it**, and says so at boot.
 
@@ -159,13 +159,13 @@ export async function scopeDataDriver(
 | No token + `requireAuth: true` | — | — | **Rejected (401)** |
 
 > **IMPORTANT FOR AGENTS: none of these identities bypasses RLS.** Every one of
-> them runs inside a transaction that has done `SET LOCAL ROLE rebase_user` with
+> them runs inside a transaction that has done `SET LOCAL ROLE cora_user` with
 > `app.uid` set, so the policies are *evaluated* — the admin-roled identities
 > merely clear the built-in default policies through their
 > `rolesOverlap(['admin'])` arm. Two consequences worth knowing before you
 > design around them:
 >
-> - `policy.serverContext()` compiles to `rebase.uid() IS NULL` and is therefore
+> - `policy.serverContext()` compiles to `cora.uid() IS NULL` and is therefore
 >   **false** for all of them. A table with `defaultPolicies: false`
 >   whose only rule is `serverContext()` denies these writes (`42501`) and
 >   returns zero rows — HTTP 200, empty — for these reads.
@@ -317,10 +317,10 @@ SELECT
     set_config('app.user_roles', :rolesString, true),
     set_config('app.is_anonymous', :isAnonymous, true),
     set_config('app.jwt', :jwtClaims, true),        -- custom claims, then sub / roles / is_anonymous
-    set_config('role', 'rebase_user', true)          -- = SET LOCAL ROLE, in the same statement
+    set_config('role', 'cora_user', true)          -- = SET LOCAL ROLE, in the same statement
 ```
 
-PostgreSQL RLS policies use `rebase.uid()`, `rebase.roles()`, `rebase.is_anonymous()` and `rebase.jwt()` to read these session variables and enforce row-level access control. `app.uid` is the canonical variable; write new policies against the functions, never against `app.user_id`. (The pre-1.0 `auth.*` spellings are rewritten on compile and still work, but the backend names the tables still carrying them at boot — write `rebase.*`.)
+PostgreSQL RLS policies use `cora.uid()`, `cora.roles()`, `cora.is_anonymous()` and `cora.jwt()` to read these session variables and enforce row-level access control. `app.uid` is the canonical variable; write new policies against the functions, never against `app.user_id`. (The pre-1.0 `auth.*` spellings are rewritten on compile and still work, but the backend names the tables still carrying them at boot — write `rebase.*`.)
 
 > **IMPORTANT:** This layer is where authorization actually happens; the others narrow the request on the way to it. A table with RLS disabled is not served at all.
 
@@ -380,7 +380,7 @@ and operation. Nothing on the data path reads them at runtime; the database
 does.
 
 > **IMPORTANT FOR AGENTS — a rule must not read its own table.** Every policy
-> reads the caller's id in a scalar subquery (`(SELECT rebase.uid())`), so
+> reads the caller's id in a scalar subquery (`(SELECT cora.uid())`), so
 > Postgres refuses to expand a policy whose subquery leads back to a table it
 > is already expanding. A `team_members` rule with
 > `EXISTS (SELECT 1 FROM team_members …)` — or two tables whose rules read each
@@ -431,7 +431,7 @@ clause of a rule is ANDed.
 | Access + check | `{ access: "authenticated", check: { state: "open" } }` | the access test | the check |
 | Structured | `{ condition: policy.rolesOverlap(["moderator"]) }` | the condition | `check`, else the condition |
 | Raw SQL | `{ using: "{published_at} > now() - interval '30 days'" }` | the SQL | `withCheck`, else `using` |
-| Raw check only | `{ operation: "insert", withCheck: "{owner_id} = rebase.uid()" }` | no rows | the SQL |
+| Raw check only | `{ operation: "insert", withCheck: "{owner_id} = cora.uid()" }` | no rows | the SQL |
 | Roles only | `{ operation: "delete", roles: ["admin"] }` | every row, for the roles | the same |
 
 Shared keys: `operation` (`"select" | "insert" | "update" | "delete" | "all"`,

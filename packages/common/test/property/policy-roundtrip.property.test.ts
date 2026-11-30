@@ -168,7 +168,7 @@ describe("policy SQL — semantic properties", () => {
      *
      * One-directional on purpose. The trip may *add* findings (a compiled
      * `authenticated()` decomposes into raw fragments, one of which literally
-     * reads `rebase.uid() IS NOT NULL`), and that direction is a false positive,
+     * reads `cora.uid() IS NOT NULL`), and that direction is a false positive,
      * not a hole. See `policy-linter-false-positive.property.test.ts`.
      */
     it("keeps every anonymous-grant risk detectable after a round trip", () => {

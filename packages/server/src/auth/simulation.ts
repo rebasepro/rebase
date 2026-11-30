@@ -15,7 +15,7 @@
  * The identity reaches the database exactly as a real caller's does —
  * `scopeDataDriver` → `withAuth` → `applyAuthContext`, which sets the
  * transaction-local identity (`app.uid`, `app.roles`, `app.jwt`) and switches to
- * `rebase_user`, so every policy is evaluated for it. A simulated key also
+ * `cora_user`, so every policy is evaluated for it. A simulated key also
  * carries its scopes, so the data API refuses the collections the key cannot
  * reach, as it would refuse the key. Fields the identity's roles cannot read
  * are stripped by the driver as for any caller; {@link reportSimulatedContext}

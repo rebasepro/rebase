@@ -58,8 +58,8 @@ describe("classifying a table by its row-level security", () => {
         expect(roles.get("orders")?.role).toBe("entity");
     });
 
-    it("reads rebase.uid(), the retired auth.uid() and the JWT the same way", () => {
-        for (const qual of ["(owner_id = rebase.uid())", "(owner_id = (auth.uid())::text)", "((current_setting('app.jwt'::text, true))::jsonb ->> 'sub') = owner_id"]) {
+    it("reads cora.uid(), the retired auth.uid() and the JWT the same way", () => {
+        for (const qual of ["(owner_id = cora.uid())", "(owner_id = (auth.uid())::text)", "((current_setting('app.jwt'::text, true))::jsonb ->> 'sub') = owner_id"]) {
             const { metadata, tables } = shop([rlsPolicy("customers", "p", { cmd: "SELECT", qual })]);
             expect(classifyTables(metadata, tables).get("customers")?.role).toBe("entity");
         }

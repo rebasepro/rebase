@@ -298,7 +298,7 @@ const OWNER_COLUMNS: readonly string[] = ["user_id", "owner_id", "created_by", "
  * and a starting policy that fits the table — what boot prints for it.
  *
  * A table with an owner-like column (`user_id`, `owner_id`, `created_by`, …)
- * gets an owner policy on it, cast to text as `rebase.uid()` is. One without
+ * gets an owner policy on it, cast to text as `cora.uid()` is. One without
  * gets a read-only policy, and the comment says writes need their own: an
  * owner policy naming a column the table does not have fails when it is run.
  *
@@ -311,7 +311,7 @@ export function rlsRemediationSql(schema: string, table: string, columns: readon
     const enable = `ALTER TABLE ${relation} ENABLE ROW LEVEL SECURITY;\n`;
     const owner = OWNER_COLUMNS.find(name => columns.includes(name));
     if (owner) {
-        const condition = `${owner}::text = rebase.uid()`;
+        const condition = `${owner}::text = cora.uid()`;
         return enable +
             `CREATE POLICY ${quoteIdent(`${table}_owner`)} ON ${relation} FOR ALL TO public ` +
             `USING (${condition}) WITH CHECK (${condition});  -- each user reaches the rows whose ${owner} is theirs; adapt as needed`;
@@ -626,7 +626,7 @@ function describeColumn(col: TableColumn, key: string, meta: TableMeta, context:
  */
 function applyGeneratedFacts(out: ColumnDescriptor, col: TableColumn, meta: TableMeta, context: TableContext): void {
     const name = col.column_name.toLowerCase();
-    // Supabase's user ids. `rebase.users.id` is text and `rebase.uid()`
+    // Supabase's user ids. `cora.users.id` is text and `cora.uid()`
     // returns text, so a uuid column compared with it in a policy fails
     // (`uuid = text`); the column becomes text, which holds the same ids.
     const authRef = (context.metadata.externalFks ?? []).find(fk =>
@@ -636,7 +636,7 @@ function applyGeneratedFacts(out: ColumnDescriptor, col: TableColumn, meta: Tabl
         out.semantic = "user";
         if (out.type.kind === "uuid") {
             out.type = { kind: "text" };
-            context.note(meta.name, `"${col.column_name}" held a Supabase user id as uuid; it is text, as \`rebase.users.id\` and \`rebase.uid()\` are, so policies compare like with like.`, "remark");
+            context.note(meta.name, `"${col.column_name}" held a Supabase user id as uuid; it is text, as \`cora.users.id\` and \`cora.uid()\` are, so policies compare like with like.`, "remark");
         }
         if (callerDefault) {
             out.stamp = { on: "create", value: "user" };

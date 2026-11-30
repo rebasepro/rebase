@@ -27,7 +27,7 @@
  *   the plan shows it. The control case filters on an unindexed column and
  *   must scan, so the check cannot pass by never seeing a plan. A signed-in
  *   user's owner-scoped list and count reach the owner index because the
- *   server-or-admin policies are written `TO rebase_admin` and never enter a
+ *   server-or-admin policies are written `TO cora_admin` and never enter a
  *   user's plan (`rls.adminPolicies`); `TO public`, their
  *   `(InitPlan) OR owner_id = …` scanned the table.
  *
@@ -362,7 +362,7 @@ describe("data-plane cost budget (E2E)", () => {
             { name: "a user's update by id", run: () => ada.tasks.update(adaTaskIds[1], { plays: 7 }) },
             { name: "a user's projects with their tasks (the foreign-key index)", run: () => ada.projects.find({ limit: 5, count: "none", include: { tasks: { limit: 3 } } }) },
             // Owner-scoped: only the owner policy reaches a user's plan. The
-            // baseline and `admin_all` are `TO rebase_admin` (`rls.adminPolicies`);
+            // baseline and `admin_all` are `TO cora_admin` (`rls.adminPolicies`);
             // `TO public`, their per-statement OR arm scanned the table — at 1M
             // rows, a count 78 ms against 2.8 ms, a list page 112 ms against 1.2 ms.
             { name: "a user's list page (the owner policy's index)", run: () => ada.tasks.find({ orderBy: ["createdAt", "desc"], limit: 10, count: "none" }) },
@@ -380,11 +380,11 @@ describe("data-plane cost budget (E2E)", () => {
 
         it("the policies a user's plan no longer carries still let admins read every row", async () => {
             // The other half of the owner index: `rebase.dataAsAdmin` switches
-            // to `rebase_user_admin`, which inherits `rebase_admin`, and still
+            // to `cora_user_admin`, which inherits `cora_admin`, and still
             // passes the baseline on every row; the user still sees her own.
             const sent = (await measure(() => admin.tasks.count({}))).statements;
             const opening = sent.find(s => /set_config\('role'/.test(s.text));
-            expect(opening?.values.at(-1), describeSent(sent)).toBe("rebase_user_admin");
+            expect(opening?.values.at(-1), describeSent(sent)).toBe("cora_user_admin");
             const total = Number((await observer.query<{ n: string }>("SELECT count(*) AS n FROM public.tasks")).rows[0].n);
             const hers = Number((await observer.query<{ n: string }>("SELECT count(*) AS n FROM public.tasks WHERE owner_id = 'ada'")).rows[0].n);
             expect(await admin.tasks.count({})).toBe(total);

@@ -189,14 +189,14 @@ describe("the managed database", () => {
         const database = await ensureManagedDatabase(root, { entry: CLI_ENTRY, quiet: true });
         const pool = connect(database.url);
 
-        await pool.query("CREATE ROLE rebase_user NOLOGIN");
+        await pool.query("CREATE ROLE cora_user NOLOGIN");
         await pool.query("CREATE TABLE orders (id int primary key, tenant text)");
         await pool.query("INSERT INTO orders VALUES (1,'acme'),(2,'globex'),(3,'acme')");
-        await pool.query("GRANT SELECT ON orders TO rebase_user");
+        await pool.query("GRANT SELECT ON orders TO cora_user");
         await pool.query("ALTER TABLE orders ENABLE ROW LEVEL SECURITY");
         await pool.query("ALTER TABLE orders FORCE ROW LEVEL SECURITY");
         await pool.query(
-            "CREATE POLICY p ON orders FOR SELECT TO rebase_user USING (tenant = current_setting('app.tenant', true))"
+            "CREATE POLICY p ON orders FOR SELECT TO cora_user USING (tenant = current_setting('app.tenant', true))"
         );
 
         // The owner sees everything, which is what makes the next part meaningful.
@@ -205,7 +205,7 @@ describe("the managed database", () => {
         const client = await pool.connect();
         try {
             await client.query("BEGIN");
-            await client.query('SET LOCAL ROLE "rebase_user"');
+            await client.query('SET LOCAL ROLE "cora_user"');
             await client.query("SELECT set_config('app.tenant','acme',true)");
 
             const who = await client.query<{ current_user: string }>("select current_user");
@@ -214,7 +214,7 @@ describe("the managed database", () => {
                 "select count(*)::int c from orders where tenant = 'globex'"
             );
 
-            expect(who.rows[0].current_user).toBe("rebase_user");
+            expect(who.rows[0].current_user).toBe("cora_user");
             expect(scoped.rows[0].c).toBe(2);
             expect(crossTenant.rows[0].c).toBe(0);
 

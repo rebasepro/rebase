@@ -132,7 +132,7 @@ describe("two declared databases", () => {
         // database too — a table with RLS on and no working policy answers
         // nothing, which is the state this used to boot into.
         const { rows: helpers } = await connect(env.DATABASE_URL__ANALYTICS!).query<{ n: string }>(
-            "select count(*)::text as n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'rebase' and p.proname = 'uid'"
+            "select count(*)::text as n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'cora' and p.proname = 'uid'"
         );
         expect(helpers[0].n).toBe("1");
         const { rows: policies } = await connect(env.DATABASE_URL__ANALYTICS!).query<{ n: string }>(

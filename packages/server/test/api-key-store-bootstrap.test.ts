@@ -1,7 +1,7 @@
 /**
  * `createApiKeyStore().ensureTable()` under a simultaneous multi-instance boot.
  *
- * `rebase.api_keys` holds key hashes and the scopes each grants, and carries no RLS —
+ * `cora.api_keys` holds key hashes and the scopes each grants, and carries no RLS —
  * it is not a collection — so the `REVOKE` at the end of the bootstrap is the
  * only thing keeping it off the end-user role. It used to sit at the end of one
  * long `try` block, which meant the loser of any create race above it skipped
@@ -62,12 +62,12 @@ describe("createApiKeyStore().ensureTable — concurrent boot", () => {
         await createApiKeyStore(driver)!.ensureTable();
 
         const all = statements.join("\n");
-        expect(all).toContain("CREATE SCHEMA IF NOT EXISTS rebase");
-        expect(all).toContain("CREATE TABLE IF NOT EXISTS rebase.api_keys");
+        expect(all).toContain("CREATE SCHEMA IF NOT EXISTS cora");
+        expect(all).toContain("CREATE TABLE IF NOT EXISTS cora.api_keys");
         // `key_hash` is looked up through its UNIQUE constraint's index; the
         // plain btree an older boot built beside it is dropped, not created.
         expect(all).not.toContain("CREATE INDEX IF NOT EXISTS idx_api_keys_hash");
-        expect(all).toContain("DROP INDEX IF EXISTS rebase.idx_api_keys_hash");
+        expect(all).toContain("DROP INDEX IF EXISTS cora.idx_api_keys_hash");
         expect(all).toContain("CREATE INDEX IF NOT EXISTS idx_api_keys_prefix");
         for (const column of ["kind", "scopes", "roles", "owner_uid"]) {
             expect(all).toContain(`ADD COLUMN IF NOT EXISTS ${column}`);
@@ -114,7 +114,7 @@ describe("createApiKeyStore().ensureTable — concurrent boot", () => {
     it("retries a create that lost the race to another instance", async () => {
         let attempts = 0;
         const { driver, statements } = recordingDriver((sql) => {
-            if (sql.includes("CREATE TABLE IF NOT EXISTS rebase.api_keys")) {
+            if (sql.includes("CREATE TABLE IF NOT EXISTS cora.api_keys")) {
                 attempts++;
                 if (attempts < 3) throw catalogRace();
             }
@@ -144,9 +144,9 @@ describe("createApiKeyStore().ensureTable — concurrent boot", () => {
     it("does not retry an error that is not a create race", async () => {
         let attempts = 0;
         const { driver } = recordingDriver((sql) => {
-            if (sql.includes("CREATE TABLE IF NOT EXISTS rebase.api_keys")) {
+            if (sql.includes("CREATE TABLE IF NOT EXISTS cora.api_keys")) {
                 attempts++;
-                throw drizzleError("42501", "permission denied for schema rebase");
+                throw drizzleError("42501", "permission denied for schema cora");
             }
         });
 
@@ -185,7 +185,7 @@ describe("createApiKeyStore().ensureTable — concurrent boot", () => {
         jest.spyOn(logger, "warn").mockImplementation(() => { /* silence */ });
 
         const { driver, statements } = recordingDriver((sql) => {
-            if (sql.includes("api_keys")) throw new Error('relation "rebase.api_keys" does not exist');
+            if (sql.includes("api_keys")) throw new Error('relation "cora.api_keys" does not exist');
         });
 
         await createApiKeyStore(driver)!.ensureTable();

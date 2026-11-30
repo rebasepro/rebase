@@ -261,8 +261,8 @@ describe("metrics history — the declared list and the written one", () => {
 });
 
 describe("metrics history — the end-user role cannot address it", () => {
-    it("revokes rebase_user at creation", async () => {
-        // The driver grants `rebase_user` full DML across a project's schemas,
+    it("revokes cora_user at creation", async () => {
+        // The driver grants `cora_user` full DML across a project's schemas,
         // plus ALTER DEFAULT PRIVILEGES so tables created later inherit it — and
         // this one is created later, at boot. Without the revoke an
         // authenticated request could read and write another deployment's
@@ -273,8 +273,8 @@ describe("metrics history — the end-user role cannot address it", () => {
         await ensureMetricsHistory(exec);
         const revoke = calls.find(c => c.sql.includes("REVOKE ALL"));
         expect(revoke).toBeDefined();
-        expect(revoke!.sql).toContain('"rebase"."metric_samples"');
-        expect(revoke!.sql).toContain("rebase_user");
+        expect(revoke!.sql).toContain('"cora"."metric_samples"');
+        expect(revoke!.sql).toContain("cora_user");
     });
 
     it("is listed for the boot-time sweep, not only revoked at creation", async () => {

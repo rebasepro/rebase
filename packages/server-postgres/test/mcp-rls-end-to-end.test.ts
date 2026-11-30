@@ -17,7 +17,7 @@
  * the first version of this file passed every read test while returning every
  * row, which is the most dangerous possible way for a security test to be
  * green. So the driver below does what the real one does and switches to the
- * restricted `rebase_user` role inside the transaction. That is not a
+ * restricted `cora_user` role inside the transaction. That is not a
  * workaround; it is the mechanism, and running without it proves nothing.
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
@@ -87,7 +87,7 @@ async function inContext<T>(
         // The REAL function the data path uses. If its `set_config` calls ever
         // stop matching what the policies read, this file goes red.
         // The third argument is what makes this real: `SET LOCAL ROLE
-        // rebase_user`, so the statements below run as a principal RLS applies
+        // cora_user`, so the statements below run as a principal RLS applies
         // to. Without it PGlite stays `postgres`, a superuser, and every policy
         // in this file is silently skipped.
         await applyAuthContext(tx, {
@@ -115,9 +115,9 @@ beforeEach(async () => {
     // The helper the generated policies call, exactly as the auth boot step
     // creates it in a real database.
     await db.exec(`
-        CREATE SCHEMA IF NOT EXISTS rebase;
+        CREATE SCHEMA IF NOT EXISTS cora;
         CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
-        CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text
+        CREATE OR REPLACE FUNCTION cora.uid() RETURNS text
             LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '') $$;
 
         CREATE TABLE candidates (
@@ -130,12 +130,12 @@ beforeEach(async () => {
         ALTER TABLE candidates FORCE ROW LEVEL SECURITY;
 
         CREATE POLICY own_rows ON candidates
-            USING (owner_id = rebase.uid())
-            WITH CHECK (owner_id = rebase.uid());
+            USING (owner_id = cora.uid())
+            WITH CHECK (owner_id = cora.uid());
 
         GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};
         GRANT SELECT, INSERT, UPDATE, DELETE ON candidates TO ${CORABASE_USER_ROLE};
-        GRANT EXECUTE ON FUNCTION rebase.uid() TO ${CORABASE_USER_ROLE};
+        GRANT EXECUTE ON FUNCTION cora.uid() TO ${CORABASE_USER_ROLE};
 
         INSERT INTO candidates (id, name, stage, owner_id) VALUES
             ('a1', 'Ada',    'interview', 'user-1'),
@@ -261,7 +261,7 @@ describe("the identity the database sees", () => {
     it("is the uid from the token, not a default", async () => {
         const driver = rlsDriver();
         const seen = await inContext({ uid: "user-42", roles: [] }, async (tx) => {
-            const res = await tx.execute(drizzleSql.raw(`SELECT rebase.uid() AS uid`));
+            const res = await tx.execute(drizzleSql.raw(`SELECT cora.uid() AS uid`));
             return ((res as { rows?: { uid: string }[] }).rows ?? [])[0]?.uid;
         });
         expect(seen).toBe("user-42");
@@ -280,7 +280,7 @@ describe("the identity the database sees", () => {
 
     it("marks an MCP caller as NOT anonymous", async () => {
         // An MCP grant always comes from a real sign-in and a consent screen,
-        // so a policy asking `rebase.is_anonymous()` should see an account.
+        // so a policy asking `cora.is_anonymous()` should see an account.
         const driver = rlsDriver();
         const result = await tool("query_table").run(
             { table: "candidates" }, ctx(driver, "user-1")

@@ -4,7 +4,7 @@ import { logger } from "../src/utils/logger";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
 /**
- * `rebase.api_keys` on a backend that changes nothing in its database: read,
+ * `cora.api_keys` on a backend that changes nothing in its database: read,
  * never made or altered, and a table an older release left behind — present,
  * but without the columns this one reads — named at boot rather than met as a
  * failed key lookup.

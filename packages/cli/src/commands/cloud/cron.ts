@@ -4,7 +4,7 @@
  *
  * ## Why this is not just `curl /api/admin/cron`
  *
- * The run history lives in the app itself — `rebase.cron_logs`, served by the
+ * The run history lives in the app itself — `cora.cron_logs`, served by the
  * runtime's `/api/admin/cron/:id/logs` — behind the app's admin gate. A project
  * owner is signed in to the *control plane*, which that gate has never heard
  * of, and holds none of what it accepts: often no admin account in the app yet,

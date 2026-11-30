@@ -19,7 +19,7 @@ import { tablesFrom } from "./helpers/tables";
  * docs page twice, and the Postgres driver's own comment) said this accessor
  * *bypasses* RLS. It does not: `init.ts` scopes the driver with
  * `withAuth({ uid: "service", roles: ["admin"] })` before building the data
- * plane over it, so on Postgres every statement runs as `rebase_user` with
+ * plane over it, so on Postgres every statement runs as `cora_user` with
  * `app.uid = 'service'` and the collection's policies are evaluated. The
  * practical consequence is that `policy.serverContext()` — `auth.uid() IS NULL`
  * — is always false for it, so a collection with `disableDefaultPolicies` and a

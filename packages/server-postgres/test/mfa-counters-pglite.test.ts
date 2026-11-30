@@ -33,7 +33,7 @@ beforeAll(async () => {
     mfa = new MfaService(db);
 
     const { rows } = await pglite.query<{ id: string }>(
-        "INSERT INTO rebase.users (email) VALUES ('mfa@example.test') RETURNING id"
+        "INSERT INTO cora.users (email) VALUES ('mfa@example.test') RETURNING id"
     );
     const factor = await mfa.createMfaFactor(String(rows[0].id), "totp", "sealed-secret");
     factorId = factor.id;

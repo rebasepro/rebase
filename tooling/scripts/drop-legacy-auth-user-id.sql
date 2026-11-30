@@ -18,7 +18,7 @@
 --
 -- Verify first (should return 0 rows where the two disagree):
 --
---     SELECT 'refresh_tokens' AS t, count(*) FROM rebase.refresh_tokens
+--     SELECT 'refresh_tokens' AS t, count(*) FROM cora.refresh_tokens
 --       WHERE uid IS DISTINCT FROM user_id;
 --
 -- Then run:
@@ -34,17 +34,17 @@
 
 \if :{?schema}
 \else
-    \set schema rebase
+    \set schema cora
 \endif
 
 -- Carried through a session GUC rather than interpolated directly into the DO
 -- block below: psql does not substitute :'schema' inside dollar-quoted text, so
 -- the body would fail to parse.
-SELECT set_config('rebase.target_schema', :'schema', false);
+SELECT set_config('cora.target_schema', :'schema', false);
 
 DO $$
 DECLARE
-    target_schema text := current_setting('rebase.target_schema');
+    target_schema text := current_setting('cora.target_schema');
     auth_table    text;
     qualified     text;
     divergent     bigint;
@@ -95,7 +95,7 @@ END $$;
 -- last trigger has. Harmless to leave if another schema still uses it.
 DO $$
 DECLARE
-    target_schema text := current_setting('rebase.target_schema');
+    target_schema text := current_setting('cora.target_schema');
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_trigger t

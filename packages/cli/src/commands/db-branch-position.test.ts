@@ -9,7 +9,7 @@
  *    so `BranchService` compared it against the connected database, found them
  *    equal, and answered `✗ Cannot delete the main database.` about a database
  *    the developer had never named.
- *  - **list** — `rebase.branches` lives in the database branches are made
+ *  - **list** — `cora.branches` lives in the database branches are made
  *    *from*, and a branch is a `CREATE DATABASE … TEMPLATE` copy. So `list` on
  *    a branch read that copy's snapshot and said `No branches found. Create one
  *    with: cora db branch create <name>`, one command after `switch` had said
@@ -291,7 +291,7 @@ describe("the other branch actions from a branch", () => {
  * `--docker` on a `db` subcommand used to resolve a URL and start nothing.
  *
  * `cora db branch list --docker` on a stock scaffold answered `✗ Failed
- * query: CREATE SCHEMA IF NOT EXISTS rebase` and `connect ECONNREFUSED
+ * query: CREATE SCHEMA IF NOT EXISTS cora` and `connect ECONNREFUSED
  * 127.0.0.1:5436` — two lines, no diagnosis box — while the managed-database
  * refusal that sends the reader to `--docker` says "`cora dev --docker`
  * starts one, and branches work against it".

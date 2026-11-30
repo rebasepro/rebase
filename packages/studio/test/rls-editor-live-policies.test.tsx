@@ -56,7 +56,7 @@ const executeSql = jest.fn<(sql: string) => Promise<unknown>>(async (sql: string
 
 const databaseAdmin = {
     executeSql,
-    fetchAvailableRoles: async () => ["public", "rebase_user"]
+    fetchAvailableRoles: async () => ["public", "cora_user"]
 };
 
 const translation = {
@@ -109,7 +109,7 @@ function live(policyname: string, fields: Partial<Record<string, unknown>> = {})
         permissive: "PERMISSIVE",
         roles: "{public}",
         cmd: "SELECT",
-        qual: "((rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text]))",
+        qual: "((cora.uid() IS NULL) OR (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text]))",
         with_check: null,
         ...fields
     };
@@ -144,15 +144,15 @@ beforeEach(() => {
 describe("a policy both the code and the database have", () => {
 
     it("is listed with the database's TO list, not the declaration's", async () => {
-        livePolicies = [live("authors_default_admin_read", { roles: "{rebase_user}" })];
+        livePolicies = [live("authors_default_admin_read", { roles: "{cora_user}" })];
         render(<RLSEditor/>);
 
         const row = await rowOf("authors_default_admin_read");
-        expect(within(row).getByText("rebase_user")).toBeTruthy();
+        expect(within(row).getByText("cora_user")).toBeTruthy();
     });
 
     it("says how the database differs from what the code compiles to", async () => {
-        livePolicies = [live("authors_default_admin_read", { roles: "{rebase_user}", qual: null })];
+        livePolicies = [live("authors_default_admin_read", { roles: "{cora_user}", qual: null })];
         render(<RLSEditor/>);
 
         const row = await rowOf("authors_default_admin_read");
@@ -162,8 +162,8 @@ describe("a policy both the code and the database have", () => {
     });
 
     it("is not flagged when the database holds what the code compiles to", async () => {
-        // The baseline is written TO rebase_admin (`rls.adminPolicies`).
-        livePolicies = [live("authors_default_admin_read", { roles: "{rebase_admin}" })];
+        // The baseline is written TO cora_admin (`rls.adminPolicies`).
+        livePolicies = [live("authors_default_admin_read", { roles: "{cora_admin}" })];
         render(<RLSEditor/>);
 
         const row = await rowOf("authors_default_admin_read");
@@ -171,7 +171,7 @@ describe("a policy both the code and the database have", () => {
     });
 
     it("opens in the editor with the USING clause the database holds", async () => {
-        const qual = "((rebase.uid() IS NULL) OR (tenant_id = 'acme'::text))";
+        const qual = "((cora.uid() IS NULL) OR (tenant_id = 'acme'::text))";
         livePolicies = [live("authors_default_admin_read", { qual })];
         render(<RLSEditor/>);
 

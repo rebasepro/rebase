@@ -3,7 +3,7 @@
  *
  * Push runs Atlas first — which commits the new tables — and then a row of
  * steps that can each refuse: the vector DDL, the search DDL, the triggers, the
- * policies. `rebase_user`, the role every authenticated request runs as, holds
+ * policies. `cora_user`, the role every authenticated request runs as, holds
  * SELECT/INSERT/UPDATE/DELETE on a new table the moment it is created (the
  * schema's default privileges), and `schema.sql` cannot carry `ENABLE ROW LEVEL
  * SECURITY` because Atlas's free tier neither plans nor reads it. So RLS was
@@ -173,7 +173,7 @@ describe("db push that fails after Atlas leaves every managed table RLS-on", () 
         await dbClient.query(`INSERT INTO secrets (value) VALUES ('the launch codes')`);
         await dbClient.query("BEGIN");
         try {
-            await dbClient.query("SET LOCAL ROLE rebase_user");
+            await dbClient.query("SET LOCAL ROLE cora_user");
             const seen = await dbClient.query(`SELECT value FROM secrets`);
             expect(seen.rows).toEqual([]);
         } finally {

@@ -31,7 +31,7 @@ describe("the redacted marker in the evaluator", () => {
 
     it("answers unknown, the way a raw rule does: allowed for panel gating, denied for enforcement", () => {
         const redacted = table([{ operation: "update", redacted: true }]);
-        const raw = table([{ operation: "update", using: "owner_id = rebase.uid()" }]);
+        const raw = table([{ operation: "update", using: "owner_id = cora.uid()" }]);
         for (const t of [redacted, raw]) {
             expect(checkOperation(t, caller([]), null, "update")).toBe(true);
             expect(checkOperation(t, caller([]), null, "update", { onUnknown: "deny" })).toBe(false);

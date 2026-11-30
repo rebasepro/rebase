@@ -636,7 +636,7 @@ jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx
 
 Pass `ctx` as the second argument: without it every attempt sends `X-Webhook-Attempt: 1`. Each job is **one** attempt; the queue does the retrying, and a refused destination or a redirect is dead-lettered after that one attempt.
 
-Only the webhook's **id** goes on the job, never the webhook itself: its signing secret would otherwise sit in `rebase.jobs` in cleartext for as long as retention keeps the row, and a webhook edited between the enqueue and the delivery should go out as it is now.
+Only the webhook's **id** goes on the job, never the webhook itself: its signing secret would otherwise sit in `cora.jobs` in cleartext for as long as retention keeps the row, and a webhook edited between the enqueue and the delivery should go out as it is now.
 
 ### `flush(timeoutMs?): Promise<boolean>`
 

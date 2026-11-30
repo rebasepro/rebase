@@ -391,7 +391,7 @@ describe("remote MCP tools on the real driver (E2E)", () => {
 
             // The table exists, and the end-user role holds nothing on it.
             const grants = await observer.query(
-                "SELECT count(*)::int AS n FROM information_schema.role_table_grants WHERE table_schema = 'rebase' AND table_name = 'saved_apps' AND grantee = 'rebase_user'");
+                "SELECT count(*)::int AS n FROM information_schema.role_table_grants WHERE table_schema = 'cora' AND table_name = 'saved_apps' AND grantee = 'cora_user'");
             expect(grants.rows[0].n).toBe(0);
 
             expect(await run("delete_app", { id: saved.id })).toEqual({ deleted: saved.id });

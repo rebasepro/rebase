@@ -36,7 +36,7 @@ export const CDC_CHANNEL = "rebase_cdc";
  * everywhere, and still what a partitioned or foreign table gets — see
  * {@link levelForRelkind}.
  */
-export const CDC_TRIGGER_FUNCTION = "rebase.rebase_cdc_notify";
+export const CDC_TRIGGER_FUNCTION = "cora.rebase_cdc_notify";
 
 /**
  * Schema-qualified name of the statement-level trigger function: one
@@ -47,7 +47,7 @@ export const CDC_TRIGGER_FUNCTION = "rebase.rebase_cdc_notify";
  * it boots: a statement trigger calling it would then run a row trigger's body,
  * for every write, until the next boot of this version.
  */
-export const CDC_STATEMENT_FUNCTION = "rebase.rebase_cdc_notify_statement";
+export const CDC_STATEMENT_FUNCTION = "cora.rebase_cdc_notify_statement";
 
 /** Name of the per-table row-level trigger (unqualified — triggers are namespaced by table). */
 export const CDC_TRIGGER_NAME = "rebase_cdc_trigger";
@@ -181,7 +181,7 @@ const quoteLiteral = (value: string): string => `'${value.replace(/'/g, "''")}'`
  * timestamp, or `-infinity` for none.
  */
 export function buildCdcFunctionSql(options: { compatUntil?: string } = {}): string {
-    return `CREATE SCHEMA IF NOT EXISTS rebase;\n\n${buildCdcRowFunctionSql()}\n\n${buildCdcStatementFunctionSql(options.compatUntil ?? "-infinity")}`;
+    return `CREATE SCHEMA IF NOT EXISTS cora;\n\n${buildCdcRowFunctionSql()}\n\n${buildCdcStatementFunctionSql(options.compatUntil ?? "-infinity")}`;
 }
 
 /**
@@ -576,7 +576,7 @@ function functionSqlToRun(installed: InstalledFunctions | undefined, compatUntil
     if ((only?.statement ?? true) && !(installed?.statementCodeCurrent && installed.compatLiteral === compatUntil)) {
         sql.push(buildCdcStatementFunctionSql(compatUntil));
     }
-    return sql.length > 0 ? `CREATE SCHEMA IF NOT EXISTS rebase;\n\n${sql.join("\n\n")}` : undefined;
+    return sql.length > 0 ? `CREATE SCHEMA IF NOT EXISTS cora;\n\n${sql.join("\n\n")}` : undefined;
 }
 
 /**

@@ -102,13 +102,13 @@ export interface CorabaseFunctionDefault {
 
 /**
  * The columns in `schema.sql` whose DEFAULT calls a `rebase.*` function, such
- * as `DEFAULT rebase.uid()`.
+ * as `DEFAULT cora.uid()`.
  *
  * Atlas cannot build them. It runs `schema.sql` in an empty scratch database,
- * where there is no `rebase` schema, and it refuses both ways of providing
+ * where there is no `cora` schema, and it refuses both ways of providing
  * one: a scratch database that is not empty ("connected database is not
  * clean"), and `CREATE FUNCTION` in the desired state on its free tier. So
- * `db push` died inside Atlas with "function rebase.uid() does not exist",
+ * `db push` died inside Atlas with "function cora.uid() does not exist",
  * though the real database had the function (reported from a Supabase
  * migration, 2026-11-18). It is refused here instead, naming the column and
  * what to write.
@@ -122,7 +122,7 @@ export function corabaseFunctionDefaults(ddl: string): CorabaseFunctionDefault[]
             const column = /^\s*"([^"]+)"\s.*?\bDEFAULT\s+(.*?),?\s*$/.exec(line);
             // String literals out first: a default that only mentions the
             // function in text calls nothing.
-            if (column && /\brebase\.\w+\s*\(/.test(column[2].replace(/'(?:[^']|'')*'/g, "''"))) {
+            if (column && /\b(?:cora|rebase)\.\w+\s*\(/.test(column[2].replace(/'(?:[^']|'')*'/g, "''"))) {
                 found.push({ table: table[1].replace(/"/g, ""), column: column[1], expression: column[2] });
             }
         }
@@ -137,7 +137,7 @@ export function corabaseFunctionDefaultsProblem(ddl: string): string | undefined
     return [
         `${found.length === 1 ? "A column's DEFAULT calls" : `${found.length} columns' DEFAULTs call`} a Corabase function, which the schema planner (Atlas) cannot build:`,
         ...found.map((f) => `  - ${f.table}.${f.column}  DEFAULT ${f.expression}`),
-        "For the caller's id, declare the column `.onCreateUser()` (or `.onUpdateUser()`) instead of `.default(sql`rebase.uid()`)`: the server writes it.",
+        "For the caller's id, declare the column `.onCreateUser()` (or `.onUpdateUser()`) instead of `.default(sql`cora.uid()`)`: the server writes it.",
         "For anything else, set the value in the table's `hooks: { beforeSave }`."
     ].join("\n");
 }

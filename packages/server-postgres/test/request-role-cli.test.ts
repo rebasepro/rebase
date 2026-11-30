@@ -61,9 +61,9 @@ describe("parseProvisionLine", () => {
 });
 
 describe("resolveMigrationRoles", () => {
-    it("moves from rebase_user when the database recorded nothing", () => {
-        expect(resolveMigrationRoles(undefined, ["acme_prod_user"])).toEqual({ from: ["rebase_user"], to: ["acme_prod_user"] });
-        expect(resolveMigrationRoles([], ["acme_prod_user"])).toEqual({ from: ["rebase_user"], to: ["acme_prod_user"] });
+    it("moves from cora_user when the database recorded nothing", () => {
+        expect(resolveMigrationRoles(undefined, ["acme_prod_user"])).toEqual({ from: ["cora_user"], to: ["acme_prod_user"] });
+        expect(resolveMigrationRoles([], ["acme_prod_user"])).toEqual({ from: ["cora_user"], to: ["acme_prod_user"] });
     });
 
     it("moves from the recorded roles", () => {
@@ -72,7 +72,7 @@ describe("resolveMigrationRoles", () => {
     });
 
     it("has nothing to do when the roles are already the target, in any order", () => {
-        expect(resolveMigrationRoles(undefined, ["rebase_user"])).toBeNull();
+        expect(resolveMigrationRoles(undefined, ["cora_user"])).toBeNull();
         expect(resolveMigrationRoles(["anon", "authenticated"], ["authenticated", "anon"])).toBeNull();
     });
 });
@@ -80,16 +80,16 @@ describe("resolveMigrationRoles", () => {
 describe("renderMigrationPlan", () => {
     const plan = {
         statements: ["GRANT SELECT ON TABLE \"public\".\"posts\" TO \"acme_prod_user\""],
-        revokeOld: ["REVOKE SELECT ON TABLE \"public\".\"posts\" FROM \"rebase_user\""]
+        revokeOld: ["REVOKE SELECT ON TABLE \"public\".\"posts\" FROM \"cora_user\""]
     };
-    const roles = { from: ["rebase_user"], to: ["acme_prod_user"] };
+    const roles = { from: ["cora_user"], to: ["acme_prod_user"] };
 
     it("prints the statements and, on a dry run, the revokes", () => {
         const text = plain(renderMigrationPlan(plan, roles, true));
         expect(text).toContain("Would run, in one transaction:");
         expect(text).toContain("GRANT SELECT ON TABLE \"public\".\"posts\" TO \"acme_prod_user\";");
-        expect(text).toContain("Run these once you no longer need \"rebase_user\" in this database:");
-        expect(text).toContain("REVOKE SELECT ON TABLE \"public\".\"posts\" FROM \"rebase_user\";");
+        expect(text).toContain("Run these once you no longer need \"cora_user\" in this database:");
+        expect(text).toContain("REVOKE SELECT ON TABLE \"public\".\"posts\" FROM \"cora_user\";");
     });
 
     it("leaves the revokes for after the run otherwise", () => {
@@ -122,7 +122,7 @@ describe("renderProvisionScript", () => {
         const script = renderProvisionScript(
             "app_owner",
             { roles: ["acme_prod_user"], grants: "schema", provisionRole: "never" },
-            (role) => appRoleSetupInstructions("app_owner", ["public", "rebase"], role, "schema")
+            (role) => appRoleSetupInstructions("app_owner", ["public", "cora"], role, "schema")
         );
         const lines = script.split("\n");
         expect(lines[0]).toMatch(/^-- /);
@@ -136,7 +136,7 @@ describe("renderProvisionScript", () => {
     it("says why there are no schema-wide grants under grants: managed", () => {
         const script = renderProvisionScript(
             "app_owner",
-            { roles: ["rebase_user"], grants: "managed", provisionRole: "auto" },
+            { roles: ["cora_user"], grants: "managed", provisionRole: "auto" },
             (role) => appRoleSetupInstructions("app_owner", ["public"], role, "managed")
         );
         expect(script).toContain("-- grants: managed");

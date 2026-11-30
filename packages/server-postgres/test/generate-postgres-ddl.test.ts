@@ -419,7 +419,7 @@ describe("generatePostgresDdl", () => {
         expect(cleanResult).toContain("CREATE POLICY \"posts_select_");
         expect(cleanResult).toContain("USING (true)");
         expect(cleanResult).toContain("CREATE POLICY \"posts_update_");
-        expect(cleanResult).toContain("USING (((user_id)::text = (SELECT rebase.uid())) AND ((SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin','editor'])))");
+        expect(cleanResult).toContain("USING (((user_id)::text = (SELECT cora.uid())) AND ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin','editor'])))");
     });
 
     it("should generate advanced column types, constraints, and default values", async () => {
@@ -493,8 +493,8 @@ describe("generatePostgresDdl", () => {
                         name: "restrict_access",
                         mode: "restrictive",
                         operations: ["select", "update"],
-                        using: "owner = rebase.uid()",
-                        withCheck: "owner = rebase.uid()",
+                        using: "owner = cora.uid()",
+                        withCheck: "owner = cora.uid()",
                         pgRoles: ["authenticated"]
                     }
                 ]
@@ -504,7 +504,7 @@ describe("generatePostgresDdl", () => {
         const result = await generatePostgresDdl(compileSet(collections));
         const cleanResult = cleanDdl(result);
 
-        expect(cleanResult).toContain("CREATE POLICY \"restrict_access_select\" ON \"public\".\"documents\" AS RESTRICTIVE FOR SELECT TO \"authenticated\" USING ((owner)::text = (SELECT rebase.uid()))");
-        expect(cleanResult).toContain("CREATE POLICY \"restrict_access_update\" ON \"public\".\"documents\" AS RESTRICTIVE FOR UPDATE TO \"authenticated\" USING ((owner)::text = (SELECT rebase.uid())) WITH CHECK ((owner)::text = (SELECT rebase.uid()))");
+        expect(cleanResult).toContain("CREATE POLICY \"restrict_access_select\" ON \"public\".\"documents\" AS RESTRICTIVE FOR SELECT TO \"authenticated\" USING ((owner)::text = (SELECT cora.uid()))");
+        expect(cleanResult).toContain("CREATE POLICY \"restrict_access_update\" ON \"public\".\"documents\" AS RESTRICTIVE FOR UPDATE TO \"authenticated\" USING ((owner)::text = (SELECT cora.uid())) WITH CHECK ((owner)::text = (SELECT cora.uid()))");
     });
 });

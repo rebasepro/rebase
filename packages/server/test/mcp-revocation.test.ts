@@ -398,7 +398,7 @@ describe("a grant follows the account it was made for", () => {
     it("refuses a guest session at the consent hop", async () => {
         // An anonymous sign-in is a real uid, but not an account: the tools run
         // with `isAnonymous: false`, so a guest's grant would pass every policy
-        // written as `NOT rebase.is_anonymous()`.
+        // written as `NOT cora.is_anonymous()`.
         const { app } = buildApp({ identity: accounts().identity });
         const guest = await generateAccessToken("user-1", [], "aal1", undefined, true);
         const { decision, code } = await authorize(app, { sessionToken: guest });

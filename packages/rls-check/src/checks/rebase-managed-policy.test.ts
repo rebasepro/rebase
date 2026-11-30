@@ -16,12 +16,12 @@ import { policyAlwaysTrue } from "./policy-always-true";
 import { policyAuthenticatedTautology } from "./policy-authenticated-tautology";
 import { isCorabaseManagedPolicy } from "./util";
 
-/** A Corabase deployment: `rebase_user` is the role requests arrive as, and holds the tables. */
+/** A Corabase deployment: `cora_user` is the role requests arrive as, and holds the tables. */
 const rebaseDb = (policies: ReturnType<typeof policy>[], relations = [table("public", "posts")]) =>
     reachable(
         snapshot({
             platform: "rebase",
-            exposedRoles: ["PUBLIC", "rebase_user"],
+            exposedRoles: ["PUBLIC", "cora_user"],
             relations,
             policies
         })
@@ -44,7 +44,7 @@ describe("isCorabaseManagedPolicy", () => {
         // The `<table>_default_admin_read` policies boot writes carry no hash.
         const snap = rebaseDb([
             policy("public", "posts", "posts_default_admin_read", {
-                using: "((rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text]))"
+                using: "((cora.uid() IS NULL) OR (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text]))"
             })
         ]);
         expect(isCorabaseManagedPolicy(snap, snap.policies[0])).toBe(true);
@@ -116,7 +116,7 @@ describe("the sibling checks that prescribe ALTER POLICY", () => {
         const [f] = policyAuthenticatedTautology.run(
             rebaseDb([
                 policy("public", "posts", "posts_select_841c287", {
-                    using: "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> 'anonymous'::text))"
+                    using: "((cora.uid() IS NOT NULL) AND (cora.uid() <> 'anonymous'::text))"
                 })
             ])
         );
@@ -128,7 +128,7 @@ describe("the sibling checks that prescribe ALTER POLICY", () => {
         const snap = rebaseDb([
             policy("public", "posts", "posts_insert_3561e70_0", { command: "INSERT", withCheck: "true" })
         ]);
-        snap.grants = [{ schema: "public", table: "posts", grantee: "rebase_user", privileges: ["INSERT"] }];
+        snap.grants = [{ schema: "public", table: "posts", grantee: "cora_user", privileges: ["INSERT"] }];
         snap.exposedRoles = ["PUBLIC", "anon"];
         snap.grants.push({ schema: "public", table: "posts", grantee: "anon", privileges: ["INSERT"] });
 

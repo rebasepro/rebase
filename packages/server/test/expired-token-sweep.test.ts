@@ -75,7 +75,7 @@ describe("the expired-token sweep", () => {
         const deleteExpiredTokens = jest.fn(async () => undefined);
         const sweep = createExpiredTokenSweep({
             authRepo: { deleteExpiredTokens },
-            claimSlot: async () => { throw new Error("relation \"rebase.cron_claims\" does not exist"); }
+            claimSlot: async () => { throw new Error("relation \"cora.cron_claims\" does not exist"); }
         });
         expect(await sweep.runSlot()).toBe("unclaimed");
         expect(deleteExpiredTokens).not.toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe("where the boot starts it", () => {
             expect(sweep).toBeDefined();
             await sweep!.runSlot();
             expect(deleteExpiredTokens).toHaveBeenCalled();
-            expect(statements.some(s => s.startsWith("INSERT INTO rebase.cron_claims"))).toBe(true);
+            expect(statements.some(s => s.startsWith("INSERT INTO cora.cron_claims"))).toBe(true);
         } finally {
             sweep?.stop();
         }

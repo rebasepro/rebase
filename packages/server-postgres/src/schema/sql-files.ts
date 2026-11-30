@@ -13,7 +13,7 @@
  * applies them: `cora build` carries the files in the bundle (`entry.sql`),
  * and the bootstrapper's `ensureSqlFiles` runs them after auth and before the
  * policies. Each file is recorded by name and SHA-256
- * in `rebase.sql_files` and runs again only when its content changes, each in
+ * in `cora.sql_files` and runs again only when its content changes, each in
  * its own transaction: a file that fails rolls back alone and stops the push,
  * naming it. Files must therefore be safe to run again (`CREATE OR REPLACE
  * FUNCTION`, `DROP TRIGGER IF EXISTS` then `CREATE TRIGGER`, `ADD CONSTRAINT`
@@ -71,7 +71,7 @@ export function readSqlFiles(dir: string): SqlFile[] {
         });
 }
 
-/** What a push does with the files, given what `rebase.sql_files` records. */
+/** What a push does with the files, given what `cora.sql_files` records. */
 export interface SqlFilesPlan {
     /** New, or changed since they were applied: run, in this order. */
     apply: (SqlFile & { changed: boolean })[];
@@ -95,8 +95,8 @@ export function planSqlFiles(files: SqlFile[], applied: ReadonlyMap<string, stri
 
 /** The ledger. In `rebase`, which every Atlas plan excludes. */
 export const SQL_FILES_LEDGER_SQL = [
-    "CREATE SCHEMA IF NOT EXISTS rebase",
-    `CREATE TABLE IF NOT EXISTS rebase.sql_files (
+    "CREATE SCHEMA IF NOT EXISTS cora",
+    `CREATE TABLE IF NOT EXISTS cora.sql_files (
         name text PRIMARY KEY,
         hash text NOT NULL,
         applied_at timestamptz NOT NULL DEFAULT now()

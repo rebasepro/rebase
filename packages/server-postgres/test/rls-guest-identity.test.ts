@@ -5,7 +5,7 @@ import { RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";
  * The database's own view of who is asking.
  *
  * Anonymous sign-in mints a real user row with a real uid, so inside a policy a
- * guest and a registered account were the same principal: same `rebase.uid()`,
+ * guest and a registered account were the same principal: same `cora.uid()`,
  * same default role, nothing to tell them apart. Every rule meaning "a signed-in
  * person" therefore also meant "anybody who pressed Continue as guest" — which
  * needs no email, no password and no agreement to anything.
@@ -84,14 +84,14 @@ describe("the guest flag in the RLS identity", () => {
     });
 });
 
-describe("the rebase.is_anonymous() helper", () => {
+describe("the cora.is_anonymous() helper", () => {
     const sql = RLS_BOOTSTRAP_STATEMENTS.join("\n");
 
     it("is created alongside the other RLS helpers", () => {
         // A policy compiled to reference it against a database that lacks it
         // fails with "function does not exist", so it has to be in the same
         // idempotent preamble the others are.
-        expect(sql).toContain("CREATE OR REPLACE FUNCTION rebase.is_anonymous()");
+        expect(sql).toContain("CREATE OR REPLACE FUNCTION cora.is_anonymous()");
     });
 
     /**

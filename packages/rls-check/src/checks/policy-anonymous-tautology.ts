@@ -254,10 +254,10 @@ function unknownReading(shape: string): Reading {
  * because a schema was renamed is a check that silently turned itself off.
  */
 const CALLER_ID_CALLS: { re: RegExp; label: (m: RegExpExecArray) => string; call: (m: RegExpExecArray) => CallerCall }[] = [
-    { re: /(?:rebase|auth)\.uid\s*\(\s*\)/g, label: (m) => m[0].replace(/\s+/g, ""), call: () => CALLER_ID },
+    { re: /(?:cora|rebase|auth)\.uid\s*\(\s*\)/g, label: (m) => m[0].replace(/\s+/g, ""), call: () => CALLER_ID },
     { re: /auth\.role\s*\(\s*\)/g, label: () => "auth.role()", call: () => CALLER_ROLE },
-    { re: /(?:rebase|auth)\.roles\s*\(\s*\)/g, label: (m) => m[0].replace(/\s+/g, ""), call: () => CALLER_ROLE_LIST },
-    { re: /(?:rebase|auth)\.jwt\s*\(\s*\)/g, label: (m) => m[0].replace(/\s+/g, ""), call: () => CALLER_CLAIMS },
+    { re: /(?:cora|rebase|auth)\.roles\s*\(\s*\)/g, label: (m) => m[0].replace(/\s+/g, ""), call: () => CALLER_ROLE_LIST },
+    { re: /(?:cora|rebase|auth)\.jwt\s*\(\s*\)/g, label: (m) => m[0].replace(/\s+/g, ""), call: () => CALLER_CLAIMS },
     {
         re: /current_setting\s*\(\s*('[^']*')\s*(?:,\s*[a-z]+\s*)?\)/g,
         label: (m) => `current_setting(${m[1]})`,
@@ -384,7 +384,7 @@ export interface TautologyMatch {
      */
     guardsSentinel: boolean;
     /**
-     * Whether the clause also keeps guests out — `NOT rebase.is_anonymous()`,
+     * Whether the clause also keeps guests out — `NOT cora.is_anonymous()`,
      * the conjunct `policy.registered()` adds to `authenticated()`. It scopes
      * no rows, so it does not change which finding this is; only the sentence
      * that describes who is admitted.
@@ -473,13 +473,13 @@ export function callerIdOnlyClause(clause: string | null | undefined): Tautology
 
 /**
  * The expressions that read the caller's *role*, for {@link signedInRoleOnlyClause}:
- * `auth.role()`, the `role` claim of `auth.jwt()` / `rebase.jwt()`, and the
+ * `auth.role()`, the `role` claim of `auth.jwt()` / `cora.jwt()`, and the
  * settings PostgREST publishes it in. After {@link callerIdOnlyClause}'s
  * flattening, so casts are gone and whitespace is single.
  */
 const CALLER_ROLE_READS: { re: RegExp; label: string }[] = [
     { re: /auth\.role\s*\(\s*\)/g, label: "auth.role()" },
-    { re: /(rebase|auth)\.jwt\s*\(\s*\)\s*->>\s*'role'/g, label: "jwt() ->> 'role'" },
+    { re: /(cora|rebase|auth)\.jwt\s*\(\s*\)\s*->>\s*'role'/g, label: "jwt() ->> 'role'" },
     {
         re: /current_setting\s*\(\s*'request\.jwt\.claims'\s*(?:,\s*[a-z]+\s*)?\)\s*->>\s*'role'/g,
         label: "current_setting('request.jwt.claims') ->> 'role'"
@@ -541,14 +541,14 @@ export function signedInRoleOnlyClause(clause: string | null | undefined): { sha
 /**
  * "The caller is not a guest" — `policy.registered()`'s conjunct, in the
  * spellings it reaches a policy in, after {@link canon}: the compiler's
- * `NOT (SELECT rebase.is_anonymous())`, the stored
- * `(NOT ( SELECT rebase.is_anonymous() AS is_anonymous))`, the unwrapped
- * `NOT rebase.is_anonymous()`, and the comparisons a hand-written policy
+ * `NOT (SELECT cora.is_anonymous())`, the stored
+ * `(NOT ( SELECT cora.is_anonymous() AS is_anonymous))`, the unwrapped
+ * `NOT cora.is_anonymous()`, and the comparisons a hand-written policy
  * uses. `auth.` as well as `rebase.`, for the reason {@link CALLER_ID_CALLS}
  * gives.
  */
 const GUEST_EXCLUSION =
-    /^(?:not \(? ?(?:rebase|auth)\.is_anonymous\(\s*\) ?\)?|\(? ?(?:rebase|auth)\.is_anonymous\(\s*\) ?\)? (?:= false|is false|is not true))$/;
+    /^(?:not \(? ?(?:cora|rebase|auth)\.is_anonymous\(\s*\) ?\)?|\(? ?(?:cora|rebase|auth)\.is_anonymous\(\s*\) ?\)? (?:= false|is false|is not true))$/;
 
 /**
  * The subset of {@link callerIdOnlyClause} that *this* check reports: a bare
@@ -622,7 +622,7 @@ function canon(fragment: string): string {
     let s = peel(
         fragment
             .replace(/\bselect\b/g, " ")
-            // `( SELECT rebase.uid() AS uid)` is how a wrapped call reads back.
+            // `( SELECT cora.uid() AS uid)` is how a wrapped call reads back.
             .replace(/\bas [a-z0-9_]+/g, " ")
             .replace(/\s+/g, " ")
     );

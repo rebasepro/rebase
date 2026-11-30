@@ -903,7 +903,7 @@ export interface SQLAdmin {
      * Fetch the *application-level* roles in use in this project.
      *
      * These are the strings stored on the users table's `roles` column and
-     * exposed to policies as `rebase.roles()` — what `SecurityRule.roles`
+     * exposed to policies as `cora.roles()` — what `SecurityRule.roles`
      * matches against. Distinct from {@link fetchAvailableRoles}; the two are
      * not interchangeable.
      */
@@ -1713,7 +1713,7 @@ export interface BackendBootstrapper {
      * the adapter falls back to the directory it was constructed with, and
      * with neither there is nothing to do. Runs after auth initialization and
      * before {@link ensureTablePolicies}, on the default source only, so a file
-     * may call `rebase.uid()` and a policy may call a function a file defines.
+     * may call `cora.uid()` and a policy may call a function a file defines.
      *
      * MUST be safe for several instances booting at once (each file applied
      * once), and MUST throw, naming the file, when one fails: the boot fails

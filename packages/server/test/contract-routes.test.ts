@@ -34,7 +34,7 @@ const authors = defineTable("authors", {
         name: col.text(),
         apiSecret: col.text().private()
     },
-    rls: [{ operation: "select", using: "rebase.uid() IS NOT NULL" }],
+    rls: [{ operation: "select", using: "cora.uid() IS NOT NULL" }],
     hooks: { beforeSave: ({ values }) => values }
 });
 const posts = defineTable("posts", {
@@ -144,7 +144,7 @@ describe("contract routes", () => {
         // Hooks are presence flags: their code never leaves the server.
         expect(authorsTable.hooks).toEqual({ beforeSave: true });
         // The admin-level view: raw SQL and the compiled policies.
-        expect(authorsTable.rls.rules).toEqual([{ operation: "select", using: "rebase.uid() IS NOT NULL" }]);
+        expect(authorsTable.rls.rules).toEqual([{ operation: "select", using: "cora.uid() IS NOT NULL" }]);
         expect(authorsTable.rls.policies?.length).toBeGreaterThan(0);
         expect(response.headers.get(SCHEMA_VERSION_HEADER)).toBe("v1:0000000000000000");
     });

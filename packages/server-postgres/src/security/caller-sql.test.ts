@@ -60,9 +60,9 @@ describe("assertCallerSql", () => {
     });
 
     it("refuses the server's own functions but not the identity readers", () => {
-        allowed("SELECT * FROM songs WHERE owner_id = rebase.uid() AND 'admin' = ANY(string_to_array(rebase.roles(), ','))");
-        allowed("SELECT rebase.jwt() ->> 'org', rebase.is_anonymous()");
-        refused("SELECT rebase.record_history('songs', '1', 'update', '{}', '{}', '{}', 'x', 2::smallint)");
+        allowed("SELECT * FROM songs WHERE owner_id = cora.uid() AND 'admin' = ANY(string_to_array(cora.roles(), ','))");
+        allowed("SELECT cora.jwt() ->> 'org', cora.is_anonymous()");
+        refused("SELECT cora.record_history('songs', '1', 'update', '{}', '{}', '{}', 'x', 2::smallint)");
         refused("SELECT \"rebase\".\"enqueue_job\"('send-mail', '{}')");
         refused("SELECT enqueue_job('send-mail', '{}')");
         refused("SELECT rebase . set_updated_at()");
@@ -70,7 +70,7 @@ describe("assertCallerSql", () => {
 
     it("refuses the built-ins that run a string as SQL, whose text the masking hides", () => {
         refused("SELECT query_to_xml('select set_config(''app.uid'',''bob'',true)', false, true, '')");
-        refused("SELECT pg_catalog.query_to_xml('select rebase.enqueue_job(1)', false, true, '')");
+        refused("SELECT pg_catalog.query_to_xml('select cora.enqueue_job(1)', false, true, '')");
         refused("SELECT \"query_to_xml_and_xmlschema\"($1, false, true, '')");
         refused("SELECT query_to_xmlschema('select 1', false, true, '')");
         refused("SELECT cursor_to_xml('c', 1, false, true, '')");

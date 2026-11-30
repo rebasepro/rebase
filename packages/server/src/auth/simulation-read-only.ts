@@ -3,7 +3,7 @@
  *
  * The simulator answers "what does this role, user or key see". A write made
  * while simulating ran as the simulated identity for real: it committed as
- * `rebase_user` with `app.uid` set to the simulated uid, `entity_history`
+ * `cora_user` with `app.uid` set to the simulated uid, `entity_history`
  * recorded that uid as the author, callbacks saw `context.user` holding a role
  * the account may not even have, and a role-only simulation stamped owner
  * columns with the nobody uid. Only the request log named the administrator.

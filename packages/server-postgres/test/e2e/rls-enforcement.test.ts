@@ -2,7 +2,7 @@
  * E2E: unified RLS enforcement against a real Postgres.
  *
  * Model: authenticated (user-context) requests run as the restricted
- * `rebase_user` role, so RLS binds EVERY statement — reads and writes. The
+ * `cora_user` role, so RLS binds EVERY statement — reads and writes. The
  * server context (owner connection / auth flows / `rebase.sql`) bypasses. A
  * collection's securityRules are the whole authorization model.
  *
@@ -182,7 +182,7 @@ describe("Unified RLS enforcement (E2E)", () => {
 
         await adminClient.query(`
             CREATE SCHEMA IF NOT EXISTS auth;
-            CREATE SCHEMA IF NOT EXISTS rebase;
+            CREATE SCHEMA IF NOT EXISTS cora;
             CREATE OR REPLACE FUNCTION auth.uid() RETURNS text AS $$
                 SELECT NULLIF(current_setting('app.user_id', true), '');
             $$ LANGUAGE sql STABLE;
@@ -254,7 +254,7 @@ describe("Unified RLS enforcement (E2E)", () => {
         runSql = async (text) => (await pool.query(text)).rows as Record<string, unknown>[];
 
         // Provision + activate exactly as the bootstrapper does.
-        await ensureAppRole(runSql, ["public", "rebase", "auth"]);
+        await ensureAppRole(runSql, ["public", "cora", "auth"]);
         driver.rlsUserRole = CORABASE_USER_ROLE;
         realtime.rlsUserRole = CORABASE_USER_ROLE;
     }, 120_000);
@@ -541,11 +541,11 @@ describe("Unified RLS enforcement (E2E)", () => {
     });
 
     // A table created AFTER provisioning, using auto-generated ids. Proves the
-    // sequence grants (for SERIAL) reach rebase_user via ALTER DEFAULT
+    // sequence grants (for SERIAL) reach cora_user via ALTER DEFAULT
     // PRIVILEGES with no re-provision, and that uuid/identity defaults work too.
     // Run as role-scoped raw SQL (exactly what applyAuthContext sets up) so the
     // grant/sequence layer is exercised directly, independent of the registry.
-    it("lets rebase_user INSERT with auto-generated ids (serial + uuid + identity), self-healing grants", async () => {
+    it("lets cora_user INSERT with auto-generated ids (serial + uuid + identity), self-healing grants", async () => {
         await adminClient.query(`
             CREATE TABLE public.notes (
                 seq_id   SERIAL PRIMARY KEY,
@@ -563,7 +563,7 @@ describe("Unified RLS enforcement (E2E)", () => {
 
         // No ensureAppRole() re-run: default privileges must already cover the
         // new table AND its SERIAL sequence. Insert relying on all three id
-        // defaults, as rebase_user, with the RLS context set.
+        // defaults, as cora_user, with the RLS context set.
         const client = await pool.connect();
         try {
             await client.query("BEGIN");

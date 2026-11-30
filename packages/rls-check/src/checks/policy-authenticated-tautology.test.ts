@@ -70,8 +70,8 @@ describe("policy-authenticated-tautology", () => {
      */
     it("flags Corabase's own authenticated(), as the database stores it", () => {
         for (const using of [
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])))",
-            "((( SELECT rebase.uid() AS uid) IS NOT NULL) AND (( SELECT rebase.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])))"
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])))",
+            "((( SELECT cora.uid() AS uid) IS NOT NULL) AND (( SELECT cora.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])))"
         ]) {
             expect({ using, findings: policyAuthenticatedTautology.run(withPolicy(using)).length }).toEqual({ using, findings: 1 });
             expect({ using, findings: policyAnonymousTautology.run(withPolicy(using)).length }).toEqual({ using, findings: 0 });
@@ -80,17 +80,17 @@ describe("policy-authenticated-tautology", () => {
 
     /**
      * `policy.registered()` is `authenticated()` plus "not a guest", and the
-     * database stores the extra conjunct as `NOT ( SELECT rebase.is_anonymous()
+     * database stores the extra conjunct as `NOT ( SELECT cora.is_anonymous()
      * …)`. The parser did not know it, so it stayed quiet on the whole clause —
      * both checks did — though every account that is not a guest reads every
      * row: exactly this finding, one notch narrower.
      */
     it("flags Corabase's own registered(), as the database stores it and as the compiler writes it", () => {
         for (const using of [
-            "((( SELECT rebase.uid() AS uid) IS NOT NULL) AND (( SELECT rebase.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT ( SELECT rebase.is_anonymous() AS is_anonymous)))",
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT rebase.is_anonymous()))",
-            "(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon') AND NOT (SELECT rebase.is_anonymous())",
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> 'anonymous'::text) AND (rebase.is_anonymous() = false))"
+            "((( SELECT cora.uid() AS uid) IS NOT NULL) AND (( SELECT cora.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT ( SELECT cora.is_anonymous() AS is_anonymous)))",
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT cora.is_anonymous()))",
+            "(SELECT cora.uid()) IS NOT NULL AND (SELECT cora.uid()) NOT IN ('anonymous', 'anon') AND NOT (SELECT cora.is_anonymous())",
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> 'anonymous'::text) AND (cora.is_anonymous() = false))"
         ]) {
             const findings = policyAuthenticatedTautology.run(withPolicy(using));
             expect({ using, findings: findings.length }).toEqual({ using, findings: 1 });
@@ -101,9 +101,9 @@ describe("policy-authenticated-tautology", () => {
 
     it("stays quiet when registered() is joined by a condition that scopes rows or names a role", () => {
         for (const using of [
-            "((( SELECT rebase.uid() AS uid) IS NOT NULL) AND (( SELECT rebase.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT ( SELECT rebase.is_anonymous() AS is_anonymous)) AND (owner_id = ( SELECT rebase.uid() AS uid)))",
-            "( SELECT ((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT rebase.is_anonymous()) AND (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text])))",
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> 'anonymous'::text) AND (NOT rebase.is_anonymous()) AND (org_id = (rebase.jwt() ->> 'org'::text)))"
+            "((( SELECT cora.uid() AS uid) IS NOT NULL) AND (( SELECT cora.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT ( SELECT cora.is_anonymous() AS is_anonymous)) AND (owner_id = ( SELECT cora.uid() AS uid)))",
+            "( SELECT ((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT cora.is_anonymous()) AND (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text])))",
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> 'anonymous'::text) AND (NOT cora.is_anonymous()) AND (org_id = (cora.jwt() ->> 'org'::text)))"
         ]) {
             expect({ using, findings: policyAuthenticatedTautology.run(withPolicy(using)).length }).toEqual({ using, findings: 0 });
             expect({ using, findings: policyAnonymousTautology.run(withPolicy(using)).length }).toEqual({ using, findings: 0 });
@@ -111,21 +111,21 @@ describe("policy-authenticated-tautology", () => {
     });
 
     /**
-     * A guest is a signed-in account, so `NOT rebase.is_anonymous()` does not
+     * A guest is a signed-in account, so `NOT cora.is_anonymous()` does not
      * keep a signed-out caller out: one arrives with the uid `'anonymous'` and
      * `is_anonymous()` false. Without the sentinel guard the null test stands
      * on its own — the anonymous tautology, not this one.
      */
     it("leaves a guest exclusion without the sentinel guard to the anonymous check", () => {
-        const unguarded = withPolicy("((rebase.uid() IS NOT NULL) AND (NOT rebase.is_anonymous()))");
+        const unguarded = withPolicy("((cora.uid() IS NOT NULL) AND (NOT cora.is_anonymous()))");
         expect(policyAuthenticatedTautology.run(unguarded)).toEqual([]);
         expect(policyAnonymousTautology.run(unguarded)).toHaveLength(1);
     });
 
     it("stays quiet when the stored form also scopes rows or names a role", () => {
         for (const using of [
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (owner_id = rebase.uid()))",
-            "( SELECT ((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text])))"
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (owner_id = cora.uid()))",
+            "( SELECT ((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text])))"
         ]) {
             expect({ using, findings: policyAuthenticatedTautology.run(withPolicy(using)).length }).toEqual({ using, findings: 0 });
             expect({ using, findings: policyAnonymousTautology.run(withPolicy(using)).length }).toEqual({ using, findings: 0 });

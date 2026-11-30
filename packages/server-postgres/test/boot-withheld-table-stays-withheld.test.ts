@@ -3,7 +3,7 @@
  * of the boot.
  *
  * When `ENABLE ROW LEVEL SECURITY` fails — a table the connection role does
- * not own, say — the policies step takes `rebase_user`'s privileges on it back,
+ * not own, say — the policies step takes `cora_user`'s privileges on it back,
  * so the table is "unreachable rather than unprotected". Then
  * `finalizeSecurityPosture` ran `ensureAppRole`, whose schema-wide `GRANT …
  * ON ALL TABLES` handed them straight back: RLS off, DML granted, every
@@ -70,10 +70,10 @@ describe("boot keeps a table it could not lock withheld from the user role", () 
         await pg.exec(`
             CREATE ROLE app NOLOGIN;
             CREATE ROLE other NOLOGIN;
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            GRANT rebase_user TO app;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            GRANT cora_user TO app;
             ALTER SCHEMA public OWNER TO app;
-            CREATE SCHEMA rebase AUTHORIZATION app;
+            CREATE SCHEMA cora AUTHORIZATION app;
             DO $$ BEGIN EXECUTE format('GRANT CREATE ON DATABASE %I TO app', current_database()); END $$;
             CREATE TABLE public.customers (id text PRIMARY KEY, name text);
             ALTER TABLE public.customers OWNER TO other;
@@ -89,7 +89,7 @@ describe("boot keeps a table it could not lock withheld from the user role", () 
 
     const reach = async (table: string): Promise<{ rls: boolean; select: boolean }> => {
         const { rows } = await pg.query<{ rls: boolean; select: boolean }>(
-            `SELECT c.relrowsecurity AS rls, has_table_privilege('rebase_user', c.oid, 'SELECT') AS select
+            `SELECT c.relrowsecurity AS rls, has_table_privilege('cora_user', c.oid, 'SELECT') AS select
                FROM pg_class c WHERE c.oid = 'public.${table}'::regclass`
         );
         return rows[0];
@@ -102,15 +102,15 @@ describe("boot keeps a table it could not lock withheld from the user role", () 
             driver: unreadDriver(),
             internals: {
                 db,
-                driver: { rlsUserRole: "rebase_user" },
-                realtimeService: { rlsUserRole: "rebase_user" },
+                driver: { rlsUserRole: "cora_user" },
+                realtimeService: { rlsUserRole: "cora_user" },
                 registry: { tables: () => compileSet(collections).map(compiled => ({ descriptor: compiled.descriptor })) }
             }
         };
         const runSql = async (text: string) => (await pg.query<Record<string, unknown>>(text)).rows;
 
         // initializeDriver: the role, and DML on every table in the schema.
-        await ensureAppRole(runSql, ["public", "rebase"]);
+        await ensureAppRole(runSql, ["public", "cora"]);
         expect(await reach("customers")).toEqual({ rls: false, select: true });
 
         // The policies step: `customers` cannot be locked, so it is closed.

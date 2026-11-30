@@ -3,7 +3,7 @@
  *
  * Uses the DataDriver's `admin.executeSql` capability (same pattern as
  * the cron-store and ensure-tables modules). All data lives in the
- * `rebase.api_keys` table.
+ * `cora.api_keys` table.
  *
  * @module
  */
@@ -23,10 +23,10 @@ import type {
 } from "./api-key-types";
 import { parseStoredPermissions, scopesFromStoredPermissions } from "./legacy-permissions";
 
-const TABLE = "rebase.api_keys";
+const TABLE = "cora.api_keys";
 
 /**
- * Drops `rebase.idx_api_keys_hash` — a plain btree on `key_hash`, next to the
+ * Drops `cora.idx_api_keys_hash` — a plain btree on `key_hash`, next to the
  * UNIQUE (key_hash) constraint's own index — but only while a valid, unique,
  * non-partial btree on the table leads with the same column, so a lookup is
  * never left without one. Under a one-second `lock_timeout`, local to this
@@ -41,7 +41,7 @@ BEGIN
         FROM pg_index d
         JOIN pg_class ic ON ic.oid = d.indexrelid
         JOIN pg_namespace n ON n.oid = ic.relnamespace
-        WHERE n.nspname = 'rebase' AND ic.relname = 'idx_api_keys_hash' AND d.indnatts = 1
+        WHERE n.nspname = 'cora' AND ic.relname = 'idx_api_keys_hash' AND d.indnatts = 1
           AND EXISTS (
               SELECT 1 FROM pg_index o
               JOIN pg_class oc ON oc.oid = o.indexrelid
@@ -51,7 +51,7 @@ BEGIN
                 AND am.amname = 'btree' AND o.indkey[0] = d.indkey[0])
     ) THEN
         PERFORM set_config('lock_timeout', '1000ms', true);
-        DROP INDEX IF EXISTS rebase.idx_api_keys_hash;
+        DROP INDEX IF EXISTS cora.idx_api_keys_hash;
     END IF;
 END
 $rebase_drop_hash_index$`.trim();
@@ -78,9 +78,9 @@ const BOOT_STATE_SQL = (() => {
         `AND NOT a.attisdropped AND a.attname IN (${list(names)}))::int`;
     return `
 SELECT
-    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('rebase')
+    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('cora')
        AND c.relname IN (${list(BOOT_RELATIONS)}))::int AS present,
-    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('rebase')
+    (SELECT count(*) FROM pg_class c WHERE c.relnamespace = to_regnamespace('cora')
        AND c.relname = 'idx_api_keys_hash')::int AS stale,
     ${columnCount(BOOT_COLUMNS)} AS columns,
     ${columnCount(["permissions"])} AS legacy,
@@ -90,8 +90,8 @@ SELECT
             OR EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee = ANY(${candidates}))
             OR EXISTS (SELECT 1 FROM pg_attribute att, aclexplode(att.attacl) a
                        WHERE att.attrelid = c.oid AND att.attacl IS NOT NULL AND a.grantee = ANY(${candidates}))))::int AS granted,
-    (has_schema_privilege('rebase', 'USAGE') AND has_table_privilege(to_regclass('${TABLE}'), 'SELECT')) AS readable
-WHERE to_regnamespace('rebase') IS NOT NULL`.trim();
+    (has_schema_privilege('cora', 'USAGE') AND has_table_privilege(to_regclass('${TABLE}'), 'SELECT')) AS readable
+WHERE to_regnamespace('cora') IS NOT NULL`.trim();
 })();
 
 /**
@@ -204,7 +204,7 @@ export type ApiKeyFilter =
     | { kind: "personal"; owner_uid: string };
 
 export interface ApiKeyStore {
-    /** Ensure the `rebase.api_keys` table exists. Called once on startup. */
+    /** Ensure the `cora.api_keys` table exists. Called once on startup. */
     ensureTable(): Promise<void>;
 
     /** Create a new API key. Returns the full plaintext key exactly once. */
@@ -327,7 +327,7 @@ export function createApiKeyStore(
             // loser retries instead of abandoning everything below it. One
             // contained step each, so that a hard failure on any one of them
             // does not take the others with it. See `boot/ddl-bootstrap.ts`.
-            await ddl.ensureObject("Creating schema rebase", "CREATE SCHEMA IF NOT EXISTS rebase");
+            await ddl.ensureObject("Creating schema cora", "CREATE SCHEMA IF NOT EXISTS cora");
 
             await ddl.ensureObject(`Creating ${TABLE}`, `
                 CREATE TABLE IF NOT EXISTS ${TABLE} (
@@ -412,12 +412,12 @@ export function createApiKeyStore(
             // control, so every boot checks it: a boot that finds the role
             // holding anything on the table comes here and revokes it.
             await ddl.step("Revoking end-user access to api_keys", () =>
-                exec(revokeInternalTableSql("rebase", "api_keys")));
+                exec(revokeInternalTableSql("cora", "api_keys")));
 
             // Only a table that has the old columns has rows to backfill.
             const legacyColumns = await exec(
                 `SELECT 1 FROM information_schema.columns
-                 WHERE table_schema = 'rebase' AND table_name = 'api_keys' AND column_name = 'permissions'`
+                 WHERE table_schema = 'cora' AND table_name = 'api_keys' AND column_name = 'permissions'`
             );
             // A table an older release made reads as present and then fails the
             // first query that names a column it never got. Said at boot, by

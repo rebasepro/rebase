@@ -52,7 +52,7 @@ describe("the RLS editor on the new rule forms", () => {
     it("lists a shorthand as the equality it means, and the signed-in test for `authenticated`", () => {
         expect(shown(NEW_SHAPES[0]).qual).toBe("status = 'published'");
         expect(shown(NEW_SHAPES[1]).with_check).toContain("org_id = 'acme'");
-        expect(shown(NEW_SHAPES[3]).qual).toBe("(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon')");
+        expect(shown(NEW_SHAPES[3]).qual).toBe("(SELECT cora.uid()) IS NOT NULL AND (SELECT cora.uid()) NOT IN ('anonymous', 'anon')");
     });
 
     it("saves an untouched rule exactly as written", () => {

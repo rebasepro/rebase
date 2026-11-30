@@ -247,13 +247,13 @@ describe("cora verify: RLS coverage", () => {
 describe("cora verify: rules Postgres refuses to expand (42P17)", () => {
     // The membership pattern a real project shipped: a read rule on your own
     // rows, and writes allowed to a team's managers — read from this table.
-    const IS_MANAGER = "EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = team_members.team_id " +
-        "AND tm.user_id = rebase.uid() AND tm.role IN ('owner', 'admin'))";
+    const IS_MANAGER = "EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = team_members.team_id " +
+        "AND tm.user_id = cora.uid() AND tm.role IN ('owner', 'admin'))";
     const teams = defineTable("teams", {
         schema: "rebase",
         columns: { id: col.uuid().primaryKey().defaultRandom(), ownerId: col.text().notNull() },
         rls: [
-            { operation: "select", using: "teams.owner_id = rebase.uid() OR EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = teams.id::text AND tm.user_id = rebase.uid())" },
+            { operation: "select", using: "teams.owner_id = cora.uid() OR EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = teams.id::text AND tm.user_id = cora.uid())" },
             { operation: "insert", ownerField: "owner_id" }
         ]
     });
@@ -287,13 +287,13 @@ describe("cora verify: rules Postgres refuses to expand (42P17)", () => {
             "\"team_members\" rls[1] (delete)"
         ]);
         const [update] = recursions;
-        expect(update.message).toContain("reads its own table, rebase.team_members, in a sub-select");
+        expect(update.message).toContain("reads its own table, cora.team_members, in a sub-select");
         expect(update.message).toContain("for relation \"team_members\"");
-        expect(update.message).toContain("every update of rebase.team_members");
+        expect(update.message).toContain("every update of cora.team_members");
         expect(update.message).toContain("42P17");
-        expect(update.message).toContain("(SELECT rebase.uid())");
+        expect(update.message).toContain("(SELECT cora.uid())");
         expect(update.fix).toContain("SECURITY DEFINER");
-        expect(update.fix).toContain("FROM rebase.team_members");
+        expect(update.fix).toContain("FROM cora.team_members");
         expect(report.steps.find(s => s.id === "rls")?.status).toBe("failed");
     });
 
@@ -303,19 +303,19 @@ describe("cora verify: rules Postgres refuses to expand (42P17)", () => {
             columns: { id: col.uuid().primaryKey().defaultRandom(), teamId: col.text().notNull(), userId: col.text().notNull() },
             rls: [
                 { operation: "select", ownerField: "user_id" },
-                { operation: "insert", withCheck: "EXISTS (SELECT 1 FROM rebase.teams t WHERE t.id::text = team_members.team_id AND t.owner_id = rebase.uid())" }
+                { operation: "insert", withCheck: "EXISTS (SELECT 1 FROM cora.teams t WHERE t.id::text = team_members.team_id AND t.owner_id = cora.uid())" }
             ]
         });
         schema([teams, members]);
         const recursions = (await verify()).findings.filter(f => f.check === "rls-policy-recursion");
         expect(recursions).toEqual([expect.objectContaining({ severity: "error", table: "team_members", path: "team_members.rls[1]" })]);
-        expect(recursions[0].message).toContain("reads rebase.teams in a sub-select, whose read policy");
-        expect(recursions[0].message).toContain("reads rebase.team_members back");
-        expect(recursions[0].message).toContain("every insert into rebase.team_members");
+        expect(recursions[0].message).toContain("reads cora.teams in a sub-select, whose read policy");
+        expect(recursions[0].message).toContain("reads cora.team_members back");
+        expect(recursions[0].message).toContain("every insert into cora.team_members");
     });
 
     it("passes the same rule once the read is a SECURITY DEFINER function's", async () => {
-        schema([teams, teamMembers("rebase.is_team_manager(team_id)")]);
+        schema([teams, teamMembers("cora.is_team_manager(team_id)")]);
         expect((await verify()).findings).toEqual([]);
     });
 
@@ -328,7 +328,7 @@ describe("cora verify: rules Postgres refuses to expand (42P17)", () => {
             columns: { id: col.uuid().primaryKey().defaultRandom(), projectId: col.uuid().notNull(), userId: col.text().notNull() },
             rls: [
                 { operation: "select", ownerField: "user_id" },
-                { operation: "insert", withCheck: "EXISTS (SELECT 1 FROM projects p WHERE p.id = notes.project_id AND p.owner_id = rebase.uid())" }
+                { operation: "insert", withCheck: "EXISTS (SELECT 1 FROM projects p WHERE p.id = notes.project_id AND p.owner_id = cora.uid())" }
             ]
         });
         schema([projects, notes]);
@@ -339,7 +339,7 @@ describe("cora verify: rules Postgres refuses to expand (42P17)", () => {
         const groups = defineTable("groups", { columns: { id: col.uuid().primaryKey().defaultRandom(), parentId: col.uuid() }, rls: "inherit" });
         schema([groups], [
             { operation: "select", access: "public" },
-            { operation: "update", using: "EXISTS (SELECT 1 FROM groups g WHERE g.id = groups.parent_id AND g.owner = rebase.uid())" }
+            { operation: "update", using: "EXISTS (SELECT 1 FROM groups g WHERE g.id = groups.parent_id AND g.owner = cora.uid())" }
         ]);
         const recursions = (await verify()).findings.filter(f => f.check === "rls-policy-recursion");
         expect(recursions).toEqual([expect.objectContaining({ table: "groups", path: "groups.rls", severity: "error" })]);

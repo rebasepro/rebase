@@ -9,7 +9,7 @@ import { PermanentJobError } from "../jobs/job-queue";
 /**
  * The task name a queued webhook delivery is stored under.
  *
- * Namespaced, and frozen: it is written into `rebase.jobs` rows that outlive
+ * Namespaced, and frozen: it is written into `cora.jobs` rows that outlive
  * the deploy that wrote them, so renaming it would strand every delivery
  * already queued under the old name until they dead-lettered.
  */
@@ -223,7 +223,7 @@ export class WebhookDispatcher {
      * in-memory. A crash or a deploy between the commit and the delivery drops
      * the event. Use {@link flush} on shutdown, and `onDelivery` to record
      * failures. With `jobQueue` set, the delivery becomes a row in
-     * `rebase.jobs` and survives the deploy and the pod being rescheduled — the
+     * `cora.jobs` and survives the deploy and the pod being rescheduled — the
      * only gap left is a crash between the commit and that insert.
      */
     enqueueEntityChange(
@@ -249,7 +249,7 @@ export class WebhookDispatcher {
 
     private dispatchDeliveries(jobs: QueuedDelivery[]): void {
         // The webhook is referenced by id rather than embedded. Its `secret`
-        // would otherwise be written into `rebase.jobs` in cleartext and sit
+        // would otherwise be written into `cora.jobs` in cleartext and sit
         // there for as long as retention keeps the row — and a webhook edited
         // between the enqueue and the delivery should go out as it is now, not
         // as it was.

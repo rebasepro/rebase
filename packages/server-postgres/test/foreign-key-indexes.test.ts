@@ -310,9 +310,9 @@ describe("the reads it is for", () => {
         const db = new PGlite();
         try {
             await db.exec(
-                "CREATE SCHEMA IF NOT EXISTS rebase;" +
-                "CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
-                "CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
+                "CREATE SCHEMA IF NOT EXISTS cora;" +
+                "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
+                "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
             );
             await db.exec(ddl);
             // 1,000 posts with 20 comments each and 50 tags on 2 posts each:

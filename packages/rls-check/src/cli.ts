@@ -49,13 +49,13 @@ export interface ScanOptions {
     /**
      * Additional roles an untrusted caller can arrive as, on top of the names
      * this tool recognises. Needed by any stack whose app role is not called
-     * `anon`, `authenticated`, `web_anon` or `rebase_user`.
+     * `anon`, `authenticated`, `web_anon` or `cora_user`.
      */
     roles?: string[];
     /**
      * The role(s) a Corabase app on this database runs requests as, when it is
-     * not `rebase_user`. Without it, the roles recorded in
-     * `rebase.schema_meta` are used, then `rebase_user`.
+     * not `cora_user`. Without it, the roles recorded in
+     * `cora.schema_meta` are used, then `cora_user`.
      */
     requestRoles?: string[];
     /** Run only these check ids. */
@@ -219,7 +219,7 @@ export interface CliOptions {
     schemas: string[];
     /** Extra roles to treat as reachable by an untrusted caller. */
     roles: string[];
-    /** The role(s) a Corabase app runs requests as, in place of `rebase_user`. */
+    /** The role(s) a Corabase app runs requests as, in place of `cora_user`. */
     requestRoles: string[];
     failOn: Severity | "none";
     skip: string[];
@@ -750,14 +750,14 @@ Options
                          no network requests, safe to attach to a ticket.
   --schema <name>        Restrict the scan to a schema. Repeatable or comma-separated.
   --role <name>          Treat this role as one an untrusted caller arrives as, in
-                         addition to anon, authenticated, web_anon and rebase_user.
+                         addition to anon, authenticated, web_anon and cora_user.
                          Name the role your application connects as — the checks
                          only report a table as exposed when an exposed role can
                          reach it. Repeatable or comma-separated.
   --request-role <name>  The role a Corabase app on this database runs requests as, in
-                         place of rebase_user (rls.requestRole). Without it, the roles
-                         the database recorded in rebase.schema_meta are used, then
-                         rebase_user. Repeatable or comma-separated.
+                         place of cora_user (rls.requestRole). Without it, the roles
+                         the database recorded in cora.schema_meta are used, then
+                         cora_user. Repeatable or comma-separated.
   --fail-on <severity>   Exit 1 at or above this severity: info, low, medium, high,
                          critical, or none to never fail. Default: high.
   --only <id>            Run only these checks. Repeatable or comma-separated.

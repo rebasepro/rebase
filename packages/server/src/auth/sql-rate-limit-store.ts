@@ -58,7 +58,7 @@ import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, provisioningExec } from "../boot/ddl-bootstrap.js";
 import { MemoryRateLimitStore, type RateLimitDecision, type RateLimitStore } from "./rate-limit-store.js";
 
-const SCHEMA = "rebase";
+const SCHEMA = "cora";
 const TABLE_NAME = "rate_limit_hits";
 const TABLE = `${SCHEMA}.${TABLE_NAME}`;
 
@@ -156,7 +156,7 @@ export function createSqlRateLimitStore(
         if (!ready) {
             ready = (async () => {
                 try {
-                    await ddl.ensureObject("Creating schema rebase", "CREATE SCHEMA IF NOT EXISTS rebase");
+                    await ddl.ensureObject("Creating schema cora", "CREATE SCHEMA IF NOT EXISTS cora");
                     await ddl.ensureObject(`Creating ${TABLE}`, `
                         CREATE TABLE IF NOT EXISTS ${TABLE} (
                             key TEXT NOT NULL,

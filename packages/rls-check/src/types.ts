@@ -15,7 +15,15 @@
 export const SEVERITIES = ["info", "low", "medium", "high", "critical"] as const;
 
 /** The role a Corabase app runs every request as when nothing names another (`rls.requestRole`). */
-export const DEFAULT_REBASE_REQUEST_ROLE = "rebase_user";
+export const DEFAULT_REBASE_REQUEST_ROLE = "cora_user";
+
+/**
+ * The default before 0.40. A database a 0.40 boot moved keeps it holding its
+ * grants (processes of the previous release still use it), and one no 0.40
+ * boot has reached runs on it, so it is a request role until a database
+ * records otherwise.
+ */
+export const LEGACY_REBASE_REQUEST_ROLE = "rebase_user";
 
 export type Severity = (typeof SEVERITIES)[number];
 
@@ -182,7 +190,7 @@ export interface DbSnapshot {
     schemas: string[];
     /**
      * Roles that are plausibly reachable by an untrusted caller: Supabase's
-     * `anon` / `authenticated`, PostgREST's `web_anon`, Corabase's `rebase_user`,
+     * `anon` / `authenticated`, PostgREST's `web_anon`, Corabase's `cora_user`,
      * plus `PUBLIC` — and anything named with `--role`. Checks use this to
      * decide whether an exposure is real, so a stack whose app role is not on
      * that list must name it or the checks have nothing to gate on.
@@ -191,12 +199,19 @@ export interface DbSnapshot {
     /**
      * The role(s) a Corabase app runs every request as, signed in or not: those
      * named with `--request-role`, else the ones the database recorded in
-     * `rebase.schema_meta` (`request_roles`), else `rebase_user`. Absent on a
-     * snapshot built by hand, which means `rebase_user`.
+     * `cora.schema_meta` (`request_roles`), else `cora_user`. Absent on a
+     * snapshot built by hand, which means `cora_user`.
      */
     requestRoles?: string[];
     /** Detected platform, which changes the wording of several findings. */
     platform: "supabase" | "neon" | "rebase" | "postgrest" | "unknown";
+    /**
+     * On a Corabase database, the schema its helpers live in: `cora` from 0.40,
+     * `rebase` before (a database not yet booted by 0.40). Decides how a fix
+     * spells `uid()`. Absent elsewhere, and on a snapshot built by hand, which
+     * means `cora`.
+     */
+    frameworkSchema?: "cora" | "rebase";
     relations: DbRelation[];
     policies: DbPolicy[];
     roles: DbRole[];

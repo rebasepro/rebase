@@ -10,7 +10,7 @@
  * column default at all, and `timestamp(…, { withTimezone: true, mode: 'string' })`.
  * It showed `CREATE TABLE products` in a nameless schema with a `SERIAL` key,
  * against a generator that writes `"public"."products"` with a `TEXT` key and a
- * `CREATE SCHEMA "rebase"` above it. Nothing on the page was true and nothing
+ * `CREATE SCHEMA "cora"` above it. Nothing on the page was true and nothing
  * could have said so.
  *
  * So the sample is not written any more, it is **generated**. Three fenced

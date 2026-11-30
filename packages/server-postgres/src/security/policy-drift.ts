@@ -5,7 +5,7 @@
  * Policies live in Postgres; the table definitions are only their *source*.
  * Nothing reconciled the two, which is how the demo database served empty
  * tables indefinitely: its policies granted `TO authenticated` (a Supabase
- * role name) while requests run as `rebase_user`, so RLS filtered every row.
+ * role name) while requests run as `cora_user`, so RLS filtered every row.
  * The config was later corrected and the database never noticed — an empty
  * table is indistinguishable from a table with no data.
  *
@@ -64,7 +64,7 @@ export interface PolicyDrift {
     diverged: { expected: PolicyRef; actual: PolicyRef; differences: string[] }[];
     /**
      * A live policy whose expression is the known-permissive tautology
-     * `rebase.uid() IS NOT NULL` — true for anonymous visitors too, because the
+     * `cora.uid() IS NOT NULL` — true for anonymous visitors too, because the
      * user path coerces a blank id to the `'anonymous'` sentinel. This is what
      * `policy.authenticated()` used to compile to, so a database pushed before
      * that fix carries it, and neither the name, roles, command nor clause
@@ -82,7 +82,7 @@ export interface PolicyDrift {
      * `pg_policies` untouched, so before this category every expected policy
      * still matched on name, roles, command and clause presence and the checker
      * reported clean — on a table Postgres was applying no filter to at all.
-     * Requests run as `rebase_user`, which holds full DML, so the table is wide
+     * Requests run as `cora_user`, which holds full DML, so the table is wide
      * open while `doctor` certifies it.
      *
      * `forced` reports `relforcerowsecurity`, which is what also subjects the
@@ -253,7 +253,7 @@ async function readTablesWithRlsOff(
 }
 
 /**
- * The permissive tautology `rebase.uid() IS NOT NULL`, without the
+ * The permissive tautology `cora.uid() IS NOT NULL`, without the
  * `<> 'anonymous'` guard that makes it mean "signed in".
  *
  * Whitespace varies with Postgres's rewrite, so match on a collapsed form. The
@@ -265,7 +265,7 @@ async function readTablesWithRlsOff(
  * in 1.0, and this check reads policies *as the database stored them*: a
  * database pushed before the move still holds `auth.uid()` until it is
  * recompiled, while everything written since — including raw `rls` rule
- * SQL, which the compiler rewrites on the way in — stores `rebase.uid()`.
+ * SQL, which the compiler rewrites on the way in — stores `cora.uid()`.
  * Matching only the pre-1.0 name made the check blind to every policy a current
  * release could write, which is precisely the set still worth scanning.
  */
@@ -273,8 +273,8 @@ function isPermissiveAuthTautology(clause: string | null | undefined): boolean {
     if (!clause) return false;
     const flat = clause.toLowerCase().replace(/\s+/g, " ");
     // The call bare, or wrapped as an initPlan, which Postgres stores as
-    // `( SELECT rebase.uid() AS uid)`.
-    if (!/\b(?:rebase|auth)\.uid\s*\(\s*\)(?:\s+as\s+\w+\s*\))?\s*is not null/.test(flat)) return false;
+    // `( SELECT cora.uid() AS uid)`.
+    if (!/\b(?:cora|rebase|auth)\.uid\s*\(\s*\)(?:\s+as\s+\w+\s*\))?\s*is not null/.test(flat)) return false;
     return !EXCLUDES_ANONYMOUS.some((guard) => guard.test(flat));
 }
 
@@ -298,14 +298,14 @@ const EXCLUDES_ANONYMOUS: RegExp[] = [
 const keyOf = (p: PolicyRef) => `${p.schema}.${p.table}.${p.name}`;
 
 /**
- * Where the server-or-admin policies are expected: `TO rebase_admin` (`true`),
+ * Where the server-or-admin policies are expected: `TO cora_admin` (`true`),
  * `TO public` (`false`), or `"detect"` — read off the database as a boot on
  * this connection would decide it (`adminPoliciesLiveForCli`). A boot whose
  * admin switch is not live writes them `TO public`, and that is not drift.
  */
 export type AdminPoliciesExpectation = boolean | "detect";
 
-/** {@link AdminPoliciesExpectation} as a yes or no. Left out, `TO rebase_admin`, as compiled. */
+/** {@link AdminPoliciesExpectation} as a yes or no. Left out, `TO cora_admin`, as compiled. */
 /** See `adminRequestCompanionsSafeForCli`. */
 async function companionsSafe(client: Queryable): Promise<boolean> {
     const { adminRequestCompanionsSafeForCli } = await import("./rls-enforcement");
@@ -320,9 +320,9 @@ export async function resolveAdminPolicies(client: Queryable, expectation: Admin
 
 /**
  * The policies the tables declare, parsed from the DDL `db push` writes —
- * with the ones the compiler put `TO rebase_admin` read as `TO public` where
+ * with the ones the compiler put `TO cora_admin` read as `TO public` where
  * `adminRoleAvailable` is false, as the boot and the push then write them. A
- * rule that names `rebase_admin` itself keeps it.
+ * rule that names `cora_admin` itself keeps it.
  */
 export function expectedPolicies(compiledTables: readonly CompiledTable[], adminRoleAvailable: boolean): PolicyRef[] {
     const expected = parseExpectedPolicies(generatePostgresPoliciesDdl(compiledTables));
@@ -332,7 +332,7 @@ export function expectedPolicies(compiledTables: readonly CompiledTable[], admin
     return expected.map(p => moved.has(keyOf(p)) ? { ...p, roles: ["public"] } : p);
 }
 /**
- * The `TO rebase_admin_request USING (true)` companions a boot writes beside
+ * The `TO cora_admin_request USING (true)` companions a boot writes beside
  * the admin-only policies when it has made that role safe — never in
  * `policies.sql`, so not among the expected policies, and not orphans either
  * when they are there in that shape. Keyed `schema.table.name`.
@@ -350,7 +350,7 @@ function adminRequestCompanions(compiledTables: readonly CompiledTable[]): Map<s
  * from the framework's own definition (`BackendBootstrapper.defaultAuthTable`).
  * Not the project's to describe, so never reported as orphans of it.
  */
-const BUILT_IN_AUTH_TABLES = new Set(["rebase.users"]);
+const BUILT_IN_AUTH_TABLES = new Set(["cora.users"]);
 
 const sameRoles = (a: string[], b: string[]) =>
     a.length === b.length && [...a].sort().join(",") === [...b].sort().join(",");

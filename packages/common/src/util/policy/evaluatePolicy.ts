@@ -20,7 +20,7 @@ export interface PolicyEvalContext {
      *
      * Null here means *anonymous visitor*, not "server context" — a client is
      * never the server context. `authUid` operands therefore resolve to
-     * {@link ANONYMOUS_USER_ID} rather than `null`, matching the `rebase.uid()`
+     * {@link ANONYMOUS_USER_ID} rather than `null`, matching the `cora.uid()`
      * the database would see for the same request.
      */
     uid?: string | null;
@@ -82,7 +82,7 @@ export function evaluatePolicy(expr: PolicyExpression, ctx: PolicyEvalContext): 
             return ctx.uid != null && !isAnonymousUid(ctx.uid) && ctx.isAnonymous !== true;
         case "serverContext":
             // A client is never the server context. Postgres decides this by
-            // `rebase.uid() IS NULL`, which a client request can never produce:
+            // `cora.uid() IS NULL`, which a client request can never produce:
             // the driver substitutes ANONYMOUS_USER_ID for a missing id.
             return false;
         case "existsIn":
@@ -122,10 +122,10 @@ function resolveOperand(operand: PolicyOperand, ctx: PolicyEvalContext): Resolve
         case "literal":
             return { known: true, value: operand.value };
         case "authUid":
-            // The sentinel, not null: `rebase.uid()` is never NULL for a request
+            // The sentinel, not null: `cora.uid()` is never NULL for a request
             // that came from a client, so comparing against null here would
             // disagree with the database on exactly the rules that test for it
-            // (e.g. `rebase.uid() <> 'anonymous'`).
+            // (e.g. `cora.uid() <> 'anonymous'`).
             return { known: true, value: ctx.uid ?? ANONYMOUS_USER_ID };
         case "authRoles":
             return { known: true, value: ctx.roles ?? [] };
@@ -177,7 +177,7 @@ function evaluateCompare(
         // JavaScript's two-valued reading of a three-valued question.
         //
         // `neq` was a grant the database does not give:
-        // `owner_id != rebase.uid()` on a row whose `owner_id` is NULL read as
+        // `owner_id != cora.uid()` on a row whose `owner_id` is NULL read as
         // *permitted* in the admin panel and was refused by Postgres — on every
         // row where the column is null, which for a nullable column is usually
         // most of them.

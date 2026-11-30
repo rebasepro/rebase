@@ -130,10 +130,10 @@ describe("defineRpc against Postgres (E2E)", () => {
             AS $$ SELECT at + interval '1 day' $$;
 
             CREATE FUNCTION public.add_proposal(title text) RETURNS public.proposals LANGUAGE sql
-            AS $$ INSERT INTO public.proposals (owner_id, token, title) VALUES (rebase.uid(), md5(title), title) RETURNING * $$;
+            AS $$ INSERT INTO public.proposals (owner_id, token, title) VALUES (cora.uid(), md5(title), title) RETURNING * $$;
 
             CREATE FUNCTION public.add_proposal_read_only(title text) RETURNS public.proposals LANGUAGE sql
-            AS $$ INSERT INTO public.proposals (owner_id, token, title) VALUES (rebase.uid(), md5(title), title) RETURNING * $$;
+            AS $$ INSERT INTO public.proposals (owner_id, token, title) VALUES (cora.uid(), md5(title), title) RETURNING * $$;
 
             CREATE FUNCTION public.refuse(reason text) RETURNS void LANGUAGE plpgsql
             AS $$ BEGIN RAISE EXCEPTION '%', reason USING HINT = 'ask the agency'; END $$;

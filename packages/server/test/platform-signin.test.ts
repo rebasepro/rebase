@@ -146,7 +146,7 @@ describe("POST /auth/platform-signin", () => {
     // and the same token signed in again and again.
     it("refuses the same token twice when the shared store has no table to remember it in", async () => {
         const noTable = createSqlRateLimitStore(fakeDataDriver({
-            admin: { executeSql: async () => { throw new Error("permission denied for schema rebase"); } }
+            admin: { executeSql: async () => { throw new Error("permission denied for schema cora"); } }
         }));
         if (!noTable) throw new Error("expected a SQL store");
         const { signIn } = world({ usedTokens: noTable });

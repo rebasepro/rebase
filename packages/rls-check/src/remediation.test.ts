@@ -129,8 +129,8 @@ const CASES: Case[] = [
         apply: "rebase-config",
         snap: reachable(snapshot({
             platform: "rebase",
-            exposedRoles: ["PUBLIC", "rebase_user"],
-            roles: [...DEFAULT_ROLES, role("rebase_user")],
+            exposedRoles: ["PUBLIC", "cora_user"],
+            roles: [...DEFAULT_ROLES, role("cora_user")],
             relations: [table("public", "posts", { rlsEnabled: true, columns: ["id", "author_id", "title"] })],
             policies: [policy("public", "posts", "posts_select_841c287", { using: "true" })]
         }))
@@ -266,8 +266,8 @@ const CASES: Case[] = [
         keepsFinding: "Corabase relies on the owner's exemption; the fix is how the API connects, not FORCE.",
         snap: snapshot({
             platform: "rebase",
-            exposedRoles: ["PUBLIC", "rebase_user"],
-            roles: [...DEFAULT_ROLES, role("rebase_owner", { canLogin: true }), role("rebase_user")],
+            exposedRoles: ["PUBLIC", "cora_user"],
+            roles: [...DEFAULT_ROLES, role("rebase_owner", { canLogin: true }), role("cora_user")],
             relations: [todos({ rlsEnabled: true, owner: "rebase_owner" })]
         })
     },

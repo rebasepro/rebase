@@ -502,7 +502,7 @@ test("the harness sees changes inside the nested saas repository", () => {
             uncommitted: {
                 // An unstaged edit to a tracked file is the first entry `git status`
                 // prints, with a leading space — the entry trimming used to mangle.
-                "config/collections/index.ts": NOTES.replace("auth.uid()", "rebase.uid()"),
+                "config/collections/index.ts": NOTES.replace("auth.uid()", "cora.uid()"),
                 "backend/drizzle/0001_notes.sql": "SELECT 2;\n",
             },
         },
@@ -559,7 +559,7 @@ test("rls-drift passes an edit that changes no compiled policy", () => {
     // A respelling the compiler undoes, and a comment that says "policy".
     const root = nestedSaasFixture({
         "config/collections/index.ts": NOTES
-            .replace("auth.uid()", "rebase.uid()")
+            .replace("auth.uid()", "cora.uid()")
             .replace("The owner reads their own notes.", "Only the owner reads a note — same policy, new words."),
     });
 
@@ -592,7 +592,7 @@ test("rls-drift reads backend/schema: a policy change through a constant fails w
 
 test("rls-drift reads backend/schema: an edit that changes no compiled policy passes", () => {
     const root = nestedSaasFixture(
-        { "backend/schema/index.ts": NOTES_TABLE.replace("auth.uid()", "rebase.uid()").replace("The owner reads", "Only the owner reads") },
+        { "backend/schema/index.ts": NOTES_TABLE.replace("auth.uid()", "cora.uid()").replace("The owner reads", "Only the owner reads") },
         { base: TABLES_BASE },
     );
 

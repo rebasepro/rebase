@@ -23,8 +23,8 @@ beforeAll(async () => {
     pglite = new PGlite();
     await pglite.waitReady;
     await pglite.exec(`
-        CREATE SCHEMA rebase;
-        CREATE TABLE rebase.users (
+        CREATE SCHEMA cora;
+        CREATE TABLE cora.users (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             email text NOT NULL UNIQUE,
             display_name text,
@@ -39,7 +39,7 @@ beforeAll(async () => {
         ["editorial@example.test", "Desk", "{}"]
     ] as const) {
         const { rows } = await pglite.query<{ id: string }>(
-            "INSERT INTO rebase.users (email, display_name, roles) VALUES ($1, $2, $3) RETURNING id",
+            "INSERT INTO cora.users (email, display_name, roles) VALUES ($1, $2, $3) RETURNING id",
             [email, displayName, roles]
         );
         ids[email] = rows[0].id;

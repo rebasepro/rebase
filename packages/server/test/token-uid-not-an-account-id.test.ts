@@ -21,7 +21,7 @@ import { judgeAccessToken, type AccessJudgeRepository } from "../src/auth/token-
 const invalidUuid = (uid: string): Error =>
     Object.assign(new Error(`invalid input syntax for type uuid: "${uid}"`), { code: "22P02" });
 
-/** An account store keyed by UUID, as `rebase.users` is. */
+/** An account store keyed by UUID, as `cora.users` is. */
 const uuidKeyedRepo: AccessJudgeRepository = {
     getAccountAccessState: async (uid) => {
         if (!/^[0-9a-f-]{36}$/i.test(uid)) throw invalidUuid(uid);

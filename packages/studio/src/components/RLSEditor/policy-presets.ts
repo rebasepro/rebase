@@ -32,7 +32,7 @@ export const COMMAND_OPTIONS: PolicyCommand[] = ["ALL", "SELECT", "INSERT", "UPD
  *
  * So: `public` (what the framework's own generator emits) and the role requests
  * actually arrive as. "Signed-in users" and "admins" are not roles here — they
- * are conditions over `rebase.uid()` and `rebase.roles()`, which is what the
+ * are conditions over `cora.uid()` and `cora.roles()`, which is what the
  * presets below now compile to.
  */
 export const FALLBACK_ROLE_OPTIONS = ["public", CORABASE_USER_ROLE];
@@ -91,7 +91,7 @@ export interface PolicyPreset {
 
 /**
  * Every preset targets `TO public`, which is what the framework's generator
- * emits and what actually reaches a request running as `rebase_user`. The part
+ * emits and what actually reaches a request running as `cora_user`. The part
  * that used to be expressed as a role — "authenticated", "admin" — is a
  * condition now, so it is enforced where Postgres will actually evaluate it.
  */
@@ -132,7 +132,7 @@ export const POLICY_PRESETS: PolicyPreset[] = [
     {
         id: "admin_all",
         label: "Admins can do anything",
-        description: "Restricted to users holding the `admin` application role, matched inside the policy via rebase.roles().",
+        description: "Restricted to users holding the `admin` application role, matched inside the policy via cora.roles().",
         policyname: "Admins have full access",
         cmd: "ALL",
         permissive: "PERMISSIVE",
@@ -143,7 +143,7 @@ export const POLICY_PRESETS: PolicyPreset[] = [
     {
         id: "user_select_own",
         label: "Users can read their own rows",
-        description: "Users can only read rows whose uid column matches their rebase.uid()",
+        description: "Users can only read rows whose uid column matches their cora.uid()",
         policyname: "Users can select their own data",
         cmd: "SELECT",
         permissive: "PERMISSIVE",
@@ -154,7 +154,7 @@ export const POLICY_PRESETS: PolicyPreset[] = [
     {
         id: "user_update_own",
         label: "Users can update their own rows",
-        description: "Users can only update rows whose uid column matches their rebase.uid()",
+        description: "Users can only update rows whose uid column matches their cora.uid()",
         policyname: "Users can update their own data",
         cmd: "UPDATE",
         permissive: "PERMISSIVE",
@@ -165,7 +165,7 @@ export const POLICY_PRESETS: PolicyPreset[] = [
     {
         id: "user_delete_own",
         label: "Users can delete their own rows",
-        description: "Users can only delete rows whose uid column matches their rebase.uid()",
+        description: "Users can only delete rows whose uid column matches their cora.uid()",
         policyname: "Users can delete their own data",
         cmd: "DELETE",
         permissive: "PERMISSIVE",

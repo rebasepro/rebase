@@ -17,7 +17,7 @@ import { setAmbientTransactionResolver } from "../src/db/ambient-transaction";
  * be:
  *
  *  - the *reference* is queued, not the webhook. Embedding it would write the
- *    signing secret into `rebase.jobs` in cleartext, where retention keeps it
+ *    signing secret into `cora.jobs` in cleartext, where retention keeps it
  *    for a month;
  *  - the queued path does not also run the in-process retries, or three
  *    attempts become nine;

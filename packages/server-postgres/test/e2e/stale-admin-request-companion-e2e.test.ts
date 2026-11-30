@@ -2,7 +2,7 @@
  * E2E: an admin-request companion goes when the rule that earned it changes —
  * on every path that writes policies, not only a provisioning boot.
  *
- * A companion is `TO rebase_admin_request USING (true)`: every admin, every
+ * A companion is `TO cora_admin_request USING (true)`: every admin, every
  * row. A boot drops one no rule earns, but `db push` and a migration rewrite
  * the base policies without a boot, and a deployment whose boot provisions
  * nothing never runs that step. A named rule narrowed to `admin AND owner`
@@ -106,7 +106,7 @@ describe("a companion follows its rule (E2E)", () => {
     }
 
     async function companions(table = "notes"): Promise<string[]> {
-        const rows = await rebase.sql("SELECT cmd, policyname FROM pg_policies WHERE tablename = $1 AND 'rebase_admin_request' = ANY(roles) ORDER BY 1, 2", { params: [table] });
+        const rows = await rebase.sql("SELECT cmd, policyname FROM pg_policies WHERE tablename = $1 AND 'cora_admin_request' = ANY(roles) ORDER BY 1, 2", { params: [table] });
         return rows.map(row => `${String(row.cmd)} ${String(row.policyname)}`);
     }
 
@@ -173,15 +173,15 @@ describe("a companion follows its rule (E2E)", () => {
         expect(await adminReach()).toEqual({ read: 0, deleted: 0 });
     }, 120_000);
 
-    it("keeps no companion on a push once another role holds rebase_admin_request", async () => {
+    it("keeps no companion on a push once another role holds cora_admin_request", async () => {
         await boot(before);
         expect(await companions()).toHaveLength(2);
-        await rebase.sql("CREATE ROLE stranger NOLOGIN; GRANT rebase_admin_request TO stranger WITH INHERIT TRUE");
+        await rebase.sql("CREATE ROLE stranger NOLOGIN; GRANT cora_admin_request TO stranger WITH INHERIT TRUE");
         try {
             await push(before);
             expect(await companions()).toEqual([]);
         } finally {
-            await rebase.sql("REVOKE rebase_admin_request FROM stranger; DROP ROLE stranger");
+            await rebase.sql("REVOKE cora_admin_request FROM stranger; DROP ROLE stranger");
         }
         // Nothing else holds it again: a provisioning boot writes them back.
         await boot(before);

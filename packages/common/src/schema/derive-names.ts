@@ -1,4 +1,4 @@
-import type { ColumnDef, ColumnType, JoinStep } from "@corabase/types";
+import { CORABASE_SCHEMA, LEGACY_CORABASE_SCHEMA, type ColumnDef, type ColumnType, type JoinStep } from "@corabase/types";
 import { generateForeignKeyName, toSnakeCase, toWireKey } from "@corabase/utils";
 
 /**
@@ -40,9 +40,14 @@ export function deriveSlug(name: string, slug: string | undefined): string {
 /**
  * The Postgres schema of a table: `schema` when given, else `public`.
  *
+ * `schema: "rebase"` — what every scaffold's users table declared before
+ * 0.40 — is the framework's schema under its old name, and reads as `cora`:
+ * the database it describes was moved there in place, and the table with it.
+ *
  * @group Schema
  */
 export function deriveSchemaName(schema: string | undefined): string {
+    if (schema === LEGACY_CORABASE_SCHEMA) return CORABASE_SCHEMA;
     return schema ?? DEFAULT_TABLE_SCHEMA;
 }
 

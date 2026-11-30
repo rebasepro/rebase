@@ -32,7 +32,7 @@ export type PolicyExpression =
     | RawPolicyExpression;
 
 /**
- * The id a request without a logged-in user reports as `rebase.uid()`.
+ * The id a request without a logged-in user reports as `cora.uid()`.
  *
  * A user-context request always sets `app.uid`: blank would read back as
  * `NULL`, and `NULL` is how the trusted server context is recognised, so an
@@ -40,7 +40,7 @@ export type PolicyExpression =
  * therefore substitutes this sentinel at the single chokepoint where the GUC
  * is set.
  *
- * The consequence for policy authors is that **`rebase.uid() IS NOT NULL` is a
+ * The consequence for policy authors is that **`cora.uid() IS NOT NULL` is a
  * tautology on the user path** — it is true for anonymous visitors too. Use
  * {@link policy.authenticated} to mean "signed in", and
  * {@link policy.serverContext} to mean "the trusted server context". Do not
@@ -58,7 +58,7 @@ export const ANONYMOUS_USER_ID = "anonymous";
  * JavaScript evaluator and the linter were all built on
  * {@link ANONYMOUS_USER_ID}, while the request path scoped unauthenticated
  * callers as `'anon'` — so `policy.authenticated()`, which compiled to
- * `rebase.uid() <> 'anonymous'`, was *true* for an anonymous visitor. The
+ * `cora.uid() <> 'anonymous'`, was *true* for an anonymous visitor. The
  * sanctioned way to write "signed in" granted to everyone, and the linter
  * flagged the spelling that actually worked as a foreign convention.
  *
@@ -117,7 +117,7 @@ export interface NotPolicyExpression {
 export type PolicyCompareOperator = "eq" | "neq" | "lt" | "lte" | "gt" | "gte";
 
 /**
- * Compares two operands, e.g. `owner_id = rebase.uid()`.
+ * Compares two operands, e.g. `owner_id = cora.uid()`.
  * @group Models
  */
 export interface ComparePolicyExpression {
@@ -129,7 +129,7 @@ export interface ComparePolicyExpression {
 
 /**
  * True when the user holds *at least one* of the given application roles.
- * Compiles to `string_to_array(rebase.roles(), ',') && ARRAY[...]`.
+ * Compiles to `string_to_array(cora.roles(), ',') && ARRAY[...]`.
  * @group Models
  */
 export interface RolesOverlapPolicyExpression {
@@ -139,7 +139,7 @@ export interface RolesOverlapPolicyExpression {
 
 /**
  * True when the user holds *all* of the given application roles.
- * Compiles to `string_to_array(rebase.roles(), ',') @> ARRAY[...]`.
+ * Compiles to `string_to_array(cora.roles(), ',') @> ARRAY[...]`.
  * @group Models
  */
 export interface RolesContainPolicyExpression {
@@ -149,11 +149,11 @@ export interface RolesContainPolicyExpression {
 
 /**
  * True when a signed-in user is making the request. Compiles to
- * `rebase.uid() IS NOT NULL AND rebase.uid() <> 'anonymous'`.
+ * `cora.uid() IS NOT NULL AND cora.uid() <> 'anonymous'`.
  *
  * Both halves are load-bearing. `IS NOT NULL` excludes the server context;
  * the {@link ANONYMOUS_USER_ID} comparison excludes anonymous visitors, who
- * *do* carry a non-null `rebase.uid()`. Checking only `IS NOT NULL` grants to
+ * *do* carry a non-null `cora.uid()`. Checking only `IS NOT NULL` grants to
  * everyone — see {@link ANONYMOUS_USER_ID}.
  *
  * `policy.not(policy.authenticated())` therefore means "anonymous visitor or
@@ -171,7 +171,7 @@ export interface AuthenticatedPolicyExpression {
  * The distinction {@link AuthenticatedPolicyExpression} cannot make. Anonymous
  * SIGN-IN (`POST /auth/anonymous`) mints a real user row with a real uid and a
  * real session, so such a caller is "authenticated" by every test that looks at
- * `rebase.uid()`: same shape, same default role, indistinguishable inside a
+ * `cora.uid()`: same shape, same default role, indistinguishable inside a
  * policy. On a deployment with anonymous sign-in enabled, every rule meaning
  * "a signed-in person" therefore also meant "anybody at all", since pressing
  * Continue as guest needs no email, no password and no agreement to anything.
@@ -181,7 +181,7 @@ export interface AuthenticatedPolicyExpression {
  * session, and `authenticated()` already excludes it. A guest is the other
  * thing: a session with nobody behind it. This node excludes both.
  *
- * Compiles to `authenticated() AND NOT rebase.is_anonymous()`.
+ * Compiles to `authenticated() AND NOT cora.is_anonymous()`.
  *
  * Use it wherever a rule is about a person who could be held responsible for
  * something — writing a review, joining an organization, spending money. Use
@@ -196,8 +196,8 @@ export interface RegisteredPolicyExpression {
 /**
  * True only in the trusted **server context** — the built-in flows that run
  * without a user (signup, migrations, `dataAsAdmin`) set no user GUC, so
- * `rebase.uid()` is `NULL` for them and only for them. Compiles to
- * `rebase.uid() IS NULL`.
+ * `cora.uid()` is `NULL` for them and only for them. Compiles to
+ * `cora.uid() IS NULL`.
  *
  * This is what lets the owner connection satisfy a policy even under FORCE RLS.
  * It is deliberately a primitive rather than `not(authenticated())`: the two
@@ -235,7 +235,7 @@ export interface ServerContextPolicyExpression {
  *   ),
  * })
  * // → EXISTS (SELECT 1 FROM team_members _ex0
- * //           WHERE _ex0.team_id = documents.team_id AND _ex0.user_id = rebase.uid())
+ * //           WHERE _ex0.team_id = documents.team_id AND _ex0.user_id = cora.uid())
  * ```
  *
  * Postgres-authoritative: like {@link RawPolicyExpression}, the JavaScript
@@ -307,14 +307,14 @@ export interface LiteralPolicyOperand {
     value: string | number | boolean | null;
 }
 
-/** The current user's id — compiles to `rebase.uid()`. @group Models */
+/** The current user's id — compiles to `cora.uid()`. @group Models */
 export interface AuthUidPolicyOperand {
     kind: "authUid";
 }
 
 /**
  * The current user's roles as an array — compiles to
- * `string_to_array(rebase.roles(), ',')`.
+ * `string_to_array(cora.roles(), ',')`.
  * @group Models
  */
 export interface AuthRolesPolicyOperand {
@@ -323,11 +323,11 @@ export interface AuthRolesPolicyOperand {
 
 /**
  * A named claim on the caller's session token — compiles to
- * `NULLIF(rebase.jwt() ->> '<name>', '')`.
+ * `NULLIF(cora.jwt() ->> '<name>', '')`.
  *
  * The operand multi-tenancy is built on, and the reason it is an operand rather
  * than a {@link RawPolicyExpression}: a claim arrives as **text**, and the
- * column it is compared against usually is not. `org_id = rebase.jwt() ->>
+ * column it is compared against usually is not. `org_id = cora.jwt() ->>
  * 'org_id'` on a `uuid` column is not a policy that denies — it is
  * `CREATE POLICY` failing with "operator does not exist: uuid = text", and a
  * table left with RLS enabled and no policy denies every row. Casting the

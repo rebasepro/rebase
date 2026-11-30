@@ -7,7 +7,7 @@
  * stopped only the replica that served it — nothing at all on the `api` role,
  * whose scheduler never starts — a manual trigger there could run beside the
  * worker's scheduled run, and the Studio showed 0 runs for a job the worker ran
- * every hour. `rebase.cron_job_state` is what they share now.
+ * every hour. `cora.cron_job_state` is what they share now.
  *
  * The unit tests hand the scheduler an in-memory store; whether the lease's
  * conditional upsert excludes, whether a NULL override reads back as "follow
@@ -70,7 +70,7 @@ function replica(jobs: LoadedCronJob[]): CronScheduler {
 
 async function stateRow(jobId: string) {
     const { rows } = await db.query<{ enabled: boolean | null; updated_by: string | null; running_by: string | null }>(
-        "SELECT enabled, updated_by, running_by FROM rebase.cron_job_state WHERE job_id = $1",
+        "SELECT enabled, updated_by, running_by FROM cora.cron_job_state WHERE job_id = $1",
         [jobId]
     );
     return rows[0];
@@ -78,7 +78,7 @@ async function stateRow(jobId: string) {
 
 async function logRows(jobId: string) {
     const { rows } = await db.query<{ manual: boolean; result: unknown; logs: string[] | null }>(
-        "SELECT manual, result, logs FROM rebase.cron_logs WHERE job_id = $1 ORDER BY started_at",
+        "SELECT manual, result, logs FROM cora.cron_logs WHERE job_id = $1 ORDER BY started_at",
         [jobId]
     );
     return rows;
@@ -122,7 +122,7 @@ describe("two schedulers sharing one database", () => {
         await jest.advanceTimersByTimeAsync(HOUR + 60_000);
         expect(runs).toEqual([]);
         // Read before the claim: the paused slot was not spent.
-        const { rows: claims } = await db.query("SELECT 1 FROM rebase.cron_claims WHERE job_id = 'report'");
+        const { rows: claims } = await db.query("SELECT 1 FROM cora.cron_claims WHERE job_id = 'report'");
         expect(claims).toHaveLength(0);
 
         await a.persistJobEnabled("report", null);
@@ -197,7 +197,7 @@ describe("two schedulers sharing one database", () => {
 
         // The table goes away under a running fleet — a restore that predates
         // it, a botched manual migration. The pause is unreadable, not "off".
-        await db.exec("ALTER TABLE rebase.cron_job_state RENAME TO cron_job_state_gone");
+        await db.exec("ALTER TABLE cora.cron_job_state RENAME TO cron_job_state_gone");
         await jest.advanceTimersByTimeAsync(HOUR + 60_000);
 
         expect(runs).toEqual(["b"]);
@@ -258,7 +258,7 @@ describe("the run lease, in SQL", () => {
     it("lapses on its own, which is what frees a job whose holder crashed", async () => {
         const store = createCronStore(pgliteDriver(db))!;
         await store.tryAcquireRunLease("sync", "crashed:1#aa", 60);
-        await db.query("UPDATE rebase.cron_job_state SET running_until = now() - interval '1 second' WHERE job_id = 'sync'");
+        await db.query("UPDATE cora.cron_job_state SET running_until = now() - interval '1 second' WHERE job_id = 'sync'");
 
         await expect(store.tryAcquireRunLease("sync", "worker:2#bb", 60)).resolves.toEqual({ acquired: true });
     });
@@ -296,9 +296,9 @@ describe("an aged database", () => {
         // end-user role — which a new table in `rebase` inherits.
         await db.exec(`
             CREATE ROLE ${CORABASE_USER_ROLE};
-            CREATE SCHEMA rebase;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE};
-            CREATE TABLE rebase.cron_logs (
+            CREATE SCHEMA cora;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA cora GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE};
+            CREATE TABLE cora.cron_logs (
                 id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
                 job_id TEXT NOT NULL,
                 started_at TIMESTAMPTZ NOT NULL,
@@ -310,17 +310,17 @@ describe("an aged database", () => {
                 logs JSONB,
                 manual BOOLEAN NOT NULL DEFAULT false
             );
-            CREATE INDEX idx_cron_logs_job ON rebase.cron_logs(job_id, started_at DESC);
-            CREATE TABLE rebase.cron_claims (
+            CREATE INDEX idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
+            CREATE TABLE cora.cron_claims (
                 job_id TEXT NOT NULL,
                 slot TIMESTAMPTZ NOT NULL,
                 claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                 PRIMARY KEY (job_id, slot)
             );
-            INSERT INTO rebase.cron_logs (job_id, started_at, finished_at, duration_ms, success, error)
+            INSERT INTO cora.cron_logs (job_id, started_at, finished_at, duration_ms, success, error)
             VALUES ('nightly', now() - interval '1 day', now() - interval '1 day', 40, false, 'old failure');
         `);
-        const before = await db.query<{ present: boolean }>("SELECT to_regclass('rebase.cron_job_state') IS NOT NULL AS present");
+        const before = await db.query<{ present: boolean }>("SELECT to_regclass('cora.cron_job_state') IS NOT NULL AS present");
         expect(before.rows[0].present).toBe(false);
 
         const store = createCronStore(pgliteDriver(db))!;
@@ -328,7 +328,7 @@ describe("an aged database", () => {
 
         const { rows: columns } = await db.query<{ column_name: string }>(
             `SELECT column_name FROM information_schema.columns
-             WHERE table_schema = 'rebase' AND table_name = 'cron_job_state' ORDER BY ordinal_position`
+             WHERE table_schema = 'cora' AND table_name = 'cron_job_state' ORDER BY ordinal_position`
         );
         expect(columns.map(c => c.column_name)).toEqual([
             "job_id", "enabled", "updated_at", "updated_by", "running_until", "running_by",
@@ -337,8 +337,8 @@ describe("an aged database", () => {
         // Writable by end users, it would let any of them pause a job for the
         // whole fleet or hold its lease so that nothing runs it.
         const { rows: privileges } = await db.query<{ can_write: boolean; can_read: boolean }>(
-            `SELECT has_table_privilege($1, 'rebase.cron_job_state', 'UPDATE') AS can_write,
-                    has_table_privilege($1, 'rebase.cron_job_state', 'SELECT') AS can_read`,
+            `SELECT has_table_privilege($1, 'cora.cron_job_state', 'UPDATE') AS can_write,
+                    has_table_privilege($1, 'cora.cron_job_state', 'SELECT') AS can_read`,
             [CORABASE_USER_ROLE]
         );
         expect(privileges[0]).toEqual({ can_write: false, can_read: false });

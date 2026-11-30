@@ -194,8 +194,8 @@ mode: "restrictive" }
         const [insert, update] = compile(stateField);
         expect(insert.using).toBeNull();
         expect(insert.withCheck).toBe(
-            "((SELECT rebase.uid() IS NULL)) OR ((SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin','editor'])) " +
-            "OR ((SELECT NOT (string_to_array(rebase.roles(), ',') && ARRAY['agent']))) OR (status = 'draft')"
+            "((SELECT cora.uid() IS NULL)) OR ((SELECT string_to_array(cora.roles(), ',') && ARRAY['admin','editor'])) " +
+            "OR ((SELECT NOT (string_to_array(cora.roles(), ',') && ARRAY['agent']))) OR (status = 'draft')"
         );
         expect(update.using).toBe(insert.withCheck);
         expect(update.withCheck).toBe(insert.withCheck);

@@ -4,7 +4,7 @@
  * On a project with anonymous sign-in, a guest session has a real uid, so a
  * rule written `access: "authenticated"` admits anyone who presses "Continue
  * as guest". `access: "registered"` compiles to `policy.registered()` — signed
- * in AND `NOT rebase.is_anonymous()` — and is the rule that turns the guest
+ * in AND `NOT cora.is_anonymous()` — and is the rule that turns the guest
  * away. Both rules are compiled by the real policy compiler and applied to
  * PGlite; every caller runs as the role the server gives them, through the
  * real `applyAuthContext` (a superuser bypasses RLS, and a policy test run as

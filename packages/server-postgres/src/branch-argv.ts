@@ -151,7 +151,7 @@ function readBranchWords(words: readonly string[]): { name: string | undefined; 
  *
  * `--from` was the only one listed, and `--database-url` is the one that bit:
  * `cora db branch list --database-url postgres://…` — which the CLI itself
- * appends when the checkout is on a branch, so `rebase.branches` is read in the
+ * appends when the checkout is on a branch, so `cora.branches` is read in the
  * parent where it lives — answered `✗ Unexpected argument: postgres://…`. The
  * `=` form carries its value in the same word and needs no skip.
  */

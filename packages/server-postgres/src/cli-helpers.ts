@@ -798,7 +798,7 @@ export async function retypeAroundPolicies(databaseUrl: string, blocked: PolicyB
  * Apply `backend/sql/*.sql` (see `schema/sql-files.ts`) through the shared
  * applier (`schema/sql-files-apply.ts`), which a provisioning boot runs too:
  * each new or changed file in its own transaction, under the advisory lock a
- * deploying instance takes, recorded in `rebase.sql_files`. A failure rolls
+ * deploying instance takes, recorded in `cora.sql_files`. A failure rolls
  * back that file alone and is rethrown naming it. With `dryRun`, nothing is
  * written and the plan is only returned (an absent ledger reads as empty).
  */
@@ -1244,7 +1244,7 @@ export async function getTableExcludes(
     // keeps Atlas from planning a `DROP SCHEMA … CASCADE` — which on a live
     // database would take the user/auth tables with it.
     // `atlas_schema_revisions.*` covers a revision table living outside the
-    // `rebase` schema — an externally managed Atlas setup — which the apply
+    // `cora` schema — an externally managed Atlas setup — which the apply
     // must not plan changes against either.
     //
     // `auth` stays on this list even though Corabase no longer creates it, and
@@ -1253,7 +1253,7 @@ export async function getTableExcludes(
     // it is somebody else's and must never be in scope at all. Removing it here
     // would let a `db push` plan `DROP SCHEMA auth CASCADE` against a live
     // Supabase installation.
-    const excludes: string[] = ["atlas_schema_revisions.*", "auth", "auth.*", "rebase", "rebase.*"];
+    const excludes: string[] = ["atlas_schema_revisions.*", "auth", "auth.*", "cora", "cora.*", "rebase", "rebase.*"];
 
     let existingTables: ExistingTable[];
     let existingSchemas: string[];
@@ -1271,7 +1271,7 @@ export async function getTableExcludes(
     // Read as a prefix, so a schema whose own name holds a dot is never taken
     // for undeclared — the worst a near miss does is keep per-table excludes.
     const declaredSchema = (schema: string): boolean => includes.some(include => include.startsWith(`${schema}.`));
-    const wholeSchemas = new Set(["auth", "rebase"]);
+    const wholeSchemas = new Set(["auth", "cora", "rebase"]);
     for (const schema of new Set([...existingSchemas, ...existingTables.map(t => t.schema)])) {
         if (wholeSchemas.has(schema) || declaredSchema(schema)) continue;
         wholeSchemas.add(schema);

@@ -73,7 +73,7 @@ const failingCreate = () =>
     user.save({ path: "widgets", values: { id: "w2", name: "taken" }, status: "new" });
 
 const alertJobs = async () =>
-    (await db.query<{ c: number }>("SELECT count(*)::int AS c FROM rebase.jobs WHERE task = 'alert-ops'")).rows[0].c;
+    (await db.query<{ c: number }>("SELECT count(*)::int AS c FROM cora.jobs WHERE task = 'alert-ops'")).rows[0].c;
 
 describe("afterSaveError on a request", () => {
     it("keeps the job it enqueues after the failed write rolls back", async () => {

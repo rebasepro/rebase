@@ -432,7 +432,7 @@ describe("identity after the account changes (E2E)", () => {
             expect(again.json.user.providerId).toBe("google");
             expect((await http("GET", "/api/auth/me", undefined, again.json.tokens.accessToken)).json.user.providerId).toBe("google");
 
-            const { rows } = await observer.query("SELECT DISTINCT method FROM rebase.refresh_tokens WHERE uid = $1", [signedIn.json.user.uid]);
+            const { rows } = await observer.query("SELECT DISTINCT method FROM cora.refresh_tokens WHERE uid = $1", [signedIn.json.user.uid]);
             expect(rows).toEqual([{ method: "google" }]);
         });
     });
@@ -448,7 +448,7 @@ describe("identity after the account changes (E2E)", () => {
             await repo.createMagicLinkToken(member.uid, "sweep-magic-expired", past);
             await repo.createRefreshToken(member.uid, "sweep-refresh-expired", past, "ua", "ip", { id: crypto.randomUUID(), startedAt: past });
             await observer.query(
-                "INSERT INTO rebase.mfa_challenges (factor_id, expires_at) VALUES ($1, $2), ($1, $3)",
+                "INSERT INTO cora.mfa_challenges (factor_id, expires_at) VALUES ($1, $2), ($1, $3)",
                 [factor.id, past, future]
             );
             const count = async (table: string) =>
@@ -473,7 +473,7 @@ describe("identity after the account changes (E2E)", () => {
             expect(await count("password_reset_tokens")).toBe(0);
             expect(await count("magic_link_tokens")).toBe(0);
             expect(await count("mfa_challenges")).toBe(1);
-            const refresh = await observer.query("SELECT token_hash FROM rebase.refresh_tokens WHERE uid = $1", [member.uid]);
+            const refresh = await observer.query("SELECT token_hash FROM cora.refresh_tokens WHERE uid = $1", [member.uid]);
             expect(refresh.rows.map(r => r.token_hash)).not.toContain("sweep-refresh-expired");
             // The session signed in above is untouched.
             expect((await http("POST", "/api/auth/refresh", { refreshToken: live.refreshToken })).status).toBe(200);
@@ -488,7 +488,7 @@ describe("identity after the account changes (E2E)", () => {
         };
         const fresh = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 8)}@corp.example`;
         const row = async (uid: string) => (await observer.query(
-            "SELECT email, email_verified, pending_email, email_change_token, email_change_sent_at FROM rebase.users WHERE id = $1", [uid]
+            "SELECT email, email_verified, pending_email, email_change_token, email_change_sent_at FROM cora.users WHERE id = $1", [uid]
         )).rows[0];
 
         it("mails the new address, moves the account when the link is followed, and keeps its sessions", async () => {
@@ -514,7 +514,7 @@ describe("identity after the account changes (E2E)", () => {
             expect(confirmed.status).toBe(200);
             expect(confirmed.json.removedProviders).toEqual(["google"]);
             expect(await row(uid)).toMatchObject({ email: newEmail, email_verified: true, pending_email: null, email_change_token: null, email_change_sent_at: null });
-            expect((await observer.query("SELECT count(*)::int AS n FROM rebase.user_identities WHERE uid = $1", [uid])).rows[0].n).toBe(0);
+            expect((await observer.query("SELECT count(*)::int AS n FROM cora.user_identities WHERE uid = $1", [uid])).rows[0].n).toBe(0);
 
             // The session that asked survives the change, its refresh token too.
             expect((await http("GET", "/api/whoami", undefined, google.json.tokens.accessToken)).status).toBe(200);
@@ -537,7 +537,7 @@ describe("identity after the account changes (E2E)", () => {
                 http("POST", "/api/auth/confirm-email-change", { token: tokenB })
             ]);
             expect([first.status, second.status].sort()).toEqual([200, 409]);
-            const owners = await observer.query("SELECT id FROM rebase.users WHERE lower(email) = $1", [contested]);
+            const owners = await observer.query("SELECT id FROM cora.users WHERE lower(email) = $1", [contested]);
             expect(owners.rows).toHaveLength(1);
             const loser = owners.rows[0].id === a.uid ? b : a;
             expect((await row(loser.uid)).email).toBe(loser.email);
@@ -582,7 +582,7 @@ describe("identity after the account changes (E2E)", () => {
 
         it("is read from the column alone, whoever wrote it", async () => {
             const member = await register("flagged");
-            await observer.query("UPDATE rebase.users SET disabled_at = NOW() WHERE id = $1", [member.uid]);
+            await observer.query("UPDATE cora.users SET disabled_at = NOW() WHERE id = $1", [member.uid]);
             expect((await http("GET", "/api/whoami", undefined, member.accessToken)).status).toBe(401);
         });
     });

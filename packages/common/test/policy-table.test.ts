@@ -86,7 +86,7 @@ describe("compiling against a compiled table", () => {
     it("compares a link's foreign key, casting the claim to the key's type", () => {
         const table = policyTableFromDescriptor(byName("posts"));
         expect(compilePolicyExpression(policy.compare(policy.field("org"), "eq", policy.authClaim("org_id")), table))
-            .toContain("org_id = (SELECT CASE WHEN NULLIF(rebase.jwt() ->> 'org_id', '')");
+            .toContain("org_id = (SELECT CASE WHEN NULLIF(cora.jwt() ->> 'org_id', '')");
         expect(compilePolicyExpression(policy.compare(policy.field("title"), "eq", policy.literal("x")), table))
             .toBe("headline = 'x'");
     });

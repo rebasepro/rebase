@@ -324,7 +324,7 @@ describe("Zero-code Studio console views", () => {
         const nameInput = screen.getByLabelText("studio_policy_name");
         fireEvent.change(nameInput, { target: { value: "orders_admin_all" } });
         const usingInput = screen.getByLabelText("studio_policy_using_expr");
-        fireEvent.change(usingInput, { target: { value: "'admin' = ANY(string_to_array(rebase.roles(), ','))" } });
+        fireEvent.change(usingInput, { target: { value: "'admin' = ANY(string_to_array(cora.roles(), ','))" } });
 
         const submitBtn = screen.getAllByRole("button", { name: "studio_rls_create_policy" }).at(-1)!;
         fireEvent.click(submitBtn);
@@ -335,7 +335,7 @@ describe("Zero-code Studio console views", () => {
             expect(post?.body).toMatchObject({
                 name: "orders_admin_all",
                 operation: "ALL",
-                using: "'admin' = ANY(string_to_array(rebase.roles(), ','))"
+                using: "'admin' = ANY(string_to_array(cora.roles(), ','))"
             });
         });
     });

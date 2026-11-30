@@ -183,8 +183,8 @@ describe("SQL as the caller (E2E)", () => {
 
     it("refuses the server's own functions", async () => {
         const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });
-        await expect(ada.sql("SELECT rebase.enqueue_job('x', '{}'::jsonb)", { write: true }))
+        await expect(ada.sql("SELECT cora.enqueue_job('x', '{}'::jsonb)", { write: true }))
             .rejects.toMatchObject({ code: "SQL_NOT_ALLOWED" });
-        expect(await ada.sql("SELECT rebase.uid() AS uid")).toEqual([{ uid: "ada" }]);
+        expect(await ada.sql("SELECT cora.uid() AS uid")).toEqual([{ uid: "ada" }]);
     });
 });

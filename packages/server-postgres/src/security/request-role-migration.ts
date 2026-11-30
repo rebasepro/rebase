@@ -43,7 +43,16 @@ function roleMapping(from: readonly string[], to: readonly string[]): Map<string
 export async function planRequestRoleMigration(
     run: RawSqlRunner,
     from: readonly string[],
-    to: readonly string[]
+    to: readonly string[],
+    options: {
+        /**
+         * Keep an old role in the `TO` list of a policy that names it, beside
+         * the new one, rather than replacing it — for a move that leaves the
+         * old role serving (processes of the previous release, 0.40's
+         * `rebase_user` → `cora_user`).
+         */
+        keepOldInPolicies?: boolean;
+    } = {}
 ): Promise<RequestRoleMigrationPlan> {
     const mapping = roleMapping(from, to);
     const statements: string[] = [];
@@ -172,7 +181,8 @@ export async function planRequestRoleMigration(
         const current = Array.isArray(row.roles)
             ? row.roles.map(String)
             : String(row.roles ?? "").replace(/^\{|\}$/g, "").split(",").filter(Boolean);
-        const next = Array.from(new Set(current.flatMap((r) => mapping.get(r) ?? [r])));
+        const next = Array.from(new Set(current.flatMap((r) =>
+            options.keepOldInPolicies && mapping.has(r) ? [r, ...(mapping.get(r) ?? [])] : mapping.get(r) ?? [r])));
         statements.push(
             `ALTER POLICY ${quoteIdent(String(row.policy))} ON ${quoteIdent(String(row.schema))}.${quoteIdent(String(row.name))} ` +
             `TO ${next.map((r) => (r === "public" ? "public" : quoteIdent(r))).join(", ")}`

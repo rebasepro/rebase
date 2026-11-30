@@ -57,7 +57,7 @@ export function mapsTable(descriptor: TableDescriptor, table: { schemaName: stri
 /**
  * A table the project's own schema maps is the CUSTOMER'S, whatever schema
  * Postgres put it in: Corabase creates a tenant's collection tables in the
- * `rebase` schema, so the schema can never decide this on its own. `users`
+ * `cora` schema, so the schema can never decide this on its own. `users`
  * and `branches` are both platform tables AND, on a project that defines
  * them, collections the customer writes policies for. The mapping is the only
  * thing that knows, so it is asked first.

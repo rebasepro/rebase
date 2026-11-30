@@ -187,7 +187,7 @@ describe("sqlAsAdmin (E2E)", () => {
     }, 60_000);
 
     it("reads what the admin policies admit, as the service identity on the request role", async () => {
-        const [who] = await rebase.sqlAsAdmin("SELECT current_user AS role, rebase.uid() AS uid, rebase.roles() AS roles");
+        const [who] = await rebase.sqlAsAdmin("SELECT current_user AS role, cora.uid() AS uid, cora.roles() AS roles");
         expect(who.role).not.toBe((await rebase.sql("SELECT current_user AS role"))[0].role);
         expect(who).toMatchObject({ uid: "service", roles: "admin" });
         const rows = await rebase.sqlAsAdmin("SELECT device FROM public.tickets WHERE plays >= $1 ORDER BY device", { params: [1] });
@@ -276,22 +276,22 @@ describe("rebase.sqlAsAdmin in a function, on a backend with auth (E2E)", () => 
     const run = async (sql: string) => (await app.request(`/api/functions/probe?sql=${encodeURIComponent(sql)}`)).json();
 
     it("runs as the service identity, and no SQL reads a password hash from the auth store", async () => {
-        expect(await run("SELECT rebase.uid() AS uid, rebase.roles() AS roles")).toEqual({ rows: [{ uid: "service", roles: "admin" }] });
+        expect(await run("SELECT cora.uid() AS uid, cora.roles() AS roles")).toEqual({ rows: [{ uid: "service", roles: "admin" }] });
         expect(await run("SELECT count(*)::int AS n FROM public.tickets")).toEqual({ rows: [{ n: 0 }] });
         // Built-in auth always has a users table: with none declared, the
-        // server serves `rebase.users` as the auth table, under its admin-only
+        // server serves `cora.users` as the auth table, under its admin-only
         // policies — the posture of a declared one (the next describe).
         const opened = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets]).tables });
         const plain = await opened.withAuth({ uid: "00000000-0000-4000-8000-000000000001", roles: [] });
         const anon = await opened.withAuth({ uid: "anon", roles: ["anonymous"] });
-        const seen = { plain: await plain.sql("SELECT email, password_hash FROM rebase.users"),
-            anon: await anon.sql("SELECT email, password_hash FROM rebase.users") };
+        const seen = { plain: await plain.sql("SELECT email, password_hash FROM cora.users"),
+            anon: await anon.sql("SELECT email, password_hash FROM cora.users") };
         await opened.close();
         // Anyone but an admin reads no row of it.
         expect(seen).toEqual({ plain: [], anon: [] });
         // The service identity is an admin, so it reads the rows — and never
         // the hash, which no SQL result carries.
-        const asService = await run("SELECT email, password_hash FROM rebase.users") as { rows: Record<string, unknown>[] };
+        const asService = await run("SELECT email, password_hash FROM cora.users") as { rows: Record<string, unknown>[] };
         expect(Array.isArray(asService.rows)).toBe(true);
         for (const row of asService.rows) expect(row).not.toHaveProperty("password_hash");
         expect(await run("RESET ROLE")).toEqual({ code: "SQL_NOT_ALLOWED" });
@@ -327,18 +327,18 @@ describe("the users collection, registered, keeps its grant and its policies (E2
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
-    it("leaves rebase.users granted under RLS: admins read it, others do not, and no hash comes out", async () => {
+    it("leaves cora.users granted under RLS: admins read it, others do not, and no hash comes out", async () => {
         const opened = await openCorabase({ databaseUrl: container.connectionString, tables: tablesFromCollections([tickets, defaultUsersCollection]).tables });
         try {
             const [table] = await opened.sql(
-                "SELECT c.relrowsecurity AS rls, has_table_privilege('rebase_user', c.oid, 'SELECT') AS granted FROM pg_class c WHERE c.oid = 'rebase.users'::regclass"
+                "SELECT c.relrowsecurity AS rls, has_table_privilege('cora_user', c.oid, 'SELECT') AS granted FROM pg_class c WHERE c.oid = 'cora.users'::regclass"
             );
             expect(table).toEqual({ rls: true, granted: true });
-            const rows = await opened.sqlAsAdmin("SELECT * FROM rebase.users");
+            const rows = await opened.sqlAsAdmin("SELECT * FROM cora.users");
             expect(rows.map(row => row.email)).toEqual(["someone@sql-as-admin.test"]);
             expect(rows[0]).not.toHaveProperty("password_hash");
             const plain = await opened.withAuth({ uid: "00000000-0000-4000-8000-000000000001", roles: [] });
-            expect(await plain.sql("SELECT email FROM rebase.users")).toEqual([]);
+            expect(await plain.sql("SELECT email FROM cora.users")).toEqual([]);
         } finally {
             await opened.close();
         }

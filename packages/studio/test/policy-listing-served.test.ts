@@ -34,7 +34,7 @@ describe("the policies of a served table", () => {
     it("accepts the baseline written TO public by a server whose admin role is not live — and only that", () => {
         const fellBack = listPolicies([live("notes_default_admin_read")], declared, "notes").find(p => p.policyname === "notes_default_admin_read");
         expect(fellBack?.drift).toEqual([]);
-        const elsewhere = listPolicies([live("notes_default_admin_read", { roles: ["rebase_user"] })], declared, "notes").find(p => p.policyname === "notes_default_admin_read");
+        const elsewhere = listPolicies([live("notes_default_admin_read", { roles: ["cora_user"] })], declared, "notes").find(p => p.policyname === "notes_default_admin_read");
         expect(elsewhere?.drift).toContain("roles");
     });
 
@@ -46,9 +46,9 @@ describe("the policies of a served table", () => {
     });
 
     it("still lists a declared rule the server compiled no policy from", () => {
-        const rule: SecurityRule = { operation: "select", using: "owner_id = rebase.uid()" };
+        const rule: SecurityRule = { operation: "select", using: "owner_id = cora.uid()" };
         const [name] = getPolicyNamesForRule(rule, "notes");
         const listed = listPolicies([], { rules: [rule], policies: [] }, "notes");
-        expect(listed).toEqual([expect.objectContaining({ policyname: name, status: "code_only", generated: false, rule: 0, qual: "owner_id = rebase.uid()" })]);
+        expect(listed).toEqual([expect.objectContaining({ policyname: name, status: "code_only", generated: false, rule: 0, qual: "owner_id = cora.uid()" })]);
     });
 });

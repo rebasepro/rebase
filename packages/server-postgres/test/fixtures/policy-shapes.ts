@@ -191,8 +191,8 @@ export const POLICY_SHAPE_COLLECTIONS: LegacyCollectionConfig[] = [
             title: { name: "Title", type: "string" }
         },
         securityRules: [
-            { operation: "select", using: "owner_id = rebase.uid() OR visibility = 'public'" },
-            { operation: "insert", withCheck: "length(title) > 3 AND owner_id = rebase.uid()" }
+            { operation: "select", using: "owner_id = cora.uid() OR visibility = 'public'" },
+            { operation: "insert", withCheck: "length(title) > 3 AND owner_id = cora.uid()" }
         ]
     },
     // Opted out of the defaults: the server context alone.

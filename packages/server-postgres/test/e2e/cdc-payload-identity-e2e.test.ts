@@ -29,8 +29,8 @@ import { tablesFromCollections } from "../helpers/tables.js";
 
 /** The trigger function as versions up to 0.23 installed it, verbatim. */
 const LEGACY_CDC_FUNCTION_SQL = `
-CREATE SCHEMA IF NOT EXISTS rebase;
-CREATE OR REPLACE FUNCTION rebase.rebase_cdc_notify() RETURNS trigger
+CREATE SCHEMA IF NOT EXISTS cora;
+CREATE OR REPLACE FUNCTION cora.rebase_cdc_notify() RETURNS trigger
 LANGUAGE plpgsql AS $rebase_cdc$
 DECLARE
     rec     jsonb;
@@ -62,14 +62,14 @@ $rebase_cdc$;
 const legacyTrigger = (qualified: string) =>
     `DROP TRIGGER IF EXISTS rebase_cdc_trigger ON ${qualified};
      CREATE TRIGGER rebase_cdc_trigger AFTER INSERT OR UPDATE OR DELETE ON ${qualified}
-     FOR EACH ROW EXECUTE FUNCTION rebase.rebase_cdc_notify();`;
+     FOR EACH ROW EXECUTE FUNCTION cora.rebase_cdc_notify();`;
 
 const SCHEMA_SQL = `
     CREATE TABLE public.posts (id text PRIMARY KEY, title text, secret_note text);
     CREATE TABLE public.tags (id text PRIMARY KEY, label text);
     CREATE TABLE public.posts_tags (id serial PRIMARY KEY, post_id text, tag_id text, note text);
-    CREATE SCHEMA IF NOT EXISTS rebase;
-    CREATE TABLE rebase.legacy_users (id uuid PRIMARY KEY, email text, password_hash text, email_verification_token text);
+    CREATE SCHEMA IF NOT EXISTS cora;
+    CREATE TABLE cora.legacy_users (id uuid PRIMARY KEY, email text, password_hash text, email_verification_token text);
 `;
 
 /** Every value written below that is not a key. None may reach a listener. */
@@ -81,8 +81,8 @@ const WRITES = [
     "INSERT INTO public.tags VALUES ('t1', 'pg')",
     "INSERT INTO public.posts_tags (post_id, tag_id, note) VALUES ('p1', 't1', 'linked by mallory')",
     "DELETE FROM public.posts_tags WHERE post_id = 'p1'",
-    "INSERT INTO rebase.legacy_users VALUES ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'scrypt$N=16384$deadbeef$hash', 'verify-token-123')",
-    "DELETE FROM rebase.legacy_users",
+    "INSERT INTO cora.legacy_users VALUES ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'scrypt$N=16384$deadbeef$hash', 'verify-token-123')",
+    "DELETE FROM cora.legacy_users",
     "DELETE FROM public.posts WHERE id = 'p1'",
     "DELETE FROM public.tags WHERE id = 't1'"
 ];
@@ -92,7 +92,7 @@ const ALLOWED: Record<string, string[]> = {
     "public.posts": ["id"],
     "public.tags": ["id"],
     "public.posts_tags": ["id", "post_id", "tag_id"],
-    "rebase.legacy_users": ["id"]
+    "cora.legacy_users": ["id"]
 };
 
 const postsCollection: LegacyCollectionConfig = {
@@ -169,7 +169,7 @@ describe("A database instrumented by an older version (E2E)", () => {
             spy.on("notification", (msg) => { if (msg.payload) heard.push(msg.payload); });
             await spy.query("LISTEN rebase_cdc");
             // It may read none of this.
-            await expect(spy.query("SELECT * FROM rebase.legacy_users")).rejects.toThrow(/permission denied/);
+            await expect(spy.query("SELECT * FROM cora.legacy_users")).rejects.toThrow(/permission denied/);
 
             await owner.connect();
             for (const write of WRITES) await owner.query(write);

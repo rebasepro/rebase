@@ -164,7 +164,7 @@ describe("Database view insights over real PostgreSQL (E2E)", () => {
 
     it("runs the security advisors through the bundled rls-check", async () => {
         await conn.pool.query("CREATE TABLE public.audit_open (id serial PRIMARY KEY, note text)");
-        await conn.pool.query("GRANT SELECT ON public.audit_open TO rebase_user");
+        await conn.pool.query("GRANT SELECT ON public.audit_open TO cora_user");
         const res = await api("/insights/advisors");
         expect(res.status).toBe(200);
         expect(res.body.errors).toEqual([]);

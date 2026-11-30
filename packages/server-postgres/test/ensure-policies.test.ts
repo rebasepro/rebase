@@ -202,9 +202,9 @@ describe("ensureTablePolicies", () => {
             const db = new PGlite();
             try {
                 await db.exec(
-                    "CREATE ROLE rebase_user;" +
+                    "CREATE ROLE cora_user;" +
                     'CREATE TABLE "public"."User" ("id" TEXT PRIMARY KEY);' +
-                    'GRANT ALL PRIVILEGES ON "public"."User" TO rebase_user;'
+                    'GRANT ALL PRIVILEGES ON "public"."User" TO cora_user;'
                 );
                 // RLS cannot be enabled on a table the runtime does not own;
                 // PGlite runs as its owner, so the refusal is staged here.
@@ -220,7 +220,7 @@ describe("ensureTablePolicies", () => {
                     { table: "public.User", error: "must be owner of table User", grantWithdrawn: true }
                 ]);
                 const { rows } = await db.query<{ can: boolean }>(
-                    "SELECT has_table_privilege('rebase_user', '\"public\".\"User\"', 'SELECT') AS can");
+                    "SELECT has_table_privilege('cora_user', '\"public\".\"User\"', 'SELECT') AS can");
                 expect(rows).toEqual([{ can: false }]);
             } finally {
                 await db.close();
@@ -396,7 +396,7 @@ describe("one transaction per table", () => {
                 if (/relrowsecurity/i.test(text)) return { rows: [{ rls: false }] as unknown as T[] };
                 if (/^\s*SELECT\b[\s\S]*\bFROM pg_polic(?:y|ies)\b/i.test(text)) return { rows: [] };
                 // The role the server-or-admin policies are written TO exists.
-                if (/FROM pg_roles WHERE rolname = 'rebase_admin'/.test(text)) {
+                if (/FROM pg_roles WHERE rolname = 'cora_admin'/.test(text)) {
                     const present: unknown[] = [{ present: true }];
                     return { rows: present as T[] };
                 }

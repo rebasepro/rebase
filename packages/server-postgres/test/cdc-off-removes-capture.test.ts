@@ -36,7 +36,7 @@ describe("a boot with change capture off", () => {
     const captureFunctions = async (): Promise<number> => {
         const { rows } = await db.query<{ n: number }>(
             "SELECT count(*)::int AS n FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace " +
-            "WHERE n.nspname = 'rebase' AND p.proname LIKE 'rebase_cdc_notify%'"
+            "WHERE n.nspname = 'cora' AND p.proname LIKE 'rebase_cdc_notify%'"
         );
         return rows[0].n;
     };
@@ -74,7 +74,7 @@ describe("a boot with change capture off", () => {
     });
 
     it("does nothing on a database that never had capture", async () => {
-        await db.exec("DROP FUNCTION rebase.rebase_cdc_notify() CASCADE; DROP FUNCTION rebase.rebase_cdc_notify_statement() CASCADE;");
+        await db.exec("DROP FUNCTION cora.rebase_cdc_notify() CASCADE; DROP FUNCTION cora.rebase_cdc_notify_statement() CASCADE;");
         expect(await settleInstalledCapture(run, { capture: "off" })).toEqual({ removed: 0 });
     });
 

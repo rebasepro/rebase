@@ -64,10 +64,10 @@ describe("createCronStore", () => {
             }))!;
             await store.ensureTable();
             const all = statements.join("\n");
-            expect(all).toContain("CREATE TABLE IF NOT EXISTS rebase.cron_logs");
-            expect(all).toContain("CREATE TABLE IF NOT EXISTS rebase.cron_claims");
+            expect(all).toContain("CREATE TABLE IF NOT EXISTS cora.cron_logs");
+            expect(all).toContain("CREATE TABLE IF NOT EXISTS cora.cron_claims");
             expect(all).toContain("PRIMARY KEY (job_id, slot)");
-            expect(all).toContain("DELETE FROM rebase.cron_claims");
+            expect(all).toContain("DELETE FROM cora.cron_claims");
         });
 
         it("leaves the claim retention sweep out of booting", async () => {
@@ -76,7 +76,7 @@ describe("createCronStore", () => {
             // scheduler's timer.
             const { driver, statements } = recordingDriver();
             await createCronStore(driver)!.ensureTable();
-            const deletes = statements.filter(s => s.includes("DELETE FROM rebase.cron_claims"));
+            const deletes = statements.filter(s => s.includes("DELETE FROM cora.cron_claims"));
             expect(deletes).toHaveLength(1);
             expect(deletes[0]).toContain("slot > now()");
             expect(statements.some(s => s.includes("claimed_at < now()"))).toBe(false);
@@ -94,7 +94,7 @@ describe("createCronStore", () => {
 
             const sweep = statements.find(s => s.includes("slot > now()"));
             expect(sweep).toBeDefined();
-            expect(sweep).toContain("DELETE FROM rebase.cron_claims");
+            expect(sweep).toContain("DELETE FROM cora.cron_claims");
             // A stranded claim is only recoverable if the sweep reports it.
             expect(sweep).toContain("RETURNING job_id, slot");
             // Minutes, not days — a stranded claim must not wait out the
@@ -117,7 +117,7 @@ describe("createCronStore", () => {
             const { driver, statements } = recordingDriver();
             await createCronStore(driver)!.ensureTable();
 
-            const create = statements.find(s => s.includes("CREATE TABLE IF NOT EXISTS rebase.cron_job_state"));
+            const create = statements.find(s => s.includes("CREATE TABLE IF NOT EXISTS cora.cron_job_state"));
             expect(create).toBeDefined();
             expect(create).toContain("job_id TEXT PRIMARY KEY");
             // NULL is "follow the code", so the column must allow it.
@@ -133,11 +133,11 @@ describe("createCronStore", () => {
             const { driver, statements } = recordingDriver();
             await createCronStore(driver)!.ensureTable();
 
-            const counters = statements.find(s => s.includes("ALTER TABLE rebase.cron_job_state"));
+            const counters = statements.find(s => s.includes("ALTER TABLE cora.cron_job_state"));
             expect(counters).toContain("ADD COLUMN IF NOT EXISTS total_runs BIGINT NOT NULL DEFAULT 0");
             expect(counters).toContain("ADD COLUMN IF NOT EXISTS total_failures BIGINT NOT NULL DEFAULT 0");
             expect(counters).toContain("ADD COLUMN IF NOT EXISTS last_run_at TIMESTAMPTZ");
-            expect(statements.find(s => s.includes("ALTER TABLE rebase.cron_logs")))
+            expect(statements.find(s => s.includes("ALTER TABLE cora.cron_logs")))
                 .toContain("ADD COLUMN IF NOT EXISTS counted BOOLEAN");
 
             const ddl = statements.filter(s => /^\s*(CREATE|DROP) INDEX/.test(s));
@@ -153,7 +153,7 @@ describe("createCronStore", () => {
             jest.spyOn(logger, "info").mockImplementation(() => { /* silence */ });
 
             const { driver } = recordingDriver((sql) => {
-                if (sql.includes("cron_job_state")) throw new Error('relation "rebase.cron_job_state" does not exist');
+                if (sql.includes("cron_job_state")) throw new Error('relation "cora.cron_job_state" does not exist');
             });
             await createCronStore(driver)!.ensureTable();
 
@@ -172,7 +172,7 @@ describe("createCronStore", () => {
         it("retries a create that lost the race to another instance", async () => {
             let attempts = 0;
             const { driver, statements } = recordingDriver((sql) => {
-                if (sql.includes(`CREATE TABLE IF NOT EXISTS rebase.cron_claims`)) {
+                if (sql.includes(`CREATE TABLE IF NOT EXISTS cora.cron_claims`)) {
                     attempts++;
                     if (attempts < 3) throw catalogRace();
                 }
@@ -183,7 +183,7 @@ describe("createCronStore", () => {
             expect(attempts).toBe(3);
             // Having retried its way through, the instance carries on to the
             // sweeps and the revokes like any other.
-            expect(statements.some(s => s.includes("DELETE FROM rebase.cron_claims"))).toBe(true);
+            expect(statements.some(s => s.includes("DELETE FROM cora.cron_claims"))).toBe(true);
             expect(revokesIn(statements)).toHaveLength(3);
         });
 
@@ -205,9 +205,9 @@ describe("createCronStore", () => {
         it("does not retry an error that is not a create race", async () => {
             let attempts = 0;
             const { driver } = recordingDriver((sql) => {
-                if (sql.includes("CREATE TABLE IF NOT EXISTS rebase.cron_logs")) {
+                if (sql.includes("CREATE TABLE IF NOT EXISTS cora.cron_logs")) {
                     attempts++;
-                    throw drizzleError("42501", "permission denied for schema rebase");
+                    throw drizzleError("42501", "permission denied for schema cora");
                 }
             });
 
@@ -228,8 +228,8 @@ describe("createCronStore", () => {
 
             await createCronStore(driver)!.ensureTable();
 
-            expect(statements.some(s => s.includes("CREATE TABLE IF NOT EXISTS rebase.cron_claims"))).toBe(true);
-            expect(statements.some(s => s.includes("CREATE TABLE IF NOT EXISTS rebase.cron_job_state"))).toBe(true);
+            expect(statements.some(s => s.includes("CREATE TABLE IF NOT EXISTS cora.cron_claims"))).toBe(true);
+            expect(statements.some(s => s.includes("CREATE TABLE IF NOT EXISTS cora.cron_job_state"))).toBe(true);
             expect(revokesIn(statements)).toHaveLength(3);
         });
 
@@ -238,7 +238,7 @@ describe("createCronStore", () => {
             // signed-in user suppress a scheduled run. It cannot be collateral
             // damage from a failed housekeeping query.
             const { driver, statements } = recordingDriver((sql) => {
-                if (sql.includes("DELETE FROM rebase.cron_claims")) throw new Error("sweep exploded");
+                if (sql.includes("DELETE FROM cora.cron_claims")) throw new Error("sweep exploded");
             });
 
             await createCronStore(driver)!.ensureTable();
@@ -258,7 +258,7 @@ describe("createCronStore", () => {
 
             const { driver } = recordingDriver((sql) => {
                 if (sql.includes("cron_claims")) {
-                    throw new Error('relation "rebase.cron_claims" does not exist');
+                    throw new Error('relation "cora.cron_claims" does not exist');
                 }
             });
 
@@ -302,7 +302,7 @@ describe("createCronStore", () => {
                 createCronStore(driver)!.ensureTable()
             ]);
 
-            expect(statements.filter(s => s.includes("CREATE TABLE IF NOT EXISTS rebase.cron_logs"))).toHaveLength(1);
+            expect(statements.filter(s => s.includes("CREATE TABLE IF NOT EXISTS cora.cron_logs"))).toHaveLength(1);
             expect(revokesIn(statements)).toHaveLength(3);
             expect(readyLines(info)).toHaveLength(1);
         });
@@ -344,7 +344,7 @@ describe("createCronStore", () => {
             let claimsBroken = true;
             const { driver, statements } = recordingDriver((sql) => {
                 if (claimsBroken && sql.includes("cron_claims")) {
-                    throw new Error('relation "rebase.cron_claims" does not exist');
+                    throw new Error('relation "cora.cron_claims" does not exist');
                 }
             });
 
@@ -355,7 +355,7 @@ describe("createCronStore", () => {
             claimsBroken = false;
             await createCronStore(driver)!.ensureTable();
 
-            expect(statements.filter(s => s.includes("CREATE TABLE IF NOT EXISTS rebase.cron_claims")).length).toBeGreaterThan(1);
+            expect(statements.filter(s => s.includes("CREATE TABLE IF NOT EXISTS cora.cron_claims")).length).toBeGreaterThan(1);
             expect(revokesIn(statements).filter(s => s.includes("cron_claims"))).toHaveLength(1);
             expect(readyLines(info)).toHaveLength(1);
         });
@@ -388,7 +388,7 @@ describe("createCronStore", () => {
             const store = createCronStore(makeDriver(exec))!;
             await expect(store.tryClaimRun("j1", SLOT)).resolves.toBe(true);
             const [sql, options] = exec.mock.calls[0]!;
-            expect(sql).toContain("INSERT INTO rebase.cron_claims");
+            expect(sql).toContain("INSERT INTO cora.cron_claims");
             expect(sql).toContain("ON CONFLICT (job_id, slot) DO NOTHING");
             expect(options?.params).toEqual(["j1", SLOT]);
         });
@@ -425,7 +425,7 @@ describe("createCronStore", () => {
             // `true` here decided for both, and made the catch-up's fail-closed
             // branch unreachable.
             const store = createCronStore(makeDriver(async () => {
-                throw drizzleError("42P01", 'relation "rebase.cron_claims" does not exist');
+                throw drizzleError("42P01", 'relation "cora.cron_claims" does not exist');
             }))!;
             await expect(store.tryClaimRun("j1", SLOT)).rejects.toThrow("Failed query");
         });
@@ -439,7 +439,7 @@ describe("createCronStore", () => {
             await createCronStore(makeDriver(exec))!.saveEnabledOverride("nightly", false, "admin-uid");
 
             const [sql, options] = exec.mock.calls[0]!;
-            expect(sql).toContain("INSERT INTO rebase.cron_job_state");
+            expect(sql).toContain("INSERT INTO cora.cron_job_state");
             expect(sql).toContain("ON CONFLICT (job_id) DO UPDATE");
             expect(sql).toContain("updated_at = now()");
             expect(options?.params).toEqual(["nightly", false, "admin-uid"]);
@@ -457,7 +457,7 @@ describe("createCronStore", () => {
             // the route turns this into an error, rather than a 200 that only
             // the replica serving it believes.
             const store = createCronStore(makeDriver(async () => {
-                throw drizzleError("42P01", 'relation "rebase.cron_job_state" does not exist');
+                throw drizzleError("42P01", 'relation "cora.cron_job_state" does not exist');
             }))!;
             await expect(store.saveEnabledOverride("nightly", false)).rejects.toThrow("Failed query");
         });
@@ -496,7 +496,7 @@ describe("createCronStore", () => {
             // Answering "no override" here would make that decision for it and
             // hide the failure.
             const store = createCronStore(makeDriver(async () => {
-                throw drizzleError("42P01", 'relation "rebase.cron_job_state" does not exist');
+                throw drizzleError("42P01", 'relation "cora.cron_job_state" does not exist');
             }))!;
             await expect(store.fetchJobStates(["j1"])).rejects.toThrow("Failed query");
         });
@@ -509,7 +509,7 @@ describe("createCronStore", () => {
 
             expect(lease).toEqual({ acquired: true });
             const [sql, options] = exec.mock.calls[0]!;
-            expect(sql).toContain("INSERT INTO rebase.cron_job_state");
+            expect(sql).toContain("INSERT INTO cora.cron_job_state");
             expect(sql).toContain("ON CONFLICT (job_id) DO UPDATE");
             // The whole exclusion: an update that only happens over a lease
             // that is absent or already expired.
@@ -534,7 +534,7 @@ describe("createCronStore", () => {
 
         it("throws on a driver error", async () => {
             const store = createCronStore(makeDriver(async () => {
-                throw drizzleError("42P01", 'relation "rebase.cron_job_state" does not exist');
+                throw drizzleError("42P01", 'relation "cora.cron_job_state" does not exist');
             }))!;
             await expect(store.tryAcquireRunLease("j1", "api-1:7#x", 330)).rejects.toThrow("Failed query");
         });
@@ -559,7 +559,7 @@ describe("createCronStore", () => {
             // Caught and answered `[]`, a failed query became a 200 with no
             // executions, and Studio said the job had never run.
             const store = createCronStore(makeDriver(async () => {
-                throw drizzleError("42P01", 'relation "rebase.cron_logs" does not exist');
+                throw drizzleError("42P01", 'relation "cora.cron_logs" does not exist');
             }))!;
 
             await expect(store.fetchLogs("nightly", 25)).rejects.toThrow("Failed query");
@@ -584,8 +584,8 @@ describe("createCronStore", () => {
 
             expect(exec).toHaveBeenCalledTimes(1);
             const [sql] = exec.mock.calls[0]!;
-            expect(sql).toContain("INSERT INTO rebase.cron_logs");
-            expect(sql).toContain("INSERT INTO rebase.cron_job_state");
+            expect(sql).toContain("INSERT INTO cora.cron_logs");
+            expect(sql).toContain("INSERT INTO cora.cron_job_state");
             expect(sql).toContain("total_runs = s.total_runs + EXCLUDED.total_runs");
             expect(sql).toContain("counted)");
         });
@@ -598,7 +598,7 @@ describe("createCronStore", () => {
 
             expect(exec).toHaveBeenCalledTimes(2);
             const [sql] = exec.mock.calls[1]!;
-            expect(sql).toContain("INSERT INTO rebase.cron_logs");
+            expect(sql).toContain("INSERT INTO cora.cron_logs");
             expect(sql).not.toContain("cron_job_state");
             expect(sql).not.toContain("counted");
         });
@@ -643,9 +643,9 @@ describe("createCronStore", () => {
             // The counters, by primary key — never a count over the history,
             // which grew without bound and was counted on every poll. The
             // history is read only for the runs not counted yet.
-            expect(sql).toContain("LEFT JOIN rebase.cron_job_state AS s ON s.job_id = j.job_id");
+            expect(sql).toContain("LEFT JOIN cora.cron_job_state AS s ON s.job_id = j.job_id");
             expect(sql).not.toContain("GROUP BY");
-            const historyReads = sql.split("FROM rebase.cron_logs").slice(1);
+            const historyReads = sql.split("FROM cora.cron_logs").slice(1);
             expect(historyReads).toHaveLength(2);
             for (const read of historyReads) {
                 expect(read).toMatch(/^\s+l\s+WHERE l\.job_id = j\.job_id AND l\.counted IS NULL/);

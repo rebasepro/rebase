@@ -10,7 +10,7 @@ describe("policy-role-unreachable", () => {
         const findings = policyRoleUnreachable.run(
             snapshot({
                 relations: [orders],
-                roles: [role("rebase_user"), role("postgres", { canLogin: true, superuser: true })],
+                roles: [role("cora_user"), role("postgres", { canLogin: true, superuser: true })],
                 policies: [
                     policy("public", "orders", "p", {
                         roles: ["authenticated"],

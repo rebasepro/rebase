@@ -125,7 +125,7 @@ describe("the policies the server serves", () => {
     });
 
     it("lists a junction's derived policies, served under the table that declares the relation", async () => {
-        livePolicies = [live("posts_tags", "posts_tags_default_admin_read", { roles: "{rebase_admin}", qual: "(rebase.uid() IS NULL)" })];
+        livePolicies = [live("posts_tags", "posts_tags_default_admin_read", { roles: "{cora_admin}", qual: "(cora.uid() IS NULL)" })];
         render(<RLSEditor/>);
         await screen.findAllByText("posts_tags");
         selectTable("posts_tags");
@@ -141,7 +141,7 @@ describe("the policies the server serves", () => {
     });
 
     it("refuses to edit a junction's derived policy: no declared rule holds it", async () => {
-        livePolicies = [live("posts_tags", "posts_tags_default_admin_read", { roles: "{rebase_admin}" })];
+        livePolicies = [live("posts_tags", "posts_tags_default_admin_read", { roles: "{cora_admin}" })];
         render(<RLSEditor/>);
         await screen.findAllByText("posts_tags");
         selectTable("posts_tags");

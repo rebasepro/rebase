@@ -81,7 +81,7 @@ export type User = {
      *
      * The distinction matters for authorization. `metadata` is whatever the
      * users table holds right now; `claims` is what the caller's token asserts,
-     * which is what the database sees: they reach RLS as `rebase.jwt()`, and
+     * which is what the database sees: they reach RLS as `cora.jwt()`, and
      * `policy.authClaim("org_id")` reads one. Multi-tenancy's `claim` form is
      * built on them.
      *

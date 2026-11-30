@@ -1,7 +1,7 @@
 /**
  * Integration: `anonymous-write-allowed` on a Corabase database.
  *
- * Corabase has no `anon` role. Every request runs as `rebase_user` — a
+ * Corabase has no `anon` role. Every request runs as `cora_user` — a
  * signed-out one too when the API admits it (`AUTH_REQUIRE=false`), and every
  * guest account. The check used to look for `anon`/`web_anon` by name only, so
  * a Corabase table any caller could write to scanned clean. It is reported now,
@@ -35,7 +35,7 @@ if (!dockerAvailable) {
     console.warn("[rls-check e2e] Docker is not available — skipping the Corabase write suite.");
 }
 
-/** A table whose insert rule accepts any row, served as `rebase_user` like every Corabase table. */
+/** A table whose insert rule accepts any row, served as `cora_user` like every Corabase table. */
 const OPEN_INSERT_SQL = `
 CREATE TABLE public.guestbook (
     id    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -43,7 +43,7 @@ CREATE TABLE public.guestbook (
 );
 ALTER TABLE public.guestbook ENABLE ROW LEVEL SECURITY;
 CREATE POLICY guestbook_insert ON public.guestbook FOR INSERT WITH CHECK (true);
-GRANT INSERT ON public.guestbook TO rebase_user;
+GRANT INSERT ON public.guestbook TO cora_user;
 `;
 
 describe.skipIf(!dockerAvailable)("anonymous-write-allowed on a Corabase database", () => {
@@ -73,7 +73,7 @@ describe.skipIf(!dockerAvailable)("anonymous-write-allowed on a Corabase databas
         expect(found).toHaveLength(1);
         expect(found[0].severity).toBe("high");
         expect(found[0].confidence).toBe("heuristic");
-        expect(found[0].detail).toContain("rebase_user");
+        expect(found[0].detail).toContain("cora_user");
         expect(found[0].detail).toContain("AUTH_REQUIRE");
     });
 

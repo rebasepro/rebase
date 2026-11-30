@@ -27,7 +27,7 @@ export type SecurityOperation = "select" | "insert" | "update" | "delete" | "all
  * Who a rule's `access` shortcut admits.
  *
  * - `"public"` — every caller who reaches the database, signed in or not.
- * - `"authenticated"` — a signed-in caller: the `rebase.uid()` is neither the
+ * - `"authenticated"` — a signed-in caller: the `cora.uid()` is neither the
  *   server context's `NULL` nor an anonymous visitor's sentinel (see
  *   `policy.authenticated()`). On a project with anonymous sign-in this
  *   includes guests: a guest session has a real uid.
@@ -47,9 +47,9 @@ export type SecurityRuleAccess = "public" | "authenticated" | "registered";
  * full power of PostgreSQL Row Level Security.
  *
  * The authenticated user's identity is available in raw SQL via:
- * - `rebase.uid()`   — the user's ID
- * - `rebase.roles()` — comma-separated app role IDs
- * - `rebase.jwt()`   — full JWT claims as JSONB
+ * - `cora.uid()`   — the user's ID
+ * - `cora.roles()` — comma-separated app role IDs
+ * - `cora.jwt()`   — full JWT claims as JSONB
  *
  * These are set automatically per-transaction by the backend.
  *
@@ -154,13 +154,13 @@ export interface SecurityRuleBase {
      * produce a condition no user can satisfy if used here. These are
      * application roles managed by Corabase, stored as an inline `roles TEXT[]`
      * column on the users table, and injected into each transaction as
-     * `app.user_roles` — which `rebase.roles()` reads.
+     * `app.user_roles` — which `cora.roles()` reads.
      *
      * There is no roles registry: a role exists once it is assigned to a user.
      *
      * Generates a safe array-overlap condition — the user passes if they hold
      * *any* of the listed roles:
-     *   `string_to_array(rebase.roles(), ',') && ARRAY['<role1>', '<role2>']`
+     *   `string_to_array(cora.roles(), ',') && ARRAY['<role1>', '<role2>']`
      *
      * (Note: this is a true set intersection, NOT a regex/substring match, so
      * a role named `admin` never matches `nonadmin` or `superadmin`.)
@@ -190,7 +190,7 @@ export interface SecurityRuleBase {
      *
      * **Important:** These are NOT the same as the application-level
      * {@link roles} (admin, editor, viewer, etc.) — those are enforced in the
-     * USING/WITH CHECK clauses via `rebase.roles()`. This field controls the
+     * USING/WITH CHECK clauses via `cora.roles()`. This field controls the
      * PostgreSQL `TO` clause in `CREATE POLICY ... TO role_name`.
      *
      * Use this if you have dedicated PostgreSQL roles (e.g. `app_read`,
@@ -207,7 +207,7 @@ export interface SecurityRuleBase {
 
 /**
  * Security rule that grants access based on row ownership.
- * Generates a USING/WITH CHECK clause like: `<column> = rebase.uid()`
+ * Generates a USING/WITH CHECK clause like: `<column> = cora.uid()`
  *
  * Cannot be combined with `using`, `withCheck`, or `access`.
  *
@@ -259,7 +259,7 @@ export interface PublicSecurityRule extends SecurityRuleBase {
 /**
  * Security rule that grants any signed-in caller row access, with no row
  * filter. Generates the signed-in test `policy.authenticated()` compiles to:
- * `rebase.uid()` is neither the server context's `NULL` nor an anonymous
+ * `cora.uid()` is neither the server context's `NULL` nor an anonymous
  * visitor's sentinel.
  *
  * Older releases did not type this shape and compiled it to a policy that
@@ -289,7 +289,7 @@ export interface AuthenticatedSecurityRule extends SecurityRuleBase {
  * Security rule that grants any signed-in caller who has an account row
  * access, with no row filter: {@link AuthenticatedSecurityRule} minus guest
  * sessions. Generates the test `policy.registered()` compiles to — signed in,
- * and `rebase.is_anonymous()` is false.
+ * and `cora.is_anonymous()` is false.
  *
  * On a project with anonymous sign-in, a guest (`POST /auth/anonymous`) has a
  * real uid and a real session, so `access: "authenticated"` admits anyone who
@@ -473,7 +473,7 @@ export interface StructuredSecurityRule extends SecurityRuleBase {
  * // Only the owner, or users with 'moderator' role
  * {
  *   operation: "select",
- *   using: "{user_id} = rebase.uid() OR rebase.roles() ~ 'moderator'"
+ *   using: "{user_id} = cora.uid() OR cora.roles() ~ 'moderator'"
  * }
  *
  * @group Models
@@ -512,7 +512,7 @@ export interface RawSQLSecurityRule extends SecurityRuleBase {
  *
  * @example
  * // Anyone may insert a row they own
- * { operation: "insert", withCheck: "{owner_id} = rebase.uid()" }
+ * { operation: "insert", withCheck: "{owner_id} = cora.uid()" }
  *
  * @group Models
  */
@@ -574,7 +574,7 @@ export interface RolesOnlySecurityRule extends SecurityRuleBase {
  * enforcement callers (which resolve unknown as deny) refuse.
  *
  * @example
- * // What a non-admin is served for `{ operation: "update", roles: ["editor"], using: "owner_id = rebase.uid()" }`
+ * // What a non-admin is served for `{ operation: "update", roles: ["editor"], using: "owner_id = cora.uid()" }`
  * { operation: "update", roles: ["editor"], redacted: true }
  *
  * @group Models

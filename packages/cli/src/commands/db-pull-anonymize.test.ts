@@ -69,8 +69,8 @@ vi.mock("pg", () => {
 
 // The re-grant's driver, which is not what is under test and is slow to load.
 vi.mock("@corabase/server-postgres", () => ({
-    CORABASE_USER_ROLE: "rebase_user",
-    cliRlsSettings: () => ({ roles: ["rebase_user"], defaultRole: "rebase_user", provisionRole: "auto", grants: "schema" }),
+    CORABASE_USER_ROLE: "cora_user",
+    cliRlsSettings: () => ({ roles: ["cora_user"], defaultRole: "cora_user", provisionRole: "auto", grants: "schema" }),
     readRecordedRequestRoles: async () => undefined,
     detectConnectionPosture: async () => ({ privileged: false }),
     ensureAppRole: async () => undefined
@@ -121,7 +121,7 @@ describe("cora db pull --anonymize, when the pass does not succeed", () => {
         state.outcome = {
             ok: false,
             error: "duplicate key value violates unique constraint \"refresh_tokens_token_hash_key\"",
-            emptied: ['"rebase"."refresh_tokens"', '"rebase"."users"'],
+            emptied: ['"cora"."refresh_tokens"', '"cora"."users"'],
             emptyError: null
         };
 
@@ -129,7 +129,7 @@ describe("cora db pull --anonymize, when the pass does not succeed", () => {
 
         const output = printed.join("\n");
         expect(output).toContain("refresh_tokens_token_hash_key");
-        expect(output).toContain('"rebase"."users"');
+        expect(output).toContain('"cora"."users"');
         expect(output).toContain("emptied");
         expect(output).not.toContain("✓ Local database now holds a copy");
         expect(output).not.toContain("✓ Anonymized");
@@ -171,7 +171,7 @@ describe("cora db pull --anonymize, when the pass does not succeed", () => {
     });
 
     it("reports a copy when the pass succeeds", async () => {
-        state.outcome = { ok: true, tables: ['"public"."authors"', '"rebase"."users"'] };
+        state.outcome = { ok: true, tables: ['"public"."authors"', '"cora"."users"'] };
 
         await pull();
 

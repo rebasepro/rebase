@@ -22,7 +22,7 @@
  *    finding standing teaches the agent to stop trusting the tool.
  *
  * 3. The Corabase rules mean what the SQL means. `ownerField` compiles to
- *    `<column>::text = rebase.uid()`; a raw rule carries the corrected
+ *    `<column>::text = cora.uid()`; a raw rule carries the corrected
  *    expression. Where a table's `rls` cannot express the fix at all — grants,
  *    views, functions, FORCE — `rebase.applicable` is false and the note says
  *    what Corabase does instead, rather than inventing a rule.
@@ -217,7 +217,7 @@ function ownerRule(snapshot: DbSnapshot, policy: DbPolicy | undefined, operation
 
 const OWNER_FIELD_NOTE =
     "Corabase enables row-level security on every table it declares and compiles each rule into a policy " +
-    "at boot and on `cora db push`; `ownerField` compiles to `<column>::text = rebase.uid()`, so a row is " +
+    "at boot and on `cora db push`; `ownerField` compiles to `<column>::text = cora.uid()`, so a row is " +
     "visible and writable only to the user whose id it holds.";
 
 const RAW_RULE_NOTE =
@@ -226,14 +226,14 @@ const RAW_RULE_NOTE =
 
 /**
  * Raw expressions copied from a database Corabase did not create may call
- * Supabase's helpers. Corabase rewrites `auth.uid()` to `rebase.uid()` — which
+ * Supabase's helpers. Corabase rewrites `auth.uid()` to `cora.uid()` — which
  * returns text, where Supabase's returns uuid.
  */
 function rawRuleNote(snapshot: DbSnapshot, ...exprs: (string | null)[]): string {
     const callsAuth = exprs.some((e) => e !== null && /\bauth\s*\.\s*\w+\s*\(/i.test(e));
     if (snapshot.platform === "rebase" || !callsAuth) return RAW_RULE_NOTE;
-    return `${RAW_RULE_NOTE} Corabase rewrites \`auth.uid()\` to \`rebase.uid()\`, which returns text: compare a ` +
-        "uuid column with it as `{column}::text = rebase.uid()`.";
+    return `${RAW_RULE_NOTE} Corabase rewrites \`auth.uid()\` to \`cora.uid()\`, which returns text: compare a ` +
+        "uuid column with it as `{column}::text = cora.uid()`.";
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +291,7 @@ interface OwnerScope {
  * caller id without an error: `auth.uid()` is a uuid, so a uuid column
  * compares directly, a text column through `::text`, and an integer
  * `account_id` not at all — that table gets a placeholder rather than a
- * statement that fails with "operator does not exist". Corabase's `rebase.uid()`
+ * statement that fails with "operator does not exist". Corabase's `cora.uid()`
  * is text, and its own compiler casts the column, so this does too.
  */
 function ownerScope(snapshot: DbSnapshot, rel: DbRelation | undefined): OwnerScope {
@@ -502,7 +502,7 @@ function anonymousWriteAllowed(snapshot: DbSnapshot, finding: Finding): Remediat
     const clauses = policy ? flaggedClauses(policy, isUnconditionalTrue) : [];
 
     const alternatives: AlternativeFix[] = [];
-    // `rebase_user` is every request on Corabase, signed in or not: taking its
+    // `cora_user` is every request on Corabase, signed in or not: taking its
     // write privileges away is not "no anonymous writes", it is "no writes".
     if (policy && snapshot.platform !== "rebase") {
         const anonymous = snapshot.exposedRoles.filter((r) => ANONYMOUS_ROLES.includes(r.toLowerCase()));
@@ -659,7 +659,7 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
             "is a no-op: revoke the intermediate membership instead."]
         : [];
     const rebase = noRebaseRule(
-        "Not an `rls` setting. Corabase never sets FORCE: it runs every API request as rebase_user, which " +
+        "Not an `rls` setting. Corabase never sets FORCE: it runs every API request as cora_user, which " +
         "does not own the tables it declares, so the owner's exemption never reaches a caller."
     );
 
@@ -679,7 +679,7 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
             caveats: [
                 ...membershipCaveat,
                 "The finding stays until FORCE is set; on a Corabase database run rls-check with --skip " +
-                "rls-enabled-not-forced once the API is confirmed to connect as rebase_user."
+                "rls-enabled-not-forced once the API is confirmed to connect as cora_user."
             ],
             rebase
         };

@@ -163,7 +163,7 @@ describe("missingDatabaseUrl", () => {
 /**
  * `cora start` beside `cora dev`, on the managed database.
  *
- * Its boot logged `❌ rebase.cron_claims is unavailable`, a warning about
+ * Its boot logged `❌ cora.cron_claims is unavailable`, a warning about
  * `cron_job_state` and one about the history sweep, while all of those tables
  * existed. The runtime's pool was the ordinary size, so the boot's concurrent
  * probes opened several connections at once; the managed database accepts four

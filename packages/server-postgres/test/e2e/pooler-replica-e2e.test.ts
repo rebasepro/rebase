@@ -213,8 +213,8 @@ describe("behind PgBouncer in transaction mode, with a hot standby (E2E)", () =>
 
     it("runs a SQL console script on a session of its own, as the role it asked for, leaking it nowhere", async () => {
         const result = await admin.runSqlScript!(
-            "SELECT current_user AS who, host(inet_client_addr()) AS addr", { role: "rebase_user" });
-        expect(result.rows[0]?.who).toBe("rebase_user");
+            "SELECT current_user AS who, host(inet_client_addr()) AS addr", { role: "cora_user" });
+        expect(result.rows[0]?.who).toBe("cora_user");
         expect(result.rows[0]?.addr).not.toBe(poolerIp);
 
         const owners = await Promise.all(Array.from({ length: 20 }, () =>

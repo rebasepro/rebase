@@ -30,8 +30,8 @@ describe("the pull's re-grant", () => {
     let pg: PGlite;
     const run = async (text: string) => (await pg.query<Record<string, unknown>>(text)).rows;
     const canSelect = async (qualified: string): Promise<boolean> =>
-        (await pg.query<{ ok: boolean }>(`SELECT has_table_privilege('rebase_user', '${qualified}', 'SELECT') AS ok`)).rows[0].ok;
-    const settings = { roles: ["rebase_user"], provisionRole: "auto", grants: "schema" } as const;
+        (await pg.query<{ ok: boolean }>(`SELECT has_table_privilege('cora_user', '${qualified}', 'SELECT') AS ok`)).rows[0].ok;
+    const settings = { roles: ["cora_user"], provisionRole: "auto", grants: "schema" } as const;
 
     beforeEach(async () => {
         root = fs.mkdtempSync(path.join(PACKAGE_ROOT, ".tmp-pull-regrant-"));
@@ -39,10 +39,10 @@ describe("the pull's re-grant", () => {
         await pg.waitReady;
         // What a restore leaves: the tables, RLS off on the unmanaged one, no grants.
         await pg.exec(`
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            CREATE SCHEMA rebase;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            CREATE SCHEMA cora;
             CREATE TABLE public.jobs (id uuid PRIMARY KEY, title text NOT NULL);
-            CREATE TABLE rebase.jobs (id serial PRIMARY KEY, payload jsonb);
+            CREATE TABLE cora.jobs (id serial PRIMARY KEY, payload jsonb);
         `);
     });
 
@@ -58,19 +58,19 @@ describe("the pull's re-grant", () => {
 
     it("grants a declared table named like a Corabase table, and still withholds Corabase's", async () => {
         scaffoldProject({ root, backendDependencies: false, tables: [jobs] });
-        await regrantRequestRoles(run, ["public", "rebase"], settings, await declaredTablesFor(root, ALIASES));
+        await regrantRequestRoles(run, ["public", "cora"], settings, await declaredTablesFor(root, ALIASES));
         expect(await canSelect("public.jobs")).toBe(true);
-        expect(await canSelect("rebase.jobs")).toBe(false);
+        expect(await canSelect("cora.jobs")).toBe(false);
     });
 
     it("takes nothing back outside rebase when the project declares no tables yet", async () => {
         scaffoldProject({ root, backendDependencies: false, tables: [] });
         const declared = await declaredTablesFor(root, ALIASES);
         expect(declared).toBeUndefined();
-        await pg.exec("GRANT SELECT ON public.jobs, rebase.jobs TO rebase_user");
-        await regrantRequestRoles(run, ["public", "rebase"], settings, declared);
+        await pg.exec("GRANT SELECT ON public.jobs, cora.jobs TO cora_user");
+        await regrantRequestRoles(run, ["public", "cora"], settings, declared);
         expect(await canSelect("public.jobs")).toBe(true);
-        expect(await canSelect("rebase.jobs")).toBe(false);
+        expect(await canSelect("cora.jobs")).toBe(false);
     });
 
     it("reads an unloadable schema as unknown, not as no tables", async () => {

@@ -99,7 +99,7 @@ export interface BuiltinAuthAdapterConfig {
     captcha?: CaptchaConfig;
     /** Default role to assign to new users. */
     defaultRole?: string;
-    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `rebase.roles`). */
+    /** Dynamic fallback default role (e.g. a role marked `isDefault` in `cora.roles`). */
     resolveDefaultRole?: () => string | undefined;
     /** OAuth providers to register. */
     oauthProviders?: OAuthProvider<unknown>[];
@@ -283,11 +283,11 @@ export function createBuiltinAuthAdapter(config: BuiltinAuthAdapterConfig): Auth
             isAdmin: hasAdminRole(roles),
             // From the token, where the server wrote it at sign-in and a
             // custom-claims hook cannot reach it. Reaches the database as
-            // `rebase.is_anonymous()` — see the claim's own note.
+            // `cora.is_anonymous()` — see the claim's own note.
             isAnonymous: payload.isAnonymous === true,
             // What `customizeAccessToken` put on the token. Rebuilt without
             // it, a claim-tenanted collection had no tenant to read —
-            // `rebase.jwt() ->> 'org_id'` was NULL on every backend with a
+            // `cora.jwt() ->> 'org_id'` was NULL on every backend with a
             // `config.auth` object, which is every one that runs this. The
             // socket's tenancy reads a claim too.
             ...(payload.claims ? { claims: payload.claims } : {}),

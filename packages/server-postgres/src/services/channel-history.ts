@@ -108,7 +108,7 @@ export interface ResolvedRetention {
  * It is always a pointer, `{ kind: "broadcast_ref", sid, channel, seq }`, and
  * never the message. Postgres puts no privilege on `LISTEN`, so a NOTIFY payload
  * reaches every role that can connect to the database; the body stays in
- * `rebase.channel_messages`, behind the table grants, and each receiving
+ * `cora.channel_messages`, behind the table grants, and each receiving
  * instance reads it back by `(channel, seq)` — the sender's id with it.
  */
 export interface RetainedAnnouncement {
@@ -192,13 +192,13 @@ export class ChannelHistoryStore {
         // race used to skip them.
         const ddl = drizzleDdlBootstrapper(this.db, "channel-history");
 
-        await ddl.ensureObject("rebase schema", "CREATE SCHEMA IF NOT EXISTS rebase");
+        await ddl.ensureObject("cora schema", "CREATE SCHEMA IF NOT EXISTS cora");
 
         // The primary key is exactly the replay query's access path
         // (`channel = $1 AND seq > $2 ORDER BY seq`), so it needs no further
         // index of its own.
         await ddl.ensureObject("channel_messages table", `
-            CREATE TABLE IF NOT EXISTS rebase.channel_messages (
+            CREATE TABLE IF NOT EXISTS cora.channel_messages (
                 channel TEXT NOT NULL,
                 seq BIGINT NOT NULL,
                 event TEXT NOT NULL,
@@ -212,13 +212,13 @@ export class ChannelHistoryStore {
         // Only for the TTL arm of pruning; the limit arm rides the primary key.
         await ddl.ensureObject("channel_messages created_at index", `
             CREATE INDEX IF NOT EXISTS idx_channel_messages_created
-            ON rebase.channel_messages (created_at)
+            ON cora.channel_messages (created_at)
         `);
 
         // Never pruned — see the note at the top of this file. One row per
         // channel that has ever retained a message.
         await ddl.ensureObject("channel_cursors table", `
-            CREATE TABLE IF NOT EXISTS rebase.channel_cursors (
+            CREATE TABLE IF NOT EXISTS cora.channel_cursors (
                 channel TEXT PRIMARY KEY,
                 last_seq BIGINT NOT NULL
             )
@@ -237,17 +237,17 @@ export class ChannelHistoryStore {
         //
         // Driven off a probe of what exists rather than off who won each create.
         const [messagesReady, cursorsReady] = await Promise.all([
-            ddl.isReadable("rebase.channel_messages"),
-            ddl.isReadable("rebase.channel_cursors")
+            ddl.isReadable("cora.channel_messages"),
+            ddl.isReadable("cora.channel_cursors")
         ]);
         if (messagesReady) {
             await ddl.step("channel_messages revoke", () =>
-                this.db.execute(sql.raw(revokeInternalTableSql("rebase", "channel_messages")))
+                this.db.execute(sql.raw(revokeInternalTableSql("cora", "channel_messages")))
             );
         }
         if (cursorsReady) {
             await ddl.step("channel_cursors revoke", () =>
-                this.db.execute(sql.raw(revokeInternalTableSql("rebase", "channel_cursors")))
+                this.db.execute(sql.raw(revokeInternalTableSql("cora", "channel_cursors")))
             );
         }
 
@@ -291,17 +291,17 @@ export class ChannelHistoryStore {
         //
         // The frame is the message's address and nothing else — not its event,
         // its body or its sender. Any database login can LISTEN; only a reader
-        // of `rebase.channel_messages` can turn the address into the message.
+        // of `cora.channel_messages` can turn the address into the message.
         const result = announce
             ? await this.db.execute(sql`
                 WITH next AS (
-                    INSERT INTO rebase.channel_cursors (channel, last_seq)
+                    INSERT INTO cora.channel_cursors (channel, last_seq)
                     VALUES (${channel}, 1)
                     ON CONFLICT (channel)
-                    DO UPDATE SET last_seq = rebase.channel_cursors.last_seq + 1
+                    DO UPDATE SET last_seq = cora.channel_cursors.last_seq + 1
                     RETURNING last_seq
                 ), stored AS (
-                    INSERT INTO rebase.channel_messages (channel, seq, event, payload, sender_id)
+                    INSERT INTO cora.channel_messages (channel, seq, event, payload, sender_id)
                     SELECT ${channel}, next.last_seq, ${event}, ${payloadJson}::jsonb, ${senderId ?? null}
                     FROM next
                     RETURNING seq, created_at
@@ -313,13 +313,13 @@ export class ChannelHistoryStore {
             `)
             : await this.db.execute(sql`
                 WITH next AS (
-                    INSERT INTO rebase.channel_cursors (channel, last_seq)
+                    INSERT INTO cora.channel_cursors (channel, last_seq)
                     VALUES (${channel}, 1)
                     ON CONFLICT (channel)
-                    DO UPDATE SET last_seq = rebase.channel_cursors.last_seq + 1
+                    DO UPDATE SET last_seq = cora.channel_cursors.last_seq + 1
                     RETURNING last_seq
                 )
-                INSERT INTO rebase.channel_messages (channel, seq, event, payload, sender_id)
+                INSERT INTO cora.channel_messages (channel, seq, event, payload, sender_id)
                 SELECT ${channel}, next.last_seq, ${event}, ${payloadJson}::jsonb, ${senderId ?? null}
                 FROM next
                 RETURNING seq, created_at
@@ -352,7 +352,7 @@ export class ChannelHistoryStore {
 
         const result = await this.db.execute(sql`
             SELECT seq, event, payload, sender_id, created_at
-            FROM rebase.channel_messages
+            FROM cora.channel_messages
             WHERE channel = ${channel} AND seq > ${after}
             ORDER BY seq ASC
             LIMIT ${capped}
@@ -376,7 +376,7 @@ export class ChannelHistoryStore {
         // authority on how far the channel has got, and still says so after
         // pruning has removed the messages it counted.
         const cursor = await this.db.execute(sql`
-            SELECT last_seq FROM rebase.channel_cursors WHERE channel = ${channel}
+            SELECT last_seq FROM cora.channel_cursors WHERE channel = ${channel}
         `);
         const cursorRow = cursor.rows[0] as { last_seq: string | number } | undefined;
         const latestSeq = cursorRow ? Number(cursorRow.last_seq) : 0;
@@ -397,7 +397,7 @@ export class ChannelHistoryStore {
     async getBySeq(channel: string, seq: number): Promise<ChannelHistoryEntry | null> {
         const result = await this.db.execute(sql`
             SELECT seq, event, payload, sender_id, created_at
-            FROM rebase.channel_messages
+            FROM cora.channel_messages
             WHERE channel = ${channel} AND seq = ${seq}
         `);
 
@@ -442,7 +442,7 @@ export class ChannelHistoryStore {
 
         if (retention.ttlMs !== undefined) {
             const result = await this.db.execute(sql`
-                DELETE FROM rebase.channel_messages
+                DELETE FROM cora.channel_messages
                 WHERE channel = ${channel}
                   AND created_at < NOW() - MAKE_INTERVAL(secs => ${retention.ttlMs / 1000})
             `);
@@ -455,10 +455,10 @@ export class ChannelHistoryStore {
             // rows than the limit leaves the subquery empty, and the comparison
             // with NULL deletes nothing.
             const result = await this.db.execute(sql`
-                DELETE FROM rebase.channel_messages
+                DELETE FROM cora.channel_messages
                 WHERE channel = ${channel}
                   AND seq <= (
-                      SELECT seq FROM rebase.channel_messages
+                      SELECT seq FROM cora.channel_messages
                       WHERE channel = ${channel}
                       ORDER BY seq DESC
                       OFFSET ${Math.floor(retention.limit)} LIMIT 1

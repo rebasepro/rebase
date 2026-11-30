@@ -254,7 +254,7 @@ describe("printRls", () => {
     });
 
     it("breaks a rule that does not fit on one line", () => {
-        const using = "{owner_id} = rebase.uid() OR string_to_array(rebase.roles(), ',') && ARRAY['moderator', 'admin', 'support']";
+        const using = "{owner_id} = cora.uid() OR string_to_array(cora.roles(), ',') && ARRAY['moderator', 'admin', 'support']";
         expect(printRls([{ operation: "select", using, withCheck: "true" }])).toBe([
             "[",
             "    {",

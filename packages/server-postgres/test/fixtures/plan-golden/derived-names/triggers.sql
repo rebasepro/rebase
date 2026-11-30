@@ -5,7 +5,7 @@
 -- Applied by Corabase, not by Atlas — a trigger is a function plus a binding,
 -- and Atlas's free tier refuses to parse a desired state containing one.
 
-CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));
@@ -13,7 +13,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION rebase.keep_tenant() RETURNS trigger
+CREATE OR REPLACE FUNCTION cora.keep_tenant() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF row_security_active(TG_RELID) THEN
@@ -30,11 +30,11 @@ END;
 $$;
 
 DROP TRIGGER IF EXISTS "players_teams_changed_at_touch" ON "public"."players_teams";
-CREATE TRIGGER "players_teams_changed_at_touch" BEFORE UPDATE ON "public"."players_teams" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('changed_at');
+CREATE TRIGGER "players_teams_changed_at_touch" BEFORE UPDATE ON "public"."players_teams" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('changed_at');
 
 DROP TRIGGER IF EXISTS "tenant_documents_keep_tenant" ON "public"."tenant_documents";
-CREATE TRIGGER "tenant_documents_keep_tenant" BEFORE UPDATE ON "public"."tenant_documents" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin');
+CREATE TRIGGER "tenant_documents_keep_tenant" BEFORE UPDATE ON "public"."tenant_documents" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin');
 
 DROP TRIGGER IF EXISTS "touched_rows_updated_at_touch" ON "public"."touched_rows";
-CREATE TRIGGER "touched_rows_updated_at_touch" BEFORE UPDATE ON "public"."touched_rows" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "touched_rows_updated_at_touch" BEFORE UPDATE ON "public"."touched_rows" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 

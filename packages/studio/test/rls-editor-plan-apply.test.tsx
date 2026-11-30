@@ -91,7 +91,7 @@ const executeSql = jest.fn<(sql: string) => Promise<unknown>>(async (sql: string
  */
 const databaseAdmin = {
     executeSql,
-    fetchAvailableRoles: async () => ["public", "rebase_user"]
+    fetchAvailableRoles: async () => ["public", "cora_user"]
 };
 
 const translation = {
@@ -346,7 +346,7 @@ describe("saving a policy on a mapped table", () => {
  *
  * A live policy's `roles` is its `TO` list — *database* roles. The import
  * copied it into `SecurityRule.roles`, which holds *application* roles and
- * compiles into a `rebase.roles()` check. For a restrictive policy that is a
+ * compiles into a `cora.roles()` check. For a restrictive policy that is a
  * fail-open: `AS RESTRICTIVE TO public USING (tenant_id = …)` came back from
  * the generator as `USING (NOT (… && ARRAY['public']) OR tenant_id = …)`, and
  * since no user holds an application role called `public`, the gate passed for
@@ -399,7 +399,7 @@ describe("importing a live policy into the codebase", () => {
             tablename: "authors",
             policyname: "service_writes",
             permissive: "PERMISSIVE",
-            roles: "{rebase_user}",
+            roles: "{cora_user}",
             cmd: "UPDATE",
             qual: "true",
             with_check: "true"
@@ -410,7 +410,7 @@ describe("importing a live policy into the codebase", () => {
 
         await waitFor(() => expect(applyTablePatches).toHaveBeenCalled());
         const rule = importedRule();
-        expect(rule.pgRoles).toEqual(["rebase_user"]);
+        expect(rule.pgRoles).toEqual(["cora_user"]);
         expect(rule).not.toHaveProperty("roles");
     });
 });

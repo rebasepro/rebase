@@ -7,7 +7,7 @@
  * Studio's API explorer and JS editor. A granted request runs as one of B's
  * own would: B's uid, B's roles as they are now, B's guest flag and the claims
  * a token minted for B now would carry reach `withAuth`, so the statement runs
- * as `rebase_user` with B's identity and every policy is evaluated for B.
+ * as `cora_user` with B's identity and every policy is evaluated for B.
  *
  * Who may: a signed-in administrator, on their own session, judged on their
  * roles as the database has them now rather than as their token claims. Never

@@ -3,7 +3,7 @@
  *
  * The whole design is one sentence: **every database call in this file goes
  * through `scopeDataDriver(driver, { uid, roles })` first**, so the connection
- * runs as `rebase_user` with `app.uid` set to the person who consented, and the
+ * runs as `cora_user` with `app.uid` set to the person who consented, and the
  * rows that come back are the rows that person's policies allow. The tools do
  * not filter. The database does. That is the difference between this and every
  * admin-key integration: there is no path here that can read a row its caller
@@ -263,7 +263,7 @@ function lookupOf(ctx: McpToolContext): (slug: string) => TableDescriptor | unde
  * Refuses anything the backend does not serve rather than passing the string
  * to the driver. A table name is interpolated into SQL downstream, and "the
  * caller may name any table" is how an integration becomes a way to read
- * `rebase.oauth_clients`.
+ * `cora.oauth_clients`.
  */
 function resolveTable(ctx: McpToolContext, raw: unknown, scope: McpScope): ResolvedTable {
     const slug = String(raw ?? "");
@@ -328,7 +328,7 @@ export class McpToolError extends Error {}
 async function scopedDriver(ctx: McpToolContext): Promise<DataDriver> {
     // `isAnonymous` is deliberately false rather than absent. An MCP grant
     // always comes from a real sign-in and a consent screen — there is no
-    // anonymous path to one — so a policy asking `rebase.is_anonymous()` should
+    // anonymous path to one — so a policy asking `cora.is_anonymous()` should
     // see an account.
     return scopeDataDriver(ctx.driver, {
         uid: ctx.caller.uid,

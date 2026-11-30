@@ -36,7 +36,7 @@ describe("warnOnAnonymousGrants", () => {
 
         // The rule is written in the pre-1.0 spelling and must still be
         // detected; the advice is printed in the current one.
-        expect(warning).toContain("rebase.uid() IS NOT NULL");
+        expect(warning).toContain("cora.uid() IS NOT NULL");
         expect(warning).toContain("'anon' is a Supabase convention");
         expect(warning).toContain("policy.authenticated()");
     });
@@ -58,7 +58,7 @@ describe("warnOnAnonymousGrants", () => {
     it("catches the bare tautology, which carries no literal to notice", () => {
         const warning = captureWarning(() => warnOnAnonymousGrants([rawRuleTable("talents", "auth.uid() IS NOT NULL")]));
 
-        expect(warning).toContain("rebase.uid() IS NOT NULL");
+        expect(warning).toContain("cora.uid() IS NOT NULL");
         expect(warning).not.toContain("Supabase convention");
     });
 

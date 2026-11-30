@@ -2,7 +2,7 @@
  * `cora db restore`, run as a developer runs it, against a real Postgres.
  *
  * - Into a database that already holds what the backup creates, without
- *   `--clean`: it ended in pg_restore's `schema "rebase" already exists` and
+ *   `--clean`: it ended in pg_restore's `schema "cora" already exists` and
  *   execa's `Command failed with exit code 1: …/pg_restore …`, with no word
  *   about `--clean` or a new database, after the cluster roles had been
  *   applied. It now refuses first, naming both ways round it, and changes
@@ -10,8 +10,8 @@
  * - With no terminal and no `--yes`: "Aborted. No changes were made." never
  *   said to pass `--yes`, as `db reset`, `db pull` and `db branch prune` do.
  * - With `--clean`, over a database `cora db migrate` had run on: pg_restore
- *   dropped every table the backup holds, then stopped at `DROP SCHEMA rebase`,
- *   which `rebase.atlas_schema_revisions` blocked, and said "What it restored
+ *   dropped every table the backup holds, then stopped at `DROP SCHEMA cora`,
+ *   which `cora.atlas_schema_revisions` blocked, and said "What it restored
  *   before that stays" about a database it had emptied. It now replaces the
  *   backup's schemas whole, as one transaction with the restore, says first
  *   what that drops that the backup lacks, and a restore that stops changes
@@ -36,12 +36,12 @@ const tsxBin = path.join(monorepoRoot, "node_modules", ".bin", "tsx");
 const atlasBin = path.join(pkgRoot, "node_modules", ".bin", "atlas");
 
 const SEED_SQL = `
-CREATE SCHEMA rebase;
-CREATE TABLE rebase.users (id serial PRIMARY KEY, email text NOT NULL);
+CREATE SCHEMA cora;
+CREATE TABLE cora.users (id serial PRIMARY KEY, email text NOT NULL);
 CREATE TABLE public.posts (id serial PRIMARY KEY, title text NOT NULL);
-CREATE FUNCTION rebase.uid() RETURNS integer LANGUAGE sql AS 'SELECT 1';
+CREATE FUNCTION cora.uid() RETURNS integer LANGUAGE sql AS 'SELECT 1';
 CREATE TYPE rebase.role AS ENUM ('admin', 'editor');
-INSERT INTO rebase.users (email) VALUES ('ada@shop.test');
+INSERT INTO cora.users (email) VALUES ('ada@shop.test');
 INSERT INTO public.posts (title) VALUES ('one'), ('two');
 `;
 
@@ -118,7 +118,7 @@ describe("cora db restore", () => {
         const said = restored.all ?? "";
 
         expect(restored.exitCode, said).toBe(1);
-        expect(said).toMatch(/"rebase" already holds schema rebase, table public\.posts, table rebase\.users, which this backup creates/);
+        expect(said).toMatch(/"rebase" already holds schema cora, table public\.posts, table rebase\.users, which this backup creates/);
         expect(said).toMatch(/Nothing was restored or changed/);
         expect(said).toContain(`cora db restore ${dumpFile} --clean`);
         expect(said).toContain(`cora db restore ${dumpFile} --create-db --target-db <new name>`);
@@ -190,53 +190,53 @@ describe("cora db restore", () => {
         expect(restored.exitCode, restored.all).toBe(0);
 
         // `cora db migrate --baseline`, as on any project: it writes
-        // `rebase.atlas_schema_revisions`, which the backup was taken before.
+        // `cora.atlas_schema_revisions`, which the backup was taken before.
         const migrations = path.join(backend, "drizzle", "migrations");
         fs.mkdirSync(migrations, { recursive: true });
         fs.writeFileSync(path.join(migrations, "20260101000000_init.sql"), "SELECT 1;\n");
         await execa(atlasBin, ["migrate", "hash", "--dir", "file://drizzle/migrations"], { cwd: backend });
         const migrated = await cliOn("migrated", ["db", "migrate", "--baseline", "20260101000000"]);
         expect(migrated.exitCode, migrated.all).toBe(0);
-        expect(await exists("migrated", "rebase.atlas_schema_revisions")).toBe(true);
+        expect(await exists("migrated", "cora.atlas_schema_revisions")).toBe(true);
         // And a table a newer runtime adds, which references one of the backup's.
-        await sqlIn("migrated", "CREATE TABLE rebase.sessions (id serial PRIMARY KEY, user_id integer REFERENCES rebase.users(id))");
+        await sqlIn("migrated", "CREATE TABLE cora.sessions (id serial PRIMARY KEY, user_id integer REFERENCES cora.users(id))");
         await sqlIn("migrated", "INSERT INTO public.posts (title) VALUES ('three')");
         // And what is not a relation: a helper function, a type, a free sequence.
         await sqlIn("migrated", `
-            CREATE FUNCTION rebase.local_helper() RETURNS integer LANGUAGE sql AS 'SELECT 2';
-            CREATE TYPE rebase.local_kind AS ENUM ('x');
-            CREATE SEQUENCE rebase.local_counter;
+            CREATE FUNCTION cora.local_helper() RETURNS integer LANGUAGE sql AS 'SELECT 2';
+            CREATE TYPE cora.local_kind AS ENUM ('x');
+            CREATE SEQUENCE cora.local_counter;
         `);
 
         const clean = await cli(["db", "restore", dumpFile, "--target-db", "migrated", "--clean", "--yes"]);
         const said = clean.all ?? "";
 
         expect(clean.exitCode, said).toBe(0);
-        expect(said).toMatch(/--clean replaces schema rebase whole, so it also drops what this backup does not hold:/);
-        expect(said).toContain("table rebase.atlas_schema_revisions");
-        expect(said).toContain("table rebase.sessions");
-        expect(said).toContain("function rebase.local_helper");
-        expect(said).toContain("type rebase.local_kind");
-        expect(said).toContain("sequence rebase.local_counter");
+        expect(said).toMatch(/--clean replaces schema cora whole, so it also drops what this backup does not hold:/);
+        expect(said).toContain("table cora.atlas_schema_revisions");
+        expect(said).toContain("table cora.sessions");
+        expect(said).toContain("function cora.local_helper");
+        expect(said).toContain("type cora.local_kind");
+        expect(said).toContain("sequence cora.local_counter");
         // What the backup holds is not named: its function and type, and the
         // sequences its serial columns own.
-        expect(said).not.toContain("function rebase.uid");
+        expect(said).not.toContain("function cora.uid");
         expect(said).not.toContain("type rebase.role");
         expect(said).not.toContain("sessions_id_seq");
         expect(said).toMatch(/Restore completed into "migrated"/);
         expect(await postsIn("migrated")).toBe(2);
-        expect(await exists("migrated", "rebase.users")).toBe(true);
-        expect(await exists("migrated", "rebase.atlas_schema_revisions")).toBe(false);
-        expect(await exists("migrated", "rebase.sessions")).toBe(false);
-        const [{ helper }] = await sqlIn<{ helper: boolean }>("migrated", "SELECT to_regproc('rebase.local_helper') IS NOT NULL AS helper");
+        expect(await exists("migrated", "cora.users")).toBe(true);
+        expect(await exists("migrated", "cora.atlas_schema_revisions")).toBe(false);
+        expect(await exists("migrated", "cora.sessions")).toBe(false);
+        const [{ helper }] = await sqlIn<{ helper: boolean }>("migrated", "SELECT to_regproc('cora.local_helper') IS NOT NULL AS helper");
         expect(helper).toBe(false);
     }, 180_000);
 
     it("a --clean restore that stops is rolled back whole, and says the database is as it was", async () => {
         await admin.query("CREATE DATABASE moods");
         await sqlIn("moods", `
-            CREATE SCHEMA rebase;
-            CREATE TABLE rebase.users (id serial PRIMARY KEY, email text NOT NULL);
+            CREATE SCHEMA cora;
+            CREATE TABLE cora.users (id serial PRIMARY KEY, email text NOT NULL);
             CREATE TYPE public.mood AS ENUM ('calm', 'loud');
             CREATE TABLE public.posts (id serial PRIMARY KEY, title text NOT NULL, mood public.mood);
             INSERT INTO public.posts (title) VALUES ('one'), ('two');
@@ -250,7 +250,7 @@ describe("cora db restore", () => {
         expect(restored.exitCode, restored.all).toBe(0);
         await sqlIn("moods_copy", `
             INSERT INTO public.posts (title) VALUES ('three');
-            CREATE TABLE rebase.local_only (id integer);
+            CREATE TABLE cora.local_only (id integer);
             CREATE TABLE public.mood_log (felt public.mood);
         `);
 
@@ -265,8 +265,8 @@ describe("cora db restore", () => {
         expect(said).toMatch(/Nothing was restored or changed: the restore ran as one transaction, and it was rolled back/);
         expect(said).not.toMatch(/What it restored before that stays/);
         expect(await postsIn("moods_copy")).toBe(3);
-        expect(await exists("moods_copy", "rebase.users")).toBe(true);
-        expect(await exists("moods_copy", "rebase.local_only")).toBe(true);
+        expect(await exists("moods_copy", "cora.users")).toBe(true);
+        expect(await exists("moods_copy", "cora.local_only")).toBe(true);
         expect(await exists("moods_copy", "public.mood_log")).toBe(true);
     }, 180_000);
 });

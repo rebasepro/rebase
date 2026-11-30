@@ -393,7 +393,7 @@ export async function validateDump(
 /**
  * Replay a `pg_dumpall --globals-only` script to recreate cluster roles
  * before a restore, so the dump's GRANT/RLS statements (which reference
- * `rebase_user` and any owner roles) actually apply. Runs statement by
+ * `cora_user` and any owner roles) actually apply. Runs statement by
  * statement and tolerates per-statement failures — on a same-cluster restore
  * the roles usually already exist (`CREATE ROLE` → "already exists"), and on
  * a managed provider an `ALTER ROLE <superuser>` may be refused; neither

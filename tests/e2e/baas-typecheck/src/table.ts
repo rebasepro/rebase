@@ -57,7 +57,7 @@ export const posts = defineTable("posts", {
                 where: policy.compare(policy.field("user_id"), "eq", policy.authUid())
             })
         },
-        { operation: "delete", using: "author_id = rebase.uid()" }
+        { operation: "delete", using: "author_id = cora.uid()" }
     ],
     hooks: {
         beforeSave: async ({ values, context, previousValues }) => {

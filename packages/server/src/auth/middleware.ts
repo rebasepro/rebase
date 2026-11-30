@@ -447,7 +447,7 @@ code: "INTERNAL_ERROR" } }, 500);
                         c.set("user", payload);
                         try {
                             // `isAnonymous` comes from the token, and reaches
-                            // the RLS identity as `rebase.is_anonymous()`.
+                            // the RLS identity as `cora.is_anonymous()`.
                             // Without it a guest — a real user row minted by
                             // anonymous sign-in — is the same principal as an
                             // account inside every policy.
@@ -456,7 +456,7 @@ code: "INTERNAL_ERROR" } }, 500);
                                 roles: payload.roles,
                                 isAnonymous: payload.isAnonymous === true,
                                 // The token's custom claims, so a policy can
-                                // read one — `rebase.jwt() ->> 'org_id'`, which
+                                // read one — `cora.jwt() ->> 'org_id'`, which
                                 // is what multi-tenancy's `claim` form compiles
                                 // to — and so the write path can stamp the
                                 // caller's tenant. Verified claims only: the

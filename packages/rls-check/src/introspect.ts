@@ -36,7 +36,7 @@ import type {
     PolicyCommand,
     PgRelationKind
 } from "./types";
-import { DEFAULT_REBASE_REQUEST_ROLE } from "./types";
+import { DEFAULT_REBASE_REQUEST_ROLE, LEGACY_REBASE_REQUEST_ROLE } from "./types";
 
 export interface ConnectOptions {
     connectionString: string;
@@ -54,11 +54,11 @@ export interface ConnectOptions {
     roles?: string[];
     /**
      * The role(s) a Corabase app on this database runs requests as, when it is
-     * not `rebase_user` (`rls.requestRole` / `CORABASE_RLS_REQUEST_ROLE`).
-     * Replaces `rebase_user` in {@link CANDIDATE_EXPOSED_ROLES} and in the
+     * not `cora_user` (`rls.requestRole` / `CORABASE_RLS_REQUEST_ROLE`).
+     * Replaces `cora_user` in {@link CANDIDATE_EXPOSED_ROLES} and in the
      * checks that treat Corabase's request role specially. Without it, the roles
-     * the database recorded in `rebase.schema_meta` are used, then
-     * `rebase_user`.
+     * the database recorded in `cora.schema_meta` are used, then
+     * `cora_user`.
      */
     requestRoles?: string[];
 }
@@ -162,7 +162,7 @@ const SYSTEM_SCHEMAS = ["pg_catalog", "information_schema", "pg_toast"];
  *
  * `rebase` is deliberately NOT on this list, though it is as much "ours" as
  * `auth` is Supabase's. It held refresh-token hashes, TOTP secrets and API-key
- * rows with RLS off and full DML granted to `rebase_user` — the exact shape
+ * rows with RLS off and full DML granted to `cora_user` — the exact shape
  * `rls-disabled` exists to catch — and this exclusion is why no scan ever said
  * so. Those grants are revoked at creation now (`revokeInternalTableSql`), so
  * scanning the schema is quiet; if a new internal table ships without its
@@ -195,8 +195,8 @@ const SCANNED_RELKINDS = ["r", "p", "v", "m", "f"];
  *
  * These are recognised *by name*, which is the one place this tool is not
  * framework-agnostic: it knows Supabase's pair, PostgREST's `web_anon` and
- * Corabase's request role — `rebase_user`, or the role(s) `--request-role` or
- * `rebase.schema_meta` name (see {@link resolveRequestRoles}), which
+ * Corabase's request role — `cora_user`, or the role(s) `--request-role` or
+ * `cora.schema_meta` name (see {@link resolveRequestRoles}), which
  * {@link exposedRolesFor} adds — and nothing else. Every check gates on a grant to an
  * exposed role, so a database served by `app_user` used to scan clean no
  * matter how open it was.
@@ -211,14 +211,15 @@ const CANDIDATE_EXPOSED_ROLES = ["anon", "authenticated", "web_anon"];
 /**
  * Which roles are this database's Corabase request roles: the ones named with
  * `--request-role`, else the ones a Corabase boot recorded in
- * `rebase.schema_meta` (a comma-separated `request_roles` value), else
- * `rebase_user`.
+ * `cora.schema_meta` (a comma-separated `request_roles` value, with the
+ * `legacy_request_roles` a 0.40 boot moved off), else `cora_user` and the
+ * pre-0.40 default `rebase_user`.
  */
 export function resolveRequestRoles(explicit: string[] | undefined, recorded: string | null | undefined): string[] {
     if (explicit && explicit.length > 0) return [...new Set(explicit)];
     const fromDatabase = (recorded ?? "").split(",").map((r) => r.trim()).filter(Boolean);
     if (fromDatabase.length > 0) return [...new Set(fromDatabase)];
-    return [DEFAULT_REBASE_REQUEST_ROLE];
+    return [DEFAULT_REBASE_REQUEST_ROLE, LEGACY_REBASE_REQUEST_ROLE];
 }
 
 /**
@@ -229,19 +230,34 @@ export function resolveRequestRoles(explicit: string[] | undefined, recorded: st
  * to see.
  */
 async function readRecordedRequestRoles(db: Reader, allSchemas: string[]): Promise<string | null> {
-    if (!allSchemas.includes("rebase")) return null;
+    const schema = frameworkSchemaOf(allSchemas);
+    if (!schema) return null;
     const [present] = await db.query<{ readable: boolean | null }>(
         "recorded request roles",
         // The oid form: NULL for a table that is not there, where the text
         // form would raise.
-        "SELECT has_table_privilege(to_regclass('rebase.schema_meta'), 'SELECT') AS readable"
+        `SELECT has_table_privilege(to_regclass('${schema}.schema_meta'), 'SELECT') AS readable`
     );
     if (present?.readable !== true) return null;
+    // `legacy_request_roles`: the roles a 0.40 boot moved requests off, which
+    // keep their grants for processes of the previous release — still exposed.
     const [row] = await db.query<{ value: string | null }>(
         "recorded request roles",
-        "SELECT value FROM rebase.schema_meta WHERE key = 'request_roles'"
+        `SELECT string_agg(value, ',' ORDER BY key DESC) AS value FROM ${schema}.schema_meta ` +
+        "WHERE key IN ('request_roles', 'legacy_request_roles') AND value <> ''"
     );
     return row?.value ?? null;
+}
+
+/**
+ * The schema a Corabase database keeps its helpers in: `cora` from 0.40,
+ * `rebase` on a database no 0.40 boot has moved yet. (After the move `rebase`
+ * is the compatibility schema, beside `cora`.)
+ */
+export function frameworkSchemaOf(allSchemas: readonly string[]): "cora" | "rebase" | undefined {
+    if (allSchemas.includes("cora")) return "cora";
+    if (allSchemas.includes("rebase")) return "rebase";
+    return undefined;
 }
 
 export async function introspect(opts: ConnectOptions): Promise<DbSnapshot> {
@@ -630,6 +646,7 @@ async function readSnapshot(
         exposedRoles,
         requestRoles,
         platform: detectPlatform(allSchemas, roles),
+        ...(frameworkSchemaOf(allSchemas) ? { frameworkSchema: frameworkSchemaOf(allSchemas) } : {}),
         relations: [...relations, ...referenced],
         policies,
         roles,
@@ -1328,12 +1345,12 @@ export function detectPlatform(allSchemas: string[], roles: DbRole[]): DbSnapsho
         return "supabase";
     }
 
-    // The `rebase` schema, which every Corabase app creates in its own database.
-    // Not the `rebase_user` role: roles are cluster-wide, so any database on a
-    // server that also hosts a Corabase app was labelled Corabase — fixes printed
-    // `rebase.uid()`, which does not exist there, and uid tautologies were
-    // graded critical.
-    if (schema.has("rebase")) return "rebase";
+    // The `cora` schema (`rebase` before 0.40), which every Corabase app
+    // creates in its own database. Not the `cora_user` role: roles are
+    // cluster-wide, so any database on a server that also hosts a Corabase app
+    // was labelled Corabase — fixes printed `cora.uid()`, which does not exist
+    // there, and uid tautologies were graded critical.
+    if (schema.has("cora") || schema.has("rebase")) return "rebase";
     if (role.has("web_anon")) return "postgrest";
     if (role.has("neon_superuser") || schema.has("neon")) return "neon";
 
@@ -1397,7 +1414,7 @@ function assertRolesExist(roles: DbRole[], requested: string[] | undefined, diag
  *
  * What is left is the interesting set: a named role with data access that this
  * tool has no opinion about. It may be a service account nothing can
- * authenticate as — `rebase_user` is NOLOGIN by design — or it may be exactly
+ * authenticate as — `cora_user` is NOLOGIN by design — or it may be exactly
  * the role the API connects as. The scan cannot tell from the catalog, so it
  * names them and lets the reader decide.
  */

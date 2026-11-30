@@ -38,7 +38,7 @@ export interface CorabaseIdentity {
     roles?: string[];
     /** A guest — an anonymous sign-in — rather than an account. */
     isAnonymous?: boolean;
-    /** Custom token claims, as `rebase.jwt()` reads them in a policy. */
+    /** Custom token claims, as `cora.jwt()` reads them in a policy. */
     claims?: Record<string, unknown>;
 }
 

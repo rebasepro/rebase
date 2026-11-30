@@ -52,7 +52,7 @@ describe("the policy editor's help, in Spanish", () => {
         expect(text).toContain(spanish("studio_policy_help_auth_uid"));
         expect(text).toContain(spanish("studio_policy_help_auth_jwt"));
         expect(text).toContain(spanish("studio_policy_help_auth_roles"));
-        expect(text).toContain(`${spanish("studio_policy_help_example")} rebase.uid() = uid`);
+        expect(text).toContain(`${spanish("studio_policy_help_example")} cora.uid() = uid`);
 
         expect(text).not.toContain("Row-Level Security Help");
         expect(text).not.toContain("Returns the current user's ID as text");

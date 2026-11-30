@@ -102,7 +102,7 @@ export interface McpViewGrant {
 export interface McpViewPreferences {
     /** `frontend/src/cms/ui-config.json` as the server knows it: the project's file, or the copy its bundle carries. */
     file: UiPreferences;
-    /** What the workspace saved on the server (`rebase.ui_preferences`). Empty in development, where it is the file. */
+    /** What the workspace saved on the server (`cora.ui_preferences`). Empty in development, where it is the file. */
     workspace: UiPreferences;
     /** The caller's own; empty for a connection that is not a person's. */
     user: UiPreferences;

@@ -336,7 +336,7 @@ describe("CORABASE_PROVISION=false, serving", () => {
             expect(replay.status).toBeLessThan(300);
             const [notes] = await admin<{ n: number }>("managed", "SELECT count(*)::int AS n FROM split_notes");
             expect(notes.n).toBe(1);
-            const [keys] = await admin<{ n: number }>("managed", "SELECT count(*)::int AS n FROM rebase.idempotency_keys");
+            const [keys] = await admin<{ n: number }>("managed", "SELECT count(*)::int AS n FROM cora.idempotency_keys");
             expect(keys.n).toBe(1);
 
             const apiKeys = await fetch(`${serving.origin}/api/admin/api-keys`, {
@@ -374,19 +374,19 @@ describe("CORABASE_PROVISION=false, refusing by name", () => {
     }, 120_000);
 
     it("refuses to serve while the request role can read session tokens, with the REVOKE to run", async () => {
-        await admin("managed", "GRANT SELECT ON rebase.refresh_tokens TO rebase_user");
+        await admin("managed", "GRANT SELECT ON cora.refresh_tokens TO cora_user");
         try {
-            // As the superuser: requests then run as `rebase_user`, which is the
+            // As the superuser: requests then run as `cora_user`, which is the
             // role whose reach a provisioning boot would have cut back.
             const refused = await runToExit({ ...baseEnv(urlFor("managed")), CORABASE_PROVISION: "false" });
 
             expect(refused.code).not.toBe(0);
             // That table and no other: the recorded provisioning left nothing
             // else within the request role's reach.
-            expect(refused.output).toContain("job payloads: rebase.refresh_tokens.\n");
-            expect(refused.output).toContain("REVOKE ALL ON \"rebase\".\"refresh_tokens\" FROM rebase_user;");
+            expect(refused.output).toContain("job payloads: cora.refresh_tokens.\n");
+            expect(refused.output).toContain("REVOKE ALL ON \"rebase\".\"refresh_tokens\" FROM cora_user;");
         } finally {
-            await admin("managed", "REVOKE ALL ON rebase.refresh_tokens FROM rebase_user");
+            await admin("managed", "REVOKE ALL ON cora.refresh_tokens FROM cora_user");
         }
     }, 120_000);
 

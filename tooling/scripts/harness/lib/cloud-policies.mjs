@@ -3,7 +3,7 @@
  *
  * "Did this change the policies?" cannot be answered from a diff. A comment that
  * mentions a policy, a respelling the compiler undoes (`auth.uid()` →
- * `rebase.uid()`), a reordered import — all edit rule files and change nothing.
+ * `cora.uid()`), a reordered import — all edit rule files and change nothing.
  * A shared constant edited three hundred lines from the rule that uses it
  * changes everything, on a line that names no policy at all. So this compiles
  * the schema at both revisions with the same compiler the boot uses and

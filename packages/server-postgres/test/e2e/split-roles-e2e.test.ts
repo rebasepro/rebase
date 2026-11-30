@@ -198,7 +198,7 @@ async function cdcListenerCount(): Promise<number> {
  */
 async function cdcFunctionExists(): Promise<boolean> {
     const rows = await query<{ present: boolean }>(
-        "SELECT to_regprocedure('rebase.rebase_cdc_notify()') IS NOT NULL AS present"
+        "SELECT to_regprocedure('cora.rebase_cdc_notify()') IS NOT NULL AS present"
     );
     return Boolean(rows[0]?.present);
 }
@@ -217,7 +217,7 @@ async function cdcTriggers(): Promise<string[]> {
 /** The schema version this database currently carries. */
 async function stampedSchemaVersion(): Promise<string | null> {
     const rows = await query<{ value: string }>(
-        `SELECT value FROM rebase.schema_meta WHERE key = 'collections_schema_version'`
+        `SELECT value FROM cora.schema_meta WHERE key = 'collections_schema_version'`
     ).catch(() => [] as { value: string }[]);
     return rows[0]?.value ?? null;
 }
@@ -225,7 +225,7 @@ async function stampedSchemaVersion(): Promise<string | null> {
 /** Overwrite the stamp, to stand in for a database provisioned by a different build. */
 async function setStampedSchemaVersion(value: string): Promise<void> {
     await query(
-        `INSERT INTO rebase.schema_meta (key, value) VALUES ('collections_schema_version', $1)
+        `INSERT INTO cora.schema_meta (key, value) VALUES ('collections_schema_version', $1)
          ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
         [value]
     );

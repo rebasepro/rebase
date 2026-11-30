@@ -67,11 +67,11 @@ describe("an edited policy written back to its rule", () => {
 
     it("files a changed TO list under pgRoles, and drops it back at public", () => {
         const rule: SecurityRule = { name: "svc", operation: "select", access: "public" };
-        const scoped = edit(rule, { roles: ["rebase_user"] });
-        expect(scoped.pgRoles).toEqual(["rebase_user"]);
+        const scoped = edit(rule, { roles: ["cora_user"] });
+        expect(scoped.pgRoles).toEqual(["cora_user"]);
         expect(scoped).not.toHaveProperty("roles");
 
-        const back = edit({ ...rule, pgRoles: ["rebase_user"] }, { roles: ["public"] });
+        const back = edit({ ...rule, pgRoles: ["cora_user"] }, { roles: ["public"] });
         expect(back).not.toHaveProperty("pgRoles");
     });
 });

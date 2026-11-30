@@ -35,7 +35,7 @@ export const keepTenantFunction = (): string =>
     "LANGUAGE plpgsql AS $$\n" +
     "BEGIN\n" +
     // Nested rather than one AND, which Postgres may evaluate in any order;
-    // and the roles read from the setting itself, as `rebase.roles()` does,
+    // and the roles read from the setting itself, as `cora.roles()` does,
     // so the owner's updates never depend on that function existing yet.
     "    IF row_security_active(TG_RELID) THEN\n" +
     "        IF to_jsonb(OLD) -> TG_ARGV[0] IS DISTINCT FROM to_jsonb(NEW) -> TG_ARGV[0] THEN\n" +

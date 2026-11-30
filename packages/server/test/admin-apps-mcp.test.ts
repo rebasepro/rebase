@@ -71,7 +71,7 @@ const APP_ID = "0b6f3c1e-8a52-4d1f-9a0e-2f4b7c9d1e3a";
 /**
  * A driver whose database holds one saved app, `u1`'s, reading `candidates`:
  * the store's DDL answers nothing, and its one-app read answers the app to its
- * owner alone, as `rebase.saved_apps`' visibility filter would.
+ * owner alone, as `cora.saved_apps`' visibility filter would.
  */
 function withSavedApp() {
     const stub = stubDriver();

@@ -863,10 +863,10 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         lines.push(note("   policy is what opens its rows:"));
         lines.push(cmd(["ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;"]));
         // The column side is cast, as the policies Corabase generates cast it:
-        // `rebase.uid()` is text, so `user_id = rebase.uid()` on a uuid column
+        // `cora.uid()` is text, so `user_id = cora.uid()` on a uuid column
         // failed with "operator does not exist: uuid = text".
-        lines.push(cmd(["-- rebase.uid() is text: the cast makes this work for a uuid or integer column too."]));
-        lines.push(cmd(["CREATE POLICY your_table_owner ON your_table FOR ALL USING (user_id::text = rebase.uid());"]));
+        lines.push(cmd(["-- cora.uid() is text: the cast makes this work for a uuid or integer column too."]));
+        lines.push(cmd(["CREATE POLICY your_table_owner ON your_table FOR ALL USING (user_id::text = cora.uid());"]));
         lines.push(note("   The API logs any table it skips, and why."));
     } else if (ownDatabase) {
         lines.push(note("Your custom database is configured in .env."));
@@ -1980,7 +1980,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
             // A supplied URL used to be written through verbatim, which quietly
             // dropped the `search_path=public` pin the generated URL below has
             // always carried. Postgres defaults `search_path` to `"$user",
-            // public`, and this project creates a `rebase` schema — so on any
+            // public`, and this project creates a `cora` schema — so on any
             // database whose role happens to be named `rebase` (the name every
             // template, compose file and deployment doc uses), unqualified SQL
             // resolves to `$user` and the project's tables get created in

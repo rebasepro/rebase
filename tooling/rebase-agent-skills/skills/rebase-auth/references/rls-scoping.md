@@ -7,9 +7,9 @@ Corabase implements RLS by scoping the DataDriver via `withAuth()` before each r
 1. Auth middleware verifies the JWT (or API key / service key).
 2. The middleware calls `scopeDataDriver(driver, { uid, roles })`.
 3. If the driver supports `withAuth()` (e.g. Postgres), it returns a scoped clone with Postgres session variables set:
-   - `rebase.uid()` — the user's ID
-   - `rebase.jwt()` — the JWT claims
-   - `rebase.roles()` — the user's role IDs
+   - `cora.uid()` — the user's ID
+   - `cora.jwt()` — the JWT claims
+   - `cora.roles()` — the user's role IDs
 4. All subsequent queries in that request use the scoped driver with RLS policies applied.
 
 ### Fail-Closed Security
@@ -28,9 +28,9 @@ This allows Postgres RLS policies to handle public access explicitly.
 
 Requests with the `serviceKey` are scoped as `uid: "service"`, `roles: ["admin"]`.
 That is admin-scoped, **not** RLS-bypassing: the statements still run as
-`rebase_user` with policies evaluated against that identity — the admin role
+`cora_user` with policies evaluated against that identity — the admin role
 simply satisfies the built-in default policies. `policy.serverContext()`
-(`rebase.uid() IS NULL`) is **false** for it, so a table with
+(`cora.uid() IS NULL`) is **false** for it, so a table with
 `defaultPolicies: false` whose only rule is `serverContext()` denies these
 writes and returns zero rows for these reads. `rebase.sql()` is the real bypass:
 owner connection, no policies.

@@ -10,7 +10,7 @@ import {
 /**
  * The privilege boundary around Corabase's own tables.
  *
- * This module is the only thing keeping `rebase_user` away from refresh-token
+ * This module is the only thing keeping `cora_user` away from refresh-token
  * hashes, TOTP secrets and API keys, and until now nothing tested it. Its
  * failure mode is the quiet kind: `revokeInternalTableAccess` swallows every
  * error into an `onError` callback, so a revoke that fails on all twenty tables
@@ -82,40 +82,40 @@ describe("internal table access", () => {
     describe("revokeInternalTableSql", () => {
 
         it("revokes every privilege from each request role", () => {
-            const sql = revokeInternalTableSql("rebase", "refresh_tokens");
+            const sql = revokeInternalTableSql("cora", "refresh_tokens");
 
-            expect(sql).toContain(`format('REVOKE ALL ON "rebase"."refresh_tokens" FROM %I', request_role)`);
+            expect(sql).toContain(`format('REVOKE ALL ON "cora"."refresh_tokens" FROM %I', request_role)`);
             expect(sql).toContain("FOREACH request_role IN ARRAY request_roles");
         });
 
         it("reads the request roles the database recorded, and falls back to the default", () => {
             // A project may run its requests as another role (rls.requestRole);
             // every store revokes on its own tables without being told which.
-            const sql = revokeInternalTableSql("rebase", "refresh_tokens");
+            const sql = revokeInternalTableSql("cora", "refresh_tokens");
 
             expect(sql).toContain(`WHERE key = 'request_roles'`);
-            expect(sql).toContain(`to_regclass('"rebase"."schema_meta"') IS NOT NULL`);
+            expect(sql).toContain(`to_regclass('"cora"."schema_meta"') IS NOT NULL`);
             expect(sql).toContain(`COALESCE(request_roles, ARRAY['${CORABASE_USER_ROLE}'])`);
         });
 
         it("guards on the role existing, so an unprivileged install is a no-op", () => {
             // A bare REVOKE naming a missing role is an error, not a no-op, and
             // it would abort the boot it runs in.
-            const sql = revokeInternalTableSql("rebase", "api_keys");
+            const sql = revokeInternalTableSql("cora", "api_keys");
 
             expect(sql).toContain("SELECT 1 FROM pg_roles WHERE rolname = request_role");
         });
 
         it("tolerates a table that does not exist yet", () => {
             // `cron_logs` never appears in a project with no cron jobs.
-            expect(revokeInternalTableSql("rebase", "cron_logs")).toContain("to_regclass");
+            expect(revokeInternalTableSql("cora", "cron_logs")).toContain("to_regclass");
         });
 
         it("skips a table with RLS enabled, because that is somebody's collection", () => {
             // The names in the list are unqualified and the boot sweep applies
             // them to every project schema, so `public.jobs` — a job board's
             // vacancies — was being revoked on every boot by the entry meant for
-            // `rebase.jobs`, the background queue. RLS is what tells them apart:
+            // `cora.jobs`, the background queue. RLS is what tells them apart:
             // collections have it, framework tables do not.
             const sql = revokeInternalTableSql("public", "jobs");
 
@@ -127,7 +127,7 @@ describe("internal table access", () => {
             // The semicolons inside the block are PL/pgSQL's, not the protocol's:
             // what matters is that the whole string is one dollar-quoted DO,
             // opened once and closed at the very end.
-            const sql = revokeInternalTableSql("rebase", "jobs");
+            const sql = revokeInternalTableSql("cora", "jobs");
 
             expect(sql.startsWith("DO $rebase_revoke$")).toBe(true);
             expect(sql.endsWith("$rebase_revoke$;")).toBe(true);
@@ -135,7 +135,7 @@ describe("internal table access", () => {
         });
 
         it("refuses to interpolate an unsafe identifier", () => {
-            expect(() => revokeInternalTableSql("rebase", 'x"; DROP TABLE users; --')).toThrow(/unsafe table name/);
+            expect(() => revokeInternalTableSql("cora", 'x"; DROP TABLE users; --')).toThrow(/unsafe table name/);
             expect(() => revokeInternalTableSql('pub"lic', "api_keys")).toThrow(/unsafe schema name/);
         });
     });
@@ -152,7 +152,7 @@ describe("internal table access", () => {
             expect(CORABASE_INTERNAL_TABLES).not.toContain("users");
             const executed: string[] = [];
             await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "rebase");
-            expect(executed.some(sql => sql.includes('to_regclass(\'"rebase"."users"\') IS NULL'))).toBe(true);
+            expect(executed.some(sql => sql.includes('to_regclass(\'"cora"."users"\') IS NULL'))).toBe(true);
         });
 
         it("issues one statement per internal table", async () => {
@@ -162,7 +162,7 @@ describe("internal table access", () => {
 
             expect(executed).toHaveLength(withheldTablesIn("rebase").length);
             for (const table of CORABASE_INTERNAL_TABLES) {
-                expect(executed.some((sql) => sql.includes(`"rebase"."${table}"`))).toBe(true);
+                expect(executed.some((sql) => sql.includes(`"cora"."${table}"`))).toBe(true);
             }
         });
 
@@ -208,7 +208,7 @@ describe("internal table access", () => {
             );
 
             expect(executed).toHaveLength(1);
-            expect(executed[0]).toContain('"rebase"."api_keys"');
+            expect(executed[0]).toContain('"cora"."api_keys"');
         });
     });
 });

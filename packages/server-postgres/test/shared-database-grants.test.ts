@@ -32,8 +32,8 @@ async function sharedDatabase(): Promise<PGlite> {
     await pg.exec(`
         CREATE ROLE app NOLOGIN;
         CREATE ROLE legacy NOLOGIN;
-        CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-        GRANT rebase_user TO app;
+        CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+        GRANT cora_user TO app;
         GRANT CREATE ON SCHEMA public TO app, legacy;
         SET ROLE legacy;
         CREATE TABLE public.payroll (id int);
@@ -55,7 +55,7 @@ const recorder = (pg: PGlite) => {
     return { ran, run, writes: () => ran.filter(text => WRITES.test(text)) };
 };
 
-const privilege = async (pg: PGlite, table: string, role = "rebase_user"): Promise<boolean> => {
+const privilege = async (pg: PGlite, table: string, role = "cora_user"): Promise<boolean> => {
     const { rows } = await pg.query<{ ok: boolean }>(
         `SELECT has_table_privilege('${role}', '${table}', 'SELECT') AS ok`
     );
@@ -95,13 +95,13 @@ describe("the grant tier on a schema another application shares", () => {
         expect(found).toEqual([{
             name: "\"public\".\"payroll\"",
             owner: "legacy",
-            grant: "GRANT SELECT, INSERT, UPDATE, DELETE ON \"public\".\"payroll\" TO rebase_user;"
+            grant: "GRANT SELECT, INSERT, UPDATE, DELETE ON \"public\".\"payroll\" TO cora_user;"
         }]);
     });
 
     it("stops naming the table once its owner has granted it", async () => {
         const { run } = recorder(pg);
-        await pg.exec("RESET ROLE; SET ROLE legacy; GRANT SELECT ON public.payroll TO rebase_user; RESET ROLE; SET ROLE app;");
+        await pg.exec("RESET ROLE; SET ROLE legacy; GRANT SELECT ON public.payroll TO cora_user; RESET ROLE; SET ROLE app;");
         expect(await findUngrantableTables(run, [{ schema: "public", table: "payroll" }])).toEqual([]);
     });
 });
@@ -112,7 +112,7 @@ describe("validatePolicyPgRoles", () => {
         pg = new PGlite();
         await pg.waitReady;
         await pg.exec(`
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
             CREATE ROLE authenticated NOLOGIN;
         `);
     });
@@ -123,15 +123,15 @@ describe("validatePolicyPgRoles", () => {
     ];
 
     it("refuses a role the request role is a member of but does not inherit, and says the grant that works", async () => {
-        await pg.exec("GRANT authenticated TO rebase_user WITH INHERIT FALSE");
+        await pg.exec("GRANT authenticated TO cora_user WITH INHERIT FALSE");
         const { run } = recorder(pg);
         await expect(validatePolicyPgRoles(run, tables)).rejects.toThrow(
-            /is a member of it but does not inherit[\s\S]*GRANT authenticated TO rebase_user WITH INHERIT TRUE/
+            /is a member of it but does not inherit[\s\S]*GRANT authenticated TO cora_user WITH INHERIT TRUE/
         );
     });
 
     it("accepts the same role once the membership inherits", async () => {
-        await pg.exec("GRANT authenticated TO rebase_user WITH INHERIT TRUE");
+        await pg.exec("GRANT authenticated TO cora_user WITH INHERIT TRUE");
         const { run } = recorder(pg);
         await expect(validatePolicyPgRoles(run, tables)).resolves.toBeUndefined();
     });
@@ -145,7 +145,7 @@ describe("validatePolicyPgRoles", () => {
     it("gives the inheriting grant for an existing Supabase role rather than calling it a convention", async () => {
         const { run } = recorder(pg);
         await expect(validatePolicyPgRoles(run, tables)).rejects.toThrow(
-            /is not a member of it[\s\S]*GRANT authenticated TO rebase_user WITH INHERIT TRUE/
+            /is not a member of it[\s\S]*GRANT authenticated TO cora_user WITH INHERIT TRUE/
         );
     });
 });

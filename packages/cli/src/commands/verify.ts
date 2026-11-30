@@ -388,7 +388,7 @@ function describeLoop(recursion: PolicyRecursion): string {
  * The tables' policies, compiled as the boot writes them, read for a loop
  * Postgres refuses to expand: a rule that reads its own table in a
  * sub-select, or two tables whose rules read each other. Since 0.25 every
- * `rebase.uid()` is compiled to `(SELECT rebase.uid())` and the admin policies
+ * `cora.uid()` is compiled to `(SELECT cora.uid())` and the admin policies
  * are sub-selects as well, so such a rule fails on every statement it guards,
  * with 42P17 — for users, the service key and `dataAsAdmin` alike — where it
  * worked on 0.21. The analysis is `findPolicyRecursion` from
@@ -415,7 +415,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
 
     // The two roles a request runs as: the request role, and the admin request
     // role that inherits it with both admin roles. The server context holds
-    // `rebase_admin` alone, a subset of the second.
+    // `cora_admin` alone, a subset of the second.
     const adminRequestRole = adminRequestRoleFor(CORABASE_USER_ROLE);
     const recursions = findPolicyRecursion(policies, {
         contexts: [
@@ -461,7 +461,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
             message: `"${slug}" ${label} (${first.command.toLowerCase()}) reads ${loops.map(describeLoop).join("; it also reads ")}, ` +
                 `so Postgres refuses ${statementsOf(first.command, home)}${who} with 42P17 ` +
                 `(infinite recursion detected in policy for relation "${first.table}"). ` +
-                "Before 0.25 such a rule could pass: since then the compiler writes `rebase.uid()` as `(SELECT rebase.uid())` and the admin policies as sub-selects, " +
+                "Before 0.25 such a rule could pass: since then the compiler writes `cora.uid()` as `(SELECT cora.uid())` and the admin policies as sub-selects, " +
                 "so a table's own policies contain a sub-select even where its rules have none." +
                 (caveats.length > 0 ? ` Not certain: ${caveats.join(" ")}` : ""),
             fix: `Move the read of ${readTables.join(" and ")} into a \`SECURITY DEFINER\` function, which Postgres does not expand while it applies policies, ` +
@@ -476,7 +476,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
 
 const POSTGRES_PLUGIN = "@corabase/server-postgres";
 
-/** One row of `rebase.atlas_schema_revisions`, as far as "applied" needs it. */
+/** One row of `cora.atlas_schema_revisions`, as far as "applied" needs it. */
 export interface AppliedRevision {
     version: string;
     /** Atlas's revision type, a bit set: 1 baseline, 2 executed, 4 resolved (`migrate set`). */
@@ -594,19 +594,19 @@ async function checkAppliedMigrations(databaseUrl: string, files: string[]): Pro
     try {
         await client.connect();
         const present = await client.query<{ present: boolean }>(
-            "SELECT to_regclass('rebase.atlas_schema_revisions') IS NOT NULL AS present"
+            "SELECT to_regclass('cora.atlas_schema_revisions') IS NOT NULL AS present"
         );
         if (!present.rows[0]?.present) {
             return [{
                 step: "migrations",
                 check: "migration-unapplied",
                 severity: "warning",
-                message: "The database has no migration history (rebase.atlas_schema_revisions) — it was provisioned with `cora db push`, or never migrated.",
+                message: "The database has no migration history (cora.atlas_schema_revisions) — it was provisioned with `cora db push`, or never migrated.",
                 fix: "`cora db migrate --baseline <version>` adopts an existing database; `cora db migrate` applies the migrations to a new one."
             }];
         }
         const applied = await client.query<{ version: string; type: string | number }>(
-            "SELECT version, type FROM rebase.atlas_schema_revisions WHERE error IS NULL OR error = ''"
+            "SELECT version, type FROM cora.atlas_schema_revisions WHERE error IS NULL OR error = ''"
         );
         const { compareMigrationVersions, migrationVersionOf } = await import("@corabase/server-postgres");
         const pending = pendingMigrations(

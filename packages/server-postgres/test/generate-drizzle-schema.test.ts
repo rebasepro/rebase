@@ -596,8 +596,8 @@ ownerField: "user_id" }
             expect(allPolicy).toContain('as: "permissive"');
             // 'all' needs both, and both must carry the owner predicate — a
             // `withCheck: sql\`false\`` fallback would still contain "withCheck:".
-            expect(allPolicy).toContain("using: sql`(user_id)::text = (SELECT rebase.uid())`");
-            expect(allPolicy).toContain("withCheck: sql`(user_id)::text = (SELECT rebase.uid())`");
+            expect(allPolicy).toContain("using: sql`(user_id)::text = (SELECT cora.uid())`");
+            expect(allPolicy).toContain("withCheck: sql`(user_id)::text = (SELECT cora.uid())`");
         });
 
         it("should generate SELECT policy with only USING clause", async () => {
@@ -682,7 +682,7 @@ roles: ["admin"] }
             }];
 
             const result = await generateSchema(compileSet(collections));
-            expect(result).toContain("string_to_array(rebase.roles(), ',') && ARRAY['admin']");
+            expect(result).toContain("string_to_array(cora.roles(), ',') && ARRAY['admin']");
         });
 
         it("should safely handle complex sub-string roles overlapping like 'view' and 'viewer'", async () => {
@@ -698,9 +698,9 @@ roles: ["view"] } // Should not match 'viewer'
             }];
 
             const result = await generateSchema(compileSet(collections));
-            // Before array change: rebase.roles() ~ 'view' would match 'viewer'
+            // Before array change: cora.roles() ~ 'view' would match 'viewer'
             // Now: array intersection prevents this
-            expect(result).toContain("string_to_array(rebase.roles(), ',') && ARRAY['view']");
+            expect(result).toContain("string_to_array(cora.roles(), ',') && ARRAY['view']");
         });
 
         it("should securely handle multiple allowed roles", async () => {
@@ -716,7 +716,7 @@ roles: ["admin", "editor", "super-admin"] }
             }];
 
             const result = await generateSchema(compileSet(collections));
-            expect(result).toContain("string_to_array(rebase.roles(), ',') && ARRAY['admin','editor','super-admin']");
+            expect(result).toContain("string_to_array(cora.roles(), ',') && ARRAY['admin','editor','super-admin']");
         });
 
         it("should combine roles with access: public", async () => {
@@ -734,7 +734,7 @@ access: "public" }
 
             const result = await generateSchema(compileSet(collections));
             // Should be (true) AND (role check)
-            expect(result).toContain("(true) AND (string_to_array(rebase.roles(), ',') && ARRAY['admin','manager'])");
+            expect(result).toContain("(true) AND (string_to_array(cora.roles(), ',') && ARRAY['admin','manager'])");
         });
 
         it("should combine roles with ownerField", async () => {
@@ -755,8 +755,8 @@ ownerField: "user_id" }
 
             const result = await generateSchema(compileSet(collections));
             // Should combine owner check AND role check
-            expect(result).toContain("rebase.uid()");
-            expect(result).toContain("string_to_array(rebase.roles(), ',') && ARRAY['editor']");
+            expect(result).toContain("cora.uid()");
+            expect(result).toContain("string_to_array(cora.roles(), ',') && ARRAY['editor']");
             expect(result).toContain("AND");
         });
 
@@ -813,8 +813,8 @@ using: "{published_at} > now() - interval '30 days'" }
                 securityRules: [
                     {
                         operation: "update",
-                        using: "{user_id} = rebase.uid()",
-                        withCheck: "{status} != 'archived' OR rebase.roles() ~ 'admin'"
+                        using: "{user_id} = cora.uid()",
+                        withCheck: "{status} != 'archived' OR cora.roles() ~ 'admin'"
                     }
                 ]
             }];
@@ -822,7 +822,7 @@ using: "{published_at} > now() - interval '30 days'" }
             const result = await generateSchema(compileSet(collections));
             expect(result).toContain("using:");
             expect(result).toContain("withCheck:");
-            expect(result).toContain("user_id = rebase.uid()");
+            expect(result).toContain("user_id = cora.uid()");
             expect(result).toContain("status != 'archived'");
         });
 
@@ -891,7 +891,7 @@ using: "{is_locked} = false" }
             const result = await generateSchema(compileSet(collections));
             expect(result).toContain(".enableRLS()");
             // Locked by default: server-or-admin read + write baselines are
-            // injected (user requests run under the restricted rebase_user role,
+            // injected (user requests run under the restricted cora_user role,
             // so RLS default-denies).
             expect(result).toContain('pgPolicy("public_data_default_admin_read"');
             expect(result).toContain('pgPolicy("public_data_default_admin_write_insert"');
@@ -948,7 +948,7 @@ roles: ["admin"] }
             ]
         }];
         const result = await generateSchema(compileSet(collections));
-        expect(result).toContain("string_to_array(rebase.roles(), ',') && ARRAY['admin']");
+        expect(result).toContain("string_to_array(cora.roles(), ',') && ARRAY['admin']");
     });
     it("should generate multiple policies from operations array", async () => {
         const collections: LegacyCollectionConfig[] = [{
@@ -1063,7 +1063,7 @@ using: "true" }
         }];
         const result = await generateSchema(compileSet(collections));
         // Should be (true) AND (role check) — same effect as access: "public" + roles
-        expect(result).toContain("(true) AND (string_to_array(rebase.roles(), ',') && ARRAY['admin'])");
+        expect(result).toContain("(true) AND (string_to_array(cora.roles(), ',') && ARRAY['admin'])");
     });
     it("should use pgRoles instead of default 'public' when specified", async () => {
         const collections: LegacyCollectionConfig[] = [{
@@ -1182,7 +1182,7 @@ roles: ["admin", "user"] }
         // Two configs differing only in array order must generate byte-identical
         // schemas, or a `db push` would see spurious drift on every reorder.
         expect(resultUnsorted).toEqual(resultSorted);
-        expect(resultUnsorted).toContain("string_to_array(rebase.roles(), ',') && ARRAY['admin','manager','user']");
+        expect(resultUnsorted).toContain("string_to_array(cora.roles(), ',') && ARRAY['admin','manager','user']");
         expect(resultUnsorted).toContain('to: ["app_role", "service_role"]');
     });
 

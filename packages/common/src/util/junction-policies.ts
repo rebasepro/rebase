@@ -16,7 +16,7 @@ import { claimCastOf, policyTableFromDescriptor, type PolicyColumn, type PolicyT
  *
  * A `through` relation makes the generator create a table nobody declared as a
  * collection — `posts_tags`, `user_roles`. Those tables used to be the one kind
- * of generated table with **no** RLS at all: `rebase_user` holds full DML grants,
+ * of generated table with **no** RLS at all: `cora_user` holds full DML grants,
  * so with the endpoints locked down, any signed-up user could still read or wipe
  * every edge between them. There is also nowhere in the config to write rules
  * for a junction, so the author could not even fix it by hand.

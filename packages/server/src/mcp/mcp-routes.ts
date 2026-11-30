@@ -224,7 +224,7 @@ export interface McpRoutesConfig {
     /**
      * The UI preference layers a caller's views and describe_table present
      * the tables with: the workspace's (`ui-config.json` as the server knows
-     * it, then `rebase.ui_preferences`) and the caller's own — read as
+     * it, then `cora.ui_preferences`) and the caller's own — read as
      * `/api/admin/ui-config` reads them. Absent, the tables are presented
      * with the panel's defaults.
      */

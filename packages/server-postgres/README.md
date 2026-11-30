@@ -62,7 +62,7 @@ Implements the Corabase `DatabaseAdapter` / `BackendBootstrapper` interfaces for
 | `PostgresTableRegistry` | Served table → Drizzle table registry with enum and relation tracking. |
 | `BranchService` | Database branching (one database per branch, copied from a template). |
 | `generateSchema(tables, options?)` | Generates the Drizzle schema code (`schema.generated.ts`) from the compiled tables; `cora schema generate` runs it over `backend/schema`. |
-| `createAuthSchema(schemaName?)` | Drizzle tables for the auth system, in schema `rebase` by default: `users` (with `roles` as a `text[]` column), `refresh_tokens`, `password_reset_tokens`, `user_identities`, `mfa_factors`, `mfa_challenges`, `recovery_codes`, `magic_link_tokens`, `app_config`. |
+| `createAuthSchema(schemaName?)` | Drizzle tables for the auth system, in schema `cora` by default: `users` (with `roles` as a `text[]` column), `refresh_tokens`, `password_reset_tokens`, `user_identities`, `mfa_factors`, `mfa_challenges`, `recovery_codes`, `magic_link_tokens`, `app_config`. |
 
 ## Quick Start
 

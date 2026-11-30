@@ -98,7 +98,7 @@ async function adminWrites(booted: Booted): Promise<void> {
     expect(updated).toMatchObject({ title: "updated" });
 }
 
-/** An admin-request companion (`rebase_admin_request`), which a boot writes beside each admin-only policy. */
+/** An admin-request companion (`cora_admin_request`), which a boot writes beside each admin-only policy. */
 const isCompanion = (name: string) => /_ar_[0-9a-f]{8}$/.test(name);
 
 describe("a 50-byte table name (E2E)", () => {

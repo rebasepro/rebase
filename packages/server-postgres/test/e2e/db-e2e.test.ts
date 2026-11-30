@@ -189,7 +189,7 @@ describe("Database migration E2E", () => {
         expect(tableList).toContain("public.tasks");
 
         // Verify atlas_schema_revisions is in the rebase schema, NOT public
-        expect(tableList).toContain("rebase.atlas_schema_revisions");
+        expect(tableList).toContain("cora.atlas_schema_revisions");
         expect(tableList.filter(t => t === "public.atlas_schema_revisions")).toHaveLength(0);
 
         // ── Auth bootstrap (ensureAuthTablesExist) ──
@@ -208,7 +208,7 @@ describe("Database migration E2E", () => {
         const authTablesRes = await dbClient.query(`
             SELECT table_name
             FROM information_schema.tables
-            WHERE table_schema = 'rebase'
+            WHERE table_schema = 'cora'
             ORDER BY table_name
         `);
         const authTables = authTablesRes.rows.map((r: { table_name: string }) => r.table_name);
@@ -221,7 +221,7 @@ describe("Database migration E2E", () => {
 
         // Verify user registration works (INSERT into users)
         const insertRes = await dbClient.query(`
-            INSERT INTO rebase.users (email, password_hash, email_verified, metadata)
+            INSERT INTO cora.users (email, password_hash, email_verified, metadata)
             VALUES ('e2e@test.com', 'hash123', true, '{}'::jsonb)
             RETURNING id, email
         `);
@@ -271,7 +271,7 @@ describe("Database migration E2E", () => {
 
         // Verify existing data survived (the user inserted in scenario 1)
         const userRes = await dbClient.query(
-            "SELECT email FROM rebase.users WHERE email = 'e2e@test.com'"
+            "SELECT email FROM cora.users WHERE email = 'e2e@test.com'"
         );
         expect(userRes.rows.length).toBe(1);
     }, 120_000);
@@ -323,7 +323,7 @@ describe("Database migration E2E", () => {
         const tsxBin = path.join(monorepoRoot, "node_modules", ".bin", "tsx");
         const run = (...args: string[]) => execa(tsxBin, [cliScript, ...args], { cwd: workDir, env, all: true, reject: false });
         const recorded = async () => (await dbClient.query(
-            "SELECT version FROM rebase.atlas_schema_revisions ORDER BY version"
+            "SELECT version FROM cora.atlas_schema_revisions ORDER BY version"
         )).rows.map((row: { version: string }) => row.version);
 
         fs.writeFileSync(path.join(schemaDir, "tasks.ts"), tasksTableTs()
@@ -420,7 +420,7 @@ describe("Database migration E2E", () => {
 
             const baselined = await run("db", "migrate", "--baseline", version);
             expect(baselined.exitCode).toBe(0);
-            expect((await booted.query("SELECT version FROM rebase.atlas_schema_revisions")).rows
+            expect((await booted.query("SELECT version FROM cora.atlas_schema_revisions")).rows
                 .map((row: { version: string }) => row.version)).toEqual([version]);
             expect(await revisionTables()).toEqual(["rebase"]);
         } finally {

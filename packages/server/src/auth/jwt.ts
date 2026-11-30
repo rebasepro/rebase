@@ -44,7 +44,7 @@ export interface JwtConfig {
 export interface AccessTokenPayload {
     /**
      * The user's id — the same spelling the domain model, the auth adapters and
-     * the RLS layer (`rebase.uid()`) all use. Tokens minted before this rename
+     * the RLS layer (`cora.uid()`) all use. Tokens minted before this rename
      * carry `uid` instead, and older external IdPs may send `sub`;
      * {@link verifyAccessToken} accepts all three and normalises to this.
      */
@@ -59,7 +59,7 @@ export interface AccessTokenPayload {
      * claims hook — see {@link generateAccessToken}. It is here rather than
      * looked up per request because everything downstream needs it and nothing
      * downstream has a database: the RLS identity carries it into
-     * `rebase.is_anonymous()`, and the WebSocket path has only the token.
+     * `cora.is_anonymous()`, and the WebSocket path has only the token.
      *
      * Absent means "not a guest". A token minted before this claim existed is
      * therefore read as an ordinary account, which is the behaviour that
@@ -116,7 +116,7 @@ export interface AccessTokenPayload {
      * minted through {@link generateAccessToken}'s `customClaims` reached the
      * token, was signed, was verified — and then existed nowhere the request
      * could see it. Anything built on a claim (multi-tenancy's `claim` form,
-     * a rule reading `rebase.jwt()`) had no value to read.
+     * a rule reading `cora.jwt()`) had no value to read.
      *
      * Custom only, and that is a security property rather than tidiness: the
      * identity claims are stripped out here, so nothing downstream can mistake

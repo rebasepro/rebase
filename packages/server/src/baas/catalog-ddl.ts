@@ -18,10 +18,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const BAAS_CATALOG_TABLES = ["table_meta", "storage_policies", "webhooks", "cron_jobs", "roles"] as const;
 
 export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
-    await admin.executeSql(`CREATE SCHEMA IF NOT EXISTS "rebase"`);
+    await admin.executeSql(`CREATE SCHEMA IF NOT EXISTS "cora"`);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "rebase"."table_meta" (
+        CREATE TABLE IF NOT EXISTS "cora"."table_meta" (
             "schema_name" TEXT NOT NULL DEFAULT 'public',
             "table_name" TEXT NOT NULL,
             "slug" TEXT,
@@ -43,7 +43,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "rebase"."storage_policies" (
+        CREATE TABLE IF NOT EXISTS "cora"."storage_policies" (
             "id" TEXT PRIMARY KEY,
             "bucket" TEXT NOT NULL DEFAULT 'default',
             "name" TEXT NOT NULL,
@@ -58,7 +58,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "rebase"."webhooks" (
+        CREATE TABLE IF NOT EXISTS "cora"."webhooks" (
             "id" TEXT PRIMARY KEY,
             "name" TEXT NOT NULL,
             "table_slug" TEXT NOT NULL,
@@ -73,7 +73,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "rebase"."cron_jobs" (
+        CREATE TABLE IF NOT EXISTS "cora"."cron_jobs" (
             "id" TEXT PRIMARY KEY,
             "name" TEXT NOT NULL UNIQUE,
             "schedule" TEXT NOT NULL,
@@ -87,7 +87,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     await admin.executeSql(`
-        CREATE TABLE IF NOT EXISTS "rebase"."roles" (
+        CREATE TABLE IF NOT EXISTS "cora"."roles" (
             "name" TEXT PRIMARY KEY,
             "description" TEXT,
             "scopes" TEXT[] NOT NULL DEFAULT ARRAY[]::text[],
@@ -99,7 +99,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     `);
 
     // The catalog is the server's, read and written on the owner connection on
-    // an admin's behalf. The driver grants `rebase_user` DML across `rebase`
+    // an admin's behalf. The driver grants `cora_user` DML across `rebase`
     // (and default privileges hand it tables created later, as these are), so
     // without this any signed-in caller's SQL (`getSql`) could read the
     // webhooks and rewrite the roles and storage policies: `rls:check` called
@@ -108,7 +108,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     // Not added to CORABASE_INTERNAL_TABLES: those names are unqualified, and
     // `roles` or `webhooks` in a project's own schema are its data.
     for (const table of BAAS_CATALOG_TABLES) {
-        await admin.executeSql(revokeInternalTableSql("rebase", table));
+        await admin.executeSql(revokeInternalTableSql("cora", table));
     }
 }
 
@@ -124,7 +124,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
 export async function ensureSchemaChangeEventTrigger(admin: SQLAdmin): Promise<boolean> {
     try {
         await admin.executeSql(`
-            CREATE OR REPLACE FUNCTION "rebase"."notify_schema_change"()
+            CREATE OR REPLACE FUNCTION "cora"."notify_schema_change"()
             RETURNS event_trigger
             LANGUAGE plpgsql
             AS $$
@@ -151,7 +151,7 @@ export async function ensureSchemaChangeEventTrigger(admin: SQLAdmin): Promise<b
                         'CREATE INDEX', 'DROP INDEX',
                         'CREATE TYPE', 'ALTER TYPE', 'DROP TYPE'
                     )
-                    EXECUTE FUNCTION "rebase"."notify_schema_change"();
+                    EXECUTE FUNCTION "cora"."notify_schema_change"();
                 END IF;
             END;
             $$

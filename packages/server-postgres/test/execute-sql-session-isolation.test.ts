@@ -15,9 +15,9 @@ import { pgliteNodePg } from "./helpers/spg-b-pglite-node-pg";
  * gets it.
  *
  * The Studio SQL editor's statements went to the pool like any other, with no
- * reset afterwards. `SET ROLE rebase_user; SELECT …` — the usual way to try a
+ * reset afterwards. `SET ROLE cora_user; SELECT …` — the usual way to try a
  * query as the restricted role — left that pooled connection running as
- * `rebase_user` for the rest of its life, and every owner-plane statement that
+ * `cora_user` for the rest of its life, and every owner-plane statement that
  * later checked it out (auth lookups, the job and cron stores, history) ran
  * restricted: permission errors and RLS-filtered rows, on one connection in N,
  * until a restart. `set_config(…, false)` leaked the same way.
@@ -108,9 +108,9 @@ describe("on a pool", () => {
     it("runs the statement on one checked-out connection, resets it, then releases it for reuse", async () => {
         const driver = driverOver(drizzleNodePg(pool));
 
-        await driver.executeSql("SET ROLE rebase_user", { isolateSession: true });
+        await driver.executeSql("SET ROLE cora_user", { isolateSession: true });
 
-        expect(statements[0]).toBe("SET ROLE rebase_user");
+        expect(statements[0]).toBe("SET ROLE cora_user");
         expect(statements.slice(1)).toEqual(["SET SESSION AUTHORIZATION DEFAULT", "RESET ALL"]);
         expect(connection.release).toHaveBeenCalledTimes(1);
         expect(connection.release.mock.calls[0][0]).toBeFalsy();

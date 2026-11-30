@@ -5,7 +5,7 @@
  * (functions, triggers, extensions) no definition carries at all.
  *
  * Introspecting a Supabase schema used to rewrite the policies to
- * `rebase.uid()` and leave the rest as it was: a column default of
+ * `cora.uid()` and leave the rest as it was: a column default of
  * `auth.uid()` that fails the first push (`schema "auth" does not exist`),
  * policies `TO authenticated` / `TO anon` for roles a Corabase database does not
  * have, a foreign key to `auth.users` dropped without a word, indexes dropped,
@@ -20,10 +20,10 @@ import { policy } from "@corabase/types";
 import type { SecurityRule, SecurityRuleBase, TableIndex, TableIndexKey } from "@corabase/types";
 import type { DatabaseObjectRow, ForeignKeyRow, IndexDefinitionRow, SchemaMetadata } from "./introspect-db-logic";
 
-/** A column DEFAULT that is the caller's id: `auth.uid()`, `rebase.uid()`, either inside `(SELECT …)`. */
+/** A column DEFAULT that is the caller's id: `auth.uid()`, `cora.uid()`, either inside `(SELECT …)`. */
 export function isCallerIdDefault(raw: string | null | undefined): boolean {
     if (!raw) return false;
-    return /^\(*\s*(?:select\s+)?(?:auth|rebase)\.uid\(\)\s*\)*(?:::\s*(?:text|uuid))?$/i.test(raw.trim());
+    return /^\(*\s*(?:select\s+)?(?:auth|rebase|cora)\.uid\(\)\s*\)*(?:::\s*(?:text|uuid))?$/i.test(raw.trim());
 }
 
 /** A foreign key to Supabase's users table. */
@@ -41,14 +41,14 @@ function signedInSql(): string {
 
 function and(a: string | undefined, clause: string): string {
     if (a === undefined || /^\(?\s*true\s*\)?$/i.test(a.trim())) return clause;
-    // `owner_id = rebase.uid()` already admits only the owner, and no row is
+    // `owner_id = cora.uid()` already admits only the owner, and no row is
     // owned by an anonymous caller: the signed-in clause would add nothing.
     if (clause === signedInSql() && OWNER_EQUALITY.test(a)) return a;
     return `(${a}) AND (${clause})`;
 }
 
-/** `<column> = rebase.uid()`, bare or inside `(SELECT … AS uid)`, as Postgres prints it back. */
-const OWNER_EQUALITY = /^\(*\s*"?\w+"?\s*=\s*\(*\s*(?:SELECT\s+)?rebase\.uid\(\)(?:\s+AS\s+uid)?\s*\)*\s*$/i;
+/** `<column> = cora.uid()`, bare or inside `(SELECT … AS uid)`, as Postgres prints it back. */
+const OWNER_EQUALITY = /^\(*\s*"?\w+"?\s*=\s*\(*\s*(?:SELECT\s+)?(?:cora|rebase)\.uid\(\)(?:\s+AS\s+uid)?\s*\)*\s*$/i;
 
 /**
  * A rule read back from a policy, with Supabase's `TO` roles translated into
@@ -171,7 +171,7 @@ export function renderLeftBehindSql(schema: string, items: readonly LeftBehind[]
         "-- Review each one, make it safe to run again (DROP TRIGGER IF EXISTS before CREATE TRIGGER),",
         "-- then rename the file without the `_`: every push applies it, and again whenever it changes.",
         "-- Functions that referenced Supabase (auth.uid(), auth.users, roles anon/authenticated)",
-        "-- need the same edits the tables got: rebase.uid(), the users table, no such roles.",
+        "-- need the same edits the tables got: cora.uid(), the users table, no such roles.",
         ""
     ];
     for (const item of items) {

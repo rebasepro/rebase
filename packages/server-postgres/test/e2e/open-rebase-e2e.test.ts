@@ -73,7 +73,7 @@ const notesCollection: LegacyCollectionConfig = {
     }
 };
 
-/** An audited collection: every write leaves an entry in `rebase.entity_history`. */
+/** An audited collection: every write leaves an entry in `cora.entity_history`. */
 const ledgerCollection: LegacyCollectionConfig = {
     name: "Ledger",
     slug: "ledger",
@@ -189,7 +189,7 @@ describe("openCorabase (E2E)", () => {
 
         it("creates nothing — no role, no schema, no function, no table, no trigger", async () => {
             const before = await catalogue(client);
-            expect(before.roles).not.toContain("rebase_user");
+            expect(before.roles).not.toContain("cora_user");
 
             const rebase = await openCorabase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
             try {
@@ -330,7 +330,7 @@ describe("openCorabase (E2E)", () => {
 
         it("records history for dataAsAdmin and withAuth writes, as a server write would, with who made them", async () => {
             const entries = async () => (await observer.query<{ entity_id: string; action: string; updated_by: string }>(
-                "SELECT entity_id, action, updated_by FROM rebase.entity_history WHERE table_name = 'ledger' ORDER BY updated_at, action"
+                "SELECT entity_id, action, updated_by FROM cora.entity_history WHERE table_name = 'ledger' ORDER BY updated_at, action"
             )).rows;
 
             const byAdmin = await rebase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 10 });
@@ -365,21 +365,21 @@ describe("openCorabase (E2E)", () => {
             // server configured to keep a year of history still holds.
             const row = await rebase.dataAsAdmin.ledger.create({ ownerId: "bob", amount: 1 });
             await observer.query(
-                "UPDATE rebase.entity_history SET updated_at = now() - interval '200 days' WHERE table_name = 'ledger' AND entity_id = $1",
+                "UPDATE cora.entity_history SET updated_at = now() - interval '200 days' WHERE table_name = 'ledger' AND entity_id = $1",
                 [String(row.id)]
             );
             await rebase.dataAsAdmin.ledger.update(String(row.id), { amount: 2 });
             // A prune runs after the write returns, unawaited: give one the time to land.
             await new Promise(resolve => setTimeout(resolve, 500));
             const { rows } = await observer.query<{ action: string }>(
-                "SELECT action FROM rebase.entity_history WHERE table_name = 'ledger' AND entity_id = $1 ORDER BY updated_at",
+                "SELECT action FROM cora.entity_history WHERE table_name = 'ledger' AND entity_id = $1 ORDER BY updated_at",
                 [String(row.id)]
             );
             expect(rows.map(entry => entry.action)).toEqual(["create", "update"]);
         });
 
         it("refuses writes where entries could not ride the write's transaction — the function is missing", async () => {
-            const signature = "rebase.record_history(text, text, text, text[], jsonb, jsonb, text, smallint)";
+            const signature = "cora.record_history(text, text, text, text[], jsonb, jsonb, text, smallint)";
             await observer.query(`ALTER FUNCTION ${signature} RENAME TO record_history_hidden`);
             const unready = await openCorabase({ databaseUrl: urlFor(container, "app"), tables: tablesFromCollections([notesCollection, ledgerCollection]).tables });
             try {
@@ -390,13 +390,13 @@ describe("openCorabase (E2E)", () => {
                 await expect(unready.dataAsAdmin.ledger.find()).resolves.toBeDefined();
             } finally {
                 await unready.close();
-                await observer.query("ALTER FUNCTION rebase.record_history_hidden(text, text, text, text[], jsonb, jsonb, text, smallint) RENAME TO record_history");
+                await observer.query("ALTER FUNCTION cora.record_history_hidden(text, text, text, text[], jsonb, jsonb, text, smallint) RENAME TO record_history");
             }
         });
 
         it("finalizeSecurityPosture grants nothing after a provision: false open", async () => {
             // A privilege a provisioning boot would hand back, taken away.
-            await observer.query("REVOKE SELECT ON public.notes FROM rebase_user");
+            await observer.query("REVOKE SELECT ON public.notes FROM cora_user");
             const url = urlFor(container, "app");
             const conn = createPostgresDatabaseConnection(url);
             try {
@@ -408,12 +408,12 @@ describe("openCorabase (E2E)", () => {
                 });
                 await bootstrapper.finalizeSecurityPosture!(driverResult);
                 const { rows } = await observer.query<{ granted: boolean }>(
-                    "SELECT has_table_privilege('rebase_user', 'public.notes', 'SELECT') AS granted"
+                    "SELECT has_table_privilege('cora_user', 'public.notes', 'SELECT') AS granted"
                 );
                 expect(rows[0].granted).toBe(false);
             } finally {
                 await conn.pool.end();
-                await observer.query("GRANT SELECT ON public.notes TO rebase_user");
+                await observer.query("GRANT SELECT ON public.notes TO cora_user");
             }
         });
 
@@ -523,7 +523,7 @@ describe("openCorabase (E2E)", () => {
                 );
                 expect(result).toMatchObject({ code: 0 });
                 const { rows } = await observer.query<{ action: string; updated_by: string }>(
-                    "SELECT action, updated_by FROM rebase.entity_history WHERE table_name = 'ledger' AND entity_id = $1",
+                    "SELECT action, updated_by FROM cora.entity_history WHERE table_name = 'ledger' AND entity_id = $1",
                     [String(JSON.parse(result.stdout))]
                 );
                 expect(rows).toEqual([{ action: "create", updated_by: "service" }]);
@@ -849,7 +849,7 @@ describe("openCorabase (E2E)", () => {
 
         it("has created nothing — no history table, no function", async () => {
             expect(await catalogue(unaudited)).toEqual(before);
-            expect(before.tables).not.toContain("rebase.entity_history");
+            expect(before.tables).not.toContain("cora.entity_history");
         });
     });
 });

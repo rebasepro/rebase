@@ -6,7 +6,7 @@
  * {@link ensureTables} creates the collection *tables* a managed
  * runtime boots against, but a table with row-level security disabled and no
  * policies is not servable: authenticated requests run as the restricted
- * `rebase_user` role, so a read with no `SELECT` policy returns nothing (a
+ * `cora_user` role, so a read with no `SELECT` policy returns nothing (a
  * public table answered 401) and a write with no `INSERT`/`UPDATE` policy
  * is denied. The policies live in the tables' `rls`; nothing at
  * boot applied them. `cora db push` does — but it drives Atlas against a
@@ -663,13 +663,13 @@ export async function ensureTablePolicies(
         /**
          * Whether this server's admin switch is live (`settleAdminSwitch`).
          * `false` writes the server-or-admin policies `TO public` and creates
-         * no role: written `TO rebase_admin` while admin requests run as the
+         * no role: written `TO cora_admin` while admin requests run as the
          * request role, they would refuse every admin caller. Left out, they
-         * go `TO rebase_admin` wherever that role exists or can be made.
+         * go `TO cora_admin` wherever that role exists or can be made.
          */
         adminRoleAvailable?: boolean;
         /**
-         * Whether the admin-only policies get their `TO rebase_admin_request
+         * Whether the admin-only policies get their `TO cora_admin_request
          * USING (true)` companions — see `planTablePolicies`. Only a boot
          * that has made that role safe (`settleAdminRequestGroup`) says so;
          * anywhere else they are not planned, and any in the database are
@@ -685,7 +685,7 @@ export async function ensureTablePolicies(
 
     let plans = planTablePolicies(compiledTables, { adminRequestRoleAvailable: options.adminRequestRoleAvailable });
     if (plans.length === 0) return result;
-    // The server-or-admin policies are written `TO rebase_admin`
+    // The server-or-admin policies are written `TO cora_admin`
     // (`rls.adminPolicies: "adminRole"`), and CREATE POLICY refuses a role that
     // does not exist; nothing guarantees this step runs after the one that
     // makes it. Where it cannot be made — a connection without CREATEROLE, a
@@ -694,7 +694,7 @@ export async function ensureTablePolicies(
     // keep running as the request role (`settleAdminRequestRoles`), which is
     // what `TO public` serves. A boot whose admin switch is not live says so
     // (`adminRoleAvailable: false`), and gets the same: an existing
-    // `rebase_admin` — another project's, a privileged push's — is not enough.
+    // `cora_admin` — another project's, a privileged push's — is not enough.
     if (options.adminRoleAvailable === false) {
         plans = planTablePolicies(compiledTables, { adminRoleAvailable: false });
     } else if (plans.some(plan => plan.policies.some(policy => policy.adminTarget))) {

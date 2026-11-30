@@ -111,7 +111,7 @@ export type CorabaseCallContext<USER extends User = User, DB = RegisteredDatabas
      * because RLS filters rather than raises. Write callbacks that tolerate
      * that, or reach for {@link client}`.dataAsAdmin` deliberately when the
      * callback genuinely has to see what an admin may see. Note what that does
-     * *not* buy you: `policy.serverContext()` (`rebase.uid() IS NULL`) is false
+     * *not* buy you: `policy.serverContext()` (`cora.uid() IS NULL`) is false
      * for the service identity, so a table whose only rule is
      * `serverContext()` stays closed to it.
      *

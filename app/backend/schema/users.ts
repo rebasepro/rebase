@@ -2,7 +2,7 @@ import { defineAuthTable, col, json } from "@corabase/server/schema";
 import { maskValues, maskEmail, maskName } from "../lib/masking";
 
 export const users = defineAuthTable("users", {
-    schema: "rebase",
+    schema: "cora",
     columns: {
         id: col.uuid().primaryKey().defaultRandom(),
         email: col.text().notNull().unique(),
@@ -21,13 +21,13 @@ export const users = defineAuthTable("users", {
         {
             name: "users_read_policy",
             operation: "select",
-            using: "rebase.uid() IS NULL OR id = rebase.uid()::uuid OR string_to_array(rebase.roles(), ',') && ARRAY['admin']"
+            using: "cora.uid() IS NULL OR id = cora.uid()::uuid OR string_to_array(cora.roles(), ',') && ARRAY['admin']"
         },
         {
             name: "users_write_policy",
             operations: ["insert", "update", "delete"],
-            using: "rebase.uid() IS NULL OR string_to_array(rebase.roles(), ',') && ARRAY['admin']",
-            withCheck: "rebase.uid() IS NULL OR string_to_array(rebase.roles(), ',') && ARRAY['admin']"
+            using: "cora.uid() IS NULL OR string_to_array(cora.roles(), ',') && ARRAY['admin']",
+            withCheck: "cora.uid() IS NULL OR string_to_array(cora.roles(), ',') && ARRAY['admin']"
         }
     ],
     hooks: {

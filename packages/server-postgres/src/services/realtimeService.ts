@@ -2878,8 +2878,8 @@ roles: ["anon"] };
      * the channel — but it is not the bar that was there before, which was none
      * at all: `channel_history` and `presence_state` answered any socket about
      * any channel, and a broadcast fanned out to members the sender had never
-     * joined. Two internal tables (`rebase.channel_presence`,
-     * `rebase.channel_messages`) are held outside RLS on the strength of this
+     * joined. Two internal tables (`cora.channel_presence`,
+     * `cora.channel_messages`) are held outside RLS on the strength of this
      * check, so it fails closed: an authorizer that throws refuses the frame.
      *
      * Anything richer than membership belongs in a {@link ChannelAuthorizer};
@@ -3203,7 +3203,7 @@ roles: ["anon"] };
             const ready = await store.ensureTables({ provision: options.provision });
             if (!ready && options.provision === false) {
                 throw new Error(
-                    "rebase.channel_presence does not exist, and this backend changes nothing in its database. " +
+                    "cora.channel_presence does not exist, and this backend changes nothing in its database. " +
                     "A provisioning run with the same channel bus configured creates it."
                 );
             }

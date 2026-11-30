@@ -22,7 +22,7 @@ export type MigrationPostProcessOutcome =
  * yellow warning followed by "You can now run cora db migrate", and when it
  * struck before the file was rewritten the checksum still matched — so the
  * migration applied cleanly and created every new table with RLS off while
- * the schema's default privileges handed `rebase_user` full DML on it. On a
+ * the schema's default privileges handed `cora_user` full DML on it. On a
  * deployment that runs migrations and never provisions at boot
  * (`CORABASE_MIGRATE_ON_BOOT=none`), nothing closed it again.
  *
@@ -57,10 +57,10 @@ export async function finishNewMigration(
 }
 
 /**
- * `CREATE TABLE "rebase"."users"` in a migration Atlas wrote, made
+ * `CREATE TABLE "cora"."users"` in a migration Atlas wrote, made
  * `CREATE TABLE IF NOT EXISTS`.
  *
- * Auth creates `rebase.users` itself (`ensureAuthTablesExist`, on every boot
+ * Auth creates `cora.users` itself (`ensureAuthTablesExist`, on every boot
  * and every `db push`), so a database a project has already run against has
  * the table before the first migration that declares it: a project that adds
  * the scaffold's `users.ts`, or the one `schema introspect --users` writes,
@@ -71,5 +71,5 @@ export async function finishNewMigration(
  * the policies appended after it apply either way.
  */
 export function makeAuthTableCreateIdempotent(migration: string): string {
-    return migration.replace(/CREATE TABLE (?!IF NOT EXISTS)("rebase"\."users" \()/g, "CREATE TABLE IF NOT EXISTS $1");
+    return migration.replace(/CREATE TABLE (?!IF NOT EXISTS)("cora"\."users" \()/g, "CREATE TABLE IF NOT EXISTS $1");
 }

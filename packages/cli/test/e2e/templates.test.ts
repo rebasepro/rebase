@@ -12,7 +12,7 @@
  *   baas — there is no backend/schema; a table is served only once it has
  *          row-level security and a policy. The baas cases therefore assert
  *          the security posture too: an unprotected table must NOT be served,
- *          and `rebase.uid()` must isolate one user's rows from another's.
+ *          and `cora.uid()` must isolate one user's rows from another's.
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "fs";
@@ -109,7 +109,7 @@ const CMS_CASES: CmsCase[] = [
         // `false`, because the check was skipped for auth collections wholesale
         // and an undeclared field was silently dropped with a 201.
         rejectsUnknownFields: true,
-        table: "rebase.users",
+        table: "cora.users",
         column: "email",
         expected: "second@example.com",
         expectedTotal: 2
@@ -351,14 +351,14 @@ describe.each(BAAS_PRESETS)("baas template: %s", (preset) => {
 
     it("refuses to serve a table that has no row-level security", async () => {
         // Schema-qualified on purpose. The scaffold's role is `rebase_app`
-        // now, so `"$user"` no longer resolves to the `rebase` schema for a new
+        // now, so `"$user"` no longer resolves to the `cora` schema for a new
         // project — but this suite may run against a database whose role does
         // collide, and naming the schema costs nothing and depends on neither.
         await client.query(`
             CREATE TABLE public.notes (
                 id serial PRIMARY KEY,
                 body text NOT NULL,
-                user_id text NOT NULL DEFAULT rebase.uid()
+                user_id text NOT NULL DEFAULT cora.uid()
             )
         `);
 
@@ -374,12 +374,12 @@ describe.each(BAAS_PRESETS)("baas template: %s", (preset) => {
         expect(backend.output()).toMatch(/ENABLE ROW LEVEL SECURITY/i);
     }, 240_000);
 
-    it("serves the table once RLS and a policy exist, and isolates rows by rebase.uid()", async () => {
+    it("serves the table once RLS and a policy exist, and isolates rows by cora.uid()", async () => {
         await client.query("ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY");
         await client.query(`
             CREATE POLICY notes_owner ON public.notes
-                FOR ALL USING (user_id = rebase.uid())
-                WITH CHECK (user_id = rebase.uid())
+                FOR ALL USING (user_id = cora.uid())
+                WITH CHECK (user_id = cora.uid())
         `);
 
         await stopBackend(backend);
@@ -397,7 +397,7 @@ describe.each(BAAS_PRESETS)("baas template: %s", (preset) => {
         expect(ownerView.rows).toHaveLength(1);
 
         // The whole point of the RLS gate: another authenticated user must not
-        // see it. rebase.uid() is what makes that true.
+        // see it. cora.uid() is what makes that true.
         const otherView = await readRows(backend.baseUrl, other.accessToken, "notes");
         expect(otherView.rows).toHaveLength(0);
 

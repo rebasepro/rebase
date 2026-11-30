@@ -66,7 +66,7 @@ export async function setUpPush(input: {
         if (input.provision) await store.ensure();
         else await store.adopt();
     } catch (error) {
-        logger.error("[push] could not prepare rebase.push_subscriptions", { error });
+        logger.error("[push] could not prepare cora.push_subscriptions", { error });
         return unconfigured(`Push could not prepare its subscription table: ${error instanceof Error ? error.message : String(error)}`);
     }
 

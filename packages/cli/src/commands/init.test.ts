@@ -1148,7 +1148,7 @@ describe(".env.example", () => {
         // A supplied URL used to be written through verbatim, dropping the
         // `search_path=public` pin the generated URL has always carried — and on
         // a database whose role is named `rebase` (what every template creates),
-        // `"$user"` then resolves to the `rebase` schema this project creates and
+        // `"$user"` then resolves to the `cora` schema this project creates and
         // unqualified DDL builds the project's tables there instead of in public.
         expect(dbMatch![1]).toContain("search_path%3Dpublic");
     });

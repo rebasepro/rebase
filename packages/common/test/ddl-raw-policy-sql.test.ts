@@ -42,7 +42,7 @@ describe("a raw clause ending in a line comment", () => {
         [...sql.matchAll(/--[^\n]*/g)].map(m => m[0]);
 
     it("closes the comment before the clause's own closing paren", () => {
-        const using = compileUsing({ operation: "select", using: "owner_id = rebase.uid() -- the owner only" });
+        const using = compileUsing({ operation: "select", using: "owner_id = cora.uid() -- the owner only" });
         const statement = `CREATE POLICY p ON orgs USING (${using}) WITH CHECK (true)`;
         expect(commentedOut(statement)).toEqual(["-- the owner only"]);
     });
@@ -50,7 +50,7 @@ describe("a raw clause ending in a line comment", () => {
     it("closes it before the next operand of a split AND / OR", () => {
         const using = compileUsing({
             operation: "select",
-            using: "owner_id = rebase.uid() -- the owner\nOR org_id = 7"
+            using: "owner_id = cora.uid() -- the owner\nOR org_id = 7"
         });
         expect(using).toMatch(/OR \(org_id = 7\)$/);
         expect(commentedOut(using)).toEqual(["-- the owner"]);
@@ -64,7 +64,7 @@ describe("a raw clause ending in a line comment", () => {
 describe("an empty role list", () => {
     it("compiles to a typed empty array, which Postgres accepts", () => {
         expect(policyToPostgres(policy.rolesOverlap([]))).toBe(
-            "(SELECT string_to_array(rebase.roles(), ',') && ARRAY[]::text[])"
+            "(SELECT string_to_array(cora.roles(), ',') && ARRAY[]::text[])"
         );
         expect(policyToPostgres(policy.rolesContain([]))).toContain("@> ARRAY[]::text[]");
     });

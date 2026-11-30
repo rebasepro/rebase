@@ -27,8 +27,8 @@ beforeEach(async () => {
     pglite = new PGlite();
     await pglite.waitReady;
     await pglite.exec(`
-        CREATE SCHEMA rebase;
-        CREATE TABLE rebase.users (
+        CREATE SCHEMA cora;
+        CREATE TABLE cora.users (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             email text NOT NULL UNIQUE,
             password_hash text,
@@ -48,7 +48,7 @@ afterEach(async () => {
 });
 
 const seed = (n: number) => pglite.exec(Array.from({ length: n }, (_, i) =>
-    `INSERT INTO rebase.users (email, roles) VALUES ('u${i}@example.test', '{editor}');`).join("\n"));
+    `INSERT INTO cora.users (email, roles) VALUES ('u${i}@example.test', '{editor}');`).join("\n"));
 
 /** No statement may count or sort the users table to answer a yes/no question. */
 const expectCheapPresenceReads = () => {
@@ -99,7 +99,7 @@ describe("asking whether the users table is empty", () => {
     it("answers with the ids the table holds, never more than asked", async () => {
         expect(await repo.firstUserIds(1)).toEqual([]);
         await seed(3);
-        const ids = (await pglite.query<{ id: string }>("SELECT id FROM rebase.users")).rows.map(r => r.id);
+        const ids = (await pglite.query<{ id: string }>("SELECT id FROM cora.users")).rows.map(r => r.id);
 
         const one = await repo.firstUserIds(1);
         const two = await repo.firstUserIds(2);

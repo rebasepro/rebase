@@ -178,7 +178,7 @@ describe("opening a result row as a record", () => {
 /**
  * With `DISABLE_DB_ROLE_SWITCHING` on the server, every statement runs as the
  * connection owner. The console still offered every role and labelled the
- * owner's rows with the one picked, so a table `rebase_user` cannot read
+ * owner's rows with the one picked, so a table `cora_user` cannot read
  * looked readable to it.
  */
 describe("the role the rows were read as", () => {

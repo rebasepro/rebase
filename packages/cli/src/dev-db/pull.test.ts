@@ -73,7 +73,7 @@ describe("shouldAnonymize", () => {
     it.each(["display_name", "first_name", "last_name", "full_name", "family_name", "middle_name"])(
         "redacts %s, a person's name wherever it is",
         (name) => {
-            // `rebase.users.display_name` is the one place every user's name is
+            // `cora.users.display_name` is the one place every user's name is
             // guaranteed to be, and `--anonymize` kept it: `Alice Real`.
             expect(shouldAnonymize(name, "users")).toBe(true);
             expect(shouldAnonymize(name, "orders")).toBe(true);
@@ -208,7 +208,7 @@ describe("anonymizeStatements", () => {
         ]);
 
         expect(statements).toEqual([
-            'UPDATE "rebase"."users" SET "display_name" = CASE WHEN "display_name" IS NULL THEN NULL ELSE \'Redacted\' END, '
+            'UPDATE "cora"."users" SET "display_name" = CASE WHEN "display_name" IS NULL THEN NULL ELSE \'Redacted\' END, '
                 + '"name" = CASE WHEN "name" IS NULL THEN NULL ELSE \'Redacted\' END;'
         ]);
     });
@@ -595,7 +595,7 @@ describe("encodingRefusal", () => {
  * A pull replaces the local database's contents, and `pg_restore --clean` alone
  * does not: it drops what the dump holds, one object at a time and without
  * CASCADE, so anything local the source lacks blocks it. `cora db migrate`'s
- * `rebase.atlas_schema_revisions` made `DROP SCHEMA IF EXISTS rebase` fail on
+ * `cora.atlas_schema_revisions` made `DROP SCHEMA IF EXISTS cora` fail on
  * every pull from a database that had never run it — a false "incomplete copy",
  * exit 1, and "pull again", which failed the same way.
  */
@@ -603,7 +603,7 @@ describe("schemasToClear", () => {
     const present = [{ schema: "public" }, { schema: "rebase" }, { schema: "scratch" }, { schema: "pg_toast" }, { schema: "information_schema" }];
 
     it("clears every schema of the local database for a whole-database pull", () => {
-        expect(schemasToClear(present, [])).toEqual(["public", "rebase", "scratch"]);
+        expect(schemasToClear(present, [])).toEqual(["public", "cora", "scratch"]);
     });
 
     it("clears only the schemas a --schema pull copies", () => {
@@ -614,7 +614,7 @@ describe("schemasToClear", () => {
 describe("clearStatements", () => {
     it("drops each schema with what is in it, quoted", () => {
         expect(clearStatements(["rebase", "odd\"name"])).toEqual([
-            'DROP SCHEMA IF EXISTS "rebase" CASCADE',
+            'DROP SCHEMA IF EXISTS "cora" CASCADE',
             'DROP SCHEMA IF EXISTS "odd""name" CASCADE'
         ]);
     });
@@ -659,12 +659,12 @@ describe("provisionableSchemas", () => {
      * The grant repair that runs after a restore. `pg_dump --no-privileges`
      * strips every GRANT, so a pulled database arrives with its policies and no
      * privileges — measured at 68 policies / 0 grants against a source with 60,
-     * and a read as `rebase_user` failing with `permission denied for table
+     * and a read as `cora_user` failing with `permission denied for table
      * leads`. These fix which schemas that repair covers.
      */
     it("keeps the schemas a Corabase project actually uses", () => {
         expect(provisionableSchemas([{ schema: "public" }, { schema: "rebase" }]))
-            .toEqual(["public", "rebase"]);
+            .toEqual(["public", "cora"]);
     });
 
     it("keeps a schema the source has and this project never declared", () => {
@@ -693,7 +693,7 @@ describe("provisionableSchemas", () => {
 
     it("de-duplicates and sorts, so the reported count is the real one", () => {
         expect(provisionableSchemas([{ schema: "rebase" }, { schema: "public" }, { schema: "rebase" }]))
-            .toEqual(["public", "rebase"]);
+            .toEqual(["public", "cora"]);
     });
 
     it("survives a database with nothing but catalogs", () => {

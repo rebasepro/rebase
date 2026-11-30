@@ -227,7 +227,7 @@ total: 100 });
 
         // The proposals sit where only the server can reach them.
         const { rows } = await admin.query<{ allowed: boolean }>(
-            "SELECT has_table_privilege('rebase_user', 'rebase.staged_changes', 'SELECT') AS allowed");
+            "SELECT has_table_privilege('cora_user', 'cora.staged_changes', 'SELECT') AS allowed");
         expect(rows[0].allowed).toBe(false);
     });
 
@@ -303,7 +303,7 @@ ids: [fine.id, doomed.id] }
         expect(await order(ORDER.one)).toEqual({ customer: "Ada",
 total: 175 });
         const { rows } = await admin.query<{ status: string }>(
-            "SELECT status FROM rebase.staged_changes WHERE id = ANY($1::uuid[]) ORDER BY created_at", [[fine.id, doomed.id]]);
+            "SELECT status FROM cora.staged_changes WHERE id = ANY($1::uuid[]) ORDER BY created_at", [[fine.id, doomed.id]]);
         expect(rows.map(row => row.status)).toEqual(["pending", "pending"]);
     });
 

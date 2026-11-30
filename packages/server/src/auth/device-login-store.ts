@@ -2,7 +2,7 @@
  * Persistence for device sign-in: RFC 8628's device authorization grant, the
  * way a terminal signs in through a browser.
  *
- * One table in the `rebase` schema, revoked from `rebase_user` like every
+ * One table in the `cora` schema, revoked from `cora_user` like every
  * other internal table: a live row is a pending sign-in, and the role RLS
  * scopes must never be able to read or approve one.
  *
@@ -26,7 +26,7 @@ import { logger } from "../utils/logger";
 import { createDdlBootstrapper, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap";
 import { sha256Hex } from "../utils/portable-crypto";
 
-const TABLE = "rebase.auth_device_logins";
+const TABLE = "cora.auth_device_logins";
 
 /** Where a device sign-in stands. */
 export type DeviceLoginStatus = "pending" | "approved" | "denied" | "consumed";
@@ -172,7 +172,7 @@ export function createDeviceLoginStore(
                     ? `The device sign-in table ${TABLE} does not exist, and this backend changes nothing in its database. `
                       + "A provisioning run with auth.deviceLogin on creates it."
                     : `The device sign-in table ${TABLE} was not created. Check the boot log above for the statement `
-                      + "that failed, which is usually a permissions problem on the `rebase` schema.");
+                      + "that failed, which is usually a permissions problem on the `cora` schema.");
             }
         },
 

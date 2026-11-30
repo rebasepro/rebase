@@ -236,7 +236,7 @@ describe("a declared table the database does not protect is withheld (E2E)", () 
         await admin.query(`
             CREATE TABLE public.adopted (id serial PRIMARY KEY, body text);
             INSERT INTO public.adopted (body) VALUES ('${SECRET}');
-            GRANT ALL ON public.adopted TO rebase_user;
+            GRANT ALL ON public.adopted TO cora_user;
         `);
         const adopted = defineTable("adopted", {
             columns: { id: col.serial().primaryKey(), body: col.text() },

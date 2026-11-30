@@ -249,13 +249,13 @@ describe("checkPolicyDrift", () => {
 
     it("flags the tautology under the post-1.0 schema name too", async () => {
         // The helpers moved from `auth` to `rebase` in 1.0, and the compiler
-        // rewrites raw `securityRules` SQL on the way in — so `rebase.uid() IS
+        // rewrites raw `securityRules` SQL on the way in — so `cora.uid() IS
         // NOT NULL` is the only spelling a current release can store. A checker
         // anchored on the pre-1.0 name saw none of it.
         const cols = [collection("posts")];
         const expected = parseExpectedPolicies(generatePostgresPoliciesDdl(compileSet(cols)));
         const live = expected.map((p) => liveRow(p, {
-            qual: p.hasUsing ? "(rebase.uid() IS NOT NULL)" : null
+            qual: p.hasUsing ? "(cora.uid() IS NOT NULL)" : null
         }));
 
         const drift = await checkPolicyDrift(dbWith(live), compileSet(cols));
@@ -267,7 +267,7 @@ describe("checkPolicyDrift", () => {
     it("clears the corrected expression, in either literal spelling", async () => {
         const cols = [collection("posts")];
         const expected = parseExpectedPolicies(generatePostgresPoliciesDdl(compileSet(cols)));
-        for (const fn of ["auth.uid()", "rebase.uid()"]) {
+        for (const fn of ["auth.uid()", "cora.uid()"]) {
             for (const guard of ["<> 'anonymous'::text", "<> 'anonymous'", "!= 'anonymous'"]) {
                 const live = expected.map((p) => liveRow(p, {
                     qual: p.hasUsing ? `((${fn} IS NOT NULL) AND ((${fn})::text ${guard}))` : null
@@ -290,15 +290,15 @@ describe("checkPolicyDrift", () => {
         const expected = parseExpectedPolicies(generatePostgresPoliciesDdl(compileSet(cols)));
         const stored = [
             // Before the initPlan wrapping (and on a database not pushed since).
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])))",
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT rebase.is_anonymous()))",
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])))",
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT cora.is_anonymous()))",
             // After it.
-            "((( SELECT rebase.uid() AS uid) IS NOT NULL) AND (( SELECT rebase.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])))",
-            "((( SELECT rebase.uid() AS uid) IS NOT NULL) AND (( SELECT rebase.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT ( SELECT rebase.is_anonymous() AS is_anonymous)))",
+            "((( SELECT cora.uid() AS uid) IS NOT NULL) AND (( SELECT cora.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])))",
+            "((( SELECT cora.uid() AS uid) IS NOT NULL) AND (( SELECT cora.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT ( SELECT cora.is_anonymous() AS is_anonymous)))",
             // and(authenticated(), rolesOverlap(...)), wrapped whole.
-            "( SELECT ((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text])))",
+            "( SELECT ((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text])))",
             // The compiler's own text, as a DDL file carries it.
-            "(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon')"
+            "(SELECT cora.uid()) IS NOT NULL AND (SELECT cora.uid()) NOT IN ('anonymous', 'anon')"
         ];
         for (const qual of stored) {
             const live = expected.map((p) => liveRow(p, { qual: p.hasUsing ? qual : null }));
@@ -314,8 +314,8 @@ describe("checkPolicyDrift", () => {
         const cols = [collection("posts")];
         const expected = parseExpectedPolicies(generatePostgresPoliciesDdl(compileSet(cols)));
         for (const qual of [
-            "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anon'::text])))",
-            "(( SELECT rebase.uid() AS uid) IS NOT NULL)"
+            "((cora.uid() IS NOT NULL) AND (cora.uid() <> ALL (ARRAY['anon'::text])))",
+            "(( SELECT cora.uid() AS uid) IS NOT NULL)"
         ]) {
             const live = expected.map((p) => liveRow(p, { qual: p.hasUsing ? qual : null }));
             const drift = await checkPolicyDrift(dbWith(live), compileSet(cols));

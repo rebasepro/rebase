@@ -2,7 +2,7 @@
  * A client's roster writes land in the order they were made.
  *
  * With a channel bus on, every `presence_track` — the first one and each
- * heartbeat — upserts the client's row in `rebase.channel_presence`, and a
+ * heartbeat — upserts the client's row in `cora.channel_presence`, and a
  * leave or a disconnect deletes it. Each was its own statement on the pool,
  * sent without waiting for the one before, so a disconnect that arrived while
  * the client's upsert was still on its way could delete first and be followed
@@ -56,7 +56,7 @@ describe("the shared presence roster", () => {
         const execute = handle.execute.bind(handle);
         handle.execute = (async (query: Parameters<typeof execute>[0]) => {
             const text = typeof query === "string" ? query : new PgDialect().sqlToQuery(query.getSQL()).sql;
-            if (gate && text.includes("INSERT INTO rebase.channel_presence")) await gate;
+            if (gate && text.includes("INSERT INTO cora.channel_presence")) await gate;
             return execute(query);
         }) as typeof handle.execute;
         // PGlite's drizzle database stands in for node-postgres's: the service names NodePgDatabase,
@@ -71,7 +71,7 @@ describe("the shared presence roster", () => {
     });
 
     const rosterRows = async () =>
-        (await pglite.query<{ client_id: string }>("SELECT client_id FROM rebase.channel_presence ORDER BY client_id")).rows
+        (await pglite.query<{ client_id: string }>("SELECT client_id FROM cora.channel_presence ORDER BY client_id")).rows
             .map(row => row.client_id);
 
     it("keeps no row for a client that disconnected while its presence was being written", async () => {

@@ -264,7 +264,7 @@ function checkRepositoryUrls(root, findings) {
  *
  *   - `ALL_TOOLS` in `packages/mcp/src/index.ts`, for what the server registers.
  *   - every `rebase_…` identifier that appears anywhere in package source, for
- *     the ones that are not tools at all — `rebase_user` is a Postgres role and
+ *     the ones that are not tools at all — `cora_user` is a Postgres role and
  *     `rebase_entity_changes` is a NOTIFY channel, and both are correct to
  *     write. The rule is not "must be a tool", it is "must be a real thing".
  */

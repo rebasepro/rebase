@@ -8,7 +8,7 @@
  *
  * Runs on the process that owns the timers (`ownership.cronScheduler`), once
  * an hour, and across instances once per hour in all: each tick claims its
- * hour's slot in `rebase.cron_claims` — the claim the cron scheduler takes for
+ * hour's slot in `cora.cron_claims` — the claim the cron scheduler takes for
  * a job's run — and only the instance that wins it sweeps. A store that cannot
  * answer the claim means no sweep this hour rather than every instance at
  * once; the tokens are already refused when presented, so a late sweep costs
@@ -23,7 +23,7 @@ import { createCronStore } from "../cron/cron-store";
 import { logger } from "../utils/logger";
 import type { TokenRepository } from "./interfaces";
 
-/** The slot key in `rebase.cron_claims`. Namespaced so no job file can take it. */
+/** The slot key in `cora.cron_claims`. Namespaced so no job file can take it. */
 export const EXPIRED_TOKEN_SWEEP_JOB_ID = "rebase:auth:expired-tokens";
 
 /** One sweep an hour, fleet-wide. */

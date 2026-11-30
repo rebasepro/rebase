@@ -191,7 +191,7 @@ export function parseBackupLine(rawArgs: string[]) {
             `To choose where the backup goes, pass --out ${stray}.`
         );
     }
-    const dropsRebase = (args["--exclude-schema"] ?? []).find(excludesRebaseSchema);
+    const dropsRebase = (args["--exclude-schema"] ?? []).find(excludesCorabaseSchema);
     if (dropsRebase !== undefined) throw new Error(excludesRebaseMessage(dropsRebase));
     return args;
 }
@@ -247,7 +247,7 @@ export function schemaPatternRegex(pattern: string): string {
 }
 
 /**
- * Whether a `pg_dump --exclude-schema` pattern matches the `rebase` schema, by
+ * Whether a `pg_dump --exclude-schema` pattern matches the `cora` schema, by
  * pg_dump's own rules (see {@link schemaPatternRegex}).
  *
  * Evaluated here with JavaScript's regular expressions, which read the syntax
@@ -257,13 +257,27 @@ export function schemaPatternRegex(pattern: string): string {
  * (see `backupCommand`); this check is the one that answers before anything
  * connects. A pattern JavaScript cannot compile is left to that one.
  */
-export function excludesRebaseSchema(pattern: string): boolean {
+export function excludesCorabaseSchema(pattern: string): boolean {
     try {
-        return new RegExp(schemaPatternRegex(pattern)).test("rebase");
+        const regex = new RegExp(schemaPatternRegex(pattern));
+        return FRAMEWORK_BACKUP_SCHEMAS.some(schema => regex.test(schema));
     } catch {
         return false;
     }
 }
+
+/**
+ * @deprecated Renamed to {@link excludesCorabaseSchema} in 0.40, when the
+ * schema became `cora`. It answers for both schemas, as the new name does.
+ */
+export const excludesRebaseSchema = excludesCorabaseSchema;
+
+/**
+ * The schemas a backup cannot leave out: `cora`, and `rebase`, the
+ * compatibility schema holding the pre-0.40 names (wrappers your own SQL
+ * and functions may still call).
+ */
+const FRAMEWORK_BACKUP_SCHEMAS = ["cora", "rebase"] as const;
 
 /**
  * Whether the server's regular-expression engine matches `name` with `regex`,
@@ -292,10 +306,10 @@ async function serverRegexMatches(connectionString: string, regex: string, name:
     }
 }
 
-/** The refusal for a pattern that leaves out the rebase schema. */
+/** The refusal for a pattern that leaves out the cora schema (or its `rebase` compatibility schema). */
 function excludesRebaseMessage(pattern: string): string {
-    return `--exclude-schema ${pattern} leaves out the rebase schema, and a backup without it cannot be restored: ` +
-        "it holds the users, roles and the functions every policy calls. Nothing was run.";
+    return `--exclude-schema ${pattern} leaves out the cora schema (or its rebase compatibility schema), and a backup ` +
+        "without it cannot be restored: it holds the users, roles and the functions every policy calls. Nothing was run.";
 }
 
 export async function backupCommand(rawArgs: string[]): Promise<void> {
@@ -326,7 +340,10 @@ export async function backupCommand(rawArgs: string[]): Promise<void> {
     // reads the same way; this catches the rest (`[[:alpha:]]+`, `\mrebase`)
     // before pg_dump writes a dump that cannot be restored.
     for (const pattern of args["--exclude-schema"] ?? []) {
-        if (await serverRegexMatches(connectionString, schemaPatternRegex(pattern), "rebase")) {
+        const regex = schemaPatternRegex(pattern);
+        let excluded = false;
+        for (const schema of FRAMEWORK_BACKUP_SCHEMAS) excluded ||= await serverRegexMatches(connectionString, regex, schema);
+        if (excluded) {
             outError(chalk.red(`  ✗ ${excludesRebaseMessage(pattern)}`));
             process.exit(1);
         }
@@ -715,7 +732,7 @@ export async function restoreCommand(rawArgs: string[]): Promise<void> {
             print(chalk.gray(`  ✓ Roles: ${applied} applied, ${skipped} skipped (already present or not permitted).`));
         } else {
             outWarn(chalk.yellow("  ⚠️  No roles sidecar (.globals.sql) accompanies this backup."));
-            outWarn(chalk.yellow("     If the dump grants to roles that don't exist (e.g. rebase_user), the restore"));
+            outWarn(chalk.yellow("     If the dump grants to roles that don't exist (e.g. cora_user), the restore"));
             outWarn(chalk.yellow("     will fail — recreate those roles first, or use a backup that includes its globals."));
         }
 
@@ -915,7 +932,7 @@ ${chalk.green.bold("Usage")}
 
 ${chalk.green.bold("Options")}
   ${chalk.blue("--out, -o")} <dest>        Local path or s3://…/gs://… URL (default: ./backups)
-  ${chalk.blue("--exclude-schema")} <s>    Exclude a schema (repeatable). Never rebase: a backup
+  ${chalk.blue("--exclude-schema")} <s>    Exclude a schema (repeatable). Never cora: a backup
                              without it cannot be restored
   ${chalk.blue("--no-owner")}              Omit ownership commands from the dump
   ${chalk.blue("--enable-row-security")}   Dump as an admin subject instead of failing on RLS

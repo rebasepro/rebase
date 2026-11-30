@@ -18,7 +18,7 @@ docker-compose.selfhost.yml. Set `split=true` to separate the units.
 {{- end }}
 
 Rate-limit counts: {{ include "rebase.rateLimitStore" . }}
-{{- if eq (include "rebase.rateLimitStore" .) "sql" }} (shared across processes, in rebase.rate_limit_hits)
+{{- if eq (include "rebase.rateLimitStore" .) "sql" }} (shared across processes, in cora.rate_limit_hits)
 {{- else }} (this process's memory — correct for a single process, and only for a single process)
 {{- end }}
 

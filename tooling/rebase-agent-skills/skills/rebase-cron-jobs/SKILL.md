@@ -19,7 +19,7 @@ Corabase includes a built-in cron job scheduler for running recurring background
 - **Timeout enforcement** — Handlers are raced against a configurable timeout
 - **Studio dashboard** — Monitor all jobs, view execution history, trigger manually
 - **Admin REST API** — List, trigger, enable/disable, and view logs
-- **Database persistence** — Execution logs stored in `rebase.cron_logs` (PostgreSQL)
+- **Database persistence** — Execution logs stored in `cora.cron_logs` (PostgreSQL)
 
 ## Setup
 
@@ -92,7 +92,7 @@ Corabase will:
 2. **Validate** each job's cron schedule, `timezone` and `timeoutSeconds` — a job that fails is rejected with an error log, NOT registered, and listed under `rejected` on `GET /api/admin/cron`
 3. Register each default export as a cron job
 4. Use the filename as the job id — so two files with one name and different extensions (`x.ts`, `x.js`) are one job, not two; keep one
-5. Auto-create the `rebase.cron_logs`, `rebase.cron_claims` and `rebase.cron_job_state` tables in PostgreSQL (unless `cronPersistence: false`, or the backend was built with `provision: false`)
+5. Auto-create the `cora.cron_logs`, `cora.cron_claims` and `cora.cron_job_state` tables in PostgreSQL (unless `cronPersistence: false`, or the backend was built with `provision: false`)
 6. Mount admin REST routes at `/api/admin/cron` (reads need the `cron:read` scope, trigger/pause need `cron:write`)
 7. Seed in-memory counters (`totalRuns`, `totalFailures`, `lastRunAt`) from the database
 8. Start the scheduler — `backend.start()`, which `initializeCorabaseBackend` calls for you
@@ -289,7 +289,7 @@ interface CronJobContext {
 > **IMPORTANT FOR AGENTS:** `ctx.rebase.dataAsAdmin` is scoped as the **service identity** (`uid: "service"`, `roles: ["admin"]`). Hooks live in the driver, not in the route layer, so global and table hooks still run on this path even though the HTTP loop is skipped. This means:
 > - Table hooks will see `context.user.uid === "service"` and `context.user.roles` containing `"admin"`
 > - If your hooks implement PII masking or role-based filtering, they should check for admin/service roles and skip masking for server-internal reads
-> - The service identity does **not** bypass RLS policies. The driver is scoped with `withAuth({ uid: "service", roles: ["admin"] })`, so statements run as the restricted `rebase_user` role and your policies are evaluated against that identity — it clears the default policies through their `rolesOverlap(['admin'])` arm, and `policy.serverContext()` (`rebase.uid() IS NULL`) is **false** for it. `rebase.sql()` is the real bypass: owner connection, no policies.
+> - The service identity does **not** bypass RLS policies. The driver is scoped with `withAuth({ uid: "service", roles: ["admin"] })`, so statements run as the restricted `cora_user` role and your policies are evaluated against that identity — it clears the default policies through their `rolesOverlap(['admin'])` arm, and `policy.serverContext()` (`cora.uid() IS NULL`) is **false** for it. `rebase.sql()` is the real bypass: owner connection, no policies.
 
 ### Using `ctx.rebase`
 
@@ -358,7 +358,7 @@ A **5-second minimum delay** is enforced between scheduled executions. Even if a
 
 ## Concurrency Guard
 
-> **WARNING FOR AGENTS**: A cron job **never** runs two instances concurrently — on this process or, through the run lease on `rebase.cron_job_state`, on any other. If a scheduled tick fires while the previous run is still executing, it is **skipped** (not queued) and the skip is recorded in the run history. The scheduler re-schedules for the next tick.
+> **WARNING FOR AGENTS**: A cron job **never** runs two instances concurrently — on this process or, through the run lease on `cora.cron_job_state`, on any other. If a scheduled tick fires while the previous run is still executing, it is **skipped** (not queued) and the skip is recorded in the run history. The scheduler re-schedules for the next tick.
 
 This also applies to **manual triggers** via `POST /api/admin/cron/:id/trigger`. If the job is currently executing, the API answers `409` with the code `CRON_JOB_ALREADY_EXECUTING`; `error.details.log` carries the recorded skip:
 
@@ -397,12 +397,12 @@ const result = await Promise.race([handlerPromise, abortedPromise]);
 
 ## Persistence
 
-### Database Persistence (`rebase.cron_logs`)
+### Database Persistence (`cora.cron_logs`)
 
-When `cronPersistence` is `true` (default) and the data driver supports SQL, Corabase automatically creates and uses a `rebase.cron_logs` table:
+When `cronPersistence` is `true` (default) and the data driver supports SQL, Corabase automatically creates and uses a `cora.cron_logs` table:
 
 ```sql
-CREATE TABLE rebase.cron_logs (
+CREATE TABLE cora.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -416,14 +416,14 @@ CREATE TABLE rebase.cron_logs (
 );
 
 -- Index for efficient per-job log queries
-CREATE INDEX idx_cron_logs_job ON rebase.cron_logs(job_id, started_at DESC);
+CREATE INDEX idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
 ```
 
-Two more tables are created beside it: `rebase.cron_claims` (one row per job and slot, so one instance runs each slot) and `rebase.cron_job_state` (the pause override, the run lease and the counters). The end-user role `rebase_user` has no privilege on any of them.
+Two more tables are created beside it: `cora.cron_claims` (one row per job and slot, so one instance runs each slot) and `cora.cron_job_state` (the pause override, the run lease and the counters). The end-user role `cora_user` has no privilege on any of them.
 
 Log persistence is **non-blocking** — if the database insert fails, the error is logged but the scheduler continues normally.
 
-The history keeps **30 days**: an hourly sweep deletes older rows in batches. The run and failure counts are all-time — they live on `rebase.cron_job_state` (`total_runs`, `total_failures`, `last_run_at`, …), written in the same statement as each run's row, and a listing reads one row per job.
+The history keeps **30 days**: an hourly sweep deletes older rows in batches. The run and failure counts are all-time — they live on `cora.cron_job_state` (`total_runs`, `total_failures`, `last_run_at`, …), written in the same statement as each run's row, and a listing reads one row per job.
 
 ### In-Memory Ring Buffer
 
@@ -433,13 +433,13 @@ Regardless of database persistence, the scheduler keeps an **in-memory ring buff
 
 | Driver | Persistence | Behavior |
 |--------|-------------|----------|
-| PostgreSQL | ✅ DB + memory | Logs written to `rebase.cron_logs` and in-memory buffer |
+| PostgreSQL | ✅ DB + memory | Logs written to `cora.cron_logs` and in-memory buffer |
 | PostgreSQL (`cronPersistence: false`) | ❌ Memory only | Logs kept in-memory ring buffer only |
 | A custom driver with no SQL | ❌ Memory only | Warning logged; no DB persistence |
 
 ### Startup Seeding
 
-On startup, the scheduler seeds `totalRuns`, `totalFailures`, and `lastRunAt` counters from the counters on `rebase.cron_job_state`. This is **non-blocking** — the scheduler starts immediately and counters are updated asynchronously.
+On startup, the scheduler seeds `totalRuns`, `totalFailures`, and `lastRunAt` counters from the counters on `cora.cron_job_state`. This is **non-blocking** — the scheduler starts immediately and counters are updated asynchronously.
 
 ## REST API
 
@@ -593,7 +593,7 @@ Content-Type: application/json
 }
 ```
 
-The pause applies to every process and survives restarts and redeploys (it is stored on `rebase.cron_job_state`). `{ "enabled": null }` hands the job back to the `enabled` its file declares.
+The pause applies to every process and survives restarts and redeploys (it is stored on `cora.cron_job_state`). `{ "enabled": null }` hands the job back to the `enabled` its file declares.
 
 **Error:** `400 Bad Request` (`enabled` missing, or not `true`, `false` or `null`)
 
@@ -652,7 +652,7 @@ interface CronJobStatus {
 | `nextRunAt` | `string?` | ISO timestamp of the next scheduled execution. |
 | `lastDurationMs` | `number?` | Duration of the last run in milliseconds. |
 | `lastError` | `string?` | Error message from the last failed run. |
-| `totalRuns` | `number` | All-time executions, skips included — every process's, read from `rebase.cron_job_state` where runs are persisted, this process's own otherwise. |
+| `totalRuns` | `number` | All-time executions, skips included — every process's, read from `cora.cron_job_state` where runs are persisted, this process's own otherwise. |
 | `totalFailures` | `number` | How many of `totalRuns` failed. |
 
 ### `CronJobRunState`
@@ -773,7 +773,7 @@ await client.cron.toggleJob("cleanup-sessions", true);
 | **Scheduler stopped while handler runs** | No further scheduling occurs. `backend.shutdown()` waits for the run within its budget; a run still going then has `ctx.signal` aborted and is recorded as failed. |
 | **Custom driver with no SQL** | Warning logged; cron jobs run normally but logs are not persisted to DB (in-memory only). |
 | **DB persistence insert fails** | Error logged; scheduler continues normally (non-blocking). |
-| **`cronPersistence: false`** | No `rebase.cron_logs` table created; logs kept in-memory ring buffer (50 per job). |
+| **`cronPersistence: false`** | No `cora.cron_logs` table created; logs kept in-memory ring buffer (50 per job). |
 | **Job registered after scheduler started** | Automatically scheduled — late-registered jobs don't sit idle. |
 
 ## Common Use Cases

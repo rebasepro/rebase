@@ -81,7 +81,7 @@ export type ResolvedSurfaces = Record<RuntimeSurface, boolean>;
  * What a process owns, as opposed to what it serves.
  *
  * Both of these are already safe to run in more than one process — the cron
- * scheduler claims each `(job, slot)` pair in `rebase.cron_claims`, and the job
+ * scheduler claims each `(job, slot)` pair in `cora.cron_claims`, and the job
  * store claims rows `FOR UPDATE SKIP LOCKED`. So this is not a correctness
  * control; it is about not giving scheduled work to a process whose replica
  * count is a scaling decision.

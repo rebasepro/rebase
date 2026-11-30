@@ -206,7 +206,7 @@ export interface TablePolicies {
     junctions: JunctionPolicyDescriptor[];
 }
 
-/** The planner's options: this runtime switches admin requests to `rebase_admin`. */
+/** The planner's options: this runtime switches admin requests to `cora_admin`. */
 const COMPILE_OPTIONS = { adminRole: true, adminRequestRole: true } as const;
 
 function asPolicy(compiled: CompiledRulePolicy, injected: boolean, rule: number | undefined): PolicyDescriptor {

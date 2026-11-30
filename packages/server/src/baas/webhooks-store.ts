@@ -139,7 +139,7 @@ export interface WebhooksStore {
 }
 
 /**
- * Persistent zero-code webhook store over `rebase.webhooks`, automatically
+ * Persistent zero-code webhook store over `cora.webhooks`, automatically
  * synchronized into {@link WebhookDispatcher}.
  */
 export function createWebhooksStore(
@@ -150,7 +150,7 @@ export function createWebhooksStore(
         try {
             const rows = await admin.executeSql(
                 `SELECT id, name, table_slug, events, url, secret, headers, enabled, created_at, updated_at
-                   FROM "rebase"."webhooks"
+                   FROM "cora"."webhooks"
                   ORDER BY created_at ASC`
             );
             const items: StoredWebhook[] = [];
@@ -175,7 +175,7 @@ export function createWebhooksStore(
         const valid = validateWebhookInput(input);
         const id = randomUUID();
         const rows = await admin.executeSql(
-            `INSERT INTO "rebase"."webhooks"
+            `INSERT INTO "cora"."webhooks"
                 (id, name, table_slug, events, url, secret, headers, enabled)
              VALUES ($1, $2, $3, $4::text[], $5, $6, $7::jsonb, $8)
              RETURNING id, name, table_slug, events, url, secret, headers, enabled, created_at, updated_at`,
@@ -201,7 +201,7 @@ export function createWebhooksStore(
             enabled: patch.enabled ?? existing.enabled
         });
         const rows = await admin.executeSql(
-            `UPDATE "rebase"."webhooks"
+            `UPDATE "cora"."webhooks"
                 SET name = $2,
                     table_slug = $3,
                     events = $4::text[],
@@ -223,7 +223,7 @@ export function createWebhooksStore(
 
     const remove = async (id: string): Promise<boolean> => {
         const rows = await admin.executeSql(
-            `DELETE FROM "rebase"."webhooks" WHERE id = $1 RETURNING id`,
+            `DELETE FROM "cora"."webhooks" WHERE id = $1 RETURNING id`,
             { params: [id] }
         );
         const deleted = rows.length > 0;

@@ -1,5 +1,5 @@
 /**
- * `rebase_user` is only provisioned when the connection can actually switch to
+ * `cora_user` is only provisioned when the connection can actually switch to
  * it, and an adopted one is only used when it actually restricts.
  *
  * From Postgres 16 a membership carries its own SET option, and a
@@ -41,7 +41,7 @@ const drizzleRunner = (pg: PGlite): RawSqlRunner => async (text) => {
 
 /** A signed-in read, as the request path sends it: the context and the role switch, then the query. */
 async function signedInRead(pg: PGlite): Promise<unknown[]> {
-    const { text, values } = authContextStatement({ uid: "u1", roles: [] }, "rebase_user");
+    const { text, values } = authContextStatement({ uid: "u1", roles: [] }, "cora_user");
     await pg.exec("BEGIN");
     try {
         await pg.query(text, values);
@@ -73,8 +73,8 @@ describe("ensureAppRole on Postgres 16+", () => {
         pg = await managedCluster();
         await ensureAppRole(runner(pg), ["public"]);
 
-        expect(await signedInRead(pg)).toEqual([{ role: "rebase_user" }]);
-        const { rows } = await pg.query("SELECT pg_has_role('gen_user', 'rebase_user', 'SET') AS can_set");
+        expect(await signedInRead(pg)).toEqual([{ role: "cora_user" }]);
+        const { rows } = await pg.query("SELECT pg_has_role('gen_user', 'cora_user', 'SET') AS can_set");
         expect(rows).toEqual([{ can_set: true }]);
     });
 
@@ -96,8 +96,8 @@ describe("ensureAppRole on Postgres 16+", () => {
     it("heals a role an earlier boot created without SET — MEMBER alone is not the switch", async () => {
         pg = await managedCluster();
         // What every boot before the fix left behind.
-        await pg.exec("CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT");
-        const before = await pg.query("SELECT pg_has_role('gen_user', 'rebase_user', 'MEMBER') AS member, pg_has_role('gen_user', 'rebase_user', 'SET') AS can_set");
+        await pg.exec("CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT");
+        const before = await pg.query("SELECT pg_has_role('gen_user', 'cora_user', 'MEMBER') AS member, pg_has_role('gen_user', 'cora_user', 'SET') AS can_set");
         expect(before.rows).toEqual([{ member: true, can_set: false }]);
         await expect(signedInRead(pg)).rejects.toThrow(/permission denied to set role/);
 
@@ -105,22 +105,22 @@ describe("ensureAppRole on Postgres 16+", () => {
         const run = runner(pg);
         await ensureAppRole(async (text) => { ran.push(text.trim()); return run(text); }, ["public"]);
 
-        expect(ran).toContain("GRANT rebase_user TO CURRENT_USER WITH SET TRUE, INHERIT FALSE");
-        expect(await signedInRead(pg)).toEqual([{ role: "rebase_user" }]);
+        expect(ran).toContain("GRANT cora_user TO CURRENT_USER WITH SET TRUE, INHERIT FALSE");
+        expect(await signedInRead(pg)).toEqual([{ role: "cora_user" }]);
     });
 
     it("refuses to boot, with SQL that works, when the connection cannot grant itself the switch", async () => {
         // Made by an administrator, who then granted membership without SET:
         // gen_user holds no ADMIN option to fix that itself.
         pg = await managedCluster(`
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            GRANT rebase_user TO gen_user WITH SET FALSE;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            GRANT cora_user TO gen_user WITH SET FALSE;
         `);
 
         const error = await ensureAppRole(runner(pg), ["public"]).catch((err: unknown) => err);
         expect(error).toBeInstanceOf(AppRoleSetupError);
         const message = (error as AppRoleSetupError).message;
-        expect(message).toContain(`"gen_user" may not switch to "rebase_user" (no membership WITH SET TRUE)`);
+        expect(message).toContain(`"gen_user" may not switch to "cora_user" (no membership WITH SET TRUE)`);
         expect(message).toContain("permission denied to grant role");
         expect(message).toContain("WITH SET TRUE, INHERIT FALSE");
 
@@ -130,13 +130,13 @@ describe("ensureAppRole on Postgres 16+", () => {
         await pg.exec((error as AppRoleSetupError).instructions.slice((error as AppRoleSetupError).instructions.indexOf("DO $rebase_role$")));
         await pg.exec("SET SESSION AUTHORIZATION gen_user");
         await ensureAppRole(runner(pg), ["public"]);
-        expect(await signedInRead(pg)).toEqual([{ role: "rebase_user" }]);
+        expect(await signedInRead(pg)).toEqual([{ role: "cora_user" }]);
     });
 
     it("says why on a production log line — the setup SQL survives the query redaction", async () => {
         pg = await managedCluster(`
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            GRANT rebase_user TO gen_user WITH SET FALSE;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            GRANT cora_user TO gen_user WITH SET FALSE;
         `);
         const error = await ensureAppRole(drizzleRunner(pg), ["public"]).catch((err: unknown) => err);
         expect(error).toBeInstanceOf(AppRoleSetupError);
@@ -155,19 +155,19 @@ describe("ensureAppRole on Postgres 16+", () => {
     });
 });
 
-describe("an existing rebase_user is checked before it is adopted", () => {
+describe("an existing cora_user is checked before it is adopted", () => {
     let pg: PGlite;
     afterEach(async () => { await pg?.close(); });
 
     it.each([
-        ["LOGIN", "CREATE ROLE rebase_user LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT", /can log in[\s\S]*ALTER ROLE rebase_user NOLOGIN;/],
-        ["BYPASSRLS", "CREATE ROLE rebase_user NOLOGIN NOSUPERUSER BYPASSRLS NOINHERIT", /BYPASSRLS, so RLS does not apply[\s\S]*ALTER ROLE rebase_user NOBYPASSRLS;/],
-        ["SUPERUSER", "CREATE ROLE rebase_user NOLOGIN SUPERUSER NOINHERIT", /a superuser, so RLS does not apply[\s\S]*ALTER ROLE rebase_user NOSUPERUSER/]
+        ["LOGIN", "CREATE ROLE cora_user LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT", /can log in[\s\S]*ALTER ROLE cora_user NOLOGIN;/],
+        ["BYPASSRLS", "CREATE ROLE cora_user NOLOGIN NOSUPERUSER BYPASSRLS NOINHERIT", /BYPASSRLS, so RLS does not apply[\s\S]*ALTER ROLE cora_user NOBYPASSRLS;/],
+        ["SUPERUSER", "CREATE ROLE cora_user NOLOGIN SUPERUSER NOINHERIT", /a superuser, so RLS does not apply[\s\S]*ALTER ROLE cora_user NOSUPERUSER/]
     ])("refuses one with %s", async (_label, create, expected) => {
-        pg = await managedCluster(`${create}; GRANT rebase_user TO gen_user;`);
+        pg = await managedCluster(`${create}; GRANT cora_user TO gen_user;`);
         const error = await ensureAppRole(runner(pg), ["public"]).catch((err: unknown) => err);
         expect(error).toBeInstanceOf(AppRoleSetupError);
-        expect((error as Error).message).toMatch(/Refusing to use the existing "rebase_user" role/);
+        expect((error as Error).message).toMatch(/Refusing to use the existing "cora_user" role/);
         expect((error as Error).message).toMatch(expected);
     });
 
@@ -176,25 +176,25 @@ describe("an existing rebase_user is checked before it is adopted", () => {
             CREATE ROLE app_owner NOLOGIN;
             CREATE TABLE public.notes (id text PRIMARY KEY);
             ALTER TABLE public.notes OWNER TO app_owner;
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            GRANT rebase_user TO gen_user;
-            GRANT app_owner TO rebase_user;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            GRANT cora_user TO gen_user;
+            GRANT app_owner TO cora_user;
         `);
         const error = await ensureAppRole(runner(pg), ["public"]).catch((err: unknown) => err);
         expect(error).toBeInstanceOf(AppRoleSetupError);
         expect((error as Error).message).toContain(`it is a member of "app_owner"`);
-        expect((error as Error).message).toContain(`REVOKE "app_owner" FROM rebase_user;`);
+        expect((error as Error).message).toContain(`REVOKE "app_owner" FROM cora_user;`);
     });
 
     it("adopts one whose only membership is a plain group role, as `pgRoles` asks for", async () => {
         pg = await managedCluster(`
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            GRANT rebase_user TO gen_user WITH SET TRUE;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            GRANT cora_user TO gen_user WITH SET TRUE;
             CREATE ROLE editors NOLOGIN;
-            GRANT editors TO rebase_user;
+            GRANT editors TO cora_user;
         `);
         await ensureAppRole(runner(pg), ["public"]);
-        expect(await signedInRead(pg)).toEqual([{ role: "rebase_user" }]);
+        expect(await signedInRead(pg)).toEqual([{ role: "cora_user" }]);
     });
 });
 
@@ -232,22 +232,22 @@ describe("ensureAppRole's membership tier, by server version", () => {
     it("asks MEMBER, and grants plainly, before 16 — `WITH SET` is a syntax error there", async () => {
         const { run, ran } = scripted({ setOption: false, canSet: false });
         await ensureAppRole(run, []);
-        expect(ran).toContain("SELECT pg_has_role(current_user, 'rebase_user', 'MEMBER') AS can_set");
-        expect(ran).toContain("GRANT rebase_user TO CURRENT_USER");
+        expect(ran).toContain("SELECT pg_has_role(current_user, 'cora_user', 'MEMBER') AS can_set");
+        expect(ran).toContain("GRANT cora_user TO CURRENT_USER");
         expect(ran.some((text) => /WITH SET/.test(text))).toBe(false);
     });
 
     it("asks SET, and grants WITH SET TRUE, INHERIT FALSE, from 16", async () => {
         const { run, ran } = scripted({ setOption: true, canSet: false });
         await ensureAppRole(run, []);
-        expect(ran).toContain("SELECT pg_has_role(current_user, 'rebase_user', 'SET') AS can_set");
-        expect(ran).toContain("GRANT rebase_user TO CURRENT_USER WITH SET TRUE, INHERIT FALSE");
+        expect(ran).toContain("SELECT pg_has_role(current_user, 'cora_user', 'SET') AS can_set");
+        expect(ran).toContain("GRANT cora_user TO CURRENT_USER WITH SET TRUE, INHERIT FALSE");
     });
 
     it("grants nothing to a connection that may already switch", async () => {
         const { run, ran } = scripted({ setOption: true, canSet: true });
         await ensureAppRole(run, []);
-        expect(ran.some((text) => text.startsWith("GRANT rebase_user"))).toBe(false);
+        expect(ran.some((text) => text.startsWith("GRANT cora_user"))).toBe(false);
     });
 
     it("asks nothing of a superuser, and still proves the switch", async () => {
@@ -261,11 +261,11 @@ describe("ensureAppRole's membership tier, by server version", () => {
         const { run, ran } = scripted({
             setOption: true,
             canSet: true,
-            probe: pgError("permission denied to set role \"rebase_user\"", "42501")
+            probe: pgError("permission denied to set role \"cora_user\"", "42501")
         });
         const error = await ensureAppRole(run, ["public"]).catch((err: unknown) => err);
         expect(error).toBeInstanceOf(AppRoleSetupError);
-        expect((error as Error).message).toContain(`"app" cannot switch to "rebase_user", so every authenticated request would fail`);
+        expect((error as Error).message).toContain(`"app" cannot switch to "cora_user", so every authenticated request would fail`);
         expect((error as Error).message).toContain("permission denied to set role");
         // Nothing granted on the strength of a switch that does not work.
         expect(ran.some((text) => text.startsWith("GRANT USAGE"))).toBe(false);
@@ -273,21 +273,21 @@ describe("ensureAppRole's membership tier, by server version", () => {
 });
 
 describe("appRoleSetupInstructions", () => {
-    const text = appRoleSetupInstructions("gen_user", ["public", "rebase"]);
+    const text = appRoleSetupInstructions("gen_user", ["public", "cora"]);
 
     it("grants the switch in one statement that picks its syntax by server version", () => {
         expect(text).toContain("IF current_setting('server_version_num')::int >= 160000 THEN");
-        expect(text).toContain("EXECUTE format('GRANT %I TO %I WITH SET TRUE, INHERIT FALSE', 'rebase_user', 'gen_user');");
-        expect(text).toContain("EXECUTE format('GRANT %I TO %I', 'rebase_user', 'gen_user');");
+        expect(text).toContain("EXECUTE format('GRANT %I TO %I WITH SET TRUE, INHERIT FALSE', 'cora_user', 'gen_user');");
+        expect(text).toContain("EXECUTE format('GRANT %I TO %I', 'cora_user', 'gen_user');");
     });
 
     it("can be re-run on a cluster that already has the role", () => {
-        expect(text).toContain("IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rebase_user') THEN");
+        expect(text).toContain("IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_user') THEN");
         expect(text).not.toMatch(/^CREATE ROLE/m);
     });
 
     it("quotes a role name as a literal, not into the statement", () => {
-        expect(appRoleSetupInstructions("o'brien", [])).toContain("'rebase_user', 'o''brien'");
+        expect(appRoleSetupInstructions("o'brien", [])).toContain("'cora_user', 'o''brien'");
     });
 
     it("leaves a placeholder Postgres refuses when the connection role is unknown", () => {
@@ -298,9 +298,9 @@ describe("appRoleSetupInstructions", () => {
         const pg = new PGlite();
         try {
             await pg.waitReady;
-            await pg.exec("CREATE ROLE gen_user NOLOGIN; CREATE SCHEMA rebase;");
+            await pg.exec("CREATE ROLE gen_user NOLOGIN; CREATE SCHEMA cora;");
             await pg.exec(text.slice(text.indexOf("DO $rebase_role$")));
-            const { rows } = await pg.query("SELECT pg_has_role('gen_user', 'rebase_user', 'SET') AS can_set");
+            const { rows } = await pg.query("SELECT pg_has_role('gen_user', 'cora_user', 'SET') AS can_set");
             expect(rows).toEqual([{ can_set: true }]);
             // And again: every statement in it is safe to repeat.
             await pg.exec(text.slice(text.indexOf("DO $rebase_role$")));

@@ -23,7 +23,7 @@ import { notifySchemaChanged } from "./catalog-ddl";
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 
-// ─── Zero-code Roles (`rebase.roles`) ───────────────────────────────────────
+// ─── Zero-code Roles (`cora.roles`) ───────────────────────────────────────
 
 export interface StoredRole {
     name: string;
@@ -69,7 +69,7 @@ export function createRolesStore(admin: SQLAdmin): RolesStore {
         try {
             const rows = await admin.executeSql(
                 `SELECT name, description, scopes, is_default, assignable, created_at, updated_at
-                   FROM "rebase"."roles"
+                   FROM "cora"."roles"
                   ORDER BY name ASC`
             );
             const roles: StoredRole[] = [];
@@ -107,11 +107,11 @@ export function createRolesStore(admin: SQLAdmin): RolesStore {
                     "INVALID_INPUT"
                 );
             }
-            await admin.executeSql(`UPDATE "rebase"."roles" SET is_default = false WHERE is_default = true AND name <> $1`, { params: [name] });
+            await admin.executeSql(`UPDATE "cora"."roles" SET is_default = false WHERE is_default = true AND name <> $1`, { params: [name] });
         }
 
         const rows = await admin.executeSql(
-            `INSERT INTO "rebase"."roles" (name, description, scopes, is_default, assignable)
+            `INSERT INTO "cora"."roles" (name, description, scopes, is_default, assignable)
              VALUES ($1, $2, $3::text[], $4, $5)
              ON CONFLICT (name) DO UPDATE SET
                  description = EXCLUDED.description,
@@ -132,7 +132,7 @@ export function createRolesStore(admin: SQLAdmin): RolesStore {
         if (name === "admin") {
             throw ApiError.badRequest("The built-in \"admin\" role cannot be deleted.", "INVALID_INPUT");
         }
-        const rows = await admin.executeSql(`DELETE FROM "rebase"."roles" WHERE name = $1 RETURNING name`, { params: [name] });
+        const rows = await admin.executeSql(`DELETE FROM "cora"."roles" WHERE name = $1 RETURNING name`, { params: [name] });
         const deleted = rows.length > 0;
         if (deleted) await notifySchemaChanged(admin, "role_deleted");
         return deleted;
@@ -303,7 +303,7 @@ export function createRolesAdminRoutes(
     return rolesRouter;
 }
 
-// ─── Zero-code Scheduled Cron Jobs (`rebase.cron_jobs`) ─────────────────────
+// ─── Zero-code Scheduled Cron Jobs (`cora.cron_jobs`) ─────────────────────
 
 export type CronJobConfig =
     | { kind: "http"; url: string; headers?: Record<string, string>; body?: string; timeoutMs?: number }
@@ -415,7 +415,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
         try {
             const rows = await admin.executeSql(
                 `SELECT id, name, schedule, timezone, kind, config, enabled, created_at, updated_at
-                   FROM "rebase"."cron_jobs"
+                   FROM "cora"."cron_jobs"
                   ORDER BY name ASC`
             );
             const jobs: StoredCronJob[] = [];
@@ -509,7 +509,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
         const valid = validateInput(input);
         const id = randomUUID();
         const rows = await admin.executeSql(
-            `INSERT INTO "rebase"."cron_jobs" (id, name, schedule, timezone, kind, config, enabled)
+            `INSERT INTO "cora"."cron_jobs" (id, name, schedule, timezone, kind, config, enabled)
              VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)
              RETURNING id, name, schedule, timezone, kind, config, enabled, created_at, updated_at`,
             { params: [id, valid.name, valid.schedule, valid.timezone, valid.kind, JSON.stringify(valid.config), valid.enabled] }
@@ -533,7 +533,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
             enabled: patch.enabled ?? existing.enabled
         });
         const rows = await admin.executeSql(
-            `UPDATE "rebase"."cron_jobs"
+            `UPDATE "cora"."cron_jobs"
                 SET name = $2,
                     schedule = $3,
                     timezone = $4,
@@ -553,7 +553,7 @@ export function createCronJobsStore(admin: SQLAdmin): CronJobsStore {
     };
 
     const remove = async (id: string): Promise<boolean> => {
-        const rows = await admin.executeSql(`DELETE FROM "rebase"."cron_jobs" WHERE id = $1 RETURNING id`, { params: [id] });
+        const rows = await admin.executeSql(`DELETE FROM "cora"."cron_jobs" WHERE id = $1 RETURNING id`, { params: [id] });
         const deleted = rows.length > 0;
         if (deleted) {
             if (boundScheduler) await syncToScheduler(boundScheduler);

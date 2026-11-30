@@ -2,7 +2,7 @@
  * E2E: a guest is a guest over the Postgres socket.
  *
  * Anonymous sign-in mints a real user with a real uid, so the database tells a
- * guest from an account by `app.is_anonymous` alone — `rebase.is_anonymous()`,
+ * guest from an account by `app.is_anonymous` alone — `cora.is_anonymous()`,
  * which `policy.registered()` compiles to. The socket read the flag from the
  * token into its session, and then:
  *
@@ -12,7 +12,7 @@
  * - a session authenticated through an `AuthAdapter` never read the flag at
  *   all, so its subscriptions lost it too.
  *
- * A real Postgres as a superuser with `rebase_user` provisioned, the real socket
+ * A real Postgres as a superuser with `cora_user` provisioned, the real socket
  * handler on a real HTTP server, a raw `ws` client, and real tokens.
  *
  * Requires Docker.
@@ -46,7 +46,7 @@ const lobbyTable = pgTable("lobby", {
     title: varchar("title")
 });
 
-/** Readable by guests and nobody else: what `rebase.is_anonymous()` grants. */
+/** Readable by guests and nobody else: what `cora.is_anonymous()` grants. */
 const lobbyCollection: LegacyCollectionConfig = {
     slug: "lobby",
     name: "Lobby",

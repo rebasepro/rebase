@@ -473,13 +473,13 @@ export interface CorabaseClient<DB = unknown> {
      * It runs as the service identity `{ uid: "service", roles: ["admin"] }`,
      * and the driver is scoped with `withAuth()` at boot, so every read and
      * write runs in a transaction that has switched to the restricted
-     * `rebase_user` role with `app.uid = 'service'`: policies are evaluated,
+     * `cora_user` role with `app.uid = 'service'`: policies are evaluated,
      * against that identity. This is the correct tool for trusted background
      * work (cron jobs, migrations, service-to-service tasks).
      *
      * Two consequences the name does not suggest:
      *
-     * - `policy.serverContext()` compiles to `rebase.uid() IS NULL` and is
+     * - `policy.serverContext()` compiles to `cora.uid() IS NULL` and is
      *   therefore **false** here. A collection with `disableDefaultPolicies:
      *   true` whose only rule is `serverContext()` refuses these writes
      *   (`42501`) and returns zero rows — HTTP 200, empty — for these reads.

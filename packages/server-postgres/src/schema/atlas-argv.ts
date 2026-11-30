@@ -79,7 +79,7 @@ export function takesDevUrl(domain: string, args: string[]): boolean {
 
 /**
  * Does this Atlas invocation read or write the revisions table
- * (`rebase.atlas_schema_revisions`)? `migrate apply`, `set` and `status` do;
+ * (`cora.atlas_schema_revisions`)? `migrate apply`, `set` and `status` do;
  * they are the ones handed `--revisions-schema`.
  */
 export function readsRevisions(domain: string, args: string[]): boolean {
@@ -117,9 +117,9 @@ export function buildAtlasArgs(invocation: AtlasInvocation): string[] {
             // which beside a running `cora dev` the third was closed
             // unanswered (`EOF`). Bound to the schema the table is in, Atlas
             // reads and writes it on the connection it already has — two.
-            argv.push("--url", withSearchPath(url, "rebase"));
+            argv.push("--url", withSearchPath(url, "cora"));
         } else if (readsRevisions(domain, args)) {
-            argv.push("--url", url, "--revisions-schema", "rebase");
+            argv.push("--url", url, "--revisions-schema", "cora");
             // Measured against the pinned binary: `sql/migrate: baseline and
             // allow-dirty are mutually exclusive`. `--baseline` is the caller's
             // explicit answer to the same question `--allow-dirty` answers by

@@ -3,7 +3,7 @@
  *
  * Every user-context transaction — each REST read and write, each realtime
  * refetch per subscriber — opened with `SELECT set_config(…)` for the `app.*`
- * GUCs and then a separate `SET LOCAL ROLE rebase_user`: a round trip of its
+ * GUCs and then a separate `SET LOCAL ROLE cora_user`: a round trip of its
  * own, per transaction. `set_config('role', …, true)` is the same switch
  * (Postgres implements `SET ROLE` as the `role` setting, with the same check),
  * so it rides in the statement that sets the GUCs.
@@ -132,7 +132,7 @@ describe("applyAuthContext against Postgres", () => {
     });
 
     it("refuses a role the connection may not assume with the same 42501, still recognised as a role-switch refusal", async () => {
-        // A connection role that is not a member of `rebase_user` — the
+        // A connection role that is not a member of `cora_user` — the
         // deployment `_roleSwitchingUnavailable` exists for.
         await pglite.exec("SET SESSION AUTHORIZATION limited");
 

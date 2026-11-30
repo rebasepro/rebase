@@ -9,7 +9,7 @@
  *
  * Three things drift apart, and they are not the same problem:
  *
- * 1. **Stale rows** — `rebase.branches` says a branch exists and its database
+ * 1. **Stale rows** — `cora.branches` says a branch exists and its database
  *    is gone. Someone dropped it with plain SQL, or restored the cluster from
  *    a backup taken before it. The row is what `list` reads, so the branch goes
  *    on being reported forever; `switch` and `info` then fail against a
@@ -30,7 +30,7 @@
  * happening right now — so this names them and leaves the decision to a flag.
  */
 
-/** A branch as `rebase.branches` records it. */
+/** A branch as `cora.branches` records it. */
 export interface BranchRow {
     name: string;
     dbName: string;

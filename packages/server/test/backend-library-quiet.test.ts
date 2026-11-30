@@ -69,7 +69,7 @@ function bootstrapper(options: { fail?: boolean } = {}): BackendBootstrapper {
         type: "postgres",
         isDefault: true,
         async initializeDriver(): Promise<InitializedDriver> {
-            logger.info("POSTURE: requests run as rebase_user");
+            logger.info("POSTURE: requests run as cora_user");
             await new Promise(resolve => setTimeout(resolve, 1));
             logger.warn("ROLE: the database role has the same name as a schema");
             if (options.fail) throw new Error("the driver could not open");
@@ -146,7 +146,7 @@ describe("a backend used from a script, never mounted", () => {
         process.env.LOG_LEVEL = "debug";
         await build();
 
-        expect(stdout.join("\n")).toContain("POSTURE: requests run as rebase_user");
+        expect(stdout.join("\n")).toContain("POSTURE: requests run as cora_user");
     });
 
     it("writes what the build said when the build fails, so the failure has its context", async () => {
@@ -157,7 +157,7 @@ describe("a backend used from a script, never mounted", () => {
             provision: false
         })).rejects.toThrow(/could not open/);
 
-        expect(stdout.join("\n")).toContain("POSTURE: requests run as rebase_user");
+        expect(stdout.join("\n")).toContain("POSTURE: requests run as cora_user");
     });
 
     it("holds nothing for a backend built while another one serves", async () => {
@@ -200,7 +200,7 @@ describe("a backend that serves", () => {
         built.push(backend);
 
         const out = stdout.join("\n");
-        expect(out).toContain("POSTURE: requests run as rebase_user");
+        expect(out).toContain("POSTURE: requests run as cora_user");
         expect(out).toContain("CORABASE_SERVICE_KEY");
         const err = stderr.join("\n");
         for (const surface of ["Schema editor", "Live schema editing", "Cron", "Backup", "RLS audit", "SQL export", "Development mailbox", "Logs"]) {

@@ -51,7 +51,7 @@ export interface PolicyPushPlan {
     drop: PolicyRef[];
     /** Policies no table describes, which the push leaves in force. */
     keep: PolicyRef[];
-    /** Of {@link keep}, the ones `--prune-policies` would drop: on declared tables, outside the `rebase` schema. */
+    /** Of {@link keep}, the ones `--prune-policies` would drop: on declared tables, outside the `cora` schema. */
     prunable: PolicyRef[];
     /** Policies on declared tables that no table describes, which `--prune-policies` makes the push drop. */
     prune: PolicyRef[];
@@ -74,7 +74,7 @@ const UNSTAMPED_DIFFERS = "it carries no stamp of Corabase's, and its rule defin
  *        when the connection's own differs — the one `db push` stamps under.
  *        See {@link readPolicyStamps}.
  * @param options.adminRoleAvailable where the push writes the server-or-admin
- *        policies (`TO rebase_admin`, or `TO public` where the admin switch is
+ *        policies (`TO cora_admin`, or `TO public` where the admin switch is
  *        not live); `"detect"` reads it off the database. Left out, as compiled.
  * @param options.prunePolicies `--prune-policies`: the policies on declared
  *        tables that no table describes are dropped, not kept.

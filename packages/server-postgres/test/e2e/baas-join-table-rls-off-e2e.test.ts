@@ -7,7 +7,7 @@
  * drops one with RLS off from the Drizzle schema and names it, so that skip is
  * not the only thing between a caller and its rows.
  *
- * It does not take `rebase_user`'s grants back. Nothing in the database stops
+ * It does not take `cora_user`'s grants back. Nothing in the database stops
  * that role reading the table, and that is deliberate: a policy on a served
  * table commonly reads a join table in a subquery, and the subquery runs as the
  * caller. Revoking would turn every such read into `permission denied`. So what
@@ -199,11 +199,11 @@ emailVerified: true });
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
 
-    it("the database itself would hand the sentinel to rebase_user: the table is open, not merely empty", async () => {
+    it("the database itself would hand the sentinel to cora_user: the table is open, not merely empty", async () => {
         const { rows: posture } = await admin.query<{ relname: string; relrowsecurity: boolean; can_read: boolean; can_write: boolean }>(`
             SELECT relname, relrowsecurity,
-                   has_table_privilege('rebase_user', oid, 'SELECT') AS can_read,
-                   has_table_privilege('rebase_user', oid, 'INSERT') AS can_write
+                   has_table_privilege('cora_user', oid, 'SELECT') AS can_read,
+                   has_table_privilege('cora_user', oid, 'INSERT') AS can_write
               FROM pg_class
              WHERE oid IN ('public.memberships'::regclass, 'public.assignments'::regclass)
              ORDER BY relname
@@ -220,7 +220,7 @@ can_write: true }
         ]);
 
         await admin.query("BEGIN");
-        await admin.query("SET LOCAL ROLE rebase_user");
+        await admin.query("SET LOCAL ROLE cora_user");
         const { rows } = await admin.query("SELECT project_id FROM public.memberships");
         await admin.query("ROLLBACK");
         expect(rows.map(row => row.project_id)).toContain(SENTINEL);
@@ -247,7 +247,7 @@ can_write: true }
         expect(named).toHaveLength(1);
         expect(named[0]).toContain("assignments");
         expect(named[0]).toContain("memberships");
-        expect(named[0]).toContain("rebase_user");
+        expect(named[0]).toContain("cora_user");
 
         // Enabling RLS would not serve one, so the line that says it would
         // must not name it.
@@ -267,7 +267,7 @@ can_write: true }
         expect(registry.getPgTable("assignments")).toBeUndefined();
     });
 
-    it("keeps rebase_user's grants, so a served table's policy can still read a join table", async () => {
+    it("keeps cora_user's grants, so a served table's policy can still read a join table", async () => {
         const briefs = await call("/api/data/briefs");
         expect(briefs.status, briefs.text).toBe(200);
         expect(briefs.text).toContain("b-open");
@@ -396,7 +396,7 @@ collection: forged }]
             const send = await openSocket();
             await send("AUTHENTICATE", { token });
             const sql = await send("EXECUTE_SQL", { sql: "SELECT * FROM public.memberships",
-options: { role: "rebase_user" } });
+options: { role: "cora_user" } });
             expect(sql).not.toContain(SENTINEL);
             expect(JSON.parse(sql).type).not.toBe("EXECUTE_SQL_SUCCESS");
 

@@ -135,7 +135,7 @@ export async function preflightDatabase(
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
         WHERE n.nspname = ANY(${textArray(schemas)}) AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
           AND (n.nspname, c.relname::text) NOT IN ${managedPairs(options.managedTables)}
-          AND n.nspname <> 'rebase'
+          AND n.nspname <> 'cora'
     `);
     const unmanagedCount = Number(unmanaged?.count ?? 0);
     if (unmanagedCount > 0 && settings.grants === "schema") {
@@ -167,7 +167,7 @@ export async function preflightDatabase(
     }
 
     // `rls.adminPolicies: "adminRole"`: the server-or-admin policies are `TO
-    // rebase_admin`, and admin requests switch to `<role>_admin`. A missing
+    // cora_admin`, and admin requests switch to `<role>_admin`. A missing
     // piece fails closed — admins are refused, nobody gains — so a warning.
     for (const [role, adminRole] of settings.adminRoles) {
         const [state] = await run(`

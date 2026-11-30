@@ -11,7 +11,7 @@ import {
     revokeInternalTableSql,
     securityRuleToConditions
 } from "@corabase/common";
-import { holdsAdminRole, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA, usesLegacyRlsFunctions } from "@corabase/types";
+import { adminRequestRoleFor, holdsAdminRole, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA, LEGACY_CORABASE_ADMIN_REQUEST_ROLE, LEGACY_CORABASE_USER_ROLE, usesLegacyRlsFunctions, usesRebaseRlsFunctions } from "@corabase/types";
 import { logger } from "@corabase/server";
 import { extractCauseMessage } from "../utils/error-cause";
 import { cliRlsSettings, type GrantsMode, type ProvisionRoleMode, type RequestIdentity, type RlsSettings } from "./rls-settings";
@@ -24,7 +24,7 @@ import { ADMIN_POLICY_ROLE_SQL, ADMIN_REQUEST_ROLE_SQL } from "../schema/rls-boo
  * Every operation runs in one of two contexts:
  *
  *  - **User context** — a request authenticated (or anonymous) via
- *    `driver.withAuth(user)`. Runs as the restricted `rebase_user` role: a
+ *    `driver.withAuth(user)`. Runs as the restricted `cora_user` role: a
  *    non-owner, NOSUPERUSER, NOBYPASSRLS role, so Postgres RLS binds *every*
  *    statement (SELECT, INSERT, UPDATE, DELETE). The table's `rls` rules
  *    are the whole authorization model; app-layer hooks are
@@ -36,20 +36,20 @@ import { ADMIN_POLICY_ROLE_SQL, ADMIN_REQUEST_ROLE_SQL } from "../schema/rls-boo
  *
  *    `rebase.dataAsAdmin` is **not** in it, despite the name. `init.ts` scopes
  *    that driver with `withAuth(SERVICE_IDENTITY)`, so it arrives as user
- *    context above — `rebase_user`, `app.uid = 'service'`, policies evaluated —
+ *    context above — `cora_user`, `app.uid = 'service'`, policies evaluated —
  *    and clears the default policies through their admin arm rather than the
- *    `rebase.uid() IS NULL` one.
+ *    `cora.uid() IS NULL` one.
  *
  * This module provides the three pieces:
  *
  *  1. {@link detectConnectionPosture} — is the connection subject to RLS at
  *     all? (superuser / BYPASSRLS / table owner ⇒ no)
- *  2. {@link ensureAppRole} — idempotently provision `rebase_user` with
+ *  2. {@link ensureAppRole} — idempotently provision `cora_user` with
  *     SELECT/INSERT/UPDATE/DELETE grants (+ default privileges so future
  *     tables stay covered).
  *  3. {@link applyAuthContext} — per-transaction: set the `app.*` GUCs the
- *     policies read (`rebase.uid()` etc.) and the transaction-local role
- *     `rebase_user` so RLS binds, in one statement. Transaction-scoped, so it
+ *     policies read (`cora.uid()` etc.) and the transaction-local role
+ *     `cora_user` so RLS binds, in one statement. Transaction-scoped, so it
  *     composes with poolers.
  *
  * Provisioning runs from the framework's own bootstrap/migrate (which already
@@ -110,7 +110,7 @@ export interface AuthContext {
      *
      * Anonymous sign-in mints a real user row and a real uid, so a guest was
      * indistinguishable from a registered account inside a policy: same
-     * `rebase.uid()`, same default role. Every rule meaning "a signed-in
+     * `cora.uid()`, same default role. Every rule meaning "a signed-in
      * person" was therefore also a rule about anybody who had called
      * `POST /auth/anonymous`, which asks for no email, no password and no
      * agreement to anything.
@@ -121,17 +121,17 @@ export interface AuthContext {
      */
     isAnonymous?: boolean;
     /**
-     * The **custom** claims on the caller's token, as `rebase.jwt()` reports
+     * The **custom** claims on the caller's token, as `cora.jwt()` reports
      * them.
      *
      * This is how a policy reaches a fact about the session that is neither the
      * uid nor the roles — which, before this, it could not: `app.jwt` was built
-     * from three fields the driver already had, so `rebase.jwt()`, documented
+     * from three fields the driver already had, so `cora.jwt()`, documented
      * as "full JWT claims as JSONB", returned a three-key object that never had
      * a claim in it.
      *
      * Multi-tenancy's `claim` form is the first caller — `policy.authClaim(…)`
-     * compiles to `rebase.jwt() ->> '<name>'`. Identity claims are stripped out
+     * compiles to `cora.jwt() ->> '<name>'`. Identity claims are stripped out
      * before they reach here (`AccessTokenPayload.claims`) and the identity
      * fields are written *over* them below, so nothing a hook put on a token
      * can assert a uid, roles or guest status.
@@ -327,7 +327,18 @@ export async function detectConnectionPosture(
 const SET_OPTION_SINCE = 160000;
 
 /**
- * Raised when `rebase_user` cannot be provisioned, adopted or switched to —
+ * Roles allowed to hold {@link CORABASE_ADMIN_REQUEST_ROLE} beside the admin
+ * request roles: the pre-0.40 group `rebase_admin_request`, through the bridge
+ * the boot grants it (see `legacy-roles.ts`), and `rebase_user_admin`, the old
+ * default's admin request role and that group's one member.
+ */
+export const LEGACY_ADMIN_REQUEST_HOLDERS: readonly string[] = [
+    LEGACY_CORABASE_ADMIN_REQUEST_ROLE,
+    adminRequestRoleFor(LEGACY_CORABASE_USER_ROLE)
+];
+
+/**
+ * Raised when `cora_user` cannot be provisioned, adopted or switched to —
  * with the SQL that fixes it in {@link instructions}.
  *
  * Its own class so a caller that prints the instructions itself (the CLI) can
@@ -427,7 +438,7 @@ export function appRoleSetupInstructions(
 }
 
 /**
- * Refuse a `rebase_user` that would not restrict anything.
+ * Refuse a `cora_user` that would not restrict anything.
  *
  * The role is cluster-wide and found by name, so the one a boot adopts may
  * have been made by anybody — an earlier tool, a hand-written script, another
@@ -440,7 +451,7 @@ export function appRoleSetupInstructions(
  * - A membership in a role that owns tables here, or is itself a login,
  *   superuser or BYPASSRLS role: a member inheriting an owner is the owner for
  *   every policy check, and one that may `SET ROLE` to a privileged role is a
- *   statement away from it. (`GRANT app TO rebase_user` for `GRANT rebase_user
+ *   statement away from it. (`GRANT app TO cora_user` for `GRANT cora_user
  *   TO app` is the easy way to get here.)
  *
  * A plain NOLOGIN group role is left alone: `validatePolicyPgRoles` sends a
@@ -544,13 +555,13 @@ export async function proveRoleSwitch(
     }
 }
 
-/** The `rebase.schema_meta` key that records which roles requests run as. */
+/** The `cora.schema_meta` key that records which roles requests run as. */
 export const REQUEST_ROLES_KEY = "request_roles";
 
 /**
  * The request roles this database recorded on an earlier provisioning boot, or
  * `undefined` when none has — every database provisioned before the setting
- * existed, which ran as `rebase_user`.
+ * existed, which ran as `cora_user`.
  *
  * Recorded in the database rather than only configured because a role belongs
  * to the cluster and holds grants here: a later boot configured with another
@@ -566,7 +577,7 @@ export async function readRecordedRequestRoles(run: RawSqlRunner): Promise<strin
 }
 
 /**
- * Record `roles` as this database's request roles, creating `rebase.schema_meta`
+ * Record `roles` as this database's request roles, creating `cora.schema_meta`
  * if nothing has yet. The table is one of Corabase's internal tables, so it is
  * taken back from the request roles here, as its every creator does.
  */
@@ -596,8 +607,8 @@ export async function recordRequestRoles(run: RawSqlRunner, roles: readonly stri
  * Refuse a boot configured with request roles other than the ones this
  * database recorded. The same set in any order is the same.
  *
- * Nothing recorded means `rebase_user`, as every database from before the
- * setting ran — but only where `rebase_user` actually holds grants here. A
+ * Nothing recorded means `cora_user`, as every database from before the
+ * setting ran — but only where `cora_user` actually holds grants here. A
  * database it has never been granted on (a fresh one) has nothing to strand,
  * and a new role is simply recorded.
  */
@@ -639,7 +650,7 @@ export async function roleHoldsTableGrants(run: RawSqlRunner, schemas: readonly 
  * policies read can be set by any session.
  *
  * Roles belong to the cluster, so this is how two projects on one cluster
- * sharing `rebase_user` shows up from inside either database. Superusers are
+ * sharing `cora_user` shows up from inside either database. Superusers are
  * left out — they can become any role, and nothing here changes that.
  */
 export async function findOtherRoleMembers(run: RawSqlRunner, role: string): Promise<string[]> {
@@ -657,7 +668,7 @@ export async function findOtherRoleMembers(run: RawSqlRunner, role: string): Pro
 
 /** How {@link ensureAppRole} provisions: which role, and what it may create and grant. */
 export interface EnsureAppRoleOptions {
-    /** The request role. Default `rebase_user`. */
+    /** The request role. Default `cora_user`. */
     role?: string;
     /** `"never"`: check the role and the membership, create neither. */
     provisionRole?: ProvisionRoleMode;
@@ -680,7 +691,7 @@ export interface ManagedTable {
 }
 
 /**
- * Idempotently provision the `rebase_user` role, membership for the current
+ * Idempotently provision the `cora_user` role, membership for the current
  * connection role, and DML grants (+ default privileges for future tables)
  * on every existing schema in `schemas`.
  *
@@ -820,7 +831,7 @@ const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[]
  * Every provisioning boot repairs this: each store revokes on its own table
  * and {@link ensureAppRole}'s sweep revokes on the rest, because the grant
  * tier hands the request role DML on whole schemas. A backend that changes
- * nothing in its database runs neither, so a database whose `rebase_user` can
+ * nothing in its database runs neither, so a database whose `cora_user` can
  * read `refresh_tokens` or `api_keys` would stay that way for as long as it
  * served. This is the question the sweep would have answered, asked instead.
  *
@@ -1051,7 +1062,7 @@ async function readSchemaGrants(
 
 /** What {@link ensureAppRoleGrants} grants, and to whom. */
 export interface AppRoleGrantOptions {
-    /** The request role. Default `rebase_user`. */
+    /** The request role. Default `cora_user`. */
     role?: string;
     /**
      * `"schema"` (default): every table and sequence in the schemas that this
@@ -1249,7 +1260,7 @@ export async function ensureConnectionInheritsAdminRole(run: RawSqlRunner, optio
  * here, or — on a boot that provisions nothing — found existing, inheriting
  * what it should and switchable. Otherwise admin requests run as the request
  * role, as before, and the boot says why: under `adminPolicies: "adminRole"`,
- * policies already written `TO rebase_admin` then refuse them.
+ * policies already written `TO cora_admin` then refuse them.
  */
 export async function settleAdminRequestRoles(
     run: RawSqlRunner,
@@ -1270,15 +1281,15 @@ export async function settleAdminRequestRoles(
             // `failureReason`, not `.message`: a statement the runner refused
             // arrives as Drizzle's `Failed query: …`, which the logger redacts
             // to nothing, and the reason (on Corabase Cloud: `app` may not create
-            // `rebase_admin`) is in `.cause`. The line used to read `because
-            // "rebase_user_admin": Failed query: [redacted …]`.
+            // `cora_admin`) is in `.cause`. The line used to read `because
+            // "cora_user_admin": Failed query: [redacted …]`.
             failures.push(`"${adminRole}": ${failureReason(err).trim().replace(/\.$/, "")}`);
         }
     }
     if (failures.length > 0) {
         // The policies step then writes the server-or-admin policies TO public
         // (`settleAdminSwitch`), which the request role passes: as before, and
-        // nothing refused. Louder when `rebase_admin` exists, since that is a
+        // nothing refused. Louder when `cora_admin` exists, since that is a
         // setup someone started and this server cannot finish.
         //
         // The line leads with what it means for admins, because that is what a
@@ -1304,11 +1315,11 @@ export async function settleAdminRequestRoles(
 }
 
 /**
- * Whether policies written `TO rebase_admin` reach every caller they are for on
+ * Whether policies written `TO cora_admin` reach every caller they are for on
  * this connection, read from the catalogue without changing anything: the role
  * exists, the connection passes it (exempt from RLS, or inheriting it — the
  * server context on tables it does not own), and each of `adminRoles` exists,
- * inherits its request role and `rebase_admin`, and the connection can switch
+ * inherits its request role and `cora_admin`, and the connection can switch
  * into it. The state {@link settleAdminRequestRoles} and
  * {@link ensureConnectionInheritsAdminRole} leave when both succeed.
  *
@@ -1351,9 +1362,9 @@ export async function adminSwitchLive(
 
 /**
  * The admin switch for a boot whose requests switch roles: settle the admin
- * request roles and the connection's `rebase_admin`, then say whether the
+ * request roles and the connection's `cora_admin`, then say whether the
  * switch is live — which is what decides where the policies step writes the
- * server-or-admin policies. `TO rebase_admin` only when it is: written there
+ * server-or-admin policies. `TO cora_admin` only when it is: written there
  * while admin requests still run as the request role, they refuse every admin
  * caller, `dataAsAdmin` included, as an empty table. Otherwise `TO public`, the
  * documented fallback, which the request role passes.
@@ -1455,6 +1466,7 @@ async function adminRequestGroupHolders(
                      AND r.rolname <> '${group}'
                      AND NOT r.rolsuper AND NOT r.rolbypassrls
                      AND r.rolname <> ALL(${textArray(adminRoles)})
+                     AND r.rolname <> ALL(${textArray(LEGACY_ADMIN_REQUEST_HOLDERS)})
                    ORDER BY 1
                ) AS others,
                (SELECT bool_and(pg_has_role(r.oid, '${group}'::regrole, 'USAGE')) FROM pg_roles r
@@ -1484,7 +1496,7 @@ export async function adminRequestCompanionsSafeForCli(run: RawSqlRunner): Promi
 /**
  * Where `db push` and `cora doctor` expect the server-or-admin policies, for
  * the request roles this database records (or the configured ones): `TO
- * rebase_admin` only when {@link adminSwitchLive} says a server on this
+ * cora_admin` only when {@link adminSwitchLive} says a server on this
  * connection would have the switch live, `TO public` otherwise — the same
  * answer a boot reaches, without provisioning anything. Settings that do not
  * resolve answer `false`.
@@ -1594,7 +1606,7 @@ export async function internalTablesGrantedToUserRole(run: RawSqlRunner, schema:
 
 /**
  * Apply the authenticated context to a transaction: the `app.*` GUCs that RLS
- * policies read via `rebase.uid()` / `rebase.roles()` / `rebase.jwt()`, and — when
+ * policies read via `cora.uid()` / `cora.roles()` / `cora.jwt()`, and — when
  * `userRole` is set — the `LOCAL` role switch, in the same statement, so RLS
  * binds every statement in this transaction (reads *and* writes).
  *
@@ -1606,13 +1618,13 @@ export async function internalTablesGrantedToUserRole(run: RawSqlRunner, schema:
  *
  * SECURITY: this function is only ever called on the **user** path (the server
  * context uses the base/owner driver and never calls it). The default policies
- * treat `rebase.uid() IS NULL` as the trusted server context, and `rebase.uid()`
+ * treat `cora.uid() IS NULL` as the trusted server context, and `cora.uid()`
  * is `NULLIF(current_setting('app.uid'), '')` — so an EMPTY user id would
  * be read as NULL and silently escalate a user request to server privileges.
  * Coerce empty/blank ids to `ANONYMOUS_USER_ID` here, at the single chokepoint,
  * rather than trusting every caller (e.g. realtime subscription auth) to do it.
  * That sentinel is exported from `@corabase/types` because it leaks into rule
- * semantics: it is why `rebase.uid() IS NOT NULL` is true for anonymous requests.
+ * semantics: it is why `cora.uid() IS NOT NULL` is true for anonymous requests.
  */
 export async function applyAuthContext(tx: SqlTx, auth: AuthContext, userRole?: string | RequestIdentity): Promise<void> {
     const settings = authContextSettings(auth, userRole);
@@ -1671,7 +1683,7 @@ function authContextSettings(auth: AuthContext, userRole?: string | RequestIdent
     // to NULL — failing open or locking out — if we stopped setting it. Drop
     // the alias only once no live database carries a legacy policy.
     // A guest is a signed-in caller with no account behind them, and until this
-    // the database could not tell the difference — see `rebase.is_anonymous()`.
+    // the database could not tell the difference — see `cora.is_anonymous()`.
     // Written as a string because that is what `set_config` takes.
     const isAnonymous = auth.isAnonymous === true ? "true" : "false";
 
@@ -1690,9 +1702,9 @@ function authContextSettings(auth: AuthContext, userRole?: string | RequestIdent
             ...(auth.claims ?? {}),
             sub: uid,
             roles: auth.roles,
-            // In the claims too, so a policy reading `rebase.jwt()` — which is
+            // In the claims too, so a policy reading `cora.jwt()` — which is
             // how a rule reaches anything that is not uid or roles — sees the
-            // same fact as `rebase.is_anonymous()`. Two sources that could
+            // same fact as `cora.is_anonymous()`. Two sources that could
             // disagree would be worse than one.
             is_anonymous: auth.isAnonymous === true
         })]
@@ -1714,7 +1726,7 @@ function authContextSettings(auth: AuthContext, userRole?: string | RequestIdent
         for (const [name, value] of userRole.settingsFor(auth, role)) settings.push([name, value]);
     }
     // A caller the `admin` arm of a policy would pass runs as the role that
-    // inherits `rebase_admin`, the only role the server-or-admin policies apply
+    // inherits `cora_admin`, the only role the server-or-admin policies apply
     // to (`adminPolicies: "adminRole"`). Decided from the same comma-joined
     // `app.user_roles` those policies split, so the two cannot disagree about
     // who is an admin. Everyone else stays on `role`, whose plans no longer
@@ -1742,7 +1754,7 @@ export type TableRules = Pick<TableDescriptor, "slug" | "rls">;
 
 /**
  * Warn about rules that read as "signed-in users only" but admit anonymous
- * callers — `rebase.uid() IS NOT NULL`, or a comparison against another
+ * callers — `cora.uid() IS NOT NULL`, or a comparison against another
  * platform's magic user id such as `'anon'`.
  *
  * The sibling of {@link validatePolicyPgRoles}, for the more dangerous spelling
@@ -1798,7 +1810,7 @@ export function warnOnAnonymousGrants(tables: readonly TableRules[]): void {
 /**
  * Name the tables whose raw policy SQL still calls the pre-1.0 helpers.
  *
- * The compiler rewrites `auth.uid()` to `rebase.uid()` on the way into the
+ * The compiler rewrites `auth.uid()` to `cora.uid()` on the way into the
  * database, so nothing is broken and no policy is wrong — which is exactly why
  * this has to be said out loud. A silent rewrite that works forever is not a
  * migration, it is a second supported spelling nobody wrote down, and the next
@@ -1826,11 +1838,12 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
     if (sites.length === 0) return;
 
     logger.warn(
-        `These security rules call the pre-1.0 RLS helpers (\`auth.uid()\`, \`auth.roles()\`, \`auth.jwt()\`). ` +
-        `They still work — the compiler rewrites them — but the functions now live in the \`rebase\` schema, ` +
-        `and the \`auth\` one is Supabase's. Update the raw SQL in these rules to \`${CORABASE_SCHEMA}.uid()\` ` +
+        `These security rules call the RLS helpers by an old name (\`rebase.uid()\` before 0.40, \`auth.uid()\` before 1.0). ` +
+        `They still work — the compiler rewrites them — but the functions now live in the \`${CORABASE_SCHEMA}\` schema ` +
+        `(and \`auth\` is Supabase's). Update the raw SQL in these rules to \`${CORABASE_SCHEMA}.uid()\` ` +
         `and friends, or switch them to the structured helpers (\`policy.authUid()\`, \`policy.rolesOverlap()\`), ` +
-        `which never had to be spelled by hand:\n\n` +
+        `which never had to be spelled by hand. An unnamed rule's policy is re-created under a new name when its SQL ` +
+        `changes; a rule with a \`name\` keeps it:\n\n` +
         sites.map(s => `  • ${s}`).join("\n") + "\n"
     );
 }
@@ -1839,7 +1852,7 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
 function containsLegacyRlsCall(expr: PolicyExpression): boolean {
     switch (expr.kind) {
         case "raw":
-            return usesLegacyRlsFunctions(expr.sql);
+            return usesLegacyRlsFunctions(expr.sql) || usesRebaseRlsFunctions(expr.sql);
         case "and":
         case "or":
             return expr.operands.some(containsLegacyRlsCall);
@@ -1860,20 +1873,20 @@ function containsLegacyRlsCall(expr: PolicyExpression): boolean {
  * every row. The table reads as empty, which is indistinguishable from having
  * no data, so the mistake survives review and ships.
  *
- * Requests run as `rebase_user`, so a policy is only reachable if it targets
- * `public` or a role whose privileges `rebase_user` has. Anything else is a
+ * Requests run as `cora_user`, so a policy is only reachable if it targets
+ * `public` or a role whose privileges `cora_user` has. Anything else is a
  * configuration error worth failing the boot for.
  *
  * Privileges, not membership: Postgres applies a policy `TO r` to a role that
  * has `r`'s privileges, which a member only gets by inheriting them, and
- * `rebase_user` is `NOINHERIT`. This used to ask `pg_has_role(…, 'MEMBER')`, so
- * `GRANT authenticated TO rebase_user` — the grant its own hint suggested —
+ * `cora_user` is `NOINHERIT`. This used to ask `pg_has_role(…, 'MEMBER')`, so
+ * `GRANT authenticated TO cora_user` — the grant its own hint suggested —
  * passed here and still read every table as empty.
  */
 export async function validatePolicyPgRoles(
     run: RawSqlRunner,
     tables: readonly TableRules[],
-    /** The role(s) requests actually run as: `rebase_user` (or the `rls.requestRole`
+    /** The role(s) requests actually run as: `cora_user` (or the `rls.requestRole`
      *  roles) when the connection is privileged enough to switch, otherwise the
      *  connection role itself. With several, a role is usable when any reaches it. */
     requestRoles: string | readonly string[] = CORABASE_USER_ROLE
@@ -1928,7 +1941,7 @@ export async function validatePolicyPgRoles(
         const platform = FOREIGN_CONVENTION_ROLES[role];
         const grant = grantThatWorks(role);
         const hint = platform && !row
-            ? `"${role}" is a ${platform} convention, not a PostgreSQL role. Application roles belong in \`roles: ["${role === "service_role" ? "admin" : role}"]\`, which is checked inside the policy via rebase.roles().`
+            ? `"${role}" is a ${platform} convention, not a PostgreSQL role. Application roles belong in \`roles: ["${role === "service_role" ? "admin" : role}"]\`, which is checked inside the policy via cora.roles().`
             : grant
                 ? `Either grant it (${grant}) or drop \`pgRoles\` so the policy targets \`public\`.`
                 : `"${requestRole}" is NOINHERIT, and before PostgreSQL 16 a NOINHERIT role takes on no other role's policies. Drop \`pgRoles\` so the policy targets \`public\`.`;

@@ -364,10 +364,10 @@ function classifyJunction(table: string, context: AnalysisContext): TableClassif
 
 /**
  * A policy expression that reads who is asking: the `app.uid` setting every
- * request runs with, `rebase.uid()` (or the retired `auth.uid()`), the JWT,
+ * request runs with, `cora.uid()` (or the retired `auth.uid()`), the JWT,
  * or the session's own role.
  */
-const CALLER_IDENTITY = /current_setting\(\s*'app\.(uid|user_id|jwt)'|\b(rebase|auth)\.(uid|jwt)\s*\(|\bcurrent_user\b|\bsession_user\b/i;
+const CALLER_IDENTITY = /current_setting\(\s*'app\.(uid|user_id|jwt)'|\b(cora|rebase|auth)\.(uid|jwt)\s*\(|\bcurrent_user\b|\bsession_user\b/i;
 
 /**
  * The tables whose row-level security hands each caller rows of their own,

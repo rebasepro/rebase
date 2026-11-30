@@ -18,7 +18,7 @@ import { tablesFromCollections } from "./helpers/tables";
  * inserts a duplicate. The key is the only thing that can tell them apart.
  */
 /**
- * Stands in for the `rebase.idempotency_keys` table.
+ * Stands in for the `cora.idempotency_keys` table.
  *
  * It models the semantics rather than matching the statement text — but the
  * two predicates that decide whether a key can be taken over are read *out of

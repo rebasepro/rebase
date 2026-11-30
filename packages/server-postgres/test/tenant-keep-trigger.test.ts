@@ -50,7 +50,7 @@ describe("tenant immutability is a database trigger", () => {
         const first = await ensureTables(client, compileSet([notes()]));
         expect(first.failures).toEqual([]);
         expect(first.actions.filter(a => a.kind === "create-trigger").map(a => a.sql).join("\n"))
-            .toContain("EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin')");
+            .toContain("EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin')");
 
         const same = planTableSchemaEnsure(compileSet([notes()]), await readExistingSchema(client, ["public"]));
         expect(same.actions.filter(a => a.kind === "create-trigger")).toEqual([]);
@@ -59,7 +59,7 @@ describe("tenant immutability is a database trigger", () => {
         expect(changed.actions.filter(a => a.kind === "create-trigger").map(a => a.sql))
             .toEqual([
                 "DROP TRIGGER IF EXISTS \"notes_keep_tenant\" ON \"public\".\"notes\";",
-                "CREATE TRIGGER \"notes_keep_tenant\" BEFORE UPDATE ON \"public\".\"notes\" FOR EACH ROW EXECUTE FUNCTION rebase.keep_tenant('org_id', 'admin', 'support');"
+                "CREATE TRIGGER \"notes_keep_tenant\" BEFORE UPDATE ON \"public\".\"notes\" FOR EACH ROW EXECUTE FUNCTION cora.keep_tenant('org_id', 'admin', 'support');"
             ]);
     });
 

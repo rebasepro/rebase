@@ -5,7 +5,7 @@
  * in-memory store; this proves the statements that store stands in for. The
  * claims worth a database: the table is really there after `ensureTables`
  * (the bootstrapper logs a failed statement rather than throwing) and closed
- * to `rebase_user`; a decision and a hand-out each happen once; the poll
+ * to `cora_user`; a decision and a hand-out each happen once; the poll
  * reports the gap since the poll before it; and expiry is the database's.
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
@@ -40,7 +40,7 @@ const login = (userCode: string, expiresInSeconds = 600) => ({
 beforeEach(async () => {
     db = new PGlite();
     await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
-    await db.exec("CREATE SCHEMA IF NOT EXISTS rebase");
+    await db.exec("CREATE SCHEMA IF NOT EXISTS cora");
     const created = createDeviceLoginStore(pgliteDriver(db));
     if (!created) throw new Error("createDeviceLoginStore returned null for a SQL-capable driver");
     store = created;
@@ -53,10 +53,10 @@ afterEach(async () => {
 
 describe("the device sign-in store", () => {
     it("makes its table, closed to the role RLS scopes, and makes it again harmlessly", async () => {
-        const present = await db.query<{ present: string | null }>("SELECT to_regclass('rebase.auth_device_logins')::text AS present");
-        expect(present.rows[0].present).toBe("rebase.auth_device_logins");
+        const present = await db.query<{ present: string | null }>("SELECT to_regclass('cora.auth_device_logins')::text AS present");
+        expect(present.rows[0].present).toBe("cora.auth_device_logins");
         const readable = await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'rebase.auth_device_logins', 'SELECT') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'cora.auth_device_logins', 'SELECT') AS holds`
         );
         expect(readable.rows[0].holds).toBe(false);
         await expect(store.ensureTables()).resolves.toBeUndefined();
@@ -65,7 +65,7 @@ describe("the device sign-in store", () => {
     it("keeps the device code as a hash, and refuses a user code already taken", async () => {
         expect(await store.create("device-secret", login("BCDFGHJK"))).toBe(true);
         expect(await store.create("another-secret", login("BCDFGHJK"))).toBe(false);
-        const stored = await db.query<{ device_code_hash: string }>("SELECT device_code_hash FROM rebase.auth_device_logins");
+        const stored = await db.query<{ device_code_hash: string }>("SELECT device_code_hash FROM cora.auth_device_logins");
         expect(stored.rows).toHaveLength(1);
         expect(stored.rows[0].device_code_hash).not.toContain("device-secret");
         expect(stored.rows[0].device_code_hash).toMatch(/^[0-9a-f]{64}$/);
@@ -118,7 +118,7 @@ describe("the device sign-in store", () => {
         expect(await store.decide("BCDFGHJK", { approve: true, uid: "user-1", aal: "aal1" })).toBe(false);
         expect((await store.poll("device-secret"))?.expired).toBe(true);
 
-        await db.query("UPDATE rebase.auth_device_logins SET status = 'approved', uid = 'user-1'");
+        await db.query("UPDATE cora.auth_device_logins SET status = 'approved', uid = 'user-1'");
         expect(await store.consume("device-secret")).toBeNull();
     });
 
@@ -127,7 +127,7 @@ describe("the device sign-in store", () => {
         const first = await store.poll("device-secret");
         expect(first).toEqual({ status: "pending", expired: false, intervalSeconds: 5, secondsSincePreviousPoll: null });
 
-        await db.query("UPDATE rebase.auth_device_logins SET last_polled_at = now() - interval '7 seconds'");
+        await db.query("UPDATE cora.auth_device_logins SET last_polled_at = now() - interval '7 seconds'");
         const second = await store.poll("device-secret");
         expect(second?.secondsSincePreviousPoll).toBeGreaterThanOrEqual(7);
         expect(second?.secondsSincePreviousPoll).toBeLessThan(9);

@@ -56,7 +56,7 @@ const PENDING_LEASE_SECONDS = 60;
  * How long to wait before attempting the table creation again after it failed.
  *
  * `ensure`'s answer used to be memoised unconditionally, so one transient DDL
- * failure — a database still starting, a lock on the `rebase` schema, a sibling
+ * failure — a database still starting, a lock on the `cora` schema, a sibling
  * pod running the same `CREATE TABLE IF NOT EXISTS` — disabled idempotency on
  * that pod for the life of the process after a single log line. A failure is
  * retried instead, and the cooldown is what stops every keyed request re-running
@@ -259,7 +259,7 @@ export function createIdempotencyStore(
         if (Date.now() < retryEnsureAt) return Promise.resolve(false);
         const attempt = options.provision === false ? probe() : (async () => {
             try {
-                await exec("CREATE SCHEMA IF NOT EXISTS rebase");
+                await exec("CREATE SCHEMA IF NOT EXISTS cora");
                 await exec(`
                     CREATE TABLE IF NOT EXISTS ${TABLE} (
                         key TEXT NOT NULL,
@@ -279,7 +279,7 @@ export function createIdempotencyStore(
                 // so a readable table is one user's writes replayed to another.
                 // No RLS (not a collection), and the driver's schema-wide grant
                 // reaches it — created lazily, long after that grant ran.
-                await exec(revokeInternalTableSql("rebase", "idempotency_keys"));
+                await exec(revokeInternalTableSql("cora", "idempotency_keys"));
                 return true;
             } catch (error) {
                 retryEnsureAt = Date.now() + ENSURE_RETRY_COOLDOWN_MS;

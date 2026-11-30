@@ -4,7 +4,7 @@ import type { StorageAuthorize } from "@corabase/types";
  * Who may do what to files in storage.
  *
  * Storage is **not** under row-level security. Tables are: a request runs as
- * `rebase_user` and Postgres decides row by row. Object storage has no equivalent,
+ * `cora_user` and Postgres decides row by row. Object storage has no equivalent,
  * so keys share one flat namespace and this hook is the whole authorization model.
  * Without it the server refuses to boot in production, because "authenticated"
  * would be the only thing between a signed-in caller and every file in the bucket —

@@ -521,9 +521,9 @@ export async function resolveDriverCli(): Promise<{
  *
  *   - `schema stale` reads the tables, could not resolve `./authors` onto
  *     `authors.ts`, and answered "⏭ Not checked" while exiting 0;
- *   - `db push` does the same in `ensureAuthTables`, so `rebase.users` was never
+ *   - `db push` does the same in `ensureAuthTables`, so `cora.users` was never
  *     created and the push died at "Applying RLS policies" with
- *     `relation "rebase.users" does not exist` — on a virgin database, which is
+ *     `relation "cora.users" does not exist` — on a virgin database, which is
  *     the documented bring-your-own-Postgres first run.
  *
  * Two were fixed and the third was missed, because three copies of a decision
@@ -784,7 +784,7 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
 
     // `--docker` on a `db` subcommand meant "resolve the compose URL", and
     // nothing started it: `cora db branch list --docker` on a stock scaffold
-    // answered `✗ Failed query: CREATE SCHEMA IF NOT EXISTS rebase` and
+    // answered `✗ Failed query: CREATE SCHEMA IF NOT EXISTS cora` and
     // `connect ECONNREFUSED 127.0.0.1:5436` — two lines, no diagnosis — while
     // the managed-database refusal that sends the reader here says "`cora dev
     // --docker` starts one, and branches work against it".
@@ -1200,7 +1200,7 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
  * A pull without this ends on a green tick and hands over a database the
  * application cannot read: `--no-privileges` removes every GRANT, so the copy
  * has the source's RLS policies and none of the grants behind them, and the
- * first query as `rebase_user` fails with `permission denied`. Measured — 68
+ * first query as `cora_user` fails with `permission denied`. Measured — 68
  * policies and 60 grants in, 68 policies and 0 grants out.
  *
  * `ensureAppRole` is the routine boot runs and `cora db push` runs, so the
@@ -1455,7 +1455,7 @@ const REGISTRY_ACTIONS = new Set(["list", "create", "delete", "info", "diff", "p
 /**
  * Every `branch` action runs against the parent, where the registry lives.
  *
- * `rebase.branches` is written in the database branches are made *from*, and a
+ * `cora.branches` is written in the database branches are made *from*, and a
  * branch is a `CREATE DATABASE … TEMPLATE` copy — so the copy carries a
  * snapshot of that table taken at branch time, and every branch made since is
  * missing from it. After `switch feature_x`, `branch list` connected to
@@ -1581,7 +1581,7 @@ const RUNNING_DEV_KEEPS_ITS_DATABASE =
  * - **The branch has to exist.** Writing a pointer to a database that was never
  *   created turns a typo into a connection error on the *next* command, which
  *   is the one place it cannot be explained. Checked against
- *   `rebase.branches` and `pg_database` both, because a branch dropped outside
+ *   `cora.branches` and `pg_database` both, because a branch dropped outside
  *   Corabase leaves the metadata row behind.
  *
  * - **It says what changed, and how to undo it.** A command that silently
@@ -1696,7 +1696,7 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
     }
     try {
         const { rows } = await client.query<{ registered: boolean; present: boolean }>(
-            `SELECT EXISTS (SELECT 1 FROM rebase.branches WHERE name = $1)      AS registered,
+            `SELECT EXISTS (SELECT 1 FROM cora.branches WHERE name = $1)      AS registered,
                     EXISTS (SELECT 1 FROM pg_database    WHERE datname = $2)    AS present`,
             [name, database]
         ).catch(() => ({ rows: [{ registered: false, present: false }] }));
@@ -1788,7 +1788,7 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         summary: "Move this database's signed-in and anonymous requests to another Postgres role.",
         notes: [
             "Creates the new role if it is missing, re-issues in this database only every grant the old role holds, re-points policies that name it, and records the new role.",
-            "The old role is the one recorded in rebase.schema_meta, or rebase_user. It is left as it is: another database on the cluster may use it.",
+            "The old role is the one recorded in cora.schema_meta, or cora_user. It is left as it is: another database on the cluster may use it.",
             "--dry-run prints the statements, and the REVOKEs that would take the old role's grants back, and changes nothing.",
             "On a terminal it asks first; with no terminal it refuses without --yes.",
             "Then set CORABASE_RLS_REQUEST_ROLE (or rls.requestRole) to the new role on every server that uses this database.",
@@ -1799,7 +1799,7 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         usage: "cora db provision --print",
         summary: "Print the SQL that sets up the request role(s) for this database, for an administrator to run. Runs nothing.",
         notes: [
-            "The role(s) are CORABASE_RLS_REQUEST_ROLE when set, else the ones recorded in the database, else rebase_user.",
+            "The role(s) are CORABASE_RLS_REQUEST_ROLE when set, else the ones recorded in the database, else cora_user.",
             "Use it with CORABASE_RLS_PROVISION_ROLE=never, when roles are created by a DBA or by infrastructure code.",
             DATABASE_FLAGS_HELP
         ]

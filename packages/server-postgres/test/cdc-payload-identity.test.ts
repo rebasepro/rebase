@@ -39,14 +39,14 @@ const TABLES: Array<{ table: string; ddl: string; trigger: (level: CdcTriggerLev
         // The auth table, attached with no identity columns — the shape an
         // older boot left it in, and what a table no collection maps still
         // has: the catalogue's primary key is the identity.
-        table: "rebase.users",
-        ddl: "CREATE TABLE rebase.users (id uuid PRIMARY KEY, email text, password_hash text, email_verification_token text)",
+        table: "cora.users",
+        ddl: "CREATE TABLE cora.users (id uuid PRIMARY KEY, email text, password_hash text, email_verification_token text)",
         trigger: (level) => buildCdcTriggerSql("rebase", "users", [], level),
         identity: ["id"],
         writes: [
-            "INSERT INTO rebase.users VALUES ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'scrypt$N=16384$deadbeef$hash', 'verify-token-123')",
-            "UPDATE rebase.users SET email_verification_token = 'verify-token-123' || '' WHERE id = '00000000-0000-0000-0000-000000000001'",
-            "DELETE FROM rebase.users WHERE id = '00000000-0000-0000-0000-000000000001'"
+            "INSERT INTO cora.users VALUES ('00000000-0000-0000-0000-000000000001', 'alice@example.com', 'scrypt$N=16384$deadbeef$hash', 'verify-token-123')",
+            "UPDATE cora.users SET email_verification_token = 'verify-token-123' || '' WHERE id = '00000000-0000-0000-0000-000000000001'",
+            "DELETE FROM cora.users WHERE id = '00000000-0000-0000-0000-000000000001'"
         ]
     },
     {
@@ -110,7 +110,7 @@ describe.each<CdcTriggerLevel>(["statement", "row"])("a change notification (%s 
     beforeAll(async () => {
         db = new PGlite();
         await db.waitReady;
-        await db.exec("CREATE SCHEMA IF NOT EXISTS rebase;");
+        await db.exec("CREATE SCHEMA IF NOT EXISTS cora;");
         await db.exec(buildCdcFunctionSql());
         for (const { ddl, trigger } of TABLES) {
             await db.exec(`${ddl};\n${trigger(level)}`);

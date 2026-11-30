@@ -459,7 +459,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
         // A guest is a real uid, but not an account, and a grant outlives the
         // sign-in that made it. The tools scope every call as an account
         // (`isAnonymous: false`), so a guest's grant would pass every policy
-        // written as `NOT rebase.is_anonymous()`.
+        // written as `NOT cora.is_anonymous()`.
         if (session.isAnonymous) {
             return c.redirect(
                 errorRedirect(request.redirectUri, "access_denied",

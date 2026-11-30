@@ -2,7 +2,7 @@
  * E2E: what the connection posture answers on a database that is still empty.
  *
  * `detectConnectionPosture` decides one thing, once, at boot: whether requests
- * have to be switched to the restricted `rebase_user` role because the
+ * have to be switched to the restricted `cora_user` role because the
  * connection role would otherwise bypass RLS. Every policy in the product rests
  * on that answer, and it is asked of the catalogue — which is why the two cases
  * below matter.

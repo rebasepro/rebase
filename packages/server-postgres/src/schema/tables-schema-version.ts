@@ -36,7 +36,7 @@ import { revokeInternalTableSql } from "@corabase/common";
  * schema the tables are in. Shared by the boot (through the bootstrapper),
  * `cora db push` and the doctor, so all three read and write one row.
  */
-export const SCHEMA_META_SCHEMA = "rebase";
+export const SCHEMA_META_SCHEMA = "cora";
 
 /** Key under which the version is stored in the meta table. */
 const VERSION_KEY = "collections_schema_version";

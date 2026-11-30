@@ -186,7 +186,7 @@ describe("Error Handler (Hono)", () => {
         function nestedDbError(pg: Record<string, unknown>, wraps = 2): Error {
             let inner: Error = Object.assign(new Error(String(pg.message)), pg);
             for (let i = 0; i < wraps; i++) {
-                inner = new Error(`Failed query: insert into "rebase"."users" (...)`, { cause: inner });
+                inner = new Error(`Failed query: insert into "cora"."users" (...)`, { cause: inner });
             }
             return inner;
         }
@@ -220,7 +220,7 @@ describe("Error Handler (Hono)", () => {
         // answered every history write this way, and the message sent people
         // to their RLS policies.
         it.each([
-            ["permission denied for schema rebase", "schema", "rebase"],
+            ["permission denied for schema cora", "schema", "rebase"],
             ["permission denied for table orders", "table", "orders"],
             ["permission denied for function record_history", "function", "record_history"]
         ])("says a 42501 '%s' is a missing grant, not a policy", async (message, kind, name) => {

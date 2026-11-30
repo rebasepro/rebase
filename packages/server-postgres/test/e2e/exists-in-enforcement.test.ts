@@ -17,7 +17,7 @@
  * already been bitten by once.
  *
  * So: compile the policy, install it as a real `CREATE POLICY` on a real table,
- * read as each user through `rebase_user`, and compare the rows Postgres
+ * read as each user through `cora_user`, and compare the rows Postgres
  * returns against a reference computed in JavaScript from the same fixture.
  *
  * Requires Docker.
@@ -130,7 +130,7 @@ beforeAll(async () => {
 
     pool = new pg.Pool({ connectionString: container.connectionString });
     const runSql = async (text: string) => (await pool.query(text)).rows as Record<string, unknown>[];
-    await ensureAppRole(runSql, ["public", "rebase"]);
+    await ensureAppRole(runSql, ["public", "cora"]);
     // The join table is read *inside* the policy, by the same role, so it needs
     // its own grant — a membership policy that cannot see the membership table
     // denies everything, which is fail-closed but not what anyone wrote.

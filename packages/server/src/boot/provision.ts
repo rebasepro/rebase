@@ -400,7 +400,7 @@ applied };
  * deploy applies them: a Cloud project's database is provisioned by its own
  * boot, and nothing else reaches it.
  *
- * Runs after auth initialization (so a file may call `rebase.uid()`) and
+ * Runs after auth initialization (so a file may call `cora.uid()`) and
  * before the policies (so a policy may call a function a file defines), on
  * the default source. The driver serializes several instances on one advisory
  * lock and records each file by hash, so a deploy that starts five replicas

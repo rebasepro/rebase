@@ -365,7 +365,7 @@ that calls it gets exactly the config it passed.
 |------|--------|---------|
 | 1 | `initializeDriver(config)` | Creates the `PostgresBackendDriver`, registry, realtime service, read replica, pool manager. `config.provision: false` opens it with no DDL of any kind (no role, branch table, channel-history tables or capture triggers); `config.realtime: false` takes no part in realtime. it returns `{ driver, tableRegistry, … }` (`tableRegistry` was `collectionRegistry` before 0.31) |
 | 2 | `initializeAuth(config, driverResult)` | Creates auth tables, `UserService`, `PostgresAuthRepository`. After a `provision: false` open it creates nothing and only checks the existing tables are compatible |
-| 3 | `initializeHistory(config, driverResult)` | Creates the `rebase.entity_history` table and `HistoryService`. After a `provision: false` open it creates nothing and attaches to what an earlier boot left |
+| 3 | `initializeHistory(config, driverResult)` | Creates the `cora.entity_history` table and `HistoryService`. After a `provision: false` open it creates nothing and attaches to what an earlier boot left |
 | 4 | `initializeRealtime(config, driverResult)` | Returns the `RealtimeService` for WebSocket subscriptions |
 | 5 | `initializeWebsockets(server, ...)` | Called by `backend.attachRealtime(server)`. Attaches the socket to the server's `upgrade` event for its own path only (`limits.path`, or `realtime.path`); other upgrades are left to the host's listeners, or answered 404 when there are none |
 | 6 | `getAdmin(driverResult)` | Returns the `DatabaseAdmin` for SQL execution |
@@ -549,7 +549,7 @@ A project has no `drizzle.config.ts` and runs no `drizzle-kit`: do not create on
   `CORABASE_ATLAS_DEV_URL` names.
 - **Only tables declared in `backend/schema` (and their many-to-many junctions) are in
   scope.** Every other table is excluded from the diff, so Atlas never drops it;
-  the `rebase` schema (auth tables, RLS helpers, Atlas's revision table) is never
+  the `cora` schema (auth tables, RLS helpers, Atlas's revision table) is never
   touched, nor is any other schema no declared table lives in (another app's, a
   Supabase database's `storage` / `realtime` / `extensions`, empty ones too): it is
   excluded whole, so no push plans `DROP SCHEMA … CASCADE`. An enum or domain type
@@ -566,7 +566,7 @@ Do not run them by hand, and do not put them in a boot hook:
   and before the policies. `cora dev` applies them at boot, and so does a
   deploy: `cora build` carries them in the bundle.
 - Each file runs in its own transaction and is recorded by hash in
-  `rebase.sql_files`, so it runs again only when its content changes. **Write
+  `cora.sql_files`, so it runs again only when its content changes. **Write
   every file so it is safe to run again** (`CREATE OR REPLACE FUNCTION`,
   `DROP TRIGGER IF EXISTS` before `CREATE TRIGGER`, `ADD CONSTRAINT` guarded).
 - A failing file is rolled back and stops the push, or the boot, naming the
@@ -586,7 +586,7 @@ to run again, and rename it without the leading `_` to have it applied.
 `cora schema introspect --from supabase` translates Supabase's conventions
 for a database you are leaving: an `auth.uid()` default becomes
 `.onCreateUser()`, a column holding a Supabase user id becomes
-`col.text().userId()` (`rebase.users.id` and `rebase.uid()` are text), and a
+`col.text().userId()` (`cora.users.id` and `cora.uid()` are text), and a
 policy `TO authenticated` / `TO anon` becomes a signed-in / signed-out
 condition; a `service_role`-only policy is dropped. Leave the flag off when
 Corabase runs beside Supabase on the same database. Accounts come over with
@@ -599,7 +599,7 @@ in force" and leaves them: after a table moves to `rls: "admin-only"`, its old
 policies still grant access. `cora db push --prune-policies` drops them in
 the transaction that applies the declared ones, gated like a dropped column (a
 prompt on a terminal, `--allow-destructive` elsewhere). Tables `backend/schema`
-does not declare, and the `rebase` schema, are never touched.
+does not declare, and the `cora` schema, are never touched.
 
 ## Entity History (Audit Trail)
 
@@ -619,7 +619,7 @@ const backend = await initializeCorabaseBackend({
 ```
 
 When enabled:
-- The bootstrapper auto-creates a `rebase.entity_history` table
+- The bootstrapper auto-creates a `cora.entity_history` table
 - Every `INSERT`, `UPDATE`, `DELETE` on a table that declares `history: true` is recorded with before/after entities
 - History is queryable via the `GET /api/data/:slug/:id/history` REST endpoint
 
@@ -742,7 +742,7 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
 
 ### 1. SQL Editor Permission Denied (`permission denied for table <name>`)
 - **Symptoms:** You can view data in the CMS spreadsheet view, but running custom SQL queries (like `SELECT * FROM table;`) in the Corabase Studio SQL Editor throws `cause: error: permission denied for table <table_name>`.
-- **Cause:** Corabase tries to switch database roles to match the active user's role (e.g., `SET LOCAL ROLE "admin"`). If you are using custom auth (roles that exist only in Corabase, in the users' `roles` column, rather than as actual PostgreSQL roles), or if the database-level role doesn't have `SELECT` privileges, the query fails. The CMS views do not switch to a role named after yours: they go through the data API, which runs every request as `rebase_user` under the tables' RLS policies, so they keep working.
+- **Cause:** Corabase tries to switch database roles to match the active user's role (e.g., `SET LOCAL ROLE "admin"`). If you are using custom auth (roles that exist only in Corabase, in the users' `roles` column, rather than as actual PostgreSQL roles), or if the database-level role doesn't have `SELECT` privileges, the query fails. The CMS views do not switch to a role named after yours: they go through the data API, which runs every request as `cora_user` under the tables' RLS policies, so they keep working.
 - **Solution:** Add `DISABLE_DB_ROLE_SWITCHING=true` to your backend `.env` configuration. This skips role switching, executing queries under the connection owner user.
 
 ### 2. SQL Editor/Studio Schema Fetch Failed (`Cross-database execution requires adminConnectionString`)

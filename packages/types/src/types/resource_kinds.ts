@@ -627,7 +627,7 @@ export function topic<T = unknown>(key: string, options: TopicOptions = {}): Top
 
 registerResourceKind({
     kind: "cron",
-    // The in-process scheduler, claiming each slot in `rebase.cron_claims` so
+    // The in-process scheduler, claiming each slot in `cora.cron_claims` so
     // several instances of one deployment run a slot once. It is the only
     // engine because it is the only one that exists; an external scheduler
     // (a platform's cron, a Kubernetes CronJob) would be a second engine that

@@ -266,7 +266,7 @@ export default defineFunction((app) => {
 });
 ```
 
-- It runs in the caller's transaction as `rebase_user`, so the tables' policies
+- It runs in the caller's transaction as `cora_user`, so the tables' policies
   decide every row — the same row-level security as `getDriver(c)`. A query
   that asks for every row gets the caller's.
 - Read-only unless `{ write: true }`; a write still passes the insert/update
@@ -278,7 +278,7 @@ export default defineFunction((app) => {
 - Held for it as for the SDK: a materialized view's `roles` (its rows live
   behind a gate in Postgres), tenant immutability (a trigger refuses the move,
   `TENANT_IMMUTABLE`, unless the caller has a `bypassRoles` role), and the
-  server's functions (`rebase.record_history`, `rebase.enqueue_job` →
+  server's functions (`cora.record_history`, `cora.enqueue_job` →
   `SQL_NOT_ALLOWED`). A column the caller may not read (`excludeFromApi`,
   `access.read`) is dropped from the result when the query names it plainly
   (`SELECT *`, an alias); a value computed from it is not caught — don't.
@@ -404,7 +404,7 @@ await rebase.email.send({ to, subject, html: "<p>Thanks for your order.</p>" });
 (`CORABASE_PUSH=true` on the managed runtime) and VAPID keys
 (`CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY`, `CORABASE_VAPID_SUBJECT`;
 outside production a pair is generated into `.rebase-dev-secrets.json`). Corabase
-stores each browser's subscription in `rebase.push_subscriptions` (a caller
+stores each browser's subscription in `cora.push_subscriptions` (a caller
 reads and deletes only their own) and drops a browser its push service answers
 404/410 for. The browser subscribes with `client.push.subscribe()` (see
 **rebase-sdk**); the server sends:

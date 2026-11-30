@@ -91,7 +91,7 @@ describe("Channel history (E2E, two real clients)", () => {
     /** How many messages are durably stored for a channel. */
     async function storedCount(channel: string): Promise<number> {
         const r = await db.execute(
-            sql`SELECT COUNT(*)::int AS n FROM rebase.channel_messages WHERE channel = ${channel}`
+            sql`SELECT COUNT(*)::int AS n FROM cora.channel_messages WHERE channel = ${channel}`
         );
         return (r.rows[0] as { n: number }).n;
     }
@@ -167,8 +167,8 @@ describe("Channel history (E2E, two real clients)", () => {
         // predictable. Clearing the cursor here is a test convenience; the
         // "prunes without rewinding" case below is what asserts production
         // never does it.
-        await db.execute(sql`DELETE FROM rebase.channel_messages`);
-        await db.execute(sql`DELETE FROM rebase.channel_cursors`);
+        await db.execute(sql`DELETE FROM cora.channel_messages`);
+        await db.execute(sql`DELETE FROM cora.channel_cursors`);
     });
 
     it("delivers live, then replays exactly what a dropped client missed", async () => {
@@ -296,7 +296,7 @@ describe("Channel history (E2E, two real clients)", () => {
         await waitFor(() => storedCount(RETAINED).then(n => n === 20), "all 20 messages persisted");
 
         const rows = await db.execute(
-            sql`SELECT seq FROM rebase.channel_messages WHERE channel = ${RETAINED} ORDER BY seq ASC`
+            sql`SELECT seq FROM cora.channel_messages WHERE channel = ${RETAINED} ORDER BY seq ASC`
         );
         const seqs = (rows.rows as { seq: string }[]).map(r => Number(r.seq));
         expect(seqs).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
@@ -321,7 +321,7 @@ describe("Channel history (E2E, two real clients)", () => {
         await store.prune(RETAINED, store.retentionFor(RETAINED)!);
 
         const remaining = await db.execute(
-            sql`SELECT seq FROM rebase.channel_messages WHERE channel = ${RETAINED} ORDER BY seq ASC`
+            sql`SELECT seq FROM cora.channel_messages WHERE channel = ${RETAINED} ORDER BY seq ASC`
         );
         const seqs = (remaining.rows as { seq: string }[]).map(r => Number(r.seq));
         expect(seqs).toHaveLength(RETENTION_LIMIT);
@@ -331,13 +331,13 @@ describe("Channel history (E2E, two real clients)", () => {
 
         // The cursor still knows how far the channel got, so the next message
         // continues the sequence instead of colliding with a pruned one.
-        const cursor = await db.execute(sql`SELECT last_seq FROM rebase.channel_cursors WHERE channel = ${RETAINED}`);
+        const cursor = await db.execute(sql`SELECT last_seq FROM cora.channel_cursors WHERE channel = ${RETAINED}`);
         expect(Number((cursor.rows[0] as { last_seq: string }).last_seq)).toBe(total);
 
         await channel.broadcast("op", { i: total + 1 });
         await waitFor(async () => {
             const r = await db.execute(
-                sql`SELECT MAX(seq)::int AS m FROM rebase.channel_messages WHERE channel = ${RETAINED}`
+                sql`SELECT MAX(seq)::int AS m FROM cora.channel_messages WHERE channel = ${RETAINED}`
             );
             return (r.rows[0] as { m: number }).m === total + 1;
         }, "sequence continued past the pruned range");

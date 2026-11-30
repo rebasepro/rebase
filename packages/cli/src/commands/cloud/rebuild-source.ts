@@ -56,7 +56,7 @@ const ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.template"]);
  * So is what the CLI keeps on this machine: `.rebase/`, which holds the
  * development database, and the `.rebase-dev-*` files beside it, one of which
  * is the development signing secrets. And so is a `*.dump`, which is what
- * `cora db backup` writes: every row of the database, `rebase.users`
+ * `cora db backup` writes: every row of the database, `cora.users`
  * password hashes included.
  */
 export function neverUploaded(relativePath: string): boolean {

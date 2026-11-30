@@ -101,7 +101,7 @@ describe("comparisons that cannot be ordered", () => {
      * These two used to answer `false` and `true`, which is JavaScript's
      * two-valued reading of a three-valued question. `neq` was the dangerous
      * one — a hard `true` is a grant even a fail-closed caller honours, and
-     * `owner_id != rebase.uid()` on a row with a NULL owner read as permitted
+     * `owner_id != cora.uid()` on a row with a NULL owner read as permitted
      * in the panel while Postgres refused it.
      *
      * `false` for `eq` looked harmless, since false denies and NULL denies too.

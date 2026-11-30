@@ -1260,7 +1260,7 @@ export interface CorabaseBundleEntrypoints {
      * declaration cannot say — copied as is (drafts, `_`-prefixed, left out).
      * The runtime applies it at boot, after auth and before the policies, as
      * `cora db push` does: each new or changed file once, in name order,
-     * recorded by hash in `rebase.sql_files`.
+     * recorded by hash in `cora.sql_files`.
      *
      * Optional and additive within format 3: absent when the project has no
      * such files, and on bundles built before it existed.
@@ -1462,7 +1462,7 @@ export interface CorabaseBundleManifest {
     functions?: CorabaseBundleFunction[];
     /**
      * The files in `entry.sql`, in the order they are applied, with the
-     * SHA-256 of each — what `rebase.sql_files` records once a boot has
+     * SHA-256 of each — what `cora.sql_files` records once a boot has
      * applied it. For inspection: a host can tell which files a deploy will
      * run without opening the bundle. Absent when the bundle carries none.
      */

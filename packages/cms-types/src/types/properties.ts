@@ -410,7 +410,7 @@ export interface BaseProperty<CustomProps = unknown> {
      * (`FIELD_NOT_WRITABLE`), never a silently dropped key.
      *
      * Roles are Corabase application roles, the same ones `policy.rolesOverlap`
-     * compiles against and the same list `rebase.roles()` reads inside a policy:
+     * compiles against and the same list `cora.roles()` reads inside a policy:
      * whatever the call context carries as `user.roles`. `admin` satisfies any
      * non-empty list, mirroring the `rolesOverlap(['admin'])` arm every baseline
      * policy carries — a field-level rule must not lock an administrator out of

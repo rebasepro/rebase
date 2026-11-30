@@ -45,21 +45,21 @@ CREATE ROLE :"app_role" LOGIN NOSUPERUSER CREATEDB NOCREATEROLE NOBYPASSRLS PASS
 CREATE DATABASE :"app_db" OWNER :"app_role";
 
 \connect :app_db
-CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-GRANT rebase_user TO :"app_role";
+CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+GRANT cora_user TO :"app_role";
 -- `shared_preload_libraries` and friends are superuser-only to read; this
 -- built-in role makes settings readable and nothing writable.
 GRANT pg_read_all_settings TO :"app_role";
 -- The admin policy role and the admin request roles, with the memberships the
 -- runtime's own provisioning makes (server-postgres security/rls-enforcement.ts).
-CREATE ROLE rebase_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-GRANT rebase_admin TO :"app_role" WITH INHERIT TRUE, SET FALSE;
-CREATE ROLE rebase_user_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-CREATE ROLE rebase_admin_request NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-GRANT rebase_user_admin TO :"app_role" WITH SET TRUE, INHERIT FALSE;
-GRANT rebase_user TO rebase_user_admin WITH INHERIT TRUE, SET FALSE;
-GRANT rebase_admin TO rebase_user_admin WITH INHERIT TRUE, SET FALSE;
-GRANT rebase_admin_request TO rebase_user_admin WITH INHERIT TRUE, SET FALSE;
+CREATE ROLE cora_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+GRANT cora_admin TO :"app_role" WITH INHERIT TRUE, SET FALSE;
+CREATE ROLE cora_user_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+CREATE ROLE cora_admin_request NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+GRANT cora_user_admin TO :"app_role" WITH SET TRUE, INHERIT FALSE;
+GRANT cora_user TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
+GRANT cora_admin TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
+GRANT cora_admin_request TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
 
 ALTER ROLE :"superuser" PASSWORD NULL;
 SQL

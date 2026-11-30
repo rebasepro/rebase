@@ -126,7 +126,7 @@ describe("db push against the managed database while a dev server holds connecti
     )).rows.map(row => row.table_schema);
 
     const recorded = async (): Promise<string[]> => (await held[0].query<{ version: string }>(
-        "SELECT version FROM rebase.atlas_schema_revisions ORDER BY version"
+        "SELECT version FROM cora.atlas_schema_revisions ORDER BY version"
     )).rows.map(row => row.version);
 
     const newestVersion = (): string => {

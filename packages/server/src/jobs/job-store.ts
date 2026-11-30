@@ -7,7 +7,7 @@ import { currentAmbientTransaction } from "../db/ambient-transaction.js";
 import type { JobRecord } from "./types.js";
 
 /**
- * The queue's storage, as SQL against `rebase.jobs`.
+ * The queue's storage, as SQL against `cora.jobs`.
  *
  * Split from the worker for the same reason `cron-store` is split from
  * `cron-scheduler`: the interesting parts here are three statements that have
@@ -15,7 +15,7 @@ import type { JobRecord } from "./types.js";
  * about — and to test — away from a polling loop.
  */
 
-const TABLE = "rebase.jobs";
+const TABLE = "cora.jobs";
 
 /** How long finished jobs are kept before the retention sweep removes them. */
 const SUCCEEDED_RETENTION_DAYS = 3;
@@ -69,12 +69,12 @@ function isUniqueViolation(err: unknown): boolean {
 }
 
 /**
- * How a job gets into `rebase.jobs` from inside somebody else's transaction.
+ * How a job gets into `cora.jobs` from inside somebody else's transaction.
  *
  * An enqueue from a collection callback has to ride the write's transaction —
  * committed with it, discarded with it, invisible to workers until then — and
  * that transaction runs as the request's restricted role, which has no access
- * to `rebase.jobs` at all (see the revoke in `ensureTable`). This function is
+ * to `cora.jobs` at all (see the revoke in `ensureTable`). This function is
  * the one door: `SECURITY DEFINER`, so the insert runs with the owner's rights
  * for that one statement and the transaction's role never changes. Switching
  * the role for the insert instead would elevate the whole connection for as
@@ -90,7 +90,7 @@ function isUniqueViolation(err: unknown): boolean {
  * inside a transaction aborts the whole transaction, so an idempotency clash
  * would have failed the customer's write. A clash returns no row, hence NULL.
  */
-const ENQUEUE_FUNCTION = "rebase.enqueue_job";
+const ENQUEUE_FUNCTION = "cora.enqueue_job";
 const ENQUEUE_SIGNATURE = `${ENQUEUE_FUNCTION}(text, jsonb, timestamptz, integer, text)`;
 
 /**
@@ -228,7 +228,7 @@ export function createJobStore(
 
     return {
         async ensureTable(): Promise<void> {
-            await ddl.ensureObject("Creating schema rebase", "CREATE SCHEMA IF NOT EXISTS rebase");
+            await ddl.ensureObject("Creating schema cora", "CREATE SCHEMA IF NOT EXISTS cora");
 
             await ddl.ensureObject(`Creating ${TABLE}`, `
                 CREATE TABLE IF NOT EXISTS ${TABLE} (
@@ -301,7 +301,7 @@ export function createJobStore(
                 // server's own authority. Same reasoning, and the same
                 // unconditional re-application, as `cron_claims`.
                 await ddl.step("Revoking end-user access to jobs", () =>
-                    exec(revokeInternalTableSql("rebase", "jobs")));
+                    exec(revokeInternalTableSql("cora", "jobs")));
 
                 await ddl.ensureObject(`Creating ${ENQUEUE_FUNCTION}`, `
                     CREATE OR REPLACE FUNCTION ${ENQUEUE_FUNCTION}(

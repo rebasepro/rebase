@@ -5,7 +5,7 @@
  *
  * The policies are an owner check, a role grant and a field rule, so "u_1's
  * tickets and not u_2's, without the internal note" can only come from the
- * statement running as `rebase_user` with the simulated identity: the admin arm
+ * statement running as `cora_user` with the simulated identity: the admin arm
  * of the default policies would hand the administrator every row and field.
  * `u_1` and `u_2` are not accounts — a role simulation is a hypothetical.
  *

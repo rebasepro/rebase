@@ -5,7 +5,7 @@ import { declaredPoliciesOf, listPolicies, servedAsPostgresPolicy } from "../src
 import { servedTables } from "./helpers/servedTables";
 
 /**
- * A server that made `rebase_admin_request` safe writes a `USING (true)`
+ * A server that made `cora_admin_request` safe writes a `USING (true)`
  * companion beside each admin-only policy. The server serves it among the
  * table's compiled policies; the editor lists it as Corabase's, compared
  * against what the server writes — not as a stranger to import, and not as
@@ -40,6 +40,6 @@ describe("an admin-request companion in the RLS editor", () => {
 
     it("is not listed as missing when the database has none", () => {
         const listed = listPolicies([], declared, "tasks");
-        expect(listed.some((p) => p.roles.includes("rebase_admin_request"))).toBe(false);
+        expect(listed.some((p) => p.roles.includes("cora_admin_request"))).toBe(false);
     });
 });

@@ -4,27 +4,27 @@ import { sqlRows } from "@corabase/common";
 /**
  * Canonical SQL bootstrap for the RLS helper functions.
  *
- * Generated RLS policies reference `rebase.uid()` / `rebase.roles()` /
- * `rebase.jwt()`, so any SQL stream that can contain policies must be
+ * Generated RLS policies reference `cora.uid()` / `cora.roles()` /
+ * `cora.jwt()`, so any SQL stream that can contain policies must be
  * self-contained: it has to (re)create these helpers first. This matters for
  * the migration directory in particular — Atlas replays migrations against a
  * clean dev database where no out-of-band bootstrap has ever run, so a
  * migration carrying policies without this preamble fails with
- * "function rebase.uid() does not exist".
+ * "function cora.uid() does not exist".
  *
  * Idempotent (`IF NOT EXISTS` / `OR REPLACE`) so it can be prepended to every
  * policies block and re-applied freely. The runtime boot path
  * (`auth/ensure-tables.ts`) creates the same functions under an advisory lock
  * for HMR-safety; keep the definitions in sync.
  *
- * ## Creating the `rebase` schema here is now safe, and required
+ * ## Creating the `cora` schema here is now safe, and required
  *
  * It deliberately did not, once. These functions lived in a schema called
  * `auth`, and the note here read: creating `rebase` would leak it into Atlas's
  * replayed migration state, and — absent from the desired `schema.sql` — Atlas
- * would then plan `DROP SCHEMA "rebase" CASCADE`, taking the auth tables with
+ * would then plan `DROP SCHEMA "cora" CASCADE`, taking the auth tables with
  * it. That reasoning still holds; what changed is the second half of it. The
- * DDL generator now emits `CREATE SCHEMA IF NOT EXISTS "rebase"`
+ * DDL generator now emits `CREATE SCHEMA IF NOT EXISTS "cora"`
  * unconditionally, so the schema is always in the desired state and the diff is
  * empty. (It used to appear only when some collection happened to declare
  * `schema: "rebase"` — true for the scaffold's users collection, and not a
@@ -51,7 +51,7 @@ import { sqlRows } from "@corabase/common";
  * Every helper is `PARALLEL SAFE`: it reads a setting, which Postgres hands to
  * its parallel workers with the rest of the transaction's state. Left at the
  * default (`PARALLEL UNSAFE`), a policy calling one made every statement on
- * its table run without parallel workers — a large read as `rebase_user` took
+ * its table run without parallel workers — a large read as `cora_user` took
  * twice what the same read took as the table's owner.
  */
 export const RLS_BOOTSTRAP_STATEMENTS: readonly string[] = [
@@ -91,7 +91,7 @@ $$ LANGUAGE sql STABLE PARALLEL SAFE`,
     //
     // The fact exists on the user row (`is_anonymous`) and simply never reached
     // the database's own identity. Now it does, and a policy can say
-    // `NOT rebase.is_anonymous()`.
+    // `NOT cora.is_anonymous()`.
     //
     // Defaults to FALSE when the GUC is unset, which is the safe direction:
     // an older backend against a newer database leaves it unset, and reading
@@ -135,7 +135,7 @@ const expectedRlsFunctions = (): Map<string, string> | undefined => {
 };
 
 /**
- * Whether the `rebase` schema and every RLS helper function are exactly what
+ * Whether the `cora` schema and every RLS helper function are exactly what
  * {@link RLS_BOOTSTRAP_STATEMENTS} would make them — one catalogue read.
  *
  * The boot ran those statements unconditionally, on every boot and on every
@@ -269,7 +269,7 @@ const isLegacyHelper = (helper: LegacyAuthHelper): string =>
  * Postgres records a dependency from every RLS policy to the functions its body
  * calls, so `DROP FUNCTION auth.uid()` fails for as long as a single policy
  * still references it. That is the interlock, and it is load-bearing: the drop
- * can only succeed once every policy has been recompiled to \`rebase.uid()\`.
+ * can only succeed once every policy has been recompiled to \`cora.uid()\`.
  * Callers therefore run this *after* applying policies, and treat a failure as
  * "not yet — try again next boot" rather than as an error.
  */
@@ -403,7 +403,7 @@ export interface LegacyRlsFunctionDependent {
  * its row-level-security policies went through them. Every one of those would
  * have started failing the first time a recompile left no policy referencing
  * `auth.uid()` directly — the drop's own precondition. (Its migration 0065 has
- * since moved both to `public`, calling `rebase.uid()`.)
+ * since moved both to `public`, calling `cora.uid()`.)
  *
  * Matching on the body text is the only option available, and it is deliberately
  * broad: a false positive costs a schema that stays one release longer and says
@@ -568,17 +568,17 @@ function describeLegacyAuthLeftovers(left: LegacyAuthSchemaObject[], failure: st
 }
 
 /**
- * `rebase.is_request_role(role)` — is `role` one of the roles this database's
+ * `cora.is_request_role(role)` — is `role` one of the roles this database's
  * requests run as? The predicate `rls.policyTarget: "requestRole"` ANDs into
  * every permissive policy (`RLS_IS_REQUEST_ROLE_SQL`), called with
  * `current_user`.
  *
- * SECURITY DEFINER because the recorded roles live in `rebase.schema_meta`,
+ * SECURITY DEFINER because the recorded roles live in `cora.schema_meta`,
  * which the request roles cannot read. That is also why the caller's role is
  * an argument: inside the function `current_user` is its owner. The body is
  * dynamic SQL so the function can be created before the table exists — in
  * Atlas's replay of the migrations, for one. With nothing recorded the answer
- * is `rebase_user`, as everywhere else. Each recorded role's admin counterpart
+ * is `cora_user`, as everywhere else. Each recorded role's admin counterpart
  * (`<role>_admin`, what an admin request switches to) answers `true` as well.
  *
  * Created only for a project that asks for `policyTarget: "requestRole"`, so
@@ -592,7 +592,7 @@ BEGIN
         EXECUTE 'SELECT string_to_array(value, '','') FROM "${CORABASE_SCHEMA}"."schema_meta" WHERE key = ''request_roles'''
             INTO request_roles;
     END IF;
-    request_roles := COALESCE(request_roles, ARRAY['rebase_user']);
+    request_roles := COALESCE(request_roles, ARRAY['cora_user']);
     -- An admin request runs as the request role's admin counterpart
     -- (adminRequestRoleFor), which is a request role here too.
     RETURN role_name = ANY(request_roles) OR role_name = ANY(ARRAY(SELECT r || '_admin' FROM unnest(request_roles) AS r));

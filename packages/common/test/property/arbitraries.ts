@@ -105,7 +105,7 @@ export const rawSql: fc.Arbitrary<string> = fc.constantFrom(
 export const rawWithNestedAnd: fc.Arbitrary<string> = fc
     .tuple(snakeIdentifier, snakeIdentifier, snakeIdentifier)
     .map(([table, colA, colB]) =>
-        `EXISTS (SELECT 1 FROM ${table} m WHERE m.${colA} = t.${colA} AND m.${colB} = rebase.uid())`);
+        `EXISTS (SELECT 1 FROM ${table} m WHERE m.${colA} = t.${colA} AND m.${colB} = cora.uid())`);
 
 /** Leaf expressions — everything with no `PolicyExpression` child. */
 const leafExpression: fc.Arbitrary<PolicyExpression> = fc.oneof(

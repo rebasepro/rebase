@@ -25,8 +25,8 @@ beforeAll(async () => {
     pglite = new PGlite();
     await pglite.waitReady;
     await pglite.exec(`
-        CREATE SCHEMA rebase;
-        CREATE TABLE rebase.users (
+        CREATE SCHEMA cora;
+        CREATE TABLE cora.users (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             email text NOT NULL UNIQUE,
             display_name text,
@@ -35,7 +35,7 @@ beforeAll(async () => {
             updated_at timestamp NOT NULL DEFAULT now()
         );
         -- One statement, so one now(): every user ties on created_at.
-        INSERT INTO rebase.users (email, roles)
+        INSERT INTO cora.users (email, roles)
         SELECT 'user' || g || '@example.test',
                CASE WHEN g % 3 = 0 THEN '{editor}'::text[] ELSE '{}'::text[] END
         FROM generate_series(1, ${USERS}) g;

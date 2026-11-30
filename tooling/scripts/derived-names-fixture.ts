@@ -252,7 +252,7 @@ const suppliers: Fixture = {
 // stands alone: none of them relates to a collection above, so adding them
 // added lines to the baseline and changed none.
 
-/** `autoValue: "on_update"` → the `<table>_<column>_touch` trigger and `rebase.set_updated_at()`. */
+/** `autoValue: "on_update"` → the `<table>_<column>_touch` trigger and `cora.set_updated_at()`. */
 const touchedRows: Fixture = {
     slug: "touched_rows",
     table: "touched_rows",
@@ -266,7 +266,7 @@ const touchedRows: Fixture = {
 
 /**
  * Multi-tenancy, claim form: the restrictive `<table>_tenant_scope` policy, the
- * `<table>_keep_tenant` trigger and `rebase.keep_tenant()`, and the tenant
+ * `<table>_keep_tenant` trigger and `cora.keep_tenant()`, and the tenant
  * column's fingerprinted index.
  */
 const tenantDocuments: Fixture = {
@@ -418,7 +418,7 @@ const looseRows: Fixture = {
 };
 
 /**
- * Admin-only rules, so the boot's `TO rebase_admin_request` companions —
+ * Admin-only rules, so the boot's `TO cora_admin_request` companions —
  * `<cut>_ar_<sha8>` — are named for rules of every shape: one operation, several,
  * and a named rule.
  */

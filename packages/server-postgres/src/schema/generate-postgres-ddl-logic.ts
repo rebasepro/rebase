@@ -267,9 +267,9 @@ export interface TablePolicyPlan {
 /** One policy of a {@link TablePolicyPlan}, as the statements that make it. */
 export interface PolicyApplyPlan {
     name: string;
-    /** Written `TO rebase_admin` by the compiler's choice (`rls.adminPolicies`). */
+    /** Written `TO cora_admin` by the compiler's choice (`rls.adminPolicies`). */
     adminTarget: boolean;
-    /** The `TO rebase_admin_request USING (true)` companion of an admin-only policy. */
+    /** The `TO cora_admin_request USING (true)` companion of an admin-only policy. */
     adminRequestTarget?: true;
     restrictive: boolean;
     /** Its `DROP POLICY IF EXISTS` / `CREATE POLICY` statements — a slice of `policyStatements`. */
@@ -281,12 +281,12 @@ export interface PolicyApplyPlan {
 /** What the database a boot writes the policies into can hold. */
 export interface PolicyPlanOptions {
     /**
-     * Whether `rebase_admin` exists. Where it cannot, a policy the compiler
-     * put `TO rebase_admin` is written `TO public`. Assumed when unset.
+     * Whether `cora_admin` exists. Where it cannot, a policy the compiler
+     * put `TO cora_admin` is written `TO public`. Assumed when unset.
      */
     adminRoleAvailable?: boolean;
     /**
-     * The boot made `rebase_admin_request`, granted it to the admin request
+     * The boot made `cora_admin_request`, granted it to the admin request
      * roles alone, and checked the connection does not hold its
      * privileges. Only then are the companions planned; otherwise they
      * are left out, and the boot drops any left in the database.
@@ -297,9 +297,9 @@ export interface PolicyPlanOptions {
 /** One policy as the boot writes it, before it is rendered to statements. */
 interface WrittenPolicy {
     policy: PolicyPlan;
-    /** Written `TO rebase_admin` by the compiler's choice, and not moved `TO public`. */
+    /** Written `TO cora_admin` by the compiler's choice, and not moved `TO public`. */
     adminTarget: boolean;
-    /** The `TO rebase_admin_request` companion of the policy before it. */
+    /** The `TO cora_admin_request` companion of the policy before it. */
     adminRequestTarget: boolean;
 }
 
@@ -319,7 +319,7 @@ const policyTablesOf = (tables: readonly CompiledTable[]): TablePlan[] => {
  */
 const writtenPolicies = (table: TablePlan, options: PolicyPlanOptions): WrittenPolicy[] =>
     table.policies.flatMap((planned): WrittenPolicy[] => {
-        // Where `rebase_admin` cannot exist, a policy the compiler put there
+        // Where `cora_admin` cannot exist, a policy the compiler put there
         // is written as it was before it did: `TO public`.
         const policy = options.adminRoleAvailable === false && planned.adminTarget
             ? { ...planned, roles: ["public"] }
@@ -330,7 +330,7 @@ const writtenPolicies = (table: TablePlan, options: PolicyPlanOptions): WrittenP
             adminRequestTarget: false
         };
         // The companion goes only beside a policy actually written TO
-        // rebase_admin, and never anywhere else: moved TO public, it would
+        // cora_admin, and never anywhere else: moved TO public, it would
         // be `USING (true)` for everyone.
         const companion = planned.adminRequestCompanion;
         if (!companion || !written.adminTarget || options.adminRequestRoleAvailable !== true) return [written];

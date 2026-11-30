@@ -21,7 +21,7 @@ describe("auth's ensure on a settled database", () => {
     beforeEach(async () => {
         pglite = new PGlite();
         await pglite.waitReady;
-        await pglite.exec("CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;");
+        await pglite.exec("CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;");
         statements = [];
         db = drizzle(pglite, { logger: { logQuery: (query: string) => { statements.push(query.trim()); } } });
     });
@@ -37,9 +37,9 @@ describe("auth's ensure on a settled database", () => {
         // As a boot runs it: role grants first, then auth creates its tables
         // (which the default privileges hand to the user role) and takes them back.
         await pglite.exec(`
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO rebase_user;
-            CREATE SCHEMA IF NOT EXISTS rebase;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO rebase_user;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cora_user;
+            CREATE SCHEMA IF NOT EXISTS cora;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA cora GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cora_user;
         `);
         await ensureAuthTablesExist(db);
         expect(functionsReplaced()).toHaveLength(4);
@@ -49,8 +49,8 @@ describe("auth's ensure on a settled database", () => {
         // policies step, and the final schema grant gives it back
         // (sql-as-admin-e2e).
         const { rows: reachable } = await pglite.query<{ name: string }>(
-            "SELECT c.relname AS name FROM pg_class c WHERE c.relnamespace = 'rebase'::regnamespace AND c.relkind = 'r' " +
-            "AND has_table_privilege('rebase_user', c.oid, 'SELECT') AND NOT c.relrowsecurity"
+            "SELECT c.relname AS name FROM pg_class c WHERE c.relnamespace = 'cora'::regnamespace AND c.relkind = 'r' " +
+            "AND has_table_privilege('cora_user', c.oid, 'SELECT') AND NOT c.relrowsecurity"
         );
         expect(reachable.map(row => row.name)).toEqual([]);
 
@@ -64,9 +64,9 @@ describe("auth's ensure on a settled database", () => {
     it("re-creates a helper function that was altered, and takes back a privilege granted by hand", async () => {
         await ensureAuthTablesExist(db);
         await pglite.exec(`
-            CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text AS $$ SELECT 'admin' $$ LANGUAGE sql STABLE;
-            ALTER FUNCTION rebase.uid() VOLATILE;
-            GRANT SELECT ON rebase.refresh_tokens TO rebase_user;
+            CREATE OR REPLACE FUNCTION cora.roles() RETURNS text AS $$ SELECT 'admin' $$ LANGUAGE sql STABLE;
+            ALTER FUNCTION cora.uid() VOLATILE;
+            GRANT SELECT ON cora.refresh_tokens TO cora_user;
         `);
         expect(await rlsRuntimeIsCurrent(async text => (await pglite.query<Record<string, unknown>>(text)).rows)).toBe(false);
 
@@ -76,7 +76,7 @@ describe("auth's ensure on a settled database", () => {
         expect(revokes()).toEqual([expect.stringMatching(/REVOKE ALL ON "rebase"\."refresh_tokens"/)]);
         expect(await rlsRuntimeIsCurrent(async text => (await pglite.query<Record<string, unknown>>(text)).rows)).toBe(true);
         const { rows } = await pglite.query<{ ok: boolean }>(
-            "SELECT has_table_privilege('rebase_user', 'rebase.refresh_tokens', 'SELECT') AS ok"
+            "SELECT has_table_privilege('cora_user', 'cora.refresh_tokens', 'SELECT') AS ok"
         );
         expect(rows[0].ok).toBe(false);
     });

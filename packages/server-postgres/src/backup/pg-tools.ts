@@ -421,9 +421,9 @@ export const CLEAN_LOCK_TIMEOUT = "15s";
  * creates in a schema it does not (`public`), the same.
  *
  * `CASCADE`, which `pg_restore --clean` never uses: a table the backup lacks
- * in one of its schemas — `rebase.atlas_schema_revisions` from `cora db
+ * in one of its schemas — `cora.atlas_schema_revisions` from `cora db
  * migrate`, a table a newer runtime added — is exactly what stopped its plain
- * `DROP SCHEMA rebase`, and a table that references one of the backup's is what
+ * `DROP SCHEMA cora`, and a table that references one of the backup's is what
  * stops a plain `DROP TABLE`. The dump's script follows, with its own `DROP …
  * IF EXISTS` for everything else it creates.
  */
@@ -469,7 +469,7 @@ export function buildPsqlScriptArgs(connectionString: string): string[] {
 /**
  * Assemble the `pg_dumpall --globals-only` argument vector. Roles (and other
  * cluster-wide objects) live outside any single database, so a per-database
- * `pg_dump` omits them. Without the `rebase_user` role the RLS GRANT
+ * `pg_dump` omits them. Without the `cora_user` role the RLS GRANT
  * statements in the main dump fail on restore and RLS is silently lost — so
  * every backup captures the globals into a sidecar `.globals.sql`.
  *

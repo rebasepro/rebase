@@ -4,7 +4,7 @@
  *
  * The lowered auth collection carried no `schema` for a public users table,
  * and the step defaulted it to "rebase": change capture was attached to
- * `rebase.users` — a table that does not exist, so the trigger never landed —
+ * `cora.users` — a table that does not exist, so the trigger never landed —
  * while auth's own tables (refresh tokens, identities, …) were read from
  * "rebase", where `ensureAuthTablesExist` creates them. The descriptor says
  * "public": capture now goes on the real users table, and auth's own tables

@@ -175,7 +175,7 @@ describe("migrate on a single-session database", () => {
     // `migrate set` takes no `--skip-lock`, and opened three connections: its
     // own, the lock's, and a second client for `--revisions-schema`. Beside a
     // dev server's two, the third was closed unanswered — `EOF`, five times
-    // out of five, on every second `--baseline`. Bound to the `rebase` schema
+    // out of five, on every second `--baseline`. Bound to the `cora` schema
     // the revisions table is in, it needs no second client: two connections.
     it("`migrate set` is bound to the revisions schema instead of opening a second client for it", () => {
         expect(managed("migrate", ["set", "20260101000000", "--dir", "file://d"])).toEqual([

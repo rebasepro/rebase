@@ -63,7 +63,7 @@ export type { UnmigratedChange } from "./schema/migration-freshness";
 
 /**
  * Atlas's version order and the version a migration file records, for a
- * caller that reads `rebase.atlas_schema_revisions` itself — `cora verify
+ * caller that reads `cora.atlas_schema_revisions` itself — `cora verify
  * --live` counts a baselined database's earlier migrations as applied.
  */
 export { compareMigrationVersions, migrationVersionOf } from "./schema/migrate-baseline";
@@ -103,7 +103,7 @@ export {
  * `cora db pull` writes a database nobody has booted yet: `pg_dump
  * --no-privileges` strips every GRANT, so the copy arrives with its policies
  * and its RLS intact and no privileges at all, and the first read as
- * `rebase_user` fails with `permission denied`. It needs exactly what
+ * `cora_user` fails with `permission denied`. It needs exactly what
  * `PostgresBootstrapper` and `cora db push` already do, and needs it to be
  * the same code rather than a second description of the same grants.
  */

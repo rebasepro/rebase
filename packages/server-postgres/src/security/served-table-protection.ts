@@ -118,7 +118,7 @@ export function rlsRequiredFor(descriptor: Pick<TableDescriptor, "rls" | "databa
 
 /** What {@link findUnprotectedServedTables} renders the policies with — the boot's admin switch. */
 export interface ServedTableProtectionOptions {
-    /** The driver's admin switch is live: admin policies go `TO rebase_admin`. */
+    /** The driver's admin switch is live: admin policies go `TO cora_admin`. */
     adminRoleAvailable?: boolean;
     /** The admin request role exists: admin-only policies get their companion. */
     adminRequestRoleAvailable?: boolean;

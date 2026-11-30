@@ -73,8 +73,8 @@ describe("boot provisions related tables from compiled tables", () => {
         pg = new PGlite();
         await pg.waitReady;
         await pg.exec(`
-            CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-            CREATE SCHEMA rebase;
+            CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+            CREATE SCHEMA cora;
         `);
     });
 
@@ -89,8 +89,8 @@ describe("boot provisions related tables from compiled tables", () => {
             driver: unreadDriver(),
             internals: {
                 db,
-                driver: { rlsUserRole: "rebase_user" },
-                realtimeService: { rlsUserRole: "rebase_user" }
+                driver: { rlsUserRole: "cora_user" },
+                realtimeService: { rlsUserRole: "cora_user" }
             }
         };
 
@@ -98,7 +98,7 @@ describe("boot provisions related tables from compiled tables", () => {
         expect(schema.applied).toBeGreaterThan(0);
 
         const runSql = async (text: string) => (await pg.query<Record<string, unknown>>(text)).rows;
-        await ensureAppRole(runSql, ["public", "rebase"]);
+        await ensureAppRole(runSql, ["public", "cora"]);
         const policies = await bootstrapper.ensureTablePolicies!(tables, driverResult);
         expect(policies.applied).toBeGreaterThan(0);
 

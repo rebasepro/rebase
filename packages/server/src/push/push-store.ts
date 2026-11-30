@@ -1,17 +1,17 @@
 /**
- * The subscriptions, as SQL against `rebase.push_subscriptions`.
+ * The subscriptions, as SQL against `cora.push_subscriptions`.
  *
  * One row per browser, keyed by the endpoint's hash and owned by the account it
  * subscribed under. The server reads and writes on the owner connection, with
  * the owner named in every statement that acts for a caller. Row-level
  * security is the second wall: the request roles may only read and delete,
- * and only rows whose `user_id` is `rebase.uid()`, so SQL run as a caller
+ * and only rows whose `user_id` is `cora.uid()`, so SQL run as a caller
  * (`getSql`) sees that caller's browsers and nobody else's.
  */
 import type { PushSubscriptionInfo, PushTarget } from "@corabase/types";
 import { LOAD_REQUEST_ROLES_PLPGSQL } from "@corabase/common";
 
-export const PUSH_SUBSCRIPTIONS_TABLE = "rebase.push_subscriptions";
+export const PUSH_SUBSCRIPTIONS_TABLE = "cora.push_subscriptions";
 
 /** The driver's SQL, on the owner connection. */
 export type PushExec = (sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
@@ -88,18 +88,18 @@ const REQUEST_ROLE_GRANTS_SQL = `
     END
     $rebase_push_grants$`;
 
-/** Own rows only. Guarded on `rebase.uid()`, which the RLS bootstrap creates. */
+/** Own rows only. Guarded on `cora.uid()`, which the RLS bootstrap creates. */
 const POLICIES_SQL = `
     DO $rebase_push_policies$
     BEGIN
-        IF to_regprocedure('rebase.uid()') IS NULL THEN
+        IF to_regprocedure('cora.uid()') IS NULL THEN
             RETURN;
         END IF;
-        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'rebase' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_select') THEN
-            CREATE POLICY push_subscriptions_own_select ON ${PUSH_SUBSCRIPTIONS_TABLE} FOR SELECT USING (user_id = rebase.uid());
+        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'cora' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_select') THEN
+            CREATE POLICY push_subscriptions_own_select ON ${PUSH_SUBSCRIPTIONS_TABLE} FOR SELECT USING (user_id = cora.uid());
         END IF;
-        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'rebase' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_delete') THEN
-            CREATE POLICY push_subscriptions_own_delete ON ${PUSH_SUBSCRIPTIONS_TABLE} FOR DELETE USING (user_id = rebase.uid());
+        IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'cora' AND tablename = 'push_subscriptions' AND policyname = 'push_subscriptions_own_delete') THEN
+            CREATE POLICY push_subscriptions_own_delete ON ${PUSH_SUBSCRIPTIONS_TABLE} FOR DELETE USING (user_id = cora.uid());
         END IF;
     END
     $rebase_push_policies$`;

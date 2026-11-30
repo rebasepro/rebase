@@ -63,8 +63,8 @@ vi.mock("../dev-db/pull", async importOriginal => {
 // read goes to the database, as the real one's does, so a database that
 // answers no query is met there.
 vi.mock("@corabase/server-postgres", () => ({
-    CORABASE_USER_ROLE: "rebase_user",
-    cliRlsSettings: () => ({ roles: ["rebase_user"], defaultRole: "rebase_user", provisionRole: "auto", grants: "schema" }),
+    CORABASE_USER_ROLE: "cora_user",
+    cliRlsSettings: () => ({ roles: ["cora_user"], defaultRole: "cora_user", provisionRole: "auto", grants: "schema" }),
     readRecordedRequestRoles: async (runSql: (text: string) => Promise<Record<string, unknown>[]>) => {
         await runSql("SELECT 1");
         return undefined;

@@ -15,7 +15,7 @@
  * back was never enqueued.
  *
  * That last clause is kept by the store, not by luck: an enqueue from inside a
- * write goes on that write's transaction through `rebase.enqueue_job` (see
+ * write goes on that write's transaction through `cora.enqueue_job` (see
  * `job-store.ts` and `db/ambient-transaction.ts`). For a long time it went on
  * its own connection instead, and the promise was simply untrue.
  */

@@ -20,7 +20,7 @@ import { spiedDrizzle } from "./helpers/spg-a-db";
 describe("CDC trigger SQL", () => {
     it("creates the rebase schema and both CREATE OR REPLACE trigger functions on the channel", () => {
         const sql = buildCdcFunctionSql();
-        expect(sql).toContain("CREATE SCHEMA IF NOT EXISTS rebase");
+        expect(sql).toContain("CREATE SCHEMA IF NOT EXISTS cora");
         expect(sql).toContain(`CREATE OR REPLACE FUNCTION ${CDC_TRIGGER_FUNCTION}()`);
         expect(sql).toContain(`CREATE OR REPLACE FUNCTION ${CDC_STATEMENT_FUNCTION}()`);
         expect(sql).toContain(`pg_notify('${CDC_CHANNEL}'`);

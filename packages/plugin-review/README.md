@@ -38,7 +38,7 @@ export default reviewFunction(review);
 const reviewPlugin = useReviewPlugin(review);
 ```
 
-- **Staged table:** proposals wait in `rebase.staged_changes` (created on first
+- **Staged table:** proposals wait in `cora.staged_changes` (created on first
   use, out of the end-user role's reach) and are applied, in one transaction,
   under the reviewer's own row-level security. Give an agent's key
   `functions:invoke:review` and no `data:write`, and proposing is the only way

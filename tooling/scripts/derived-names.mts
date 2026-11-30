@@ -411,8 +411,8 @@ async function renderFixture(fixture: FixtureInput): Promise<Rendered> {
     for (const plan of planTablePolicies(fixture)) {
         for (const statement of plan.policyStatements) readStatement(surface, "boot", statement);
     }
-    // The boot's admin-request companions — `TO rebase_admin_request USING
-    // (true)` beside each policy written `TO rebase_admin` — which it plans
+    // The boot's admin-request companions — `TO cora_admin_request USING
+    // (true)` beside each policy written `TO cora_admin` — which it plans
     // only once it has made that role, and which no file `db push` writes
     // carries. Planned again with both roles available; the policies they sit
     // beside come out identical, so only the companions are new lines.
@@ -503,7 +503,7 @@ export async function render(): Promise<string> {
         "#",
         "# A second exception, by design: the admin-request companions",
         "# (`<policy>_ar_<sha8>`) are boot-only. The boot plans them only once it has",
-        "# made `rebase_admin_request`, and no file `db push` writes may carry one.",
+        "# made `cora_admin_request`, and no file `db push` writes may carry one.",
         "#",
         "# Fixed (2026-11-12): the touch trigger of an `on_update` column on a",
         "# junction's `through.properties` (`players_teams_changed_at_touch`) was",

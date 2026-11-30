@@ -106,17 +106,17 @@ export function describeBaselinePlan(version: string, plan: BaselinePlan): strin
  * The newest version Atlas has recorded on this database, or `null` when it
  * has recorded none (no revisions table yet included).
  *
- * The table is `rebase.atlas_schema_revisions`: the CLI passes
- * `--revisions-schema rebase` to every `migrate apply`.
+ * The table is `cora.atlas_schema_revisions`: the CLI passes
+ * `--revisions-schema cora` to every `migrate apply`.
  */
 export async function latestRecordedMigration(databaseUrl: string): Promise<string | null> {
     return withAppClient(databaseUrl, async (client) => {
         const exists = await client.query<{ present: boolean }>(
-            "SELECT to_regclass('rebase.atlas_schema_revisions') IS NOT NULL AS present"
+            "SELECT to_regclass('cora.atlas_schema_revisions') IS NOT NULL AS present"
         );
         if (!exists.rows[0]?.present) return null;
         const rows = await client.query<{ version: string }>(
-            "SELECT version FROM rebase.atlas_schema_revisions WHERE version NOT LIKE '.%'"
+            "SELECT version FROM cora.atlas_schema_revisions WHERE version NOT LIKE '.%'"
         );
         const versions = rows.rows.map(row => row.version);
         if (versions.length === 0) return null;

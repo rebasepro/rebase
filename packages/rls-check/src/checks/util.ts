@@ -348,7 +348,7 @@ export const listAnd = (items: string[]): string =>
  * plenty of databases Corabase did not create, and that is the wider convention.
  */
 export function callerIdCall(snapshot: DbSnapshot): string {
-    return snapshot.platform === "rebase" ? "rebase.uid()" : "auth.uid()";
+    return snapshot.platform === "rebase" ? `${snapshot.frameworkSchema ?? "cora"}.uid()` : "auth.uid()";
 }
 
 // ---------------------------------------------------------------------------
@@ -356,12 +356,12 @@ export function callerIdCall(snapshot: DbSnapshot): string {
 // ---------------------------------------------------------------------------
 
 /**
- * The helper functions a Corabase deployment creates in its `rebase` schema, as
+ * The helper functions a Corabase deployment creates in its `cora` schema, as
  * they appear inside a policy expression. A call to one of these is the
  * strongest single signal that the policy was compiled from a table's `rls`
  * rather than written by hand.
  */
-const CORABASE_HELPER_CALL = /\brebase\.(uid|roles|jwt|is_anonymous)\s*\(/i;
+const CORABASE_HELPER_CALL = /\b(?:cora|rebase)\.(uid|roles|jwt|is_anonymous)\s*\(/i;
 
 /**
  * `<table>_<operation>_<7 hex>` — the name Corabase derives for a rule that does

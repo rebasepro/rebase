@@ -21,13 +21,13 @@ import type { CallerCredential, DataDriver } from "@corabase/types";
  * Naming it makes the privilege legible, because it is narrower than it reads.
  * This is **not** an RLS bypass — a driver scoped with it is an
  * `AuthenticatedPostgresBackendDriver`, so every statement runs in a
- * transaction that has done `SET LOCAL ROLE rebase_user` with
+ * transaction that has done `SET LOCAL ROLE cora_user` with
  * `app.uid = 'service'`, and policies are evaluated. Two consequences worth
  * knowing before you write a policy:
  *
  * - It passes the default policies through their `rolesOverlap(['admin'])`
  *   arm — the same arm an application user holding the `admin` role passes.
- * - `policy.serverContext()` compiles to `rebase.uid() IS NULL` and is therefore
+ * - `policy.serverContext()` compiles to `cora.uid() IS NULL` and is therefore
  *   **false** for it. A collection with `disableDefaultPolicies: true` whose
  *   only rule is `serverContext()` denies these writes (42501) and returns
  *   zero rows for these reads.
@@ -107,7 +107,7 @@ export async function scopeDataDriver(
      * `isAnonymous` rides along so a policy can tell a GUEST — an anonymous
      * sign-in — from an account. It is a real user row with a real uid, so
      * without this the database sees the same principal either way. See
-     * `rebase.is_anonymous()`.
+     * `cora.is_anonymous()`.
      */
     user: ScopeIdentity
 ): Promise<DataDriver> {

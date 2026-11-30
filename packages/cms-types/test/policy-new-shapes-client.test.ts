@@ -13,7 +13,7 @@ import {
 import { evaluatePolicy, securityRuleToConditions } from "@corabase/common";
 import { checkOperation, compileRulePolicies, type CollectionConfig, type AuthState, type Entity } from "@corabase/cms-types";
 
-const SIGNED_IN = "(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon')";
+const SIGNED_IN = "(SELECT cora.uid()) IS NOT NULL AND (SELECT cora.uid()) NOT IN ('anonymous', 'anon')";
 
 const posts: CollectionConfig = {
     name: "Posts",

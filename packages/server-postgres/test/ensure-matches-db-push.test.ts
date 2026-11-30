@@ -391,7 +391,7 @@ describe("boot-ensure agrees with db push", () => {
             const fromEnsure = plannedColumnDefs(planTableSchemaEnsure(compileSet(collections), emptyDb()));
 
             for (const source of [fromPush, fromEnsure]) {
-                const columns = source.get("rebase.users")!;
+                const columns = source.get("cora.users")!;
                 // Auth owns these, whatever the collection file says.
                 expect(columns.get("email")).toBe("TEXT NOT NULL");
                 expect(columns.get("roles")).toBe("TEXT[] DEFAULT '{}' NOT NULL");
@@ -478,9 +478,9 @@ describe("boot-ensure agrees with db push", () => {
          */
         const bootstrapRls = async (db: PGlite): Promise<void> => {
             await db.exec(
-                "CREATE SCHEMA IF NOT EXISTS rebase;" +
-                "CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
-                "CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
+                "CREATE SCHEMA IF NOT EXISTS cora;" +
+                "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
+                "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
             );
         };
 
@@ -536,7 +536,7 @@ describe("boot-ensure agrees with db push", () => {
                     "('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111');"
                 );
 
-                const existing = await readExistingSchema(asQueryable(db), ["public", "rebase"]);
+                const existing = await readExistingSchema(asQueryable(db), ["public", "cora"]);
                 const plan = planTableSchemaEnsure(compileSet(after), existing);
                 await apply(db, plan.statements);
 
@@ -620,9 +620,9 @@ describe("a composite primary key, applied to a live database", () => {
 
     const withRlsHelpers = async (db: PGlite): Promise<void> => {
         await db.exec(
-            "CREATE SCHEMA IF NOT EXISTS rebase;" +
-            "CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
-            "CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
+            "CREATE SCHEMA IF NOT EXISTS cora;" +
+            "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
+            "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
         );
     };
 
@@ -663,9 +663,9 @@ describe("foreign-key indexes, applied to a live database", () => {
 
     const withRlsHelpers = async (db: PGlite): Promise<void> => {
         await db.exec(
-            "CREATE SCHEMA IF NOT EXISTS rebase;" +
-            "CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
-            "CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
+            "CREATE SCHEMA IF NOT EXISTS cora;" +
+            "CREATE OR REPLACE FUNCTION cora.uid() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;" +
+            "CREATE OR REPLACE FUNCTION cora.roles() RETURNS text LANGUAGE sql STABLE AS $$ SELECT ''::text $$;"
         );
     };
 

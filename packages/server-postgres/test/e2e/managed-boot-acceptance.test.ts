@@ -192,7 +192,7 @@ describe("managed boot: a fresh tenant DB serves data with no db push (E2E)", ()
         //    grants on the tables just created (what initializeDriver does).
         const posture = await detectConnectionPosture(runSql);
         expect(posture.privileged).toBe(true);
-        await ensureAppRole(runSql, ["public", "rebase", "auth"]);
+        await ensureAppRole(runSql, ["public", "cora", "auth"]);
 
         // 4. Policies (boot phase 2 — the code under test). Enables RLS and
         //    applies each collection's securityRules as CREATE POLICY.

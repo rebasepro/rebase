@@ -3,13 +3,13 @@
  * first boot created — in that same process, without a restart.
  *
  * The connection role decides at connect time that requests run as
- * `rebase_user`, and grants it USAGE on the schemas it serves. On a fresh
- * database the `rebase` schema does not exist yet at that moment, so its grant
+ * `cora_user`, and grants it USAGE on the schemas it serves. On a fresh
+ * database the `cora` schema does not exist yet at that moment, so its grant
  * was skipped — and nothing granted it later: provisioning then created
- * `rebase` (the RLS helpers, the history table, `rebase.record_history`), and
+ * `rebase` (the RLS helpers, the history table, `cora.record_history`), and
  * the second look at the posture after provisioning returned early because the
  * switch was already configured. Every write to a `history: true` collection
- * failed with "permission denied for schema rebase" (answered as an RLS
+ * failed with "permission denied for schema cora" (answered as an RLS
  * problem), and so did every in-transaction job enqueue, until a restart found
  * the schema at connect time and granted it.
  *
@@ -85,7 +85,7 @@ describe("first boot on an empty database (E2E)", () => {
                 realtime: { subscribe: false, provision: false }
             });
             rebaseExistedAtConnect = (await observer.query(
-                "SELECT count(*)::int AS n FROM pg_namespace WHERE nspname = 'rebase'"
+                "SELECT count(*)::int AS n FROM pg_namespace WHERE nspname = 'cora'"
             )).rows[0].n === 1;
 
             // The provisioning steps, in init.ts's order.
@@ -112,12 +112,12 @@ describe("first boot on an empty database (E2E)", () => {
 
     it("starts from a database with no rebase schema (otherwise this proves nothing)", () => {
         expect(rebaseExistedAtConnect).toBe(false);
-        expect(driver.rlsUserRole).toBe("rebase_user");
+        expect(driver.rlsUserRole).toBe("cora_user");
     });
 
     it("grants the request role USAGE on the rebase schema the boot created", async () => {
         const { rows } = await observer.query(
-            "SELECT has_schema_privilege('rebase_user', 'rebase', 'USAGE') AS usage"
+            "SELECT has_schema_privilege('cora_user', 'rebase', 'USAGE') AS usage"
         );
         expect(rows[0].usage).toBe(true);
     });
@@ -137,7 +137,7 @@ describe("first boot on an empty database (E2E)", () => {
         expect(saved).toMatchObject({ title: "first order" });
 
         const { rows } = await observer.query(
-            "SELECT action FROM rebase.entity_history WHERE table_name = 'orders'"
+            "SELECT action FROM cora.entity_history WHERE table_name = 'orders'"
         );
         expect(rows.map(r => r.action)).toEqual(["create"]);
     });

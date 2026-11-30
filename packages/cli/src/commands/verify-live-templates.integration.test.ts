@@ -11,7 +11,7 @@
  *
  * Each preset is scaffolded, its tables provisioned into PGlite the way the
  * runtime's boot provisions them (auth tables, the tables, the
- * `rebase_user` role, the compiled policies), and `runVerify` run live against
+ * `cora_user` role, the compiled policies), and `runVerify` run live against
  * it — so a scaffold change that the audit would fail is caught here.
  */
 import fs from "fs";
@@ -80,14 +80,14 @@ describe.each<TemplatePreset>(["blog", "ecommerce", "blank"])("a fresh %s scaffo
 
         // The boot order of server-postgres's managed-boot acceptance test:
         // the helper functions the policies call (what `db push` bootstraps
-        // first), the tables, the `rebase_user` role, then the policies.
+        // first), the tables, the `cora_user` role, then the policies.
         const client = new pg.Client({ connectionString: url });
         await client.connect();
         try {
             const queryable = { query: <T>(text: string) => client.query(text).then(result => ({ rows: result.rows as T[] })) };
             await client.query(RLS_BOOTSTRAP_SQL);
             await ensureTables(queryable, tables);
-            await ensureAppRole(async (text) => (await client.query<Record<string, unknown>>(text)).rows, ["public", "rebase", "auth"]);
+            await ensureAppRole(async (text) => (await client.query<Record<string, unknown>>(text)).rows, ["public", "cora", "auth"]);
             const applied = await ensureTablePolicies(queryable, tables);
             expect(applied.failures).toEqual([]);
         } finally {

@@ -68,7 +68,7 @@ describe("unexpectedBranchArgs", () => {
         // `--from` was the only flag whose value was skipped, so `cora db
         // branch list --database-url postgres://…` answered `✗ Unexpected
         // argument: postgres://…` — a line the CLI itself composes when the
-        // checkout is on a branch, so `rebase.branches` is read in the parent
+        // checkout is on a branch, so `cora.branches` is read in the parent
         // where it lives.
         expect(unexpectedBranchArgs([action, flag, "value"])).toEqual([]);
         expect(unexpectedBranchArgs([action, "x", flag, "value"])).toEqual([]);

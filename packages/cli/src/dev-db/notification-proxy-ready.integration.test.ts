@@ -118,14 +118,14 @@ describe("a failed statement through the proxy in front of the managed database"
         };
         db = await PGlite.create();
         await db.exec(`
-            CREATE ROLE rebase_user NOLOGIN;
+            CREATE ROLE cora_user NOLOGIN;
             CREATE TABLE notes (id serial PRIMARY KEY, owner text NOT NULL, title text);
             ALTER TABLE notes ENABLE ROW LEVEL SECURITY;
             ALTER TABLE notes FORCE ROW LEVEL SECURITY;
-            CREATE POLICY owner_insert ON notes FOR INSERT TO rebase_user
+            CREATE POLICY owner_insert ON notes FOR INSERT TO cora_user
                 WITH CHECK (owner = current_setting('app.uid', true));
-            GRANT SELECT, INSERT ON notes TO rebase_user;
-            GRANT USAGE ON SEQUENCE notes_id_seq TO rebase_user;
+            GRANT SELECT, INSERT ON notes TO cora_user;
+            GRANT USAGE ON SEQUENCE notes_id_seq TO cora_user;
             CREATE TABLE links (id int PRIMARY KEY, ref int REFERENCES links (id) DEFERRABLE INITIALLY DEFERRED);
         `);
         const upstreamPort = await findFreePort();
@@ -174,7 +174,7 @@ describe("a failed statement through the proxy in front of the managed database"
             const client = await writes.connect();
             try {
                 await client.query("BEGIN");
-                await client.query("SELECT set_config('app.uid', $1, true), set_config('role', $2, true)", ["ada", "rebase_user"]);
+                await client.query("SELECT set_config('app.uid', $1, true), set_config('role', $2, true)", ["ada", "cora_user"]);
                 await expect(client.query("INSERT INTO notes (owner, title) VALUES ($1, $2)", ["bob", "x"]))
                     .rejects.toThrow(/row-level security/);
                 await client.query("ROLLBACK");

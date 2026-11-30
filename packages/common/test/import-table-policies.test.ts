@@ -11,7 +11,7 @@ import { policyToSecurityRule } from "../src/util/policy/policyToSecurityRule";
  *
  * Three ways it did not:
  * - The `TO` list — database roles — went into `roles`, which holds
- *   *application* roles and compiles to a `rebase.roles()` check. A restrictive
+ *   *application* roles and compiles to a `cora.roles()` check. A restrictive
  *   `tenant_isolation ... TO public` came back as `NOT (roles && ARRAY['public'])
  *   OR tenant_id = ...`, which every user passes.
  * - A policy with only a WITH CHECK — every INSERT policy — lost it, and a rule
@@ -91,16 +91,16 @@ describe("importing a table's policies into a collection", () => {
             permissive: "PERMISSIVE",
             cmd: "INSERT",
             roles: ["public"],
-            with_check: "(owner_id = rebase.uid())"
+            with_check: "(owner_id = cora.uid())"
         });
 
         expect(rule).toEqual({
             name: "own_insert",
             operation: "insert",
             mode: "permissive",
-            withCheck: "(owner_id = rebase.uid())"
+            withCheck: "(owner_id = cora.uid())"
         });
-        expect(compiledWithCheck(rule)).toContain("rebase.uid()");
+        expect(compiledWithCheck(rule)).toContain("cora.uid()");
         expect(compiledWithCheck(rule)).not.toBe("false");
     });
 });
@@ -116,13 +116,13 @@ describe("policyToSecurityRule, which every door that turns a policy into a rule
             cmd: "INSERT",
             roles: ["public"],
             qual: null,
-            with_check: "(owner_id = rebase.uid())"
+            with_check: "(owner_id = cora.uid())"
         })).toEqual(importPolicies({
             policy_name: "own_insert",
             permissive: "PERMISSIVE",
             cmd: "INSERT",
             roles: ["public"],
-            with_check: "(owner_id = rebase.uid())"
+            with_check: "(owner_id = cora.uid())"
         })[0]);
     });
 

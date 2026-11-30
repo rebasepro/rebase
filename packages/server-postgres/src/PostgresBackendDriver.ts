@@ -112,7 +112,7 @@ export function isRoleSwitchingOptedOut(): boolean {
  * names the database it was branched from in `CORABASE_BRANCH_PARENT_DATABASE`.
  * Branches are kept there — the registry, and the default source of a new
  * one — as they are when the main database itself is served: a branch's own
- * `rebase.branches` is a snapshot, taken before its row was written.
+ * `cora.branches` is a snapshot, taken before its row was written.
  */
 export function branchParentDatabase(): string | undefined {
     return process.env.CORABASE_BRANCH_PARENT_DATABASE?.trim() || undefined;
@@ -478,7 +478,7 @@ export class PostgresBackendDriver implements DataDriver {
      *
      * Per role, and keeping Postgres's own error. It was one flag: a single
      * refusal for a role picked in the SQL editor then refused every other
-     * role too, `rebase_user` included, and every later refusal said "not
+     * role too, `cora_user` included, and every later refusal said "not
      * permitted to SET ROLE" with the reason Postgres gave already dropped.
      */
     private readonly _roleSwitchRefusals = new Map<string, unknown>();
@@ -3119,7 +3119,7 @@ export class PostgresBackendDriver implements DataDriver {
      * `SET SESSION AUTHORIZATION` or `set_config(…, false)`, which outlive the
      * statement (and a transaction's commit) and stay on the connection. On a
      * pooled one they were inherited by whatever checked it out next: an auth
-     * lookup, the job store or history running as `rebase_user`, on one
+     * lookup, the job store or history running as `cora_user`, on one
      * connection in N, until a restart. `SET SESSION AUTHORIZATION DEFAULT`
      * clears the role as well, which `RESET ALL` does not.
      *
@@ -3286,15 +3286,15 @@ export class PostgresBackendDriver implements DataDriver {
      * Application-level roles actually in use in this project.
      *
      * Distinct from {@link fetchAvailableRoles}, which returns native
-     * PostgreSQL roles from `pg_roles` (`postgres`, `rebase_user`, …). Those
+     * PostgreSQL roles from `pg_roles` (`postgres`, `cora_user`, …). Those
      * are the roles the SQL editor can `SET ROLE` to. *These* are the strings
      * held in the users table's `roles` column, injected per-transaction as
-     * `rebase.roles()` and matched by `SecurityRule.roles`. Feeding the pg roles
+     * `cora.roles()` and matched by `SecurityRule.roles`. Feeding the pg roles
      * into a `SecurityRule.roles` field produces a condition no user can ever
      * satisfy, so the two must not be conflated.
      *
      * Roles have no registry table — they were migrated out of
-     * `rebase.user_roles` onto an inline `roles TEXT[]` column — so the live
+     * `cora.user_roles` onto an inline `roles TEXT[]` column — so the live
      * set is derived from what is assigned. A role that is declared in a policy
      * but held by nobody yet cannot be discovered here; callers that need it
      * should union in the roles they already know about.
@@ -3310,7 +3310,7 @@ export class PostgresBackendDriver implements DataDriver {
               AND data_type = 'ARRAY'
               AND table_name = 'users'
               AND table_schema NOT IN ('information_schema', 'pg_catalog')
-            ORDER BY (table_schema = 'rebase') DESC, table_schema
+            ORDER BY (table_schema = 'cora') DESC, table_schema
             LIMIT 1;
         `);
         if (located.length === 0) return [];
@@ -3610,7 +3610,7 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
 
     /**
      * One statement as this caller — see {@link DataDriver.sql}. The same
-     * transaction every SDK call on this driver opens (`rebase_user`, the
+     * transaction every SDK call on this driver opens (`cora_user`, the
      * caller's identity), read-only unless `write`, and so on the read replica
      * when a read may go there.
      */
@@ -3763,8 +3763,8 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
                 // other user, with uid 'service' and the admin role, and its
                 // statements are RLS-evaluated. The comment used to list it as a
                 // bypass and five docblocks followed. The GUCs are transaction-local and
-                // remain readable after the role switch, so `rebase.uid()` /
-                // `rebase.roles()` in policies still resolve.
+                // remain readable after the role switch, so `cora.uid()` /
+                // `cora.roles()` in policies still resolve.
                 //
                 // Fails closed: if the switch cannot be performed, the transaction
                 // aborts rather than falling back to an RLS-bypassing connection.
@@ -3772,8 +3772,8 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
                 // account. Anonymous sign-in mints a real user row and a real uid,
                 // so without it the two are the same principal inside the database
                 // and every rule meaning "signed in" also means "anybody who called
-                // POST /auth/anonymous". See `rebase.is_anonymous()`. The
-                // token's custom claims reach the database as `rebase.jwt()`,
+                // POST /auth/anonymous". See `cora.is_anonymous()`. The
+                // token's custom claims reach the database as `cora.jwt()`,
                 // which is what a tenancy policy reads. The same principal a
                 // listener on this driver subscribes as — see `authContextOf`.
                 // Applied by whichever opens the transaction, below.

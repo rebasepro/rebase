@@ -221,7 +221,7 @@ driver });
                     // and absent reads as "not a guest".
                     isAnonymous: authenticatedUser.isAnonymous === true,
                     // The token's custom claims, as `createAuthMiddleware`
-                    // passes them: `rebase.jwt()` and claim-form tenancy read
+                    // passes them: `cora.jwt()` and claim-form tenancy read
                     // them. The identity keys are written over them when the
                     // driver builds the database identity.
                     ...(authenticatedUser.claims ? { claims: authenticatedUser.claims } : {})

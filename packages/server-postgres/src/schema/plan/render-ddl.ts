@@ -197,7 +197,7 @@ export const renderPolicyStatements = (
 
 /**
  * Drop the companion `name` on the table unless it is exactly what a boot
- * writes for a policy of this operation: permissive, `TO rebase_admin_request`
+ * writes for a policy of this operation: permissive, `TO cora_admin_request`
  * alone, `FOR <operation>`, its clauses `true` or absent. One `DO` statement,
  * so it runs on a handle that refuses several commands in one string.
  */
@@ -366,7 +366,7 @@ export function renderPostgresDdl(plan: SchemaPlan, options: DdlRenderOptions = 
 
         if (includePolicies && table.rlsMode === "managed") {
             // No FORCE: authenticated requests run as the non-owner
-            // `rebase_user` role, which plain ENABLE already binds. The owner
+            // `cora_user` role, which plain ENABLE already binds. The owner
             // (server context) must bypass — it is the trusted plane.
             ddl += `${renderEnableRls(table)}\n`;
             ddl += "\n";
@@ -403,7 +403,7 @@ export function renderPostgresDdl(plan: SchemaPlan, options: DdlRenderOptions = 
 // ── policies.sql ─────────────────────────────────────────────────────────────
 
 /**
- * The statement that creates `rebase_admin`, when a policy in the plan is
+ * The statement that creates `cora_admin`, when a policy in the plan is
  * written `TO` it — so a file of policies is self-contained, as it is for the
  * RLS helpers: CREATE POLICY refuses a role that does not exist. Empty when no
  * policy names it (`rls.adminPolicies: "public"`).
@@ -636,7 +636,7 @@ function dollarTag(text: string): string {
  * `REFRESH … CONCURRENTLY` needs), and the gate under the collection's name —
  * a `security_barrier` view that reads them with the owner's rights and serves
  * them to the collection's roles and to the server (no uid). It reads the
- * settings directly rather than through `rebase.roles()`, which a first boot
+ * settings directly rather than through `cora.roles()`, which a first boot
  * creates after the views. It carries each row's `xmin`, for `fingerprint()`;
  * the catalogue reader leaves that column out of the collection.
  */

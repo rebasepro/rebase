@@ -371,7 +371,7 @@ describe("pg-error-utils", () => {
 
         it("still sanitizes a 5xx ApiError — server internals stay server-side", () => {
             const result = sanitizeErrorForClient(
-                ApiError.internal("connection pool exhausted: host=10.0.0.4 user=rebase_user"),
+                ApiError.internal("connection pool exhausted: host=10.0.0.4 user=cora_user"),
                 "posts"
             );
 

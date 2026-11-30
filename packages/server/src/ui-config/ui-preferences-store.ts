@@ -1,6 +1,6 @@
 /**
  * Persistence for UI preferences: how the panel presents each table, for the
- * whole workspace or for one user (`rebase.ui_preferences`).
+ * whole workspace or for one user (`cora.ui_preferences`).
  *
  * A row is one table's {@link UiTablePreferences} delta — labels, column
  * order and widths, hidden columns, view modes, enum labels — for one scope:
@@ -9,7 +9,7 @@
  * a column or switches a view. The schema is not here: column types, rules
  * and the rest live in `backend/schema/*.ts`.
  *
- * One table in the `rebase` schema, revoked from `rebase_user` like every
+ * One table in the `cora` schema, revoked from `cora_user` like every
  * other internal table: the server reads and writes it on the caller's
  * behalf, after checking who they are; the role RLS scopes never touches it.
  *
@@ -27,7 +27,7 @@ import { logger } from "../utils/logger";
 import { ApiError } from "../api/errors";
 import { UI_PREFERENCES_MAX_BYTES } from "./ui-config-bounds";
 
-const TABLE = "rebase.ui_preferences";
+const TABLE = "cora.ui_preferences";
 
 /** Whose preferences: the workspace's, or one user's. */
 export interface UiPreferenceOwner {
@@ -135,7 +135,7 @@ export function createUiPreferencesStore(
                     ? `The UI preferences table ${TABLE} does not exist, and this backend changes nothing in its database. `
                       + "A provisioning run creates it."
                     : `The UI preferences table ${TABLE} was not created. Check the boot log above for the statement `
-                      + "that failed, which is usually a permissions problem on the `rebase` schema.");
+                      + "that failed, which is usually a permissions problem on the `cora` schema.");
             }
         },
 

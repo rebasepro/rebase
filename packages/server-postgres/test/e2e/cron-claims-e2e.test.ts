@@ -104,14 +104,14 @@ describe("Cron slot claiming across instances (E2E)", () => {
 
     const countClaims = async (jobId: string) => {
         const { rows } = await inspector.query(
-            "SELECT count(*)::int AS n FROM rebase.cron_claims WHERE job_id = $1", [jobId]
+            "SELECT count(*)::int AS n FROM cora.cron_claims WHERE job_id = $1", [jobId]
         );
         return rows[0].n as number;
     };
 
     const countLogs = async (jobId: string) => {
         const { rows } = await inspector.query(
-            "SELECT count(*)::int AS n FROM rebase.cron_logs WHERE job_id = $1", [jobId]
+            "SELECT count(*)::int AS n FROM cora.cron_logs WHERE job_id = $1", [jobId]
         );
         return rows[0].n as number;
     };
@@ -121,7 +121,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
     describe("cold boot", () => {
         /** Make anything created in `rebase` reachable by the end-user role. */
         const grantByDefault = () => inspector.query(
-            `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE}`
+            `ALTER DEFAULT PRIVILEGES IN SCHEMA cora GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE}`
         );
 
         it("survives all instances creating the schema and tables at once", async () => {
@@ -131,13 +131,13 @@ describe("Cron slot claiming across instances (E2E)", () => {
             // duplicate key on a catalog index rather than the no-op the syntax
             // implies. Dropping the schema too, so the race covers
             // `CREATE SCHEMA` as well as the tables.
-            await inspector.query("DROP SCHEMA IF EXISTS rebase CASCADE");
+            await inspector.query("DROP SCHEMA IF EXISTS cora CASCADE");
 
             await Promise.all(instances.map(i => i.store.ensureTable()));
 
             const { rows } = await inspector.query(
-                `SELECT to_regclass('rebase.cron_logs')   IS NOT NULL AS logs,
-                        to_regclass('rebase.cron_claims') IS NOT NULL AS claims`
+                `SELECT to_regclass('cora.cron_logs')   IS NOT NULL AS logs,
+                        to_regclass('cora.cron_claims') IS NOT NULL AS claims`
             );
             expect(rows[0].logs).toBe(true);
             expect(rows[0].claims).toBe(true);
@@ -159,25 +159,25 @@ describe("Cron slot claiming across instances (E2E)", () => {
             // The revoke used to sit at the end of one long try block, so the
             // loser of any race above it skipped the security control and said
             // only that log persistence was unavailable.
-            await inspector.query("DROP SCHEMA IF EXISTS rebase CASCADE");
+            await inspector.query("DROP SCHEMA IF EXISTS cora CASCADE");
             // Pre-create so the default-privileges grant has a schema to attach
             // to; the table-level race — the one the revoke depends on — still
             // happens below.
-            await inspector.query("CREATE SCHEMA rebase");
+            await inspector.query("CREATE SCHEMA cora");
             await grantByDefault();
 
             await Promise.all(instances.map(i => i.store.ensureTable()));
 
             const { rows } = await inspector.query(
-                `SELECT has_table_privilege($1, 'rebase.cron_claims', 'INSERT') AS can_claim,
-                        has_table_privilege($1, 'rebase.cron_logs',   'SELECT') AS can_read_logs`,
+                `SELECT has_table_privilege($1, 'cora.cron_claims', 'INSERT') AS can_claim,
+                        has_table_privilege($1, 'cora.cron_logs',   'SELECT') AS can_read_logs`,
                 [CORABASE_USER_ROLE]
             );
             expect(rows[0].can_claim).toBe(false);
             expect(rows[0].can_read_logs).toBe(false);
 
             await inspector.query(
-                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase REVOKE ALL ON TABLES FROM ${CORABASE_USER_ROLE}`
+                `ALTER DEFAULT PRIVILEGES IN SCHEMA cora REVOKE ALL ON TABLES FROM ${CORABASE_USER_ROLE}`
             );
         });
     });
@@ -247,7 +247,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
             const legitimate = nextJobId("near-future");
 
             await inspector.query(
-                `INSERT INTO rebase.cron_claims (job_id, slot) VALUES
+                `INSERT INTO cora.cron_claims (job_id, slot) VALUES
                  ($1, now() + interval '10 minutes'),
                  ($2, now() + interval '1 minute')`,
                 [stranded, legitimate]
@@ -276,7 +276,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
             const recent = nextJobId("retained");
 
             await inspector.query(
-                `INSERT INTO rebase.cron_claims (job_id, slot, claimed_at) VALUES
+                `INSERT INTO cora.cron_claims (job_id, slot, claimed_at) VALUES
                  ($1, now() - interval '9 days', now() - interval '9 days'),
                  ($1, now() - interval '8 days', now() - interval '8 days'),
                  ($2, now() - interval '1 day',  now() - interval '1 day')`,
@@ -302,22 +302,22 @@ describe("Cron slot claiming across instances (E2E)", () => {
             // Stand in for the driver's schema-wide grant: anything created in
             // `rebase` from here on reaches the end-user role unless revoked.
             await inspector.query(
-                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE}`
+                `ALTER DEFAULT PRIVILEGES IN SCHEMA cora GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE}`
             );
-            await inspector.query("DROP TABLE IF EXISTS rebase.cron_claims, rebase.cron_logs");
+            await inspector.query("DROP TABLE IF EXISTS cora.cron_claims, cora.cron_logs");
 
             await instances[0].store.ensureTable();
 
             const { rows } = await inspector.query(
-                `SELECT has_table_privilege($1, 'rebase.cron_claims', 'INSERT') AS can_claim,
-                        has_table_privilege($1, 'rebase.cron_logs',   'SELECT') AS can_read_logs`,
+                `SELECT has_table_privilege($1, 'cora.cron_claims', 'INSERT') AS can_claim,
+                        has_table_privilege($1, 'cora.cron_logs',   'SELECT') AS can_read_logs`,
                 [CORABASE_USER_ROLE]
             );
             expect(rows[0].can_claim).toBe(false);
             expect(rows[0].can_read_logs).toBe(false);
 
             await inspector.query(
-                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase REVOKE ALL ON TABLES FROM ${CORABASE_USER_ROLE}`
+                `ALTER DEFAULT PRIVILEGES IN SCHEMA cora REVOKE ALL ON TABLES FROM ${CORABASE_USER_ROLE}`
             );
         });
     });
@@ -426,7 +426,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
                         jobId === uncoordinated
                             ? true
                             : instance.store.tryClaimRun!(jobId, slot),
-                    // The run lease (`rebase.cron_job_state`) is the second
+                    // The run lease (`cora.cron_job_state`) is the second
                     // cross-process guard: a scheduled run takes it too, so a
                     // control that neutralised only the slot claim still ran
                     // once per lease window — 1 to 5 times, by timing.
@@ -483,7 +483,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
             expect(await countLogs(uncoordinated)).toBe(INSTANCES);
 
             const { rows } = await inspector.query(
-                "SELECT slot FROM rebase.cron_claims WHERE job_id = $1", [coordinated]
+                "SELECT slot FROM cora.cron_claims WHERE job_id = $1", [coordinated]
             );
             expect(rows).toHaveLength(1);
             expect(new Date(rows[0].slot).toISOString()).toBe(slot.toISOString());

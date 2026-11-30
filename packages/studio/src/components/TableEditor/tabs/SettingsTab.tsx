@@ -23,7 +23,7 @@ interface SettingsTabProps {
     onTableReplaced: (key: string | null) => void;
 }
 
-/** How the API serves the table (`rebase.table_meta`), its name, and dropping it. */
+/** How the API serves the table (`cora.table_meta`), its name, and dropping it. */
 export function SettingsTab({ table, onChanged, onTableReplaced }: SettingsTabProps) {
     const { t } = useTranslation();
     const { requestJson } = useAdminFetch();

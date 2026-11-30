@@ -210,7 +210,7 @@ export interface ColumnPlan {
      *
      * Two producers. `auth-users-columns` is the single description of what an
      * auth user table's columns must be — three code paths create
-     * `rebase.users` and they disagreed about `email`'s nullability and
+     * `cora.users` and they disagreed about `email`'s nullability and
      * `roles`'s default until that module existed. And the generated search
      * columns, whose `tsvector GENERATED ALWAYS AS (…) STORED` is one string in
      * `search-column`, shared with the `ADD COLUMN` in `search.sql`.
@@ -242,10 +242,10 @@ export interface PolicyPlan {
     using: string | null;
     /** Compiled `WITH CHECK` clause, or null when the operation takes none. */
     withCheck: string | null;
-    /** `roles` is `["rebase_admin"]` by the compiler's choice — see `CompiledRulePolicy.adminTarget`. */
+    /** `roles` is `["cora_admin"]` by the compiler's choice — see `CompiledRulePolicy.adminTarget`. */
     adminTarget?: true;
     /**
-     * This policy's `TO rebase_admin_request USING (true)` companion, when
+     * This policy's `TO cora_admin_request USING (true)` companion, when
      * every admin request passes it (`CompiledRulePolicy.adminRequestTarget`).
      * Carried here rather than as a policy of the table, so `policies.sql`,
      * migrations and the generated Drizzle schema never hold it: only the boot

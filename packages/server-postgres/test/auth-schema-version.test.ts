@@ -173,7 +173,7 @@ describe("ensureAuthTablesExist — where the guard sits", () => {
         const db = answering(async () => {
             call++;
             if (call === 1) return present(false);
-            throw new Error("permission denied for schema rebase");
+            throw new Error("permission denied for schema cora");
         });
 
         await expect(ensureAuthTablesExist(db)).resolves.toBeUndefined();

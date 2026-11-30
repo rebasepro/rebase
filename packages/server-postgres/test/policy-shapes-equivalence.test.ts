@@ -4,7 +4,7 @@
  * the compiler emits, every caller, and every operation.
  *
  * The compiler wraps each part of a policy that does not read the row —
- * `rebase.uid() IS NULL`, a roles test, a claim — in a scalar subquery, so
+ * `cora.uid() IS NULL`, a roles test, a claim — in a scalar subquery, so
  * Postgres evaluates it once per statement instead of once per row, and plans
  * with a sane estimate instead of the 1.5% it assigns those clauses. That is a
  * change to the SQL of every policy in every database. Authorization has to
@@ -19,12 +19,12 @@
  *
  * Every request runs as the role the server gives it, with the real
  * `applyAuthContext` — a superuser bypasses RLS, and a test of policies that
- * runs as one is green no matter what the policies say: `rebase_user`, or
- * `rebase_user_admin` for a caller holding `admin` (`rls.adminPolicies`), which
- * inherits `rebase_user` and `rebase_admin`. The server context is a role in
- * `rebase_admin` with no identity at all, which is what `rebase.uid() IS NULL`
+ * runs as one is green no matter what the policies say: `cora_user`, or
+ * `cora_user_admin` for a caller holding `admin` (`rls.adminPolicies`), which
+ * inherits `cora_user` and `cora_admin`. The server context is a role in
+ * `cora_admin` with no identity at all, which is what `cora.uid() IS NULL`
  * is there to admit. The recorded policies are all `TO public`, so the matrix
- * also proves the move to `TO rebase_admin` admits exactly what it did.
+ * also proves the move to `TO cora_admin` admits exactly what it did.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -112,7 +112,7 @@ async function asCaller(db: PGlite, caller: PolicyShapeCaller, body: (tx: Tx) =>
             if (caller.auth) {
                 await applyAuthContext(tx, caller.auth, IDENTITY);
             } else {
-                // The server context: a restricted role in `rebase_admin` — as a
+                // The server context: a restricted role in `cora_admin` — as a
                 // connection subject to RLS is — with no identity set.
                 await tx.execute(drizzleSql.raw(`SET LOCAL ROLE ${ADMIN_REQUEST_ROLE}`));
             }
@@ -271,7 +271,7 @@ describe("hoisting row-independent policy predicates into initPlans", () => {
 
     /**
      * The other direction: Postgres stores the new spelling as
-     * `( SELECT ((rebase.uid() IS NULL) OR …))` and `( SELECT rebase.uid() AS
+     * `( SELECT ((cora.uid() IS NULL) OR …))` and `( SELECT cora.uid() AS
      * uid)`, and "Import from table" / the Studio's "Import to codebase" turn
      * exactly that text back into a rule that `db push` compiles. A scalar
      * subquery stripped of its parens is `USING (SELECT …)` — a syntax error

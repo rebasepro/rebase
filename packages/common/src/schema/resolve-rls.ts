@@ -172,11 +172,11 @@ function remedyFor(a: RuleClauseKey, b: RuleClauseKey): string {
     }
     if (pair.has("access")) {
         return "Raw SQL carries no `access` gate: write `access` with a structured `condition` / `check`, or put the " +
-            "caller test into the SQL (`rebase.uid()`), without `access`.";
+            "caller test into the SQL (`cora.uid()`), without `access`.";
     }
     if (pair.has("ownerField")) {
         return "Write the owner test into the other clause (`policy.compare(policy.field(\"<column>\"), \"eq\", " +
-            "policy.authUid())` in a `condition`, or `<column> = rebase.uid()` in raw SQL), or split it into two rules.";
+            "policy.authUid())` in a `condition`, or `<column> = cora.uid()` in raw SQL), or split it into two rules.";
     }
     return "Write the whole test in one form: a structured `condition` / `check`, or raw `using` / `withCheck`.";
 }
@@ -244,7 +244,7 @@ function legacyClauseMeaning(rule: object, clause: "using" | "withCheck"): strin
     if (carries(rule, "condition")) return "its structured `condition`";
     if (carries(rule, "using")) return "its raw `using` SQL";
     if (Reflect.get(rule, "access") === "public") return "every caller (`access: \"public\"`)";
-    if (carries(rule, "ownerField")) return `owner-only rows (\`${String(Reflect.get(rule, "ownerField"))} = rebase.uid()\`)`;
+    if (carries(rule, "ownerField")) return `owner-only rows (\`${String(Reflect.get(rule, "ownerField"))} = cora.uid()\`)`;
     return "nothing (a policy that grants no row)";
 }
 

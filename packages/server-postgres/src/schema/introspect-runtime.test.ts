@@ -319,8 +319,8 @@ describe("describeTables (runtime) — row-level security", () => {
         ],
         rlsOff: ["secrets", "posts_tags"],
         policies: [
-            { table_name: "posts", policy_name: "posts_read", permissive: "PERMISSIVE", roles: ["public"], cmd: "SELECT", qual: "(author_id = rebase.uid())", with_check: null },
-            { table_name: "posts", policy_name: "posts_admins", permissive: "RESTRICTIVE", roles: ["rebase_user"], cmd: "ALL", qual: "true", with_check: "true" }
+            { table_name: "posts", policy_name: "posts_read", permissive: "PERMISSIVE", roles: ["public"], cmd: "SELECT", qual: "(author_id = cora.uid())", with_check: null },
+            { table_name: "posts", policy_name: "posts_admins", permissive: "RESTRICTIVE", roles: ["cora_user"], cmd: "ALL", qual: "true", with_check: "true" }
         ]
     });
 
@@ -347,10 +347,10 @@ describe("describeTables (runtime) — row-level security", () => {
         expect(rlsRemediationSql("public", "books", ["id", "title", "created_by", "user_id"])).toBe(
             "ALTER TABLE \"public\".\"books\" ENABLE ROW LEVEL SECURITY;\n" +
             "CREATE POLICY \"books_owner\" ON \"public\".\"books\" FOR ALL TO public " +
-            "USING (user_id::text = rebase.uid()) WITH CHECK (user_id::text = rebase.uid());  " +
+            "USING (user_id::text = cora.uid()) WITH CHECK (user_id::text = cora.uid());  " +
             "-- each user reaches the rows whose user_id is theirs; adapt as needed"
         );
-        expect(rlsRemediationSql("public", "notes", ["id", "author_id"])).toContain("USING (author_id::text = rebase.uid())");
+        expect(rlsRemediationSql("public", "notes", ["id", "author_id"])).toContain("USING (author_id::text = cora.uid())");
     });
 
     it("states the catalogue's policies as the rules, and RLS on with no policy as closed", () => {
@@ -358,8 +358,8 @@ describe("describeTables (runtime) — row-level security", () => {
         expect(tableOf(tables, "posts").rls).toEqual({
             posture: "rules",
             rules: [
-                { name: "posts_read", operation: "select", mode: "permissive", using: "(author_id = rebase.uid())" },
-                { name: "posts_admins", operation: "all", mode: "restrictive", pgRoles: ["rebase_user"], using: "true", withCheck: "true" }
+                { name: "posts_read", operation: "select", mode: "permissive", using: "(author_id = cora.uid())" },
+                { name: "posts_admins", operation: "all", mode: "restrictive", pgRoles: ["cora_user"], using: "true", withCheck: "true" }
             ],
             defaultPolicies: false
         });

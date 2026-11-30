@@ -14,7 +14,7 @@ import { partialAuthRepository, storedUser } from "./helpers/server-a-g3-auth-re
  *
  * `customizeAccessToken` puts a claim on the token, and a collection declares
  * `tenant: { from: { claim: "org_id" } }` — which compiles to
- * `rebase.jwt() ->> 'org_id'` and is what the write path stamps from. The
+ * `cora.jwt() ->> 'org_id'` and is what the write path stamps from. The
  * JWT-only middleware forwarded `payload.claims` to `withAuth`. But that
  * middleware only runs on a backend with no auth at all: every backend with a
  * `config.auth` object goes through the built-in adapter, whose

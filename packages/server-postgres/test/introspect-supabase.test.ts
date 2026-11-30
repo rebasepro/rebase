@@ -70,7 +70,7 @@ describe("introspecting a Supabase schema", () => {
     it("drops TO authenticated, and keeps the owner rule as it was (an owner is signed in)", () => {
         const { module } = generate();
         expect(module).not.toContain("pgRoles");
-        expect(module).toContain("rebase.uid()");
+        expect(module).toContain("cora.uid()");
     });
 
     it("declares a plain index and reports the one on an expression, with its SQL", () => {
@@ -126,7 +126,7 @@ describe("translateSupabaseRoles", () => {
 
 describe("isCallerIdDefault and plainIndexes", () => {
     it("recognises the caller's id in every spelling Postgres prints back", () => {
-        for (const raw of ["auth.uid()", "(auth.uid())::text", "( SELECT auth.uid())", "rebase.uid()"]) expect(isCallerIdDefault(raw)).toBe(true);
+        for (const raw of ["auth.uid()", "(auth.uid())::text", "( SELECT auth.uid())", "cora.uid()"]) expect(isCallerIdDefault(raw)).toBe(true);
         expect(isCallerIdDefault("gen_random_uuid()")).toBe(false);
     });
 

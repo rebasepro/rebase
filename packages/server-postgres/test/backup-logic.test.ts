@@ -3,9 +3,9 @@ import { applyGlobalsWith, discardPartialDumpWith, pruneWith } from "../src/back
 describe("applyGlobalsWith (tolerant globals replay)", () => {
     const globals = [
         "-- roles",
-        "CREATE ROLE rebase_user NOLOGIN;",
-        "ALTER ROLE rebase_user WITH NOSUPERUSER;",
-        "GRANT rebase_user TO postgres;"
+        "CREATE ROLE cora_user NOLOGIN;",
+        "ALTER ROLE cora_user WITH NOSUPERUSER;",
+        "GRANT cora_user TO postgres;"
     ].join("\n");
 
     it("applies every statement when none fail", async () => {
@@ -13,9 +13,9 @@ describe("applyGlobalsWith (tolerant globals replay)", () => {
         const res = await applyGlobalsWith(async (sql) => { ran.push(sql); }, globals);
         expect(res).toEqual({ applied: 3, skipped: 0 });
         expect(ran).toEqual([
-            "CREATE ROLE rebase_user NOLOGIN",
-            "ALTER ROLE rebase_user WITH NOSUPERUSER",
-            "GRANT rebase_user TO postgres"
+            "CREATE ROLE cora_user NOLOGIN",
+            "ALTER ROLE cora_user WITH NOSUPERUSER",
+            "GRANT cora_user TO postgres"
         ]);
     });
 
@@ -23,7 +23,7 @@ describe("applyGlobalsWith (tolerant globals replay)", () => {
         const ran: string[] = [];
         const runStatement = async (sql: string) => {
             ran.push(sql);
-            if (/^CREATE ROLE/.test(sql)) throw new Error('role "rebase_user" already exists');
+            if (/^CREATE ROLE/.test(sql)) throw new Error('role "cora_user" already exists');
         };
         const res = await applyGlobalsWith(runStatement, globals);
         // The CREATE ROLE is skipped, but ALTER + GRANT still run.
@@ -39,7 +39,7 @@ describe("applyGlobalsWith (tolerant globals replay)", () => {
         const res = await applyGlobalsWith(runStatement, globals, (m) => logs.push(m));
         expect(res.skipped).toBe(1);
         expect(logs).toHaveLength(1);
-        expect(logs[0]).toContain("ALTER ROLE rebase_user");
+        expect(logs[0]).toContain("ALTER ROLE cora_user");
         expect(logs[0]).toContain("permission denied");
     });
 

@@ -92,7 +92,7 @@ export default async function globalSetup(config: FullConfig) {
  * the only kind CI ever has — does not, and that difference is why this suite
  * could not be wired into a pipeline:
  *
- *   * **empty `rebase.users`** — `/auth/config` reports `needsSetup`, and
+ *   * **empty `cora.users`** — `/auth/config` reports `needsSetup`, and
  *     LoginView renders its bootstrap form *directly*: "Welcome!", the demo
  *     credentials already filled in, and a **Create account** button. There is no
  *     "Sign in with email" button anywhere on the page, so the old flow below

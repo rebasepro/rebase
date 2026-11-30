@@ -30,7 +30,7 @@ const customers: LegacyCollectionConfig = {
         id: { name: "ID", type: "string", isId: true },
         owner_id: { name: "O", type: "string" }
     },
-    // `rebase.uid()` in the expression: what makes the stamp depend on the
+    // `cora.uid()` in the expression: what makes the stamp depend on the
     // search_path the definition is read back under.
     securityRules: [{ operation: "all", ownerField: "owner_id" }]
 };
@@ -82,7 +82,7 @@ describe("the boot after a db push", () => {
     }, 30_000);
 
     /**
-     * A push connection as the `rebase` role reads `rebase.uid()` as `uid()`
+     * A push connection as the `rebase` role reads `cora.uid()` as `uid()`
      * (the role's own schema leads the default path); the boot pins `public`.
      * The stamp is taken under the boot's path, or it never matches.
      */

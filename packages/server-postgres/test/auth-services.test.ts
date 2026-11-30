@@ -368,7 +368,7 @@ email: "test@example.com" }));
                 const result = await userService.getUserIdentities("user-123");
 
                 const { text, values } = readSql(mockExecute.mock.calls[0][0]);
-                expect(text).toContain('FROM "rebase"."user_identities"');
+                expect(text).toContain('FROM "cora"."user_identities"');
                 // Bound, and scoped to one user: this answers "which providers
                 // can sign this account in", so an unscoped read would hand a
                 // caller every account's identities.
@@ -631,7 +631,7 @@ email: "test@example.com" };
                 // Call 0 is the GUC reset withServerContext runs first; the
                 // statement under test is the one inside the transaction.
                 const { text, values } = readSql(mockExecute.mock.calls[1][0]);
-                expect(text).toContain('UPDATE "rebase"."users"');
+                expect(text).toContain('UPDATE "cora"."users"');
                 expect(text).toContain("SET roles = ARRAY[?, ?]::text[]");
                 expect(text).toContain("WHERE id = ?");
                 // Each role is its own bound parameter. A hand-built array
@@ -654,7 +654,7 @@ email: "test@example.com" };
                 await userService.assignDefaultRole("user-123", "editor");
 
                 const { text, values } = readSql(mockExecute.mock.calls[1][0]);
-                expect(text).toContain('UPDATE "rebase"."users"');
+                expect(text).toContain('UPDATE "cora"."users"');
                 // Appends to whatever the user already has. An assignment would
                 // silently strip the roles an admin granted before this ran.
                 expect(text).toContain("SET roles = array_append(roles, ?)");
@@ -871,7 +871,7 @@ email: "test@example.com" })],
 
                 // First deletes existing unused tokens
                 const { text, values } = readSql(mockExecute.mock.calls[0][0]);
-                expect(text).toContain('DELETE FROM "rebase"."password_reset_tokens"');
+                expect(text).toContain('DELETE FROM "cora"."password_reset_tokens"');
                 // Both halves of the predicate carry weight: `uid` keeps one
                 // user's reset request from invalidating everyone else's, and
                 // `used_at IS NULL` keeps the record of tokens already spent —
@@ -958,7 +958,7 @@ expiresAt }]);
                 await passwordResetTokenService.deleteExpired();
 
                 const { text, values } = readSql(mockExecute.mock.calls[0][0]);
-                expect(text).toContain('DELETE FROM "rebase"."password_reset_tokens"');
+                expect(text).toContain('DELETE FROM "cora"."password_reset_tokens"');
                 // This is housekeeping run unattended against live rows, so the
                 // predicate is the only thing standing between it and every
                 // valid reset link in flight.

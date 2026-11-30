@@ -316,7 +316,7 @@ describe("the direct-database reset", () => {
     /**
      * A database with no users table — a managed one `db reset` emptied, or one
      * nothing has booted against — answered with pg's raw
-     * `error: relation "rebase.users" does not exist` and a stack.
+     * `error: relation "cora.users" does not exist` and a stack.
      */
     it("says there is no account to reset when the users table is not there", () => {
         const run = runResetScript(`
@@ -324,7 +324,7 @@ describe("the direct-database reset", () => {
                 async query(text, values) {
                     record(text, values);
                     if (/to_regclass/.test(text)) return { rowCount: 1, rows: [{ present: false }] };
-                    throw Object.assign(new Error('relation "rebase.users" does not exist'), { code: "42P01" });
+                    throw Object.assign(new Error('relation "cora.users" does not exist'), { code: "42P01" });
                 },
                 release() {}
             });

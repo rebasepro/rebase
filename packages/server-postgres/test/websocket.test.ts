@@ -310,10 +310,10 @@ describe("WebSocket Server authorization", () => {
             await send(messageCallback, {
                 type: "EXECUTE_SQL",
                 requestId: "req-admin",
-                payload: { sql: "SET ROLE rebase_user", options: { isolateSession: false } }
+                payload: { sql: "SET ROLE cora_user", options: { isolateSession: false } }
             });
 
-            expect(mockDriver.admin.executeSql).toHaveBeenCalledWith("SET ROLE rebase_user", { isolateSession: true, maxResultBytes: SQL_RESULT_BYTE_BUDGET });
+            expect(mockDriver.admin.executeSql).toHaveBeenCalledWith("SET ROLE cora_user", { isolateSession: true, maxResultBytes: SQL_RESULT_BYTE_BUDGET });
         });
     });
 
@@ -987,7 +987,7 @@ describe("WebSocket Server SQL console scripts", () => {
             await send({
                 type: "EXECUTE_SQL",
                 requestId: "req-owner",
-                payload: { sql: "SELECT * FROM notes", options: { database: "app", role: "rebase_user" }, mode: "script" }
+                payload: { sql: "SELECT * FROM notes", options: { database: "app", role: "cora_user" }, mode: "script" }
             });
 
             const admin = mockDriver.admin;
@@ -1000,7 +1000,7 @@ describe("WebSocket Server SQL console scripts", () => {
         it("names it for a plain statement too", async () => {
             const { mockWs, send } = await signedIn();
 
-            await send({ type: "EXECUTE_SQL", requestId: "req-owner-plain", payload: { sql: "SELECT 1", options: { role: "rebase_user" } } });
+            await send({ type: "EXECUTE_SQL", requestId: "req-owner-plain", payload: { sql: "SELECT 1", options: { role: "cora_user" } } });
 
             const answer = JSON.parse(mockWs.send.mock.calls[mockWs.send.mock.calls.length - 1][0]);
             expect(answer.payload).toEqual({ result: [{ id: 1 }], effectiveRole: "app_owner" });

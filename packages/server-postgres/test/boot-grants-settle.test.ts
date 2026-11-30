@@ -20,23 +20,23 @@ import { unreadDriver } from "./helpers/spg-a-driver";
 /** Statements that write the catalogue (or take a lock to). */
 const WRITES = /^\s*(GRANT|REVOKE|ALTER|CREATE OR REPLACE|DO\b|BEGIN|DROP|CREATE (UNIQUE )?INDEX)/i;
 
-/** A role-owned database: `app` connects and owns the schemas, `rebase_user` serves requests. */
+/** A role-owned database: `app` connects and owns the schemas, `cora_user` serves requests. */
 async function database(): Promise<PGlite> {
     const pg = new PGlite();
     await pg.waitReady;
     await pg.exec(`
         CREATE ROLE app NOLOGIN;
-        CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-        GRANT rebase_user TO app;
+        CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+        GRANT cora_user TO app;
         ALTER SCHEMA public OWNER TO app;
-        CREATE SCHEMA rebase AUTHORIZATION app;
+        CREATE SCHEMA cora AUTHORIZATION app;
         SET ROLE app;
         CREATE TABLE public.tiers (id text PRIMARY KEY, label text);
         ALTER TABLE public.tiers ENABLE ROW LEVEL SECURITY;
         CREATE TABLE public.notes (id serial PRIMARY KEY, body text);
         ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
-        CREATE TABLE rebase.refresh_tokens (id text PRIMARY KEY, token_hash text);
-        CREATE TABLE rebase.jobs (id text PRIMARY KEY);
+        CREATE TABLE cora.refresh_tokens (id text PRIMARY KEY, token_hash text);
+        CREATE TABLE cora.jobs (id text PRIMARY KEY);
     `);
     return pg;
 }
@@ -55,19 +55,19 @@ async function grants(pg: PGlite): Promise<string[]> {
 
 /** The grant tier's statements, unconditional — what every boot ran before. */
 async function grantEverything(pg: PGlite): Promise<void> {
-    for (const s of ["public", "rebase"]) {
+    for (const s of ["public", "cora"]) {
         await pg.exec(`
-            GRANT USAGE ON SCHEMA "${s}" TO rebase_user;
-            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "${s}" TO rebase_user;
-            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "${s}" TO rebase_user;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA "${s}" GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO rebase_user;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA "${s}" GRANT USAGE, SELECT ON SEQUENCES TO rebase_user;
+            GRANT USAGE ON SCHEMA "${s}" TO cora_user;
+            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "${s}" TO cora_user;
+            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "${s}" TO cora_user;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA "${s}" GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cora_user;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA "${s}" GRANT USAGE, SELECT ON SEQUENCES TO cora_user;
         `);
         for (const table of ["refresh_tokens", "jobs"]) {
             const { rows } = await pg.query<{ rls: boolean }>(
                 `SELECT relrowsecurity AS rls FROM pg_class WHERE oid = to_regclass('"${s}"."${table}"')`
             );
-            if (rows[0] && !rows[0].rls) await pg.exec(`REVOKE ALL ON "${s}"."${table}" FROM rebase_user`);
+            if (rows[0] && !rows[0].rls) await pg.exec(`REVOKE ALL ON "${s}"."${table}" FROM cora_user`);
         }
     }
 }
@@ -88,15 +88,15 @@ describe("the user role's grants", () => {
 
     it("are not re-issued when they already hold", async () => {
         const { ran, run, writes } = recorder(pg);
-        await ensureAppRole(run, ["public", "rebase"]);
+        await ensureAppRole(run, ["public", "cora"]);
         expect(writes().length).toBeGreaterThan(0);
         const settled = await grants(pg);
 
         ran.length = 0;
-        await ensureAppRole(run, ["public", "rebase"]);
+        await ensureAppRole(run, ["public", "cora"]);
         expect(writes()).toEqual([]);
         ran.length = 0;
-        await ensureAppRoleGrants(run, ["public", "rebase"]);
+        await ensureAppRoleGrants(run, ["public", "cora"]);
         expect(writes()).toEqual([]);
         expect(ran).toHaveLength(1);
         expect(await grants(pg)).toEqual(settled);
@@ -104,7 +104,7 @@ describe("the user role's grants", () => {
 
     it("end exactly where the unconditional statements end", async () => {
         const { run } = recorder(pg);
-        await ensureAppRole(run, ["public", "rebase"]);
+        await ensureAppRole(run, ["public", "cora"]);
         const ours = await grants(pg);
         await grantEverything(pg);
         expect(await grants(pg)).toEqual(ours);
@@ -112,16 +112,16 @@ describe("the user role's grants", () => {
 
     it("are issued again for a table that lost them, and the internal tables taken back", async () => {
         const { run, writes, ran } = recorder(pg);
-        await ensureAppRole(run, ["public", "rebase"]);
+        await ensureAppRole(run, ["public", "cora"]);
         const settled = await grants(pg);
 
         // A table the policies step withheld on an earlier boot, and an
         // internal table someone granted by hand.
-        await pg.exec("REVOKE ALL ON public.notes FROM rebase_user; GRANT SELECT ON rebase.jobs TO rebase_user;");
+        await pg.exec("REVOKE ALL ON public.notes FROM cora_user; GRANT SELECT ON cora.jobs TO cora_user;");
         ran.length = 0;
-        await ensureAppRoleGrants(run, ["public", "rebase"]);
+        await ensureAppRoleGrants(run, ["public", "cora"]);
         expect(writes()).toEqual(expect.arrayContaining([
-            expect.stringMatching(/^GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"\."notes" TO rebase_user$/),
+            expect.stringMatching(/^GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"\."notes" TO cora_user$/),
             expect.stringMatching(/REVOKE ALL ON "rebase"\."jobs"/)
         ]));
         // Nothing in `rebase` but the one revoke.
@@ -131,11 +131,11 @@ describe("the user role's grants", () => {
 
     it("cover a table another role created, which no default privilege reaches", async () => {
         const { run } = recorder(pg);
-        await ensureAppRole(run, ["public", "rebase"]);
+        await ensureAppRole(run, ["public", "cora"]);
         await pg.exec("RESET ROLE; CREATE TABLE public.adopted (id int); ALTER TABLE public.adopted OWNER TO app; SET ROLE app;");
-        await ensureAppRoleGrants(run, ["public", "rebase"]);
+        await ensureAppRoleGrants(run, ["public", "cora"]);
         const { rows } = await pg.query<{ ok: boolean }>(
-            "SELECT has_table_privilege('rebase_user', 'public.adopted', 'SELECT,INSERT,UPDATE,DELETE') AS ok"
+            "SELECT has_table_privilege('cora_user', 'public.adopted', 'SELECT,INSERT,UPDATE,DELETE') AS ok"
         );
         expect(rows[0].ok).toBe(true);
     });
@@ -171,7 +171,7 @@ describe("the boot's final posture check", () => {
         const pg = await database();
         try {
             const { run } = recorder(pg);
-            await ensureAppRole(run, ["public", "rebase"]);
+            await ensureAppRole(run, ["public", "cora"]);
             const ran: string[] = [];
             const db = drizzleOver(pg, ran);
             const bootstrapper = createPostgresBootstrapper({ connection: db });
@@ -179,8 +179,8 @@ describe("the boot's final posture check", () => {
                 driver: unreadDriver(),
                 internals: {
                     db,
-                    driver: { rlsUserRole: "rebase_user" },
-                    realtimeService: { rlsUserRole: "rebase_user" },
+                    driver: { rlsUserRole: "cora_user" },
+                    realtimeService: { rlsUserRole: "cora_user" },
                     registry: { tables: () => [] }
                 }
             });

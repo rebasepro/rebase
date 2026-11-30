@@ -306,7 +306,7 @@ export const bootEnvExtension = z.object({
     CORABASE_HISTORY: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
     /**
      * `true` turns on Web Push (`push: true`): the `/push` routes, the
-     * `rebase.push_subscriptions` table and `rebase.push`. Off by default. The
+     * `cora.push_subscriptions` table and `rebase.push`. Off by default. The
      * keys are `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` and
      * `CORABASE_VAPID_SUBJECT`, read where push is set up.
      */

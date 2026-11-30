@@ -112,11 +112,11 @@ admin-only write gate on the privilege columns, and takes an `auth` block for
 the access model and the admin hooks. A project has at most one.
 
 Declaring it is optional. With no `defineAuthTable`, built-in auth keeps its
-users in `rebase.users` and the server serves that table as the auth table:
+users in `cora.users` and the server serves that table as the auth table:
 users are a collection in the admin, readable and writable by admins only,
 whether the project declares its tables or they are read from the database. If
 the project has another table called `users` that is not the auth table,
-`rebase.users` is not served and the boot says to declare the users table under
+`cora.users` is not served and the boot says to declare the users table under
 another slug. To add columns, roles or hooks, declare it (the scaffold's
 `backend/schema/users.ts`, or `cora schema introspect --users`). A backend
 whose `auth` is an `AuthAdapter` serves no users table of its own.
@@ -702,15 +702,15 @@ The same key works on REST data, storage, functions, the admin surfaces its scop
 
 ### What a request with a key goes through
 
-1. The token is SHA-256 hashed and looked up in `rebase.api_keys`; expiry and revocation are checked.
+1. The token is SHA-256 hashed and looked up in `cora.api_keys`; expiry and revocation are checked.
 2. A service key becomes `{ uid: "api-key:<id>", roles: ["service", ...key.roles] }`; a personal key becomes its owner, with the owner's roles read from the database now.
 3. The key's scopes go on the request (`c.get("scopes")`) and are checked by every route: data by HTTP method (`GET` → `read`, `POST`/`PUT`/`PATCH` → `write`, `DELETE` → `delete`; `POST /bulk/delete` is a delete, `POST /query` and `POST /count` are reads); on a nested path the target table needs the operation and each parent `data:read`.
-4. The DataDriver is scoped with `withAuth()` to that identity. This does **not** bypass RLS — statements run as `rebase_user` with `app.uid` set, and your policies are evaluated.
+4. The DataDriver is scoped with `withAuth()` to that identity. This does **not** bypass RLS — statements run as `cora_user` with `app.uid` set, and your policies are evaluated.
 5. Per-key rate limiting applies (`rate_limit`, else the server's API-key default).
 
 > **WARNING FOR AGENTS:** a key is a long-lived credential. Server-side only — never in client code.
 >
-> Scopes and RLS are **two independent gates**. A service key with `data:read` and no `admin` role can read **nothing** on a table whose policies do not grant `service` — the default policies admit only the server context and `admin`. That is RLS working. Grant `service` in the table's `rls`, or give the key `roles: ["admin"]`. Owner-style rules (`owner_id = rebase.uid()`) never match a service key; they do match a personal key, which runs as its owner.
+> Scopes and RLS are **two independent gates**. A service key with `data:read` and no `admin` role can read **nothing** on a table whose policies do not grant `service` — the default policies admit only the server context and `admin`. That is RLS working. Grant `service` in the table's `rls`, or give the key `roles: ["admin"]`. Owner-style rules (`owner_id = cora.uid()`) never match a service key; they do match a personal key, which runs as its owner.
 >
 > For an agent, mint the narrowest key that works and leave out `data:delete` and `functions:invoke` unless it needs them — a function is code and can write.
 
@@ -972,7 +972,7 @@ On initialization (when `persistSession` is `true`):
 
 Every request is scoped before it reaches the database: the auth middleware
 resolves an identity, `scopeDataDriver` hands the driver a clone with
-`rebase.uid()`, `rebase.jwt()` and `rebase.roles()` set, and Postgres evaluates
+`cora.uid()`, `cora.jwt()` and `cora.roles()` set, and Postgres evaluates
 policies against that. If scoping throws, the request is rejected — there is no
 unscoped fallback.
 
@@ -1299,7 +1299,7 @@ A role nobody declares (e.g. `editor`) holds no admin-plane scope but still mean
 | `/api/admin/api-keys` | `keys:read` (GET) / `keys:write` — never an API key |
 | SQL editor / branches over the socket | `database:read` (catalogue, list) / `database:write` (`EXECUTE_SQL`, create/delete branch) |
 
-`GET /api/admin/roles` → `{ roles: RoleSummary[] }` (`admin`, the declared roles with source `"code"`, and the roles made at runtime); `client.admin.listRoles()`. Beside the declared roles, a project on built-in auth keeps roles made at runtime in `rebase.roles` (Studio's Roles tool, or `POST/PUT/DELETE /api/admin/roles`, which need `users:write`). The rules: a declared role wins — it grants what the code says even where a row shares its name, and cannot be created, edited or replaced through `/api/admin/roles`; the caller must hold every scope the role lists, before and after the change (`403 ROLE_EXCEEDS_CALLER`; an admin holds every scope); a runtime role lists only scopes that exist and no data-plane scope, and a stored row's other scopes grant nothing (the boot says so). The old role-CRUD shape (`isAdmin`/`defaultPermissions`/`collectionPermissions`) no longer exists. A missing scope anywhere → `403 SCOPE_MISSING` with `details.requiredScope`.
+`GET /api/admin/roles` → `{ roles: RoleSummary[] }` (`admin`, the declared roles with source `"code"`, and the roles made at runtime); `client.admin.listRoles()`. Beside the declared roles, a project on built-in auth keeps roles made at runtime in `cora.roles` (Studio's Roles tool, or `POST/PUT/DELETE /api/admin/roles`, which need `users:write`). The rules: a declared role wins — it grants what the code says even where a row shares its name, and cannot be created, edited or replaced through `/api/admin/roles`; the caller must hold every scope the role lists, before and after the change (`403 ROLE_EXCEEDS_CALLER`; an admin holds every scope); a runtime role lists only scopes that exist and no data-plane scope, and a stored row's other scopes grant nothing (the boot says so). The old role-CRUD shape (`isAdmin`/`defaultPermissions`/`collectionPermissions`) no longer exists. A missing scope anywhere → `403 SCOPE_MISSING` with `details.requiredScope`.
 
 ---
 

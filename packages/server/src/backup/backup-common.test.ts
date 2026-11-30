@@ -40,7 +40,7 @@ describe("server backup-common", () => {
             dir = path.join(root, "backups");
             fs.mkdirSync(dir);
             fs.writeFileSync(path.join(dir, "rebase-app-20260714T030000Z.dump"), "AAA");
-            fs.writeFileSync(path.join(dir, "rebase-app-20260714T030000Z.globals.sql"), "CREATE ROLE rebase_user;");
+            fs.writeFileSync(path.join(dir, "rebase-app-20260714T030000Z.globals.sql"), "CREATE ROLE cora_user;");
             fs.writeFileSync(path.join(dir, "rebase-app-20260101T000000Z.dump"), "BB");
             fs.writeFileSync(path.join(dir, "notes.txt"), "ignore me");
             fs.writeFileSync(path.join(root, "escape.dump"), "SECRET");
@@ -99,7 +99,7 @@ describe("server backup-common", () => {
             const [withRoles] = await listBackupObjects(dest);
             const res = await readBackupBytes(dest, withRoles.globalsKey!);
             expect(res?.name).toBe("rebase-app-20260714T030000Z.globals.sql");
-            expect(Buffer.from(res!.bytes).toString()).toBe("CREATE ROLE rebase_user;");
+            expect(Buffer.from(res!.bytes).toString()).toBe("CREATE ROLE cora_user;");
         });
 
         it("blocks path traversal and reads of anything but a backup file", async () => {
@@ -123,7 +123,7 @@ describe("server backup-common", () => {
     describe("object storage", () => {
         const objects: Record<string, string> = {
             "nightly/rebase-app-20260714T030000Z.dump": "AAA",
-            "nightly/rebase-app-20260714T030000Z.globals.sql": "CREATE ROLE rebase_user;",
+            "nightly/rebase-app-20260714T030000Z.globals.sql": "CREATE ROLE cora_user;",
             "nightly/rebase-app-20260101T000000Z.dump": "BB",
             "nightly/notes.txt": "ignore me"
         };
@@ -148,7 +148,7 @@ describe("server backup-common", () => {
 
         it("reads the sidecar, and refuses a key that is not a backup file", async () => {
             const res = await readBackupBytes(dest, "nightly/rebase-app-20260714T030000Z.globals.sql", storage);
-            expect(Buffer.from(res!.bytes).toString()).toBe("CREATE ROLE rebase_user;");
+            expect(Buffer.from(res!.bytes).toString()).toBe("CREATE ROLE cora_user;");
             expect(await readBackupBytes(dest, "nightly/notes.txt", storage)).toBeNull();
         });
     });

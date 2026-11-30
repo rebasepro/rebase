@@ -62,7 +62,7 @@ describe("findAnonymousGrants", () => {
     });
 
     it("does not fire on raw SQL that merely mentions a safe literal", () => {
-        const round = sqlToPolicy("EXISTS (SELECT 1 FROM \"public\".\"a\" WHERE rebase.uid() = 'u-123')");
+        const round = sqlToPolicy("EXISTS (SELECT 1 FROM \"public\".\"a\" WHERE cora.uid() = 'u-123')");
         expect(findAnonymousGrants(round)).toEqual([]);
     });
 });

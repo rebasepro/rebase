@@ -64,7 +64,7 @@ describe("findUnusableAuthTables, on a real database", () => {
     });
 
     it("reads no rows, so a populated table costs nothing to check", async () => {
-        await pglite.exec("INSERT INTO rebase.users (email) VALUES ('verify@example.test')");
+        await pglite.exec("INSERT INTO cora.users (email) VALUES ('verify@example.test')");
         expect(await findUnusableAuthTables(db, [usersExpectation("\"rebase\".\"users\"")])).toEqual([]);
     });
 

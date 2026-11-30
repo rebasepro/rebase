@@ -139,7 +139,7 @@ describe("db push --prune-policies", () => {
         expect(policyPlanChanges(again)).toBe(false);
     });
 
-    it("never prunes a policy in the framework's `rebase` schema, or on a table no table declares", () => {
+    it("never prunes a policy in the framework's `cora` schema, or on a table no table declares", () => {
         const ref = (schema: string, table: string, name: string): PolicyRef =>
             ({ schema, table, name, roles: ["public"], command: "SELECT", hasUsing: true, hasWithCheck: false });
         const kept = [ref("public", "trips", "old"), ref("public", "legacy", "legacy_read"), ref("rebase", "trips", "framework")];

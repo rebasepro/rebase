@@ -74,7 +74,7 @@ CREATE TABLE posts_tags (
     PRIMARY KEY (post_id, tag_id)
 );
 
--- baas serves only what the database protects: requests run as rebase_user,
+-- baas serves only what the database protects: requests run as cora_user,
 -- so a table without RLS would have no authorization model at all.
 ALTER TABLE authors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE posts   ENABLE ROW LEVEL SECURITY;

@@ -1,0 +1,7 @@
+{
+  "release": "0.39.0",
+  "authSchemaVersion": 2,
+  "owner": "app",
+  "database": "tenant",
+  "recordedWith": "tooling/scripts/record-boot-baseline.mts"
+}

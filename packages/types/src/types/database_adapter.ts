@@ -175,8 +175,8 @@ export interface DatabaseAdapter {
     ): Promise<SqlFilesOutcome>;
 
     /**
-     * Create the helper functions the generated policies call (`rebase.uid()`,
-     * `rebase.roles()` and their siblings) on THIS source's database.
+     * Create the helper functions the generated policies call (`cora.uid()`,
+     * `cora.roles()` and their siblings) on THIS source's database.
      *
      * On the default source these arrive with the auth tables, because auth
      * lives there. A second database gets no auth tables and had no helpers

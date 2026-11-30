@@ -23,7 +23,7 @@
  *    list, and it has to stay in step with what the schema generator emits.
  *
  * 3. **RLS is enforced exactly as it is on a real server.** With
- *    `SET LOCAL ROLE "rebase_user"` inside a transaction — which is how
+ *    `SET LOCAL ROLE "cora_user"` inside a transaction — which is how
  *    `PostgresBackendDriver` isolates every request — `current_user` becomes
  *    the restricted role, `session_user` stays the owner, and a policy using
  *    `current_setting('app.tenant')` filters rows correctly, including under

@@ -21,7 +21,7 @@ export interface CompiledRulePolicy {
     /** The `WITH CHECK` clause, or `null` when the operation takes none. */
     withCheck: string | null;
     /**
-     * Set when `roles` is `["rebase_admin"]` because the compiler put it there
+     * Set when `roles` is `["cora_admin"]` because the compiler put it there
      * (`adminPolicies: "adminRole"`), not because the rule named it — so a
      * database where that role cannot exist may write this policy `TO public`,
      * which is exactly what it was before, and never widen a rule's own list.
@@ -29,7 +29,7 @@ export interface CompiledRulePolicy {
     adminTarget?: true;
     /**
      * Set on the companion of an admin-only policy: the same operation, `TO`
-     * `rebase_admin_request`, `USING (true)` — so an admin request's plan
+     * `cora_admin_request`, `USING (true)` — so an admin request's plan
      * carries no policy barrier and uses the indexes the owner's does (see
      * `CORABASE_ADMIN_REQUEST_ROLE`). Never written to any other role: where
      * that role cannot exist the companion is left out, never moved `TO
@@ -42,17 +42,17 @@ export interface CompiledRulePolicy {
 /** The switches {@link compileTableRulePolicies} reads. */
 export interface RulePolicySwitches {
     /**
-     * The caller runs admin requests as a role inside `rebase_admin` (the
+     * The caller runs admin requests as a role inside `cora_admin` (the
      * Postgres driver from the release that introduced `rls.adminPolicies`), so
-     * a server-or-admin grant may be written `TO rebase_admin` when the
+     * a server-or-admin grant may be written `TO cora_admin` when the
      * declaration allows it. Off by default, and that is load-bearing: the
      * managed runtime supplies this package to bundles that vendor an older
      * driver, which never switches admins to such a role — compiled `TO
-     * rebase_admin` under it, every admin request would be refused.
+     * cora_admin` under it, every admin request would be refused.
      */
     adminRole?: boolean;
     /**
-     * Give each admin-only policy its `TO rebase_admin_request USING (true)`
+     * Give each admin-only policy its `TO cora_admin_request USING (true)`
      * companion ({@link CompiledRulePolicy.adminRequestTarget}). Only with
      * {@link adminRole}, and off by default for the same reason: a driver that
      * does not create that role must not be handed policies naming it.
@@ -103,7 +103,7 @@ export function compileTableRulePolicies(
     const narrowed = mode === "permissive" && shape.policyTarget === "requestRole";
     const forRequestRoles = (clause: string): string => narrowed ? `(${clause}) AND ${RLS_IS_REQUEST_ROLE_SQL}` : clause;
     // A grant only the server context or an admin can pass goes `TO
-    // rebase_admin`, so it is not ORed into a signed-in user's plan, where it
+    // cora_admin`, so it is not ORed into a signed-in user's plan, where it
     // costs the owner index (see `CORABASE_ADMIN_ROLE`). In the compiler for the
     // reason above: the rule, and so the policy's name, stays as written. Never
     // for a rule naming its own `pgRoles`, and never for a restrictive policy —
@@ -111,8 +111,8 @@ export function compileTableRulePolicies(
     //
     // Never on the auth table either. Auth reads and writes it in the server
     // context (sign-up, sign-in, sessions) on the connection's own role, not
-    // switched to `rebase_admin`: a server-or-admin grant written `TO
-    // rebase_admin` applies to that role only when it owns the table and
+    // switched to `cora_admin`: a server-or-admin grant written `TO
+    // cora_admin` applies to that role only when it owns the table and
     // skips RLS anyway. Behind a role that does not (a deployment whose schema
     // another process owns), sign-up was refused and sign-in found no one.
     const adminOnly = mode === "permissive" && !rule.pgRoles && options?.adminRole === true

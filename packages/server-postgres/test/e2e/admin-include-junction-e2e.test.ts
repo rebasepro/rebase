@@ -6,11 +6,11 @@
  *
  * `dataAsAdmin` is not an RLS bypass. `init.ts` scopes it as `SERVICE_IDENTITY`
  * (`uid: "service"`, roles `admin`), so every statement it issues runs as
- * `rebase_user` with policies evaluated, and that includes the batched join an
+ * `cora_user` with policies evaluated, and that includes the batched join an
  * `include` makes through a junction table. The junction's own policies are
  * derived: an edge is visible when both endpoints are, through two `EXISTS`
  * subqueries that run under the caller's role. A cron has no user, so there is
- * no `owner_id = rebase.uid()` for those subqueries to match. Nothing is wrong
+ * no `owner_id = cora.uid()` for those subqueries to match. Nothing is wrong
  * with that: the admin baselines (`<table>_default_admin_read` on both endpoints
  * and on the junction) are what admit the service identity.
  *

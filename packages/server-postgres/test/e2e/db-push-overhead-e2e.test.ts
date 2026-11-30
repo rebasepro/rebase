@@ -180,7 +180,7 @@ describe("db push overhead E2E", () => {
     /**
      * The push stamps the policies it creates the way a boot does, so the
      * first boot after it — on its own connection, `search_path` pinned to
-     * `public` while the push's role-named `rebase` schema led the default
+     * `public` while the push's role-named `cora` schema led the default
      * path — re-applies none of them.
      */
     it("leaves the next boot nothing to re-apply in the policies step", async () => {

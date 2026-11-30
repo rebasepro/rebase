@@ -18,7 +18,7 @@
  * editor — and they are written to `frontend/src/cms/ui-config.json`, which
  * the frontend imports and ships, so they are reviewed and deployed with the
  * code. Deployed, the frontend's source is not on disk, and they are rows of
- * `rebase.ui_preferences`. A user's own preferences are always rows.
+ * `cora.ui_preferences`. A user's own preferences are always rows.
  *
  * A body is validated against the preference keys (`UI_PREFERENCE_TABLE_KEYS`,
  * `UI_PREFERENCE_FIELD_KEYS`): a schema fact or anything that is not JSON data

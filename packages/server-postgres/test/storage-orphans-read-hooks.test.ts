@@ -153,13 +153,13 @@ describe("storage orphans over a collection with read hooks", () => {
 
     it("calls no file a history entry names an orphan: a revert restores it", async () => {
         await db.exec(`
-            CREATE SCHEMA IF NOT EXISTS rebase;
-            CREATE TABLE rebase.entity_history (
+            CREATE SCHEMA IF NOT EXISTS cora;
+            CREATE TABLE cora.entity_history (
                 id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text, table_name TEXT NOT NULL, entity_id TEXT NOT NULL,
                 action TEXT NOT NULL, changed_fields TEXT[], "values" JSONB, previous_values JSONB, updated_by TEXT,
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), format SMALLINT NOT NULL DEFAULT 1
             );
-            INSERT INTO rebase.entity_history (id, table_name, entity_id, action, "values", previous_values) VALUES
+            INSERT INTO cora.entity_history (id, table_name, entity_id, action, "values", previous_values) VALUES
                 ('a', 'docs', '1', 'update', '{"file":"docs/u1-contract.pdf"}', '{"file":"docs/u1-draft.pdf"}'),
                 ('b', 'docs', '1', 'update', '{"file":"docs/u1-contract.pdf"}', '{"file":"docs/u1-contract.pdf"}'),
                 ('c', 'docs', '2', 'update', null, '{"gallery":["docs/u2-old-scan.jpg"]}');

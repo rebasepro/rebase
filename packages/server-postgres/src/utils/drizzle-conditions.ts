@@ -1374,7 +1374,7 @@ export class DrizzleConditionBuilder {
      * least one", which is the only reading of null a link can have.
      *
      * Under RLS, "no related row" means *no row this reader can see*. A junction
-     * with row-level security but no `SELECT` policy for `rebase_user` is opaque
+     * with row-level security but no `SELECT` policy for `cora_user` is opaque
      * to it, so every row comes back looking unlinked and `is-null` matches all
      * of them. That is not a leak — the outer table's own policies still decide
      * which rows exist at all, and the positive direction correctly returns
@@ -1488,7 +1488,7 @@ export class DrizzleConditionBuilder {
      * that is exactly right. On the negative — `!=`, `not-in`, and any
      * `NOT EXISTS` — "no related row satisfies this" and "no related row this
      * reader can see satisfies this" are the same sentence, so a target table
-     * with row-level security and no `SELECT` policy for `rebase_user` makes
+     * with row-level security and no `SELECT` policy for `cora_user` makes
      * every row look unmatched and the negative filter over-reports. Nothing is
      * leaked: the outer table's own policies still decide which rows exist. The
      * cause is a missing policy on the target rather than anything here, and it

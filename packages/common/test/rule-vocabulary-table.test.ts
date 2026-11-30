@@ -28,7 +28,7 @@ describe("existsIn names its table", () => {
 
     it("compiles the join table from `table`", () => {
         expect(policyToPostgres(policy.existsIn({ table: "team_members", where })))
-            .toBe("EXISTS (SELECT 1 FROM \"public\".\"team_members\" \"_ex0\" WHERE (\"_ex0\".user_id)::text = (SELECT rebase.uid()))");
+            .toBe("EXISTS (SELECT 1 FROM \"public\".\"team_members\" \"_ex0\" WHERE (\"_ex0\".user_id)::text = (SELECT cora.uid()))");
     });
 });
 

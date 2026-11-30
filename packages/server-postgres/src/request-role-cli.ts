@@ -24,7 +24,7 @@ import type { RawSqlRunner } from "./security/rls-enforcement";
  * The schemas both commands provision in: the ones `db push` and `db migrate`
  * provision the request role in after a schema change.
  */
-export const REQUEST_ROLE_SCHEMAS = ["public", "rebase"] as const;
+export const REQUEST_ROLE_SCHEMAS = ["public", "cora"] as const;
 
 /** The actions `cora db request-role` answers. */
 export const REQUEST_ROLE_ACTIONS = ["migrate"] as const;
@@ -132,7 +132,7 @@ export function parseProvisionLine(rawArgs: readonly string[]): { print: true } 
 
 /**
  * Which roles a migration moves from and to. From is what this database
- * recorded, or `rebase_user` — every database provisioned before the setting
+ * recorded, or `cora_user` — every database provisioned before the setting
  * existed ran as it. `null` when the two are the same set, in any order:
  * there is nothing to move.
  */
@@ -163,7 +163,7 @@ export function renderMigrationPlan(
         lines.push(chalk.gray(`    -- ${quoted(roles.from)} holds no grants here: nothing to copy`));
     }
     for (const statement of plan.statements) lines.push(`    ${statement};`);
-    lines.push(chalk.gray(`    -- record ${quoted(roles.to)} in rebase.schema_meta (request_roles)`));
+    lines.push(chalk.gray(`    -- record ${quoted(roles.to)} in cora.schema_meta (request_roles)`));
     if (dryRun) {
         lines.push("");
         lines.push(...renderRevokeOld(plan, roles.from));

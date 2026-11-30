@@ -32,7 +32,7 @@ describe("quoting an identifier read from the catalogue", () => {
     it("leaves no unbalanced quote for any of the shapes that end a statement", () => {
         const hostile = [
             'x"; DROP TABLE users; --',
-            'x" UNION SELECT * FROM rebase.users --',
+            'x" UNION SELECT * FROM cora.users --',
             '"',
             '""',
             'a"b"c'

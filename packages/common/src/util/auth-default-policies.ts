@@ -7,13 +7,13 @@ import type { PolicyTable } from "./policy/policy-table";
  * Default RLS policies injected by the schema generator.
  *
  * Corabase's enforcement model is unified: authenticated (user-context) requests
- * run under the restricted `rebase_user` role, so Postgres RLS binds *every*
+ * run under the restricted `cora_user` role, so Postgres RLS binds *every*
  * statement — reads and writes. A collection's `securityRules` are the whole
  * authorization model. The server context (auth flows, migrations, raw
  * `rebase.sql`) runs as the owner and bypasses RLS.
  *
  * `rebase.dataAsAdmin` is **not** in that set, despite the name: it is scoped as
- * `{ uid: "service", roles: ["admin"] }`, so it runs as `rebase_user` like any
+ * `{ uid: "service", roles: ["admin"] }`, so it runs as `cora_user` like any
  * other caller and clears the baseline below through the *admin* arm, not the
  * server arm. Which is why `disableDefaultPolicies` plus a lone
  * `policy.serverContext()` rule locks it out too.
@@ -31,7 +31,7 @@ import type { PolicyTable } from "./policy/policy-table";
  * rows").
  *
  * **For auth collections additionally**
- *  3. A permissive **self SELECT** grant (`id = rebase.uid()`), so users can read
+ *  3. A permissive **self SELECT** grant (`id = cora.uid()`), so users can read
  *     their own row (profile, session bootstrap) without every app re-declaring
  *     it.
  *  4. A **restrictive** admin write gate. Restrictive policies are AND'd with
@@ -40,7 +40,7 @@ import type { PolicyTable } from "./policy/policy-table";
  *     such as "a user may edit their own row". Without this, a permissive owner
  *     rule would let a user change their own `roles`.
  *
- * The server context is recognised as `rebase.uid() IS NULL` (`policy.serverContext()`)
+ * The server context is recognised as `cora.uid() IS NULL` (`policy.serverContext()`)
  * — the built-in flows that run without a user (signup, migrations) set no user
  * GUC — which also lets the owner connection satisfy these policies even under
  * FORCE RLS. A *user* request never reaches that state: an anonymous one carries
@@ -60,7 +60,7 @@ import type { PolicyTable } from "./policy/policy-table";
 // Expressed structurally (not as raw SQL) so the admin UI can evaluate it
 // exactly — the framework's most security-critical policies must be reflected
 // precisely, not left as un-evaluable raw clauses. Compiles to
-// `rebase.uid() IS NULL OR (string_to_array(rebase.roles(), ',') && ARRAY['admin'])`.
+// `cora.uid() IS NULL OR (string_to_array(cora.roles(), ',') && ARRAY['admin'])`.
 //
 // `serverContext()`, emphatically not `not(authenticated())`: the server arm of
 // this grant must match the server context and nothing else. Anonymous visitors

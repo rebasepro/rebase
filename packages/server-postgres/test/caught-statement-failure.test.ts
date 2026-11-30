@@ -176,7 +176,7 @@ describe("a failed statement a callback caught", () => {
 
         expect(caught).toBeDefined();
         expect(await stored("o2")).toBe(0);
-        expect((await db.query<{ c: number }>("SELECT count(*)::int AS c FROM rebase.jobs")).rows[0].c).toBe(0);
+        expect((await db.query<{ c: number }>("SELECT count(*)::int AS c FROM cora.jobs")).rows[0].c).toBe(0);
     });
 
     it("refuses a delete the same way, and the row stays", async () => {

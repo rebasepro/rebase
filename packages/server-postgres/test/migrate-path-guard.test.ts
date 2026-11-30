@@ -100,7 +100,7 @@ describe("existingTables", () => {
 
     beforeAll(async () => {
         db = new PGlite();
-        await db.exec("CREATE SCHEMA rebase; CREATE TABLE public.posts (id int); CREATE TABLE rebase.audit (id int); CREATE TABLE \"Weird\"\"Name\" (id int);");
+        await db.exec("CREATE SCHEMA cora; CREATE TABLE public.posts (id int); CREATE TABLE cora.audit (id int); CREATE TABLE \"Weird\"\"Name\" (id int);");
     });
 
     afterAll(async () => {

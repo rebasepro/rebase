@@ -435,14 +435,14 @@ describe("db push destructive-change gate E2E", () => {
 
     /**
      * A default that calls one of Corabase's own functions. Atlas builds the
-     * desired state in an empty scratch database with no `rebase` schema, and
+     * desired state in an empty scratch database with no `cora` schema, and
      * refuses both ways of giving it one (a scratch database that is not
      * empty, and CREATE FUNCTION on its free tier), so the push died inside
-     * Atlas with "function rebase.uid() does not exist" (reported from a
+     * Atlas with "function cora.uid() does not exist" (reported from a
      * Supabase migration, 2026-11-18). The push now stops before Atlas, names
      * the column and says what to write; `.onCreateUser()` then pushes.
      */
-    it("refuses a default that calls rebase.uid() with the column and the remedy, and .onCreateUser() pushes", async () => {
+    it("refuses a default that calls cora.uid() with the column and the remedy, and .onCreateUser() pushes", async () => {
         await dropScratchDatabases();
         for (const file of fs.readdirSync(schemaDir)) fs.rmSync(path.join(schemaDir, file));
         fs.writeFileSync(path.join(schemaDir, "index.ts"), schemaIndex("memos"));
@@ -457,7 +457,7 @@ export const memos = defineTable("memos", {
     rls: "admin-only"
 });
 `;
-        fs.writeFileSync(path.join(schemaDir, "memos.ts"), memos("col.text().default(sql\`rebase.uid()\`)"));
+        fs.writeFileSync(path.join(schemaDir, "memos.ts"), memos("col.text().default(sql\`cora.uid()\`)"));
         const refused = await runPush();
         expect(refused.exitCode).not.toBe(0);
         expect(refused.all ?? "").toMatch(/public\.memos\.author\s+DEFAULT rebase\.uid\(\)/);
@@ -472,7 +472,7 @@ export const memos = defineTable("memos", {
 
     /**
      * `backend/sql/*.sql` is applied by the push, in name order, recorded by
-     * hash in `rebase.sql_files`, and run again only when it changes. Before
+     * hash in `cora.sql_files`, and run again only when it changes. Before
      * this, nothing applied it: a migrated project kept a note to run its
      * functions and triggers by hand after every push (2026-11-18).
      */
@@ -508,7 +508,7 @@ CREATE TRIGGER memos_shout BEFORE INSERT ON public.memos FOR EACH ROW EXECUTE FU
         expect(first.all ?? "").toMatch(/Applied 2 file\(s\) from backend\/sql/);
         await dbClient.query(`INSERT INTO memos (body) VALUES ('hi')`);
         expect((await dbClient.query(`SELECT body FROM memos`)).rows[0].body).toBe("HI!");
-        const ledger = async () => (await dbClient.query(`SELECT name, hash FROM rebase.sql_files ORDER BY name`)).rows as { name: string; hash: string }[];
+        const ledger = async () => (await dbClient.query(`SELECT name, hash FROM cora.sql_files ORDER BY name`)).rows as { name: string; hash: string }[];
         const recorded = await ledger();
         expect(recorded.map((r) => r.name)).toEqual(["010-functions.sql", "020-trigger.sql"]);
 

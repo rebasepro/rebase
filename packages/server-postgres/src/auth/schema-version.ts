@@ -24,6 +24,12 @@ import type { PgSqlDatabase } from "../interfaces";
  *   2 — Session-scoped, rotation-safe refresh tokens: `session_id`, `revoked`,
  *       `rotated_at`, `session_started_at`, and `unique_device_session`
  *       dropped because two live tokens of one session share all three columns.
+ *   3 — The schema is `cora`, not `rebase` (0.40; `schema/legacy-schema.ts`).
+ *       The tables are unchanged, but a version-2 runtime looks for them in
+ *       `rebase`, which is now the compatibility schema. It reads this stamp
+ *       through `rebase.schema_meta` (a view there) and refuses, before it
+ *       could create a second, empty `rebase.users` beside the real one.
+ *       Written with the rename itself, in the same transaction.
  *
  * The 1 → 2 migration is why this file exists. Dropping the constraint is
  * one-way: a version-1 runtime deployed afterwards boots perfectly, logs
@@ -34,7 +40,7 @@ import type { PgSqlDatabase } from "../interfaces";
  * total auth outage behind a green health check. The stamp below turns that
  * into a boot refusal.
  */
-export const AUTH_SCHEMA_VERSION = 2;
+export const AUTH_SCHEMA_VERSION = 3;
 
 /** Key under which the version is stored in the auth schema's meta table. */
 const VERSION_KEY = "auth_schema_version";
@@ -88,8 +94,8 @@ export class AuthSchemaVersionError extends Error {
  * read from another would read as "never stamped" forever.
  */
 export function resolveAuthSchema(table?: TableDescriptor): string {
-    if (!table) return "rebase";
-    return table.schema === "public" ? "rebase" : table.schema;
+    if (!table) return "cora";
+    return table.schema === "public" ? "cora" : table.schema;
 }
 
 /**

@@ -3,12 +3,12 @@
  *
  * What is pinned:
  *
- * - `push: true` creates `rebase.push_subscriptions` and mounts `/api/push`;
+ * - `push: true` creates `cora.push_subscriptions` and mounts `/api/push`;
  *   every route needs a signed-in person (no token: 401; the service key: 403);
  * - a subscription is stored under the caller, keyed by the endpoint's hash,
  *   and an endpoint off the push services is refused before anything is kept;
  * - a browser that signs in to another account moves to it;
- * - row-level security: as `rebase_user`, a caller reads and deletes their own
+ * - row-level security: as `cora_user`, a caller reads and deletes their own
  *   browsers and nobody else's, and cannot insert at all;
  * - `rebase.push.sendToUser` reaches every browser of that user, each with the
  *   payload written for its language, and a 404/410 from the push service
@@ -81,7 +81,7 @@ describe("Web Push (E2E)", () => {
     async function rowsAs(user: string, sql: string, params: unknown[] = []): Promise<pg.QueryResult> {
         await db.query("BEGIN");
         try {
-            await db.query("SET LOCAL ROLE rebase_user");
+            await db.query("SET LOCAL ROLE cora_user");
             await db.query("SELECT set_config('app.uid', $1, true)", [user]);
             const result = await db.query(sql, params);
             await db.query("COMMIT");
@@ -144,7 +144,7 @@ describe("Web Push (E2E)", () => {
         const { status, json } = await subscribe(token.ada, "ada-phone", "es");
         expect(status).toBe(200);
         expect(json?.id).toBe(subscriptionIdOf(endpoint("ada-phone")));
-        const { rows } = await db.query("SELECT user_id, endpoint, lang FROM rebase.push_subscriptions WHERE id = $1", [json?.id]);
+        const { rows } = await db.query("SELECT user_id, endpoint, lang FROM cora.push_subscriptions WHERE id = $1", [json?.id]);
         expect(rows).toEqual([{ user_id: uid.ada, endpoint: endpoint("ada-phone"), lang: "es" }]);
     });
 
@@ -155,23 +155,23 @@ describe("Web Push (E2E)", () => {
         });
         expect(status).toBe(400);
         expect((json?.error as { code?: string }).code).toBe("PUSH_ENDPOINT_REFUSED");
-        const { rows } = await db.query("SELECT count(*)::int AS n FROM rebase.push_subscriptions WHERE endpoint LIKE '%169.254%'");
+        const { rows } = await db.query("SELECT count(*)::int AS n FROM cora.push_subscriptions WHERE endpoint LIKE '%169.254%'");
         expect(rows[0].n).toBe(0);
     });
 
     it("moves a browser to the account that signs in on it", async () => {
         await subscribe(token.ada, "shared-laptop", "en");
         await subscribe(token.bob, "shared-laptop", "en");
-        const { rows } = await db.query("SELECT user_id FROM rebase.push_subscriptions WHERE id = $1", [subscriptionIdOf(endpoint("shared-laptop"))]);
+        const { rows } = await db.query("SELECT user_id FROM cora.push_subscriptions WHERE id = $1", [subscriptionIdOf(endpoint("shared-laptop"))]);
         expect(rows).toEqual([{ user_id: uid.bob }]);
     });
 
     it("lets a caller read and delete their own browsers under RLS, and nobody else's", async () => {
-        const own = await rowsAs(uid.ada, "SELECT id FROM rebase.push_subscriptions");
+        const own = await rowsAs(uid.ada, "SELECT id FROM cora.push_subscriptions");
         expect(own.rows.map(r => r.id)).toEqual([subscriptionIdOf(endpoint("ada-phone"))]);
-        const theirs = await rowsAs(uid.ada, "DELETE FROM rebase.push_subscriptions WHERE user_id = $1 RETURNING id", [uid.bob]);
+        const theirs = await rowsAs(uid.ada, "DELETE FROM cora.push_subscriptions WHERE user_id = $1 RETURNING id", [uid.bob]);
         expect(theirs.rowCount).toBe(0);
-        await expect(rowsAs(uid.ada, "INSERT INTO rebase.push_subscriptions (id, user_id, endpoint, p256dh, auth) VALUES ('x', $1, 'e', 'p', 'a')", [uid.ada]))
+        await expect(rowsAs(uid.ada, "INSERT INTO cora.push_subscriptions (id, user_id, endpoint, p256dh, auth) VALUES ('x', $1, 'e', 'p', 'a')", [uid.ada]))
             .rejects.toMatchObject({ code: "42501" });
     });
 
@@ -214,7 +214,7 @@ describe("Web Push (E2E)", () => {
         expect(notMine.json).toEqual({ removed: false });
         const mine = await call("/api/push/subscriptions", bearer(token.ada), { method: "DELETE", body: { endpoint: endpoint("ada-laptop") } });
         expect(mine.json).toEqual({ removed: true });
-        const { rows } = await db.query("SELECT count(*)::int AS n FROM rebase.push_subscriptions WHERE id = $1", [subscriptionIdOf(endpoint("ada-laptop"))]);
+        const { rows } = await db.query("SELECT count(*)::int AS n FROM cora.push_subscriptions WHERE id = $1", [subscriptionIdOf(endpoint("ada-laptop"))]);
         expect(rows[0].n).toBe(0);
     });
 });

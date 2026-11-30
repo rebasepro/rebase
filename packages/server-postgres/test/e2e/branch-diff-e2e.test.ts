@@ -304,14 +304,14 @@ describe("database branch diff and merge", () => {
 
     it("never shows a password hash or a token in a sample, and caps how many rows it samples", async () => {
         await freshBranch("secrets", `
-            CREATE SCHEMA rebase;
-            CREATE TABLE rebase.users (id int PRIMARY KEY, email text, password_hash text, email_verification_token text);
-            INSERT INTO rebase.users VALUES (1, 'a@x', 'scrypt$old', 'tok-old'), (2, 'b@x', 'scrypt$b', NULL);
+            CREATE SCHEMA cora;
+            CREATE TABLE cora.users (id int PRIMARY KEY, email text, password_hash text, email_verification_token text);
+            INSERT INTO cora.users VALUES (1, 'a@x', 'scrypt$old', 'tok-old'), (2, 'b@x', 'scrypt$b', NULL);
         `);
         await branch("secrets", `
-            UPDATE rebase.users SET email = 'a2@x', password_hash = 'scrypt$new' WHERE id = 1;
-            INSERT INTO rebase.users VALUES (3, 'c@x', 'scrypt$c', 'tok-c');
-            DELETE FROM rebase.users WHERE id = 2;
+            UPDATE cora.users SET email = 'a2@x', password_hash = 'scrypt$new' WHERE id = 1;
+            INSERT INTO cora.users VALUES (3, 'c@x', 'scrypt$c', 'tok-c');
+            DELETE FROM cora.users WHERE id = 2;
         `);
         const diff = await diffDatabaseBranch(admin, "secrets", { sampleLimit: 1_000_000 });
         expect(diff.sampleLimit).toBe(1000);

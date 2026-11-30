@@ -35,8 +35,8 @@ import { revokeInternalTableSql, sqlRows } from "@corabase/common";
 
 export type Exec = (sql: string, params?: unknown[]) => Promise<unknown>;
 
-/** Where the samples live. Framework-owned, like `rebase.jobs`. */
-export const METRICS_HISTORY_TABLE = "rebase.metric_samples";
+/** Where the samples live. Framework-owned, like `cora.jobs`. */
+export const METRICS_HISTORY_TABLE = "cora.metric_samples";
 
 /**
  * How long a sample is kept.
@@ -175,7 +175,7 @@ export async function ensureMetricsHistory(exec: Exec): Promise<void> {
 
     // Framework-internal, so the end-user role must not be able to address it.
     //
-    // The driver grants `rebase_user` full DML across the schemas a project
+    // The driver grants `cora_user` full DML across the schemas a project
     // uses, plus `ALTER DEFAULT PRIVILEGES` so tables created later inherit it —
     // and this one is created later, at boot. Without the revoke, an
     // authenticated request could read and write another deployment's process
@@ -188,7 +188,7 @@ export async function ensureMetricsHistory(exec: Exec): Promise<void> {
     // reopens it. There is no row here any end user should reach, so "this role
     // has no privilege at all" is the honest encoding. The owner connection the
     // recorder runs on is unaffected.
-    await exec(revokeInternalTableSql("rebase", "metric_samples"), []);
+    await exec(revokeInternalTableSql("cora", "metric_samples"), []);
 
     await sweepMetricsHistory(exec);
 }

@@ -20,23 +20,23 @@ function policy(
     };
 }
 
-/** How the compiler writes `user_id = rebase.uid()` since 0.25. */
-const OWN_ROWS = "(user_id = (SELECT rebase.uid()))";
+/** How the compiler writes `user_id = cora.uid()` since 0.25. */
+const OWN_ROWS = "(user_id = (SELECT cora.uid()))";
 /** How it wrote it before. */
-const OWN_ROWS_021 = "(user_id = rebase.uid())";
-const IS_MANAGER = "EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = team_members.team_id AND tm.user_id = rebase.uid() AND tm.role::text IN ('owner', 'admin'))";
+const OWN_ROWS_021 = "(user_id = cora.uid())";
+const IS_MANAGER = "EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = team_members.team_id AND tm.user_id = cora.uid() AND tm.role::text IN ('owner', 'admin'))";
 
-const USER: RoleContext = { name: "rebase_user", roles: ["rebase_user"] };
-const ADMIN: RoleContext = { name: "rebase_user_admin", roles: ["rebase_user_admin", "rebase_user", "rebase_admin", "rebase_admin_request"] };
+const USER: RoleContext = { name: "cora_user", roles: ["cora_user"] };
+const ADMIN: RoleContext = { name: "cora_user_admin", roles: ["cora_user_admin", "cora_user", "cora_admin", "cora_admin_request"] };
 const CONTEXTS = [USER, ADMIN];
 
-/** The admin baseline a table gets: sub-selects, `TO rebase_admin`. */
+/** The admin baseline a table gets: sub-selects, `TO cora_admin`. */
 const adminBaseline = (table: string): RecursionPolicy[] => [
     policy(table, `${table}_default_admin_read`, "SELECT", {
-        roles: ["rebase_admin"],
-        using: "(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))"
+        roles: ["cora_admin"],
+        using: "(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))"
     }),
-    policy(table, `${table}_default_admin_read_ar_5f45dbfb`, "SELECT", { roles: ["rebase_admin_request"], using: "true" })
+    policy(table, `${table}_default_admin_read_ar_5f45dbfb`, "SELECT", { roles: ["cora_admin_request"], using: "true" })
 ];
 
 describe("readSubLinks", () => {
@@ -47,7 +47,7 @@ describe("readSubLinks", () => {
 
     it("reads every FROM and JOIN item, qualified or bare, with or without an alias", () => {
         expect(readSubLinks(
-            "EXISTS (SELECT 1 FROM rebase.team_members tm JOIN teams AS t ON t.id::text = tm.team_id, \"Projects\" p WHERE true)"
+            "EXISTS (SELECT 1 FROM cora.team_members tm JOIN teams AS t ON t.id::text = tm.team_id, \"Projects\" p WHERE true)"
         ).reads).toEqual([
             { schema: "rebase", name: "team_members" },
             { schema: null, name: "teams" },
@@ -57,7 +57,7 @@ describe("readSubLinks", () => {
 
     it("reads Postgres's own deparse of a policy, as pg_policies returns it", () => {
         expect(readSubLinks(
-            "(EXISTS ( SELECT 1\n   FROM team_members tm\n  WHERE ((tm.team_id = team_members.team_id) AND (tm.user_id = rebase.uid()))))"
+            "(EXISTS ( SELECT 1\n   FROM team_members tm\n  WHERE ((tm.team_id = team_members.team_id) AND (tm.user_id = cora.uid()))))"
         )).toEqual({ hasSubLink: true, reads: [{ schema: null, name: "team_members" }] });
     });
 
@@ -75,17 +75,17 @@ describe("readSubLinks", () => {
     });
 
     it("leaves out a CTE's name, and keeps the table its body reads", () => {
-        expect(readSubLinks("EXISTS (WITH mine AS (SELECT team_id FROM rebase.team_members) SELECT 1 FROM mine)").reads)
+        expect(readSubLinks("EXISTS (WITH mine AS (SELECT team_id FROM cora.team_members) SELECT 1 FROM mine)").reads)
             .toEqual([{ schema: "rebase", name: "team_members" }]);
     });
 
     it("finds no sub-select in a function call — the body is planned when it runs", () => {
-        expect(readSubLinks("rebase.is_team_manager(team_id)")).toEqual({ hasSubLink: false, reads: [] });
+        expect(readSubLinks("cora.is_team_manager(team_id)")).toEqual({ hasSubLink: false, reads: [] });
     });
 });
 
 describe("findPolicyRecursion", () => {
-    it("finds a write rule that reads its own table, since 0.25's (SELECT rebase.uid()) made the read rule a sub-select", () => {
+    it("finds a write rule that reads its own table, since 0.25's (SELECT cora.uid()) made the read rule a sub-select", () => {
         const found = findPolicyRecursion([
             policy("team_members", "team_members_select", "SELECT", { using: OWN_ROWS }),
             policy("team_members", "team_members_update", "UPDATE", { using: IS_MANAGER, withCheck: IS_MANAGER })
@@ -97,7 +97,7 @@ describe("findPolicyRecursion", () => {
             command: "UPDATE",
             reads: { schema: "rebase", table: "team_members" },
             path: [{ schema: "rebase", table: "team_members", policy: "team_members_update" }],
-            contexts: ["rebase_user", "rebase_user_admin"],
+            contexts: ["cora_user", "cora_user_admin"],
             confidence: "certain",
             caveats: []
         }]);
@@ -116,21 +116,21 @@ describe("findPolicyRecursion", () => {
             ...adminBaseline("team_members"),
             policy("team_members", "team_members_delete", "DELETE", { using: IS_MANAGER })
         ], { contexts: CONTEXTS });
-        expect(found.map(f => [f.policy, f.contexts])).toEqual([["team_members_delete", ["rebase_user_admin"]]]);
+        expect(found.map(f => [f.policy, f.contexts])).toEqual([["team_members_delete", ["cora_user_admin"]]]);
     });
 
     it("finds a cycle across two tables: the write rule reads teams, whose read rule reads team_members back", () => {
         const found = findPolicyRecursion([
             policy("team_members", "team_members_select", "SELECT", { using: OWN_ROWS }),
             policy("team_members", "team_members_insert", "INSERT", {
-                withCheck: "EXISTS (SELECT 1 FROM rebase.teams t WHERE t.id::text = team_members.team_id AND t.owner_id = rebase.uid())"
+                withCheck: "EXISTS (SELECT 1 FROM cora.teams t WHERE t.id::text = team_members.team_id AND t.owner_id = cora.uid())"
             }),
             policy("teams", "teams_select", "SELECT", {
-                using: "teams.owner_id = rebase.uid() OR EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = teams.id::text)"
+                using: "teams.owner_id = cora.uid() OR EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = teams.id::text)"
             }),
             // teams' own writes read team_members, which reads nothing back: no loop.
             policy("teams", "teams_update", "UPDATE", {
-                using: "EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = teams.id::text AND tm.role::text = 'owner')"
+                using: "EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = teams.id::text AND tm.role::text = 'owner')"
             })
         ], { contexts: CONTEXTS });
         expect(found.map(f => ({ policy: f.policy, reads: f.reads.table, path: f.path.map(s => `${s.table}/${s.policy}`) }))).toEqual([
@@ -143,19 +143,19 @@ describe("findPolicyRecursion", () => {
             policy("team_members", "team_members_select", "SELECT", { using: OWN_ROWS }),
             ...adminBaseline("team_members"),
             policy("team_members", "team_members_update", "UPDATE", {
-                using: "rebase.is_team_manager(team_id)",
-                withCheck: "rebase.is_team_manager(team_id)"
+                using: "cora.is_team_manager(team_id)",
+                withCheck: "cora.is_team_manager(team_id)"
             })
         ], { contexts: CONTEXTS })).toEqual([]);
     });
 
     it("stays quiet on a rule that reads a different table whose policies do not read back", () => {
         expect(findPolicyRecursion([
-            policy("projects", "projects_select", "SELECT", { using: "(owner_id = (SELECT rebase.uid()))" }),
+            policy("projects", "projects_select", "SELECT", { using: "(owner_id = (SELECT cora.uid()))" }),
             ...adminBaseline("projects"),
             policy("notes", "notes_select", "SELECT", { using: OWN_ROWS }),
             policy("notes", "notes_insert", "INSERT", {
-                withCheck: "EXISTS (SELECT 1 FROM rebase.projects p WHERE p.id = notes.project_id AND p.owner_id = (SELECT rebase.uid()))"
+                withCheck: "EXISTS (SELECT 1 FROM cora.projects p WHERE p.id = notes.project_id AND p.owner_id = (SELECT cora.uid()))"
             })
         ], { contexts: CONTEXTS })).toEqual([]);
     });
@@ -164,7 +164,7 @@ describe("findPolicyRecursion", () => {
         const found = findPolicyRecursion([
             policy("profiles", "profiles_team_read", "SELECT", {
                 schema: "public",
-                using: "EXISTS (SELECT 1 FROM profiles mine WHERE mine.team_id = profiles.team_id AND mine.id = rebase.uid())"
+                using: "EXISTS (SELECT 1 FROM profiles mine WHERE mine.team_id = profiles.team_id AND mine.id = cora.uid())"
             })
         ]);
         expect(found.map(f => [f.table, f.command, f.contexts, f.confidence])).toEqual([["profiles", "SELECT", ["PUBLIC"], "certain"]]);
@@ -172,9 +172,9 @@ describe("findPolicyRecursion", () => {
 
     it("reports a loop between two other tables from their own policies, not from every policy that reaches it", () => {
         const found = findPolicyRecursion([
-            policy("a", "a_select", "SELECT", { using: "EXISTS (SELECT 1 FROM rebase.b WHERE b.id = a.b_id)" }),
-            policy("b", "b_select", "SELECT", { using: "EXISTS (SELECT 1 FROM rebase.a WHERE a.b_id = b.id)" }),
-            policy("c", "c_insert", "INSERT", { withCheck: "EXISTS (SELECT 1 FROM rebase.a WHERE a.id = c.a_id)" })
+            policy("a", "a_select", "SELECT", { using: "EXISTS (SELECT 1 FROM cora.b WHERE b.id = a.b_id)" }),
+            policy("b", "b_select", "SELECT", { using: "EXISTS (SELECT 1 FROM cora.a WHERE a.b_id = b.id)" }),
+            policy("c", "c_insert", "INSERT", { withCheck: "EXISTS (SELECT 1 FROM cora.a WHERE a.id = c.a_id)" })
         ]);
         expect(found.map(f => f.policy)).toEqual(["a_select", "b_select"]);
     });
@@ -184,10 +184,10 @@ describe("findPolicyRecursion", () => {
         // Expanded for team_members' read of it, only USING applies: no edge back.
         const writeOnlyBack = [
             policy("team_members", "team_members_select", "SELECT", { using: OWN_ROWS }),
-            policy("team_members", "team_members_insert", "INSERT", { withCheck: "EXISTS (SELECT 1 FROM rebase.teams t WHERE t.id::text = team_members.team_id)" }),
+            policy("team_members", "team_members_insert", "INSERT", { withCheck: "EXISTS (SELECT 1 FROM cora.teams t WHERE t.id::text = team_members.team_id)" }),
             policy("teams", "teams_all", "ALL", {
-                using: "(owner_id = (SELECT rebase.uid()))",
-                withCheck: "EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = teams.id::text)"
+                using: "(owner_id = (SELECT cora.uid()))",
+                withCheck: "EXISTS (SELECT 1 FROM cora.team_members tm WHERE tm.team_id = teams.id::text)"
             })
         ];
         expect(findPolicyRecursion(writeOnlyBack).map(f => f.policy)).toEqual([]);
@@ -202,10 +202,10 @@ describe("findPolicyRecursion", () => {
         ];
         expect(findPolicyRecursion(selfRead(policy("team_members", "team_members_all", "ALL", {
             using: OWN_ROWS_021,
-            withCheck: "((SELECT rebase.uid()) IS NOT NULL)"
+            withCheck: "((SELECT cora.uid()) IS NOT NULL)"
         }))).map(f => f.policy)).toEqual(["team_members_update"]);
         expect(findPolicyRecursion(selfRead(policy("team_members", "team_members_all", "ALL", {
-            withCheck: "((SELECT rebase.uid()) IS NOT NULL)"
+            withCheck: "((SELECT cora.uid()) IS NOT NULL)"
         })))).toEqual([]);
     });
 
@@ -234,7 +234,7 @@ describe("findPolicyRecursion", () => {
 
     it("never reads a table it has no policies for", () => {
         expect(findPolicyRecursion([
-            policy("notes", "notes_select", "SELECT", { using: "EXISTS (SELECT 1 FROM rebase.audit_log l WHERE l.note_id = notes.id)" })
+            policy("notes", "notes_select", "SELECT", { using: "EXISTS (SELECT 1 FROM cora.audit_log l WHERE l.note_id = notes.id)" })
         ])).toEqual([]);
     });
 });

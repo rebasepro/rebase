@@ -181,7 +181,7 @@ describe.each(snapshots)("upgrading a project left by $name", (snapshot) => {
         // does not carry it.
         await ensureAppRole(
             async (sqlText: string) => (await client.query(sqlText)).rows as Record<string, unknown>[],
-            ["public", "rebase", "shop"]
+            ["public", "cora", "shop"]
         );
         await client.query(snapshot.sql);
 

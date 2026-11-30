@@ -295,11 +295,11 @@ while (true) {
 
 ### Table Schema
 
-History data is stored in a dedicated table in the `rebase` schema:
+History data is stored in a dedicated table in the `cora` schema:
 
 ```sql
 -- Auto-created on startup when history is enabled
-CREATE TABLE IF NOT EXISTS rebase.entity_history (
+CREATE TABLE IF NOT EXISTS cora.entity_history (
     id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     table_name TEXT NOT NULL,
     entity_id TEXT NOT NULL,
@@ -314,14 +314,14 @@ CREATE TABLE IF NOT EXISTS rebase.entity_history (
 
 -- Per-entity reads and pruning (its prefix serves (table_name, entity_id) lookups)
 CREATE INDEX IF NOT EXISTS idx_history_time
-    ON rebase.entity_history(table_name, entity_id, updated_at DESC);
+    ON cora.entity_history(table_name, entity_id, updated_at DESC);
 
 -- The hourly retention sweep; built CONCURRENTLY in the background after boot
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_history_updated_at
-    ON rebase.entity_history(updated_at);
+    ON cora.entity_history(updated_at);
 ```
 
-> **IMPORTANT FOR AGENTS:** The `rebase.entity_history` table is **auto-created** on server startup when history is enabled. You do NOT need to create it manually or include it in migrations. The `rebase` schema is also created automatically if it doesn't exist. The exception is a server running with `CORABASE_PROVISION=false`, which changes nothing in its database: it uses the table an earlier provisioning boot created, and where there is none, writes to a collection with `history: true` are refused.
+> **IMPORTANT FOR AGENTS:** The `cora.entity_history` table is **auto-created** on server startup when history is enabled. You do NOT need to create it manually or include it in migrations. The `cora` schema is also created automatically if it doesn't exist. The exception is a server running with `CORABASE_PROVISION=false`, which changes nothing in its database: it uses the table an earlier provisioning boot created, and where there is none, writes to a collection with `history: true` are refused.
 
 ### Storage Characteristics
 
@@ -345,7 +345,7 @@ The history service automatically prunes old entries to prevent unbounded storag
 
 After every history insert, one pruning statement runs in the background for that specific entity: it deletes entries older than `ttlDays` and everything beyond the newest `maxEntries`.
 
-Once an hour, on one instance of the fleet (claimed in `rebase.cron_claims`, on the processes that run scheduled jobs), the backend also deletes every entry older than `ttlDays`, of every entity, in batches of 5,000 — so the history of an entity that is never written again, such as a deleted one, still ages out.
+Once an hour, on one instance of the fleet (claimed in `cora.cron_claims`, on the processes that run scheduled jobs), the backend also deletes every entry older than `ttlDays`, of every entity, in batches of 5,000 — so the history of an entity that is never written again, such as a deleted one, still ages out.
 
 Pruning errors are logged but never block the main operation.
 
@@ -477,10 +477,10 @@ console.log(`Server running at http://localhost:${env.PORT}`);
 
 - Each history entry stores the **full JSONB entity** in `values`; an update's `previous_values` adds only the changed fields (`format: 2`, since 0.25 — older entries hold the whole previous entity too). For entities with large text fields or complex nested structures, this can grow quickly.
 - Default retention limits: **200 entries per entity** and **90 days TTL**. Adjust these based on your use case.
-- All tables share the single `rebase.entity_history` table — monitor its size with:
+- All tables share the single `cora.entity_history` table — monitor its size with:
 
 ```sql
-SELECT pg_size_pretty(pg_total_relation_size('rebase.entity_history'));
+SELECT pg_size_pretty(pg_total_relation_size('cora.entity_history'));
 ```
 
 ### Recommendations

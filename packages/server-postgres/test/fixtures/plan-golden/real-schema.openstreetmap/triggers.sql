@@ -5,7 +5,7 @@
 -- Applied by Corabase, not by Atlas — a trigger is a function plus a binding,
 -- and Atlas's free tier refuses to parse a desired state containing one.
 
-CREATE OR REPLACE FUNCTION rebase.set_updated_at() RETURNS trigger
+CREATE OR REPLACE FUNCTION cora.set_updated_at() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     NEW := jsonb_populate_record(NEW, jsonb_build_object(TG_ARGV[0], now()));
@@ -14,53 +14,53 @@ END;
 $$;
 
 DROP TRIGGER IF EXISTS "ar_internal_metadata_updated_at_touch" ON "public"."ar_internal_metadata";
-CREATE TRIGGER "ar_internal_metadata_updated_at_touch" BEFORE UPDATE ON "public"."ar_internal_metadata" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "ar_internal_metadata_updated_at_touch" BEFORE UPDATE ON "public"."ar_internal_metadata" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "delayed_jobs_updated_at_touch" ON "public"."delayed_jobs";
-CREATE TRIGGER "delayed_jobs_updated_at_touch" BEFORE UPDATE ON "public"."delayed_jobs" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "delayed_jobs_updated_at_touch" BEFORE UPDATE ON "public"."delayed_jobs" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "diary_comments_updated_at_touch" ON "public"."diary_comments";
-CREATE TRIGGER "diary_comments_updated_at_touch" BEFORE UPDATE ON "public"."diary_comments" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "diary_comments_updated_at_touch" BEFORE UPDATE ON "public"."diary_comments" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "diary_entries_updated_at_touch" ON "public"."diary_entries";
-CREATE TRIGGER "diary_entries_updated_at_touch" BEFORE UPDATE ON "public"."diary_entries" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "diary_entries_updated_at_touch" BEFORE UPDATE ON "public"."diary_entries" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "issue_comments_updated_at_touch" ON "public"."issue_comments";
-CREATE TRIGGER "issue_comments_updated_at_touch" BEFORE UPDATE ON "public"."issue_comments" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "issue_comments_updated_at_touch" BEFORE UPDATE ON "public"."issue_comments" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "issues_updated_at_touch" ON "public"."issues";
-CREATE TRIGGER "issues_updated_at_touch" BEFORE UPDATE ON "public"."issues" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "issues_updated_at_touch" BEFORE UPDATE ON "public"."issues" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "notes_updated_at_touch" ON "public"."notes";
-CREATE TRIGGER "notes_updated_at_touch" BEFORE UPDATE ON "public"."notes" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "notes_updated_at_touch" BEFORE UPDATE ON "public"."notes" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "noticed_events_updated_at_touch" ON "public"."noticed_events";
-CREATE TRIGGER "noticed_events_updated_at_touch" BEFORE UPDATE ON "public"."noticed_events" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "noticed_events_updated_at_touch" BEFORE UPDATE ON "public"."noticed_events" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "noticed_notifications_updated_at_touch" ON "public"."noticed_notifications";
-CREATE TRIGGER "noticed_notifications_updated_at_touch" BEFORE UPDATE ON "public"."noticed_notifications" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "noticed_notifications_updated_at_touch" BEFORE UPDATE ON "public"."noticed_notifications" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "oauth_applications_updated_at_touch" ON "public"."oauth_applications";
-CREATE TRIGGER "oauth_applications_updated_at_touch" BEFORE UPDATE ON "public"."oauth_applications" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "oauth_applications_updated_at_touch" BEFORE UPDATE ON "public"."oauth_applications" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "redactions_updated_at_touch" ON "public"."redactions";
-CREATE TRIGGER "redactions_updated_at_touch" BEFORE UPDATE ON "public"."redactions" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "redactions_updated_at_touch" BEFORE UPDATE ON "public"."redactions" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "reports_updated_at_touch" ON "public"."reports";
-CREATE TRIGGER "reports_updated_at_touch" BEFORE UPDATE ON "public"."reports" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "reports_updated_at_touch" BEFORE UPDATE ON "public"."reports" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "social_links_updated_at_touch" ON "public"."social_links";
-CREATE TRIGGER "social_links_updated_at_touch" BEFORE UPDATE ON "public"."social_links" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "social_links_updated_at_touch" BEFORE UPDATE ON "public"."social_links" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "spammy_phrases_updated_at_touch" ON "public"."spammy_phrases";
-CREATE TRIGGER "spammy_phrases_updated_at_touch" BEFORE UPDATE ON "public"."spammy_phrases" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "spammy_phrases_updated_at_touch" BEFORE UPDATE ON "public"."spammy_phrases" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "user_blocks_updated_at_touch" ON "public"."user_blocks";
-CREATE TRIGGER "user_blocks_updated_at_touch" BEFORE UPDATE ON "public"."user_blocks" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "user_blocks_updated_at_touch" BEFORE UPDATE ON "public"."user_blocks" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "user_mutes_updated_at_touch" ON "public"."user_mutes";
-CREATE TRIGGER "user_mutes_updated_at_touch" BEFORE UPDATE ON "public"."user_mutes" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "user_mutes_updated_at_touch" BEFORE UPDATE ON "public"."user_mutes" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 
 DROP TRIGGER IF EXISTS "user_roles_updated_at_touch" ON "public"."user_roles";
-CREATE TRIGGER "user_roles_updated_at_touch" BEFORE UPDATE ON "public"."user_roles" FOR EACH ROW EXECUTE FUNCTION rebase.set_updated_at('updated_at');
+CREATE TRIGGER "user_roles_updated_at_touch" BEFORE UPDATE ON "public"."user_roles" FOR EACH ROW EXECUTE FUNCTION cora.set_updated_at('updated_at');
 

@@ -228,14 +228,14 @@ async function main(): Promise<void> {
         started = true;
 
         const captureSql = [
-            "CREATE SCHEMA IF NOT EXISTS rebase;",
+            "CREATE SCHEMA IF NOT EXISTS cora;",
             `${buildCdcFunctionSql()};`,
             buildCdcTriggerSql("public", "items")
         ].join("\n");
         const fakeSql = [
-            "CREATE SCHEMA IF NOT EXISTS rebase;",
-            "CREATE FUNCTION rebase.bench_no_notify(text, text) RETURNS void LANGUAGE sql AS 'SELECT NULL::void';",
-            captureSql.replaceAll("pg_notify(", "rebase.bench_no_notify(")
+            "CREATE SCHEMA IF NOT EXISTS cora;",
+            "CREATE FUNCTION cora.bench_no_notify(text, text) RETURNS void LANGUAGE sql AS 'SELECT NULL::void';",
+            captureSql.replaceAll("pg_notify(", "cora.bench_no_notify(")
         ].join("\n");
 
         for (const variant of VARIANTS) {

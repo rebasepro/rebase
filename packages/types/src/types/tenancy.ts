@@ -30,7 +30,7 @@
  *
  * The single-tenant-per-user shape: an identity provider (or Corabase's own
  * custom-claims hook) puts the organization on the token, and every request
- * carries it. Compiles to a comparison against `rebase.jwt() ->> '<claim>'`,
+ * carries it. Compiles to a comparison against `cora.jwt() ->> '<claim>'`,
  * which is the same value a hand-written rule would read — so the generated
  * policy and anything an author writes beside it agree by construction.
  *
@@ -40,7 +40,7 @@ export interface TenantClaimSource {
     /**
      * The claim's name on the access token, e.g. `"org_id"`.
      *
-     * Custom claims survive verification and reach RLS as `rebase.jwt()`; the
+     * Custom claims survive verification and reach RLS as `cora.jwt()`; the
      * identity claims (`uid`, `roles`, `aal`, `isAnonymous`) are written after
      * them when a token is minted and cannot be shadowed, so naming one of
      * those here is refused rather than quietly reading the identity.
@@ -66,7 +66,7 @@ export interface TenantMembershipSource {
     membership: {
         /** Slug of the table holding the memberships. */
         table: string;
-        /** The property on it that holds the user id (compared to `rebase.uid()`). */
+        /** The property on it that holds the user id (compared to `cora.uid()`). */
         userField: string;
         /** The property on it that holds the tenant id. */
         tenantField: string;

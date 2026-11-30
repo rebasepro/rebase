@@ -228,18 +228,18 @@ describe("anonymous-write-allowed", () => {
     });
 
     /**
-     * Corabase has no `anon` role: every request runs as `rebase_user`, a
+     * Corabase has no `anon` role: every request runs as `cora_user`, a
      * signed-out one too when the API admits it (`AUTH_REQUIRE=false`), and
      * every guest account. The database cannot see that switch, so the
      * finding is heuristic — but it is a finding, where the check used to be
      * blind on Corabase altogether.
      */
     describe("on Corabase", () => {
-        const rebaseDb = (p: ReturnType<typeof policy>, grantee = "rebase_user", platform: "rebase" | "unknown" = "rebase") =>
+        const rebaseDb = (p: ReturnType<typeof policy>, grantee = "cora_user", platform: "rebase" | "unknown" = "rebase") =>
             snapshot({
                 platform,
-                exposedRoles: ["PUBLIC", "rebase_user"],
-                roles: [role("postgres", { canLogin: true, superuser: true }), role("rebase_user")],
+                exposedRoles: ["PUBLIC", "cora_user"],
+                roles: [role("postgres", { canLogin: true, superuser: true }), role("cora_user")],
                 relations: [table("public", "comments", { rlsEnabled: true, columns: ["id", "user_id"] })],
                 policies: [p],
                 grants: [grant("public", "comments", grantee, ["SELECT", "INSERT", "UPDATE", "DELETE"])]
@@ -253,13 +253,13 @@ describe("anonymous-write-allowed", () => {
             expect(findings).toHaveLength(1);
             expect(findings[0].severity).toBe("high");
             expect(findings[0].confidence).toBe("heuristic");
-            expect(findings[0].detail).toContain("rebase_user");
+            expect(findings[0].detail).toContain("cora_user");
             expect(findings[0].detail).toContain("AUTH_REQUIRE");
         });
 
-        it("flags one aimed at rebase_user by name", () => {
+        it("flags one aimed at cora_user by name", () => {
             const [f] = anonymousWriteAllowed.run(
-                rebaseDb(policy("public", "comments", "p", { command: "ALL", roles: ["rebase_user"], using: "true" }))
+                rebaseDb(policy("public", "comments", "p", { command: "ALL", roles: ["cora_user"], using: "true" }))
             );
 
             expect(f.title).toContain("insert, update and delete");
@@ -270,16 +270,16 @@ describe("anonymous-write-allowed", () => {
                 anonymousWriteAllowed.run(
                     rebaseDb(policy("public", "comments", "p", {
                         command: "INSERT",
-                        withCheck: "(user_id = rebase.uid())"
+                        withCheck: "(user_id = cora.uid())"
                     }))
                 )
             ).toEqual([]);
         });
 
-        it("does NOT treat rebase_user as anonymous on a database that is not a Corabase app", () => {
+        it("does NOT treat cora_user as anonymous on a database that is not a Corabase app", () => {
             expect(
                 anonymousWriteAllowed.run(
-                    rebaseDb(policy("public", "comments", "p", { command: "INSERT", withCheck: "true" }), "rebase_user", "unknown")
+                    rebaseDb(policy("public", "comments", "p", { command: "INSERT", withCheck: "true" }), "cora_user", "unknown")
                 )
             ).toEqual([]);
         });
@@ -295,13 +295,13 @@ describe("anonymous-write-allowed", () => {
 
         // A project on a shared cluster runs as a role of its own
         // (`rls.requestRole`); the scan resolves it from `--request-role` or
-        // `rebase.schema_meta`, and the check must follow it.
-        it("follows the request role the scan resolved, in place of rebase_user", () => {
+        // `cora.schema_meta`, and the check must follow it.
+        it("follows the request role the scan resolved, in place of cora_user", () => {
             const snap = snapshot({
                 platform: "rebase",
                 exposedRoles: ["PUBLIC", "acme_prod_user"],
                 requestRoles: ["acme_prod_user"],
-                roles: [role("postgres", { canLogin: true, superuser: true }), role("acme_prod_user"), role("rebase_user")],
+                roles: [role("postgres", { canLogin: true, superuser: true }), role("acme_prod_user"), role("cora_user")],
                 relations: [table("public", "comments", { rlsEnabled: true, columns: ["id", "user_id"] })],
                 policies: [policy("public", "comments", "p", { command: "INSERT", withCheck: "true" })],
                 grants: [grant("public", "comments", "acme_prod_user", ["INSERT"])]
@@ -310,10 +310,10 @@ describe("anonymous-write-allowed", () => {
             const [f] = anonymousWriteAllowed.run(snap);
             expect(f.confidence).toBe("heuristic");
             expect(f.detail).toContain("acme_prod_user");
-            expect(f.detail).not.toContain("rebase_user");
+            expect(f.detail).not.toContain("cora_user");
         });
 
-        it("no longer treats rebase_user as the request role once another is resolved", () => {
+        it("no longer treats cora_user as the request role once another is resolved", () => {
             const snap = rebaseDb(policy("public", "comments", "p", { command: "INSERT", withCheck: "true" }));
             snap.requestRoles = ["acme_prod_user"];
             expect(anonymousWriteAllowed.run(snap)).toEqual([]);

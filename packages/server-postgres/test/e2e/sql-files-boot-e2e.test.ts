@@ -103,7 +103,7 @@ describe("several instances booting at once", () => {
             );
             expect(runs.rows).toEqual([{ file: "010", n: "1" }, { file: "020", n: "1" }]);
             expect((await check.query("SELECT public.slugify('Hello World') AS s")).rows[0].s).toBe("hello-world");
-            const ledger = await check.query<{ name: string }>("SELECT name FROM rebase.sql_files ORDER BY name");
+            const ledger = await check.query<{ name: string }>("SELECT name FROM cora.sql_files ORDER BY name");
             expect(ledger.rows.map(row => row.name)).toEqual(["010_runs.sql", "020_fn.sql"]);
         } finally {
             await check.end();
@@ -163,7 +163,7 @@ describe("several instances booting at once", () => {
         try {
             expect((await check.query("SELECT to_regclass('public.half_done') AS t")).rows[0].t).toBeNull();
             expect((await check.query("SELECT file FROM public.sql_runs")).rows).toEqual([{ file: "010" }]);
-            const ledger = await check.query<{ name: string }>("SELECT name FROM rebase.sql_files ORDER BY name");
+            const ledger = await check.query<{ name: string }>("SELECT name FROM cora.sql_files ORDER BY name");
             expect(ledger.rows.map(row => row.name)).toEqual(["010_ok.sql"]);
         } finally {
             await check.end();
@@ -216,7 +216,7 @@ describe("several instances booting at once", () => {
 
 /**
  * The whole boot, as a deploy runs it: the tables, auth, the files, the
- * policies. The file calls `rebase.uid()` (so it must run after auth) and
+ * policies. The file calls `cora.uid()` (so it must run after auth) and
  * defines the function a policy calls (so it must run before the policies,
  * whose `CREATE POLICY` validates it), and adds a CHECK to a declared table
  * (so it must run after the tables). Wrong in any direction, the boot fails.
@@ -251,7 +251,7 @@ describe("a provisioning boot", () => {
             CREATE OR REPLACE FUNCTION public.note_visible(body text) RETURNS boolean
                 LANGUAGE sql STABLE AS $$ SELECT body IS DISTINCT FROM 'hidden' $$;
             CREATE OR REPLACE FUNCTION public.current_uid() RETURNS text
-                LANGUAGE sql STABLE AS $$ SELECT rebase.uid()::text $$;
+                LANGUAGE sql STABLE AS $$ SELECT cora.uid()::text $$;
             ALTER TABLE public.notes DROP CONSTRAINT IF EXISTS notes_body_short;
             ALTER TABLE public.notes ADD CONSTRAINT notes_body_short CHECK (length(body) <= 20);
         `);
@@ -276,7 +276,7 @@ describe("a provisioning boot", () => {
             await expect(check.query("INSERT INTO public.notes (body) VALUES ('far too long to be allowed here')"))
                 .rejects.toThrow(/notes_body_short/);
             const ledger = async () => (await check.query<{ name: string; applied_at: Date }>(
-                "SELECT name, applied_at FROM rebase.sql_files"
+                "SELECT name, applied_at FROM cora.sql_files"
             )).rows;
             const first = await ledger();
             expect(first.map(row => row.name)).toEqual(["010_notes.sql"]);
@@ -297,7 +297,7 @@ describe("a provisioning boot", () => {
         const check = new pg.Client({ connectionString: url });
         await check.connect();
         try {
-            expect((await check.query("SELECT name FROM rebase.sql_files")).rows).toEqual([{ name: "010_notes.sql" }]);
+            expect((await check.query("SELECT name FROM cora.sql_files")).rows).toEqual([{ name: "010_notes.sql" }]);
         } finally {
             await check.end();
         }

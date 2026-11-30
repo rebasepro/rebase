@@ -261,7 +261,7 @@ export interface AuthenticatedUser {
      *
      * Optional, and absent means "not a guest", so an external adapter that
      * has no such concept keeps behaving exactly as it did. When present it
-     * reaches the database as `rebase.is_anonymous()`, which is what lets a
+     * reaches the database as `cora.is_anonymous()`, which is what lets a
      * policy say "a signed-in person, not somebody who pressed Continue as
      * guest" — two things that were the same principal inside every rule,
      * because anonymous sign-in mints a real user row with a real uid.

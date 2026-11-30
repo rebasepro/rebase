@@ -16,7 +16,7 @@
  * socket the boot attaches, the guard every other route sits behind, and
  * Postgres RLS.
  * The policies are owner checks, so "B's rows and not A's" can only come from
- * the statement running as `rebase_user` with B's uid; the admin arm of the
+ * the statement running as `cora_user` with B's uid; the admin arm of the
  * default policies would hand the administrator both.
  *
  * Requires Docker.

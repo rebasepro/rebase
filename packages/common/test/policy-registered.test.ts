@@ -7,7 +7,7 @@ import { policyToPostgres } from "./helpers/legacy-policies";
  * Two different things are called "anonymous", and conflating them is the bug.
  *
  * `ANONYMOUS_USER_ID` is the sentinel a request carrying NO session is given, so
- * that `rebase.uid()` is never NULL on the user path. `policy.authenticated()`
+ * that `cora.uid()` is never NULL on the user path. `policy.authenticated()`
  * already excludes it, which is what makes it mean "signed in" rather than
  * "anyone".
  *
@@ -20,14 +20,14 @@ import { policyToPostgres } from "./helpers/legacy-policies";
  *
  * `policy.registered()` is the rule that can tell them apart, and it can only
  * exist because the fact now reaches the database at all — see
- * `rebase.is_anonymous()`.
+ * `cora.is_anonymous()`.
  */
 describe("policy.registered()", () => {
     describe("compiled to Postgres", () => {
         const sql = policyToPostgres(policy.registered());
 
         it("requires a session", () => {
-            expect(sql).toContain("(SELECT rebase.uid()) IS NOT NULL");
+            expect(sql).toContain("(SELECT cora.uid()) IS NOT NULL");
         });
 
         it("still excludes the no-session sentinel, as authenticated() does", () => {
@@ -39,7 +39,7 @@ describe("policy.registered()", () => {
         });
 
         it("and excludes a guest", () => {
-            expect(sql).toContain("NOT (SELECT rebase.is_anonymous())");
+            expect(sql).toContain("NOT (SELECT cora.is_anonymous())");
         });
 
         it("is strictly narrower than authenticated()", () => {

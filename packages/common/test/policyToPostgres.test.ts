@@ -37,7 +37,7 @@ describe("policyToPostgres — existsIn (membership)", () => {
         expect(sql).toContain(`EXISTS (SELECT 1 FROM "public"."team_members" "_ex0" WHERE`);
         // inner `field` binds to the aliased join table
         expect(sql).toContain(`"_ex0".team_id`);
-        expect(sql).toContain(`("_ex0".user_id)::text = (SELECT rebase.uid())`);
+        expect(sql).toContain(`("_ex0".user_id)::text = (SELECT cora.uid())`);
         // `outerField` binds to the outer RLS row, table-qualified
         expect(sql).toContain(`"public"."documents".team_id`);
     });
@@ -49,12 +49,12 @@ describe("policyToPostgres — existsIn (membership)", () => {
         });
         const sql = policyToPostgres(expr, documents);
         expect(sql).toContain(`FROM "public"."team_members" "_ex0"`);
-        expect(sql).toContain(`("_ex0".user_id)::text = (SELECT rebase.uid())`);
+        expect(sql).toContain(`("_ex0".user_id)::text = (SELECT cora.uid())`);
     });
 
     it("does not regress non-existsIn compilation (bare columns at top level)", () => {
         const expr = policy.compare(policy.field("team_id"), "eq", policy.authUid());
-        expect(policyToPostgres(expr, documents)).toBe("(team_id)::text = (SELECT rebase.uid())");
+        expect(policyToPostgres(expr, documents)).toBe("(team_id)::text = (SELECT cora.uid())");
     });
 
     it("is treated as server-authoritative (unknown) by the JS evaluator", () => {
@@ -75,7 +75,7 @@ describe("policyToPostgres — raw escape hatch", () => {
         // into `m.team_id = m.team_id`, a tautology that matched every row and
         // leaked other tenants' data.
         const expr = policy.raw(
-            "EXISTS (SELECT 1 FROM team_members m WHERE m.team_id = {team_id} AND m.user_id = rebase.uid())"
+            "EXISTS (SELECT 1 FROM team_members m WHERE m.team_id = {team_id} AND m.user_id = cora.uid())"
         );
         const sql = policyToPostgres(expr, documents);
         expect(sql).toContain(`m.team_id = "public"."documents".team_id`);
@@ -88,8 +88,8 @@ describe("policyToPostgres — raw escape hatch", () => {
     });
 
     it("leaves raw SQL without placeholders untouched", () => {
-        const expr = policy.raw("rebase.uid() IS NOT NULL");
-        expect(policyToPostgres(expr, documents)).toBe("rebase.uid() IS NOT NULL");
+        const expr = policy.raw("cora.uid() IS NOT NULL");
+        expect(policyToPostgres(expr, documents)).toBe("cora.uid() IS NOT NULL");
     });
 
     it("does not read a regex quantifier in a string literal as a placeholder", () => {
@@ -98,7 +98,7 @@ describe("policyToPostgres — raw escape hatch", () => {
         // `"public"."documents"."8"`, so the guard never matched and the
         // imported policy denied every tenant.
         const guard = "'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'";
-        const claim = "NULLIF((rebase.jwt() ->> 'org'::text), ''::text)";
+        const claim = "NULLIF((cora.jwt() ->> 'org'::text), ''::text)";
         const sql = `{team_id} = CASE WHEN (${claim} ~ ${guard}::text) THEN (${claim})::uuid ELSE NULL::uuid END`;
 
         expect(policyToPostgres(policy.raw(sql), documents)).toBe(`"public"."documents".team_id${sql.slice("{team_id}".length)}`);
@@ -132,7 +132,7 @@ describe("policy.authenticated()", () => {
         // a server still reporting the legacy `'anon'`. Excluding one spelling
         // is exactly how this helper became a grant.
         expect(policyToPostgres(policy.authenticated()))
-            .toBe("(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon')");
+            .toBe("(SELECT cora.uid()) IS NOT NULL AND (SELECT cora.uid()) NOT IN ('anonymous', 'anon')");
     });
 
     it("is false for an anonymous caller, in either spelling", () => {
@@ -148,17 +148,17 @@ describe("policy.authenticated()", () => {
     });
 
     it("negates honestly — no special case rewriting it to the server context", () => {
-        // `not(authenticated())` used to compile to `rebase.uid() IS NULL`, i.e.
+        // `not(authenticated())` used to compile to `cora.uid() IS NULL`, i.e.
         // "is the server context". It means "anonymous or server" now, and
         // `serverContext()` is how you ask the narrower question.
         expect(policyToPostgres(policy.not(policy.authenticated())))
-            .toBe("(SELECT NOT (rebase.uid() IS NOT NULL AND rebase.uid() NOT IN ('anonymous', 'anon')))");
+            .toBe("(SELECT NOT (cora.uid() IS NOT NULL AND cora.uid() NOT IN ('anonymous', 'anon')))");
     });
 });
 
 describe("policy.serverContext()", () => {
     it("compiles to the only state a user request cannot reach", () => {
-        expect(policyToPostgres(policy.serverContext())).toBe("(SELECT rebase.uid() IS NULL)");
+        expect(policyToPostgres(policy.serverContext())).toBe("(SELECT cora.uid() IS NULL)");
     });
 
     it("is false client-side for every caller — a client is never the server", () => {
@@ -176,7 +176,7 @@ describe("policy.serverContext()", () => {
 });
 
 describe("authUid operand", () => {
-    it("resolves to the sentinel for an anonymous caller, matching rebase.uid()", () => {
+    it("resolves to the sentinel for an anonymous caller, matching cora.uid()", () => {
         // Postgres compares against 'anonymous'; resolving to null here would
         // make the two disagree on exactly the rules that test for it.
         const notAnon = policy.compare(policy.authUid(), "neq", policy.literal(ANONYMOUS_USER_ID));
@@ -238,21 +238,21 @@ describe("findAnonymousGrants", () => {
     const patterns = (sql: string) => findAnonymousGrants(sqlToPolicy(sql)).map(r => r.pattern);
 
     it("catches the bare tautology, which has no literal to give it away", () => {
-        // `rebase.uid() IS NOT NULL` is the most natural way to write "logged in",
+        // `cora.uid() IS NOT NULL` is the most natural way to write "logged in",
         // and it is true for every caller including anonymous ones.
-        expect(patterns("rebase.uid() IS NOT NULL")).toEqual(["uid-not-null"]);
+        expect(patterns("cora.uid() IS NOT NULL")).toEqual(["uid-not-null"]);
     });
 
     it("catches the Supabase habit that inverts a rule", () => {
-        // `rebase.uid() != 'anon'` compares against a string no caller ever has.
-        expect(findAnonymousGrants(sqlToPolicy("rebase.uid() != 'anon'")))
+        // `cora.uid() != 'anon'` compares against a string no caller ever has.
+        expect(findAnonymousGrants(sqlToPolicy("cora.uid() != 'anon'")))
             .toEqual([expect.objectContaining({ pattern: "foreign-uid-literal", detail: "anon" })]);
     });
 
     it("catches both halves of the rule from the wild", () => {
         // The exact `using:` string found across 8 collections of PII, which
         // reads as a lockdown and grants everything to anonymous visitors.
-        expect(patterns("rebase.uid() IS NOT NULL AND rebase.uid() != 'anon'").sort())
+        expect(patterns("cora.uid() IS NOT NULL AND cora.uid() != 'anon'").sort())
             .toEqual(["foreign-uid-literal", "uid-not-null"]);
     });
 
@@ -270,9 +270,9 @@ describe("findAnonymousGrants", () => {
 
     it("says nothing about correct rules", () => {
         // The sentinel itself is the right thing to compare against.
-        expect(patterns(`rebase.uid() != '${ANONYMOUS_USER_ID}'`)).toEqual([]);
-        expect(patterns("owner_id = rebase.uid()")).toEqual([]);
-        // A literal not compared against rebase.uid() is just a value.
+        expect(patterns(`cora.uid() != '${ANONYMOUS_USER_ID}'`)).toEqual([]);
+        expect(patterns("owner_id = cora.uid()")).toEqual([]);
+        // A literal not compared against cora.uid() is just a value.
         expect(patterns("role = 'anon'")).toEqual([]);
         // And the primitive that exists precisely to get this right.
         expect(findAnonymousGrants(policy.authenticated())).toEqual([]);
@@ -288,9 +288,9 @@ describe("sqlToPolicy → policyToPostgres round-trip", () => {
 
     it("keeps AND inside an EXISTS subquery where it belongs", () => {
         const sql =
-            "EXISTS (SELECT 1 FROM organizations JOIN organization_members ON organizations.id = organization_members.organization_id WHERE organizations.billing_account_id = billing_accounts.id AND organization_members.user_id = rebase.uid())";
+            "EXISTS (SELECT 1 FROM organizations JOIN organization_members ON organizations.id = organization_members.organization_id WHERE organizations.billing_account_id = billing_accounts.id AND organization_members.user_id = cora.uid())";
         const out = roundTrip(sql);
-        expect(out).toContain("billing_accounts.id AND organization_members.user_id = rebase.uid()");
+        expect(out).toContain("billing_accounts.id AND organization_members.user_id = cora.uid()");
         // The correlated column must not escape the subquery.
         expect(out).not.toMatch(/\)\s*AND\s*\(?organization_members\.user_id/);
     });
@@ -323,7 +323,7 @@ describe("sqlToPolicy → policyToPostgres round-trip", () => {
 /**
  * What does not read the row is evaluated once per statement, as an initPlan.
  *
- * Postgres evaluates a policy's qual per row and estimates `rebase.uid() IS
+ * Postgres evaluates a policy's qual per row and estimates `cora.uid() IS
  * NULL OR roles && …` to pass 1.5% of a table, which turns a deep page into a
  * sequential scan and an on-disk sort of the whole table. A scalar subquery
  * that references no column is computed once and estimated at 50%. These pin
@@ -336,14 +336,14 @@ describe("policyToPostgres — row-independent parts become initPlans", () => {
 
     it("wraps the whole server-or-admin baseline in one subquery", () => {
         expect(policyToPostgres(policy.or(policy.serverContext(), policy.rolesOverlap(["admin"]))))
-            .toBe("(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))");
+            .toBe("(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))");
     });
 
     it("wraps only the caller's side of a comparison with a column", () => {
         expect(policyToPostgres(policy.compare(policy.field("ownerId"), "eq", policy.authUid()), owned))
-            .toBe("(owner_id)::text = (SELECT rebase.uid())");
+            .toBe("(owner_id)::text = (SELECT cora.uid())");
         expect(policyToPostgres(policy.compare(policy.field("ownerId"), "eq", policy.authClaim("sub")), owned))
-            .toBe("owner_id = (SELECT NULLIF(rebase.jwt() ->> 'sub', ''))");
+            .toBe("owner_id = (SELECT NULLIF(cora.jwt() ->> 'sub', ''))");
     });
 
     it("wraps each row-independent operand of a mixed OR, and leaves the row's own", () => {
@@ -351,13 +351,13 @@ describe("policyToPostgres — row-independent parts become initPlans", () => {
             policy.serverContext(),
             policy.compare(policy.field("ownerId"), "eq", policy.authUid())
         ), owned);
-        expect(sql).toBe("((SELECT rebase.uid() IS NULL)) OR ((owner_id)::text = (SELECT rebase.uid()))");
+        expect(sql).toBe("((SELECT cora.uid() IS NULL)) OR ((owner_id)::text = (SELECT cora.uid()))");
     });
 
     it("never wraps a subtree that reads the row, a raw clause, or a constant", () => {
         expect(policyToPostgres(policy.compare(policy.field("ownerId"), "eq", policy.literal("x")), owned))
             .toBe("owner_id = 'x'");
-        expect(policyToPostgres(policy.raw("owner_id = rebase.uid()"))).toBe("owner_id = rebase.uid()");
+        expect(policyToPostgres(policy.raw("owner_id = cora.uid()"))).toBe("owner_id = cora.uid()");
         expect(policyToPostgres(policy.and(policy.true(), policy.false()))).toBe("(true) AND (false)");
     });
 
@@ -366,40 +366,40 @@ describe("policyToPostgres — row-independent parts become initPlans", () => {
             table: "team_members",
             where: policy.compare(policy.field("user_id"), "eq", policy.authUid())
         }), documents, { collections: [teamMembers] });
-        expect(sql).toBe(`EXISTS (SELECT 1 FROM "public"."team_members" "_ex0" WHERE ("_ex0".user_id)::text = (SELECT rebase.uid()))`);
+        expect(sql).toBe(`EXISTS (SELECT 1 FROM "public"."team_members" "_ex0" WHERE ("_ex0".user_id)::text = (SELECT cora.uid()))`);
     });
 
     it("spells authenticated() per call, the form RLS linters recognise", () => {
         expect(policyToPostgres(policy.authenticated()))
-            .toBe("(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon')");
+            .toBe("(SELECT cora.uid()) IS NOT NULL AND (SELECT cora.uid()) NOT IN ('anonymous', 'anon')");
         // Inside a larger row-independent subtree, it is part of that one subquery.
         expect(policyToPostgres(policy.and(policy.authenticated(), policy.rolesOverlap(["editor"]))))
-            .toBe("(SELECT (rebase.uid() IS NOT NULL AND rebase.uid() NOT IN ('anonymous', 'anon')) AND (string_to_array(rebase.roles(), ',') && ARRAY['editor']))");
+            .toBe("(SELECT (cora.uid() IS NOT NULL AND cora.uid() NOT IN ('anonymous', 'anon')) AND (string_to_array(cora.roles(), ',') && ARRAY['editor']))");
     });
 });
 
 describe("policyToPostgres — role names", () => {
     it("escapes a quote in a role name rather than closing the literal", () => {
         expect(policyToPostgres(policy.rolesOverlap(["o'reilly", "admin"])))
-            .toBe("(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin','o''reilly'])");
+            .toBe("(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin','o''reilly'])");
         // A name written to break out of the literal stays one element.
         expect(policyToPostgres(policy.rolesContain(["x'] OR true OR ARRAY['y"])))
-            .toBe("(SELECT string_to_array(rebase.roles(), ',') @> ARRAY['x''] OR true OR ARRAY[''y'])");
+            .toBe("(SELECT string_to_array(cora.roles(), ',') @> ARRAY['x''] OR true OR ARRAY[''y'])");
     });
 });
 
 describe("sqlToPolicy — reading the initPlan spelling back", () => {
     it("reads a fully understood (SELECT x) back as x", () => {
-        expect(sqlToPolicy("(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])"))
+        expect(sqlToPolicy("(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])"))
             .toEqual(policy.rolesOverlap(["admin"]));
-        expect(sqlToPolicy("(SELECT rebase.uid() = 'u1')"))
+        expect(sqlToPolicy("(SELECT cora.uid() = 'u1')"))
             .toEqual(policy.compare(policy.authUid(), "eq", policy.literal("u1")));
     });
 
     it("reads the wrapped uid operand, as the compiler and as Postgres spell it", () => {
         const owner = policy.compare(policy.field("owner_id"), "eq", policy.authUid());
-        expect(sqlToPolicy("owner_id = (SELECT rebase.uid())")).toEqual(owner);
-        expect(sqlToPolicy("(owner_id = ( SELECT rebase.uid() AS uid))")).toEqual(owner);
+        expect(sqlToPolicy("owner_id = (SELECT cora.uid())")).toEqual(owner);
+        expect(sqlToPolicy("(owner_id = ( SELECT cora.uid() AS uid))")).toEqual(owner);
     });
 
     // What `pg_policies` holds for a compiled role rule: Postgres writes the
@@ -408,13 +408,13 @@ describe("sqlToPolicy — reading the initPlan spelling back", () => {
     // read as raw, every `<junction>_default_edge_write_*` policy was left in
     // force with no rule behind it.
     it("reads a role check as Postgres stores it, casts and all", () => {
-        expect(sqlToPolicy("( SELECT (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text]))"))
+        expect(sqlToPolicy("( SELECT (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text]))"))
             .toEqual(policy.rolesOverlap(["admin"]));
-        expect(sqlToPolicy("( SELECT (string_to_array(rebase.roles(), ','::text) && ARRAY['admin'::text, 'editor'::text]))"))
+        expect(sqlToPolicy("( SELECT (string_to_array(cora.roles(), ','::text) && ARRAY['admin'::text, 'editor'::text]))"))
             .toEqual(policy.rolesOverlap(["admin", "editor"]));
-        expect(sqlToPolicy("(string_to_array(rebase.roles(), ','::text) @> ARRAY['admin'::text])"))
+        expect(sqlToPolicy("(string_to_array(cora.roles(), ','::text) @> ARRAY['admin'::text])"))
             .toEqual(policy.rolesContain(["admin"]));
-        expect(sqlToPolicy("(owner_id = ( SELECT rebase.uid() AS uid)) AND (string_to_array(rebase.roles(), ','::text) && ARRAY['editor'::text])"))
+        expect(sqlToPolicy("(owner_id = ( SELECT cora.uid() AS uid)) AND (string_to_array(cora.roles(), ','::text) && ARRAY['editor'::text])"))
             .toEqual(policy.and(
                 policy.compare(policy.field("owner_id"), "eq", policy.authUid()),
                 policy.rolesOverlap(["editor"])
@@ -424,9 +424,9 @@ describe("sqlToPolicy — reading the initPlan spelling back", () => {
     it("keeps a role array it cannot read element by element as raw", () => {
         // A quote or a comma inside a role name: splitting on "," would invent roles.
         for (const sql of [
-            "string_to_array(rebase.roles(), ','::text) && ARRAY['a,b'::text]",
-            "string_to_array(rebase.roles(), ','::text) && ARRAY['o''brien'::text]",
-            "string_to_array(rebase.roles(), ','::text) && ARRAY[lower('x'::text)]"
+            "string_to_array(cora.roles(), ','::text) && ARRAY['a,b'::text]",
+            "string_to_array(cora.roles(), ','::text) && ARRAY['o''brien'::text]",
+            "string_to_array(cora.roles(), ','::text) && ARRAY[lower('x'::text)]"
         ]) {
             expect(sqlToPolicy(sql)).toEqual(policy.raw(sql));
         }
@@ -436,10 +436,10 @@ describe("sqlToPolicy — reading the initPlan spelling back", () => {
         // Stripped of its parens this is `SELECT …`, which is not an
         // expression: `USING (SELECT …)` does not parse.
         for (const sql of [
-            "(SELECT rebase.uid() IS NULL)",
+            "(SELECT cora.uid() IS NULL)",
             "(SELECT a = 'x' FROM t)",
             "(SELECT owner_id FROM t WHERE id = 1)",
-            "(SELECT rebase.uid() = 'u1' LIMIT 0)"
+            "(SELECT cora.uid() = 'u1' LIMIT 0)"
         ]) {
             expect(sqlToPolicy(sql)).toEqual(policy.raw(sql));
             expect(policyToPostgres(sqlToPolicy(sql))).toBe(sql);

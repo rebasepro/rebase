@@ -45,7 +45,7 @@ afterEach(async () => {
 /** `count` jobs in `status`, last touched `days` ago. */
 async function seed(status: string, days: number, count: number): Promise<void> {
     await db.query(
-        `INSERT INTO rebase.jobs (task, status, updated_at)
+        `INSERT INTO cora.jobs (task, status, updated_at)
          SELECT 'report', $1, now() - make_interval(days => $2) FROM generate_series(1, $3)`,
         [status, days, count]
     );
@@ -55,7 +55,7 @@ async function counts(): Promise<Record<string, number>> {
     const { rows } = await db.query<{ status: string; age: string; n: number }>(
         `SELECT status, CASE WHEN updated_at < now() - interval '3 days' THEN 'old' ELSE 'new' END AS age,
                 count(*)::int AS n
-         FROM rebase.jobs GROUP BY 1, 2`
+         FROM cora.jobs GROUP BY 1, 2`
     );
     return Object.fromEntries(rows.map(r => [`${r.status}/${r.age}`, r.n]));
 }
@@ -96,7 +96,7 @@ describe("the job retention sweep", () => {
 
     it("has an index that holds only the rows it can delete", async () => {
         const { rows } = await db.query<{ indexdef: string }>(
-            "SELECT indexdef FROM pg_indexes WHERE schemaname = 'rebase' AND indexname = 'idx_jobs_finished'"
+            "SELECT indexdef FROM pg_indexes WHERE schemaname = 'cora' AND indexname = 'idx_jobs_finished'"
         );
         expect(rows[0]?.indexdef).toMatch(/\(status, updated_at\) WHERE \(status = ANY \(ARRAY\['succeeded'::text, 'failed'::text\]\)\)/);
     });

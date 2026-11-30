@@ -1,6 +1,6 @@
 /**
  * E2E: an admin request plans as the owner's — the admin-only policies'
- * `TO rebase_admin_request USING (true)` companions — against a real Postgres,
+ * `TO cora_admin_request USING (true)` companions — against a real Postgres,
  * through the real boot.
  *
  * Every policy expression that is not a constant is a security barrier, and
@@ -15,8 +15,8 @@
  * - A signed-in user stays filtered to their rows; a RESTRICTIVE policy still
  *   binds the admin.
  * - A connection that does not switch roles, though it inherits
- *   `rebase_admin`, sees nothing more than before.
- * - A role other than the admin request roles holding `rebase_admin_request`
+ *   `cora_admin`, sees nothing more than before.
+ * - A role other than the admin request roles holding `cora_admin_request`
  *   makes the next boot drop the companions.
  *
  * Requires Docker.
@@ -135,7 +135,7 @@ describe("admin requests plan as the owner's (E2E)", () => {
     const planAsAdmin = (sql: string, params: unknown[]) => planAs("service", ["admin"], sql, params);
 
     async function companions(table = "songs"): Promise<string[]> {
-        const rows = await rebase.sql("SELECT policyname FROM pg_policies WHERE tablename = $1 AND 'rebase_admin_request' = ANY(roles) ORDER BY 1", { params: [table] });
+        const rows = await rebase.sql("SELECT policyname FROM pg_policies WHERE tablename = $1 AND 'cora_admin_request' = ANY(roles) ORDER BY 1", { params: [table] });
         return rows.map(row => String(row.policyname));
     }
 
@@ -163,8 +163,8 @@ describe("admin requests plan as the owner's (E2E)", () => {
     it("writes a companion for each admin-only policy, and the boot made the role the admin request roles' alone", async () => {
         expect(await companions()).toHaveLength(4);
         const [holders] = await rebase.sql(`SELECT ARRAY(SELECT rolname::text FROM pg_roles r
-            WHERE pg_has_role(r.oid, 'rebase_admin_request'::regrole, 'USAGE') AND NOT r.rolsuper AND rolname <> 'rebase_admin_request' ORDER BY 1) AS who`);
-        expect(holders.who).toEqual(["rebase_user_admin"]);
+            WHERE pg_has_role(r.oid, 'cora_admin_request'::regrole, 'USAGE') AND NOT r.rolsuper AND rolname <> 'cora_admin_request' ORDER BY 1) AS who`);
+        expect(holders.who).toEqual(["cora_user_admin"]);
     });
 
     it("plans an admin's tags && $1 on the GIN index, as the owner's", async () => {
@@ -222,19 +222,19 @@ describe("admin requests plan as the owner's (E2E)", () => {
         expect(Number(asAdmin.n)).toBeLessThan(Number(all.n));
     });
 
-    it("gives a connection that does not switch roles, though it inherits rebase_admin, nothing more", async () => {
+    it("gives a connection that does not switch roles, though it inherits cora_admin, nothing more", async () => {
         // What a non-switching process on the connection is: a login that
-        // inherits rebase_admin, as the boot makes the connection, and is not
+        // inherits cora_admin, as the boot makes the connection, and is not
         // the table's owner.
         await rebase.sql(`CREATE ROLE outsider LOGIN PASSWORD 'outsider' NOSUPERUSER NOBYPASSRLS;
-            GRANT rebase_admin TO outsider WITH INHERIT TRUE; GRANT USAGE ON SCHEMA public TO outsider; GRANT SELECT ON public.songs TO outsider`);
+            GRANT cora_admin TO outsider WITH INHERIT TRUE; GRANT USAGE ON SCHEMA public TO outsider; GRANT SELECT ON public.songs TO outsider`);
         const url = new URL(container.connectionString);
         url.username = "outsider";
         url.password = "outsider";
         const client = new pg.Client({ connectionString: url.toString() });
         await client.connect();
         try {
-            const holds = await client.query("SELECT pg_has_role(current_user, 'rebase_admin_request', 'USAGE') AS holds");
+            const holds = await client.query("SELECT pg_has_role(current_user, 'cora_admin_request', 'USAGE') AS holds");
             expect(holds.rows[0].holds).toBe(false);
             await client.query("BEGIN");
             await client.query("SELECT set_config('app.uid', 'u7', true), set_config('app.user_id', 'u7', true), set_config('app.user_roles', '', true)");
@@ -247,14 +247,14 @@ describe("admin requests plan as the owner's (E2E)", () => {
         }
     });
 
-    it("drops the companions on the next boot once another role holds rebase_admin_request", async () => {
-        await rebase.sql("GRANT rebase_admin_request TO outsider WITH INHERIT TRUE");
+    it("drops the companions on the next boot once another role holds cora_admin_request", async () => {
+        await rebase.sql("GRANT cora_admin_request TO outsider WITH INHERIT TRUE");
         await boot();
         expect(await companions()).toEqual([]);
         expect(usesTagIndex(await planAsAdmin(TAG_READ, [["t42"]]))).toBe(false);
 
         // Taken back, the boot after writes them again.
-        await rebase.sql("REVOKE rebase_admin_request FROM outsider");
+        await rebase.sql("REVOKE cora_admin_request FROM outsider");
         await boot();
         expect(await companions()).toHaveLength(4);
     }, 120_000);

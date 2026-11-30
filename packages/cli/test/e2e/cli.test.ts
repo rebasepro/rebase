@@ -202,10 +202,10 @@ force: true });
         const tables = tablesRes.rows.map(r => `${r.table_schema}.${r.table_name}`);
 
         console.log("Detected tables:", tables);
-        expect(tables).toContain("rebase.users");
-        expect(tables).toContain("rebase.refresh_tokens");
-        expect(tables).toContain("rebase.password_reset_tokens");
-        expect(tables).toContain("rebase.app_config");
+        expect(tables).toContain("cora.users");
+        expect(tables).toContain("cora.refresh_tokens");
+        expect(tables).toContain("cora.password_reset_tokens");
+        expect(tables).toContain("cora.app_config");
         expect(tables).toContain("public.authors");
         expect(tables).toContain("public.posts");
         expect(tables).toContain("public.tags");
@@ -214,7 +214,7 @@ force: true });
         const indexesRes = await dbClient.query(`
             SELECT indexname 
             FROM pg_indexes 
-            WHERE schemaname = 'rebase'
+            WHERE schemaname = 'cora'
         `);
         const indexNames = indexesRes.rows.map(r => r.indexname);
         console.log("Detected indexes:", indexNames);
@@ -233,11 +233,11 @@ force: true });
         const initialPasswordHash = "initial_unhashed_placeholder";
 
         await dbClient.query(`
-            INSERT INTO rebase.users (id, email, password_hash, display_name, email_verified, metadata)
+            INSERT INTO cora.users (id, email, password_hash, display_name, email_verified, metadata)
             VALUES ($1, $2, $3, $4, $5, $6::jsonb)
         `, [mockUserId, mockEmail, initialPasswordHash, "E2E Test User", true, "{}"]);
 
-        const insertCheck = await dbClient.query("SELECT password_hash FROM rebase.users WHERE id = $1", [mockUserId]);
+        const insertCheck = await dbClient.query("SELECT password_hash FROM cora.users WHERE id = $1", [mockUserId]);
         expect(insertCheck.rows[0].password_hash).toBe(initialPasswordHash);
 
         console.log("9. Resetting user password via CLI...");
@@ -255,7 +255,7 @@ force: true });
         });
 
         console.log("10. Verifying that the password hash was updated in the database...");
-        const selectRes = await dbClient.query("SELECT password_hash FROM rebase.users WHERE id = $1", [mockUserId]);
+        const selectRes = await dbClient.query("SELECT password_hash FROM cora.users WHERE id = $1", [mockUserId]);
         const updatedHash = selectRes.rows[0].password_hash;
 
         expect(updatedHash).toBeDefined();
@@ -337,14 +337,14 @@ env: cleanEnv });
         await dbClient.query("DROP TABLE IF EXISTS posts CASCADE");
         await dbClient.query("DROP TABLE IF EXISTS authors CASCADE");
         await dbClient.query("DROP TABLE IF EXISTS tags CASCADE");
-        await dbClient.query("DROP TABLE IF EXISTS rebase.users CASCADE");
-        await dbClient.query("DROP TABLE IF EXISTS rebase.branches CASCADE");
-        await dbClient.query("DROP TABLE IF EXISTS rebase.user_identities CASCADE");
-        await dbClient.query("DROP TABLE IF EXISTS rebase.refresh_tokens CASCADE");
-        await dbClient.query("DROP TABLE IF EXISTS rebase.password_reset_tokens CASCADE");
-        await dbClient.query("DROP TABLE IF EXISTS rebase.app_config CASCADE");
-        await dbClient.query("DROP TABLE IF EXISTS rebase.entity_history CASCADE");
-        await dbClient.query("DROP SCHEMA IF EXISTS rebase CASCADE");
+        await dbClient.query("DROP TABLE IF EXISTS cora.users CASCADE");
+        await dbClient.query("DROP TABLE IF EXISTS cora.branches CASCADE");
+        await dbClient.query("DROP TABLE IF EXISTS cora.user_identities CASCADE");
+        await dbClient.query("DROP TABLE IF EXISTS cora.refresh_tokens CASCADE");
+        await dbClient.query("DROP TABLE IF EXISTS cora.password_reset_tokens CASCADE");
+        await dbClient.query("DROP TABLE IF EXISTS cora.app_config CASCADE");
+        await dbClient.query("DROP TABLE IF EXISTS cora.entity_history CASCADE");
+        await dbClient.query("DROP SCHEMA IF EXISTS cora CASCADE");
         await dbClient.query("DROP TABLE IF EXISTS __drizzle_migrations CASCADE");
         await dbClient.query("DROP TYPE IF EXISTS posts_status CASCADE");
 

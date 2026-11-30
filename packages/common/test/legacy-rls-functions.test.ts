@@ -22,9 +22,9 @@ import { policyToSecurityRule } from "../src/util/policy/policyToSecurityRule";
 
 describe("rewriteLegacyRlsFunctions", () => {
     it("rewrites all three helpers, in any case", () => {
-        expect(rewriteLegacyRlsFunctions("auth.uid()")).toBe("rebase.uid()");
-        expect(rewriteLegacyRlsFunctions("AUTH.JWT()")).toBe("rebase.jwt()");
-        expect(rewriteLegacyRlsFunctions("auth.roles( )")).toBe("rebase.roles()");
+        expect(rewriteLegacyRlsFunctions("auth.uid()")).toBe("cora.uid()");
+        expect(rewriteLegacyRlsFunctions("AUTH.JWT()")).toBe("cora.jwt()");
+        expect(rewriteLegacyRlsFunctions("auth.roles( )")).toBe("cora.roles()");
     });
 
     it("leaves anything that merely looks like them alone", () => {
@@ -38,7 +38,7 @@ describe("rewriteLegacyRlsFunctions", () => {
 
     it("detects without rewriting", () => {
         expect(usesLegacyRlsFunctions("owner = auth.uid()")).toBe(true);
-        expect(usesLegacyRlsFunctions("owner = rebase.uid()")).toBe(false);
+        expect(usesLegacyRlsFunctions("owner = cora.uid()")).toBe(false);
         expect(usesLegacyRlsFunctions("auth_uid = 1")).toBe(false);
     });
 });
@@ -46,7 +46,7 @@ describe("rewriteLegacyRlsFunctions", () => {
 describe("the compiler accepts a pre-1.0 raw rule", () => {
     it("emits the current spelling from raw SQL written against the old one", () => {
         const compiled = policyToPostgres(policy.raw("owner_id = auth.uid()"));
-        expect(compiled).toBe("owner_id = rebase.uid()");
+        expect(compiled).toBe("owner_id = cora.uid()");
     });
 
     it("still substitutes {column} placeholders around it", () => {
@@ -55,16 +55,16 @@ describe("the compiler accepts a pre-1.0 raw rule", () => {
             { slug: "posts", table: "posts", name: "Posts", properties: { ownerId: { type: "string", columnName: "owner_id" } } }
         );
         expect(compiled).toContain("owner_id");
-        expect(compiled).toContain("rebase.uid()");
+        expect(compiled).toContain("cora.uid()");
         expect(compiled).not.toContain("auth.uid()");
     });
 
     it("compiles structured rules to the new spelling regardless", () => {
         // These never carried a schema name — they are the reason the structured
         // helpers exist, and the migration costs their users nothing.
-        expect(policyToPostgres(policy.serverContext())).toBe("(SELECT rebase.uid() IS NULL)");
+        expect(policyToPostgres(policy.serverContext())).toBe("(SELECT cora.uid() IS NULL)");
         expect(policyToPostgres(policy.rolesOverlap(["admin"])))
-            .toBe("(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])");
+            .toBe("(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])");
     });
 });
 
@@ -88,7 +88,7 @@ describe("the parser reads policies written by an older release", () => {
         // policy in the Studio would write back a call to a dropped function.
         const parsed = sqlToPolicy("something_unparseable(auth.uid(), x) > 3");
         expect(parsed.kind).toBe("raw");
-        expect((parsed as { sql: string }).sql).toContain("rebase.uid()");
+        expect((parsed as { sql: string }).sql).toContain("cora.uid()");
         expect((parsed as { sql: string }).sql).not.toContain("auth.uid()");
     });
 
@@ -104,7 +104,7 @@ describe("the parser reads policies written by an older release", () => {
             qual: "author_id = auth.uid()",
             with_check: "author_id = auth.uid()"
         });
-        expect(rule).toMatchObject({ using: "author_id = rebase.uid()", withCheck: "author_id = rebase.uid()" });
+        expect(rule).toMatchObject({ using: "author_id = cora.uid()", withCheck: "author_id = cora.uid()" });
     });
 
     it("still flags the anonymous tautology in a legacy body", () => {

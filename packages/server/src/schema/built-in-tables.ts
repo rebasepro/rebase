@@ -6,7 +6,7 @@ import { compileSchemaDefs } from "./load-schema";
  * collections like any other table. Today that is its users: built-in auth
  * always has exactly one auth table — the project's `defineAuthTable` when it
  * declares one, and the auth bootstrapper's own
- * (`BackendBootstrapper.defaultAuthTable`, `rebase.users`) when it does not.
+ * (`BackendBootstrapper.defaultAuthTable`, `cora.users`) when it does not.
  *
  * A backend whose `auth` is an `AuthAdapter` gets none of this: the adapter
  * owns its users, and the project declares whatever table holds them.
@@ -52,7 +52,7 @@ export function builtInTableClashMessage(builtIn: BuiltInTable, clash: TableDesc
  *
  * Served, not declared: what a schema edit plans against and what generated
  * files are rendered from stays the project's own declarations, so a change
- * never plans `rebase.users` away because no source file names it.
+ * never plans `cora.users` away because no source file names it.
  */
 export function withBuiltInTables<T extends { tables: CompiledTable[]; descriptors: TableDescriptor[] }>(
     declared: T,

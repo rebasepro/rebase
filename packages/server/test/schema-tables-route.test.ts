@@ -84,7 +84,7 @@ const posts = defineTable("posts", {
     rls: [
         { operation: "select", access: "public", condition: { status: "published" } },
         { operations: ["select", "insert", "update"], roles: ["editor"] },
-        { operation: "delete", roles: ["editor"], using: "author_id = rebase.uid()" },
+        { operation: "delete", roles: ["editor"], using: "author_id = cora.uid()" },
         { operation: "update", condition: policy.or(policy.raw("{title} <> ''"), policy.rolesOverlap(["editor"])) }
     ],
     hooks: { beforeSave: ({ values }) => values }
@@ -146,7 +146,7 @@ function stubDriver(): DataDriver {
         checkUniqueField: async () => true,
         admin: {
             executeSql: async (sql: string, options?: { params?: unknown[] }) => {
-                if (sql.includes("rebase.api_keys") && sql.includes("key_hash = $1")) {
+                if (sql.includes("cora.api_keys") && sql.includes("key_hash = $1")) {
                     const row = rows.get(String(options?.params?.[0]));
                     return row ? [row] : [];
                 }
@@ -312,7 +312,7 @@ describe("a signed-in user with no role", () => {
         expect(JSON.stringify(postsTable.rls)).not.toContain("editor");
         expect(postsTable.rls.policies).toBeUndefined();
         expect(postsTable.rls.junctions).toBeUndefined();
-        expect(JSON.stringify(postsTable)).not.toContain("rebase.uid()");
+        expect(JSON.stringify(postsTable)).not.toContain("cora.uid()");
     });
 
     it("is served no hook flags, no indexes, and no auth labels", async () => {
@@ -350,7 +350,7 @@ describe("a signed-in user holding the role access.read names", () => {
         expect(postsTable.columns.find(column => column.key === "internalNote")?.access)
             .toEqual({ read: ["editor"], write: ["editor"] });
         // Still no SQL: reading a column is not reading the authorization model.
-        expect(JSON.stringify(postsTable)).not.toContain("rebase.uid()");
+        expect(JSON.stringify(postsTable)).not.toContain("cora.uid()");
     });
 });
 
@@ -359,7 +359,7 @@ describe("an administrator", () => {
         const app = await boot();
         const tables = await tablesFor(app, bearer(await person(["admin"])));
         const postsTable = bySlug(tables, "posts");
-        expect(postsTable.rls.rules[2]).toEqual({ operation: "delete", roles: ["editor"], using: "author_id = rebase.uid()" });
+        expect(postsTable.rls.rules[2]).toEqual({ operation: "delete", roles: ["editor"], using: "author_id = cora.uid()" });
         const policies = postsTable.rls.policies ?? [];
         // Every declared rule is compiled, by index, beside the injected admin baseline.
         expect(policies.filter(p => !p.injected).map(p => p.rule).sort()).toEqual([0, 1, 1, 1, 2, 3]);
@@ -523,7 +523,7 @@ function introspected(): Introspected {
             ],
             primaryKey: ["id"],
             relations: [],
-            rls: { posture: "rules", rules: [{ name: "customers_self", operation: "select", using: "(id = rebase.uid())" }], defaultPolicies: false }
+            rls: { posture: "rules", rules: [{ name: "customers_self", operation: "select", using: "(id = cora.uid())" }], defaultPolicies: false }
         },
         {
             name: "orders", slug: "orders", table: "orders", schema: "public", kind: "table",
@@ -554,7 +554,7 @@ describe("introspection mode (no backend/schema)", () => {
         expect(relationNames(bySlug(tables, "orders"))).toEqual(["customer"]);
         expect(bySlug(tables, "customers").rls).toEqual({
             posture: "rules",
-            rules: [{ name: "customers_self", operation: "select", using: "(id = rebase.uid())" }],
+            rules: [{ name: "customers_self", operation: "select", using: "(id = cora.uid())" }],
             defaultPolicies: false
         });
         // RLS on and no policy is stated as closed, never as open.

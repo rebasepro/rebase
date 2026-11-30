@@ -36,7 +36,7 @@ import {
     policyToPostgres
 } from "./helpers/legacy-policies";
 
-const SIGNED_IN = "(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon')";
+const SIGNED_IN = "(SELECT cora.uid()) IS NOT NULL AND (SELECT cora.uid()) NOT IN ('anonymous', 'anon')";
 
 const posts: LegacyCollectionConfig = {
     name: "Posts",
@@ -137,10 +137,10 @@ describe("compiling the new shapes", () => {
         const compiled = SPEC_RULES.flatMap(rule => compileRulePolicies(posts, rule));
         expect(compiled.map(p => [p.operation, p.roles, p.using, p.withCheck])).toEqual([
             ["select", ["public"], "status = 'published'", null],
-            ["select", ["public"], "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['editor'])", null],
-            ["insert", ["public"], null, "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['editor'])"],
-            ["update", ["public"], "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['editor'])", "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['editor'])"],
-            ["delete", ["public"], "(SELECT string_to_array(rebase.roles(), ',') && ARRAY['admin'])", null]
+            ["select", ["public"], "(SELECT string_to_array(cora.roles(), ',') && ARRAY['editor'])", null],
+            ["insert", ["public"], null, "(SELECT string_to_array(cora.roles(), ',') && ARRAY['editor'])"],
+            ["update", ["public"], "(SELECT string_to_array(cora.roles(), ',') && ARRAY['editor'])", "(SELECT string_to_array(cora.roles(), ',') && ARRAY['editor'])"],
+            ["delete", ["public"], "(SELECT string_to_array(cora.roles(), ',') && ARRAY['admin'])", null]
         ]);
     });
 
@@ -197,7 +197,7 @@ describe("compiling the new shapes", () => {
         });
         expect(p.roles).toEqual(["app_reader"]);
         expect(p.mode).toBe("restrictive");
-        expect(p.using).toBe("((SELECT NOT (string_to_array(rebase.roles(), ',') && ARRAY['viewer']))) OR (status = 'published')");
+        expect(p.using).toBe("((SELECT NOT (string_to_array(cora.roles(), ',') && ARRAY['viewer']))) OR (status = 'published')");
     });
 
     it("refuses a shorthand key that names no column, with the table and the key", () => {

@@ -58,9 +58,9 @@ const COMMANDS = ["ALL", "SELECT", "INSERT", "UPDATE", "DELETE"] as const;
 
 const POLICY_TEMPLATES = [
     { labelKey: "studio_rls_direct_tpl_public_read", name: "public_read", command: "SELECT", using: "true", withCheck: "" },
-    { labelKey: "studio_rls_direct_tpl_authenticated", name: "authenticated_all", command: "ALL", using: "rebase.uid() IS NOT NULL", withCheck: "rebase.uid() IS NOT NULL" },
-    { labelKey: "studio_rls_direct_tpl_owner", name: "owner_all", command: "ALL", using: "user_id = rebase.uid()", withCheck: "user_id = rebase.uid()" },
-    { labelKey: "studio_rls_direct_tpl_admin", name: "admin_all", command: "ALL", using: "'admin' = ANY(string_to_array(rebase.roles(), ','))", withCheck: "'admin' = ANY(string_to_array(rebase.roles(), ','))" }
+    { labelKey: "studio_rls_direct_tpl_authenticated", name: "authenticated_all", command: "ALL", using: "cora.uid() IS NOT NULL", withCheck: "cora.uid() IS NOT NULL" },
+    { labelKey: "studio_rls_direct_tpl_owner", name: "owner_all", command: "ALL", using: "user_id = cora.uid()", withCheck: "user_id = cora.uid()" },
+    { labelKey: "studio_rls_direct_tpl_admin", name: "admin_all", command: "ALL", using: "'admin' = ANY(string_to_array(cora.roles(), ','))", withCheck: "'admin' = ANY(string_to_array(cora.roles(), ','))" }
 ] as const;
 
 function parsePolicy(raw: unknown): PgPolicy | null {
@@ -103,7 +103,7 @@ export function DirectRlsPoliciesPanel() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [policyName, setPolicyName] = useState("");
     const [command, setCommand] = useState("ALL");
-    const [usingExpr, setUsingExpr] = useState("rebase.uid() IS NOT NULL");
+    const [usingExpr, setUsingExpr] = useState("cora.uid() IS NOT NULL");
     const [withCheckExpr, setWithCheckExpr] = useState("");
     const [saving, setSaving] = useState(false);
 
@@ -323,8 +323,8 @@ export function DirectRlsPoliciesPanel() {
                     <Select label={t("studio_rls_direct_command")} value={command} onValueChange={(v) => setCommand(String(v))}>
                         {COMMANDS.map((cmd) => <SelectItem key={cmd} value={cmd}>{cmd}</SelectItem>)}
                     </Select>
-                    <TextField label={t("studio_policy_using_expr")} value={usingExpr} onChange={(e) => setUsingExpr(e.target.value)} placeholder="user_id = rebase.uid()" />
-                    <TextField label={t("studio_rls_direct_with_check_label")} value={withCheckExpr} onChange={(e) => setWithCheckExpr(e.target.value)} placeholder="user_id = rebase.uid()" />
+                    <TextField label={t("studio_policy_using_expr")} value={usingExpr} onChange={(e) => setUsingExpr(e.target.value)} placeholder="user_id = cora.uid()" />
+                    <TextField label={t("studio_rls_direct_with_check_label")} value={withCheckExpr} onChange={(e) => setWithCheckExpr(e.target.value)} placeholder="user_id = cora.uid()" />
                 </DialogContent>
                 <DialogActions>
                     <Button variant="text" onClick={() => setDialogOpen(false)}>{t("cancel")}</Button>

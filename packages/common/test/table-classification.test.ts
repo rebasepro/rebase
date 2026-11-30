@@ -11,7 +11,7 @@ describe("table-classification", () => {
             expect(classifyTable("any_table", "auth")).toBe("rebase-internal");
         });
 
-        it("decides the `rebase` schema by NAME, because the tenant lives there too", () => {
+        it("decides the `cora` schema by NAME, because the tenant lives there too", () => {
             // Corabase creates a tenant's collection tables in `rebase`, beside
             // its own plumbing. Claiming the schema wholesale — which this used
             // to do — filed every customer table as a platform internal, and

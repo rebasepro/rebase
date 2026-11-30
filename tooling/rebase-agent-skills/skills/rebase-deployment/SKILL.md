@@ -586,7 +586,7 @@ Internet → Azure Container Apps (HTTPS, auto-scaling) → Azure Database for P
 ### Key Environment Variables
 
 ```bash
-DATABASE_URL=postgresql://rebase_admin:<password>@<server-name>.postgres.database.azure.com:5432/rebase
+DATABASE_URL=postgresql://cora_admin:<password>@<server-name>.postgres.database.azure.com:5432/rebase
 JWT_SECRET=<your-secret-min-32-chars>
 CORABASE_SERVICE_KEY=<your-service-key-min-32-chars>
 CORS_ORIGINS=https://yourdomain.com

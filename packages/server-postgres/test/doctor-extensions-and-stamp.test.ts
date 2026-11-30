@@ -111,7 +111,7 @@ describe("the schema stamp", () => {
     it("stays quiet when the database will not answer the question", async () => {
         // The stamp is a diagnostic, not a gate. A database that cannot answer
         // has bigger problems, and the checks around this one report them.
-        const throwing = { query: async () => { throw new Error("permission denied for schema rebase"); } };
+        const throwing = { query: async () => { throw new Error("permission denied for schema cora"); } };
         expect(await schemaStampIssues(throwing, computeSchemaVersion(descriptorsOf(withoutVector)))).toEqual([]);
     });
 

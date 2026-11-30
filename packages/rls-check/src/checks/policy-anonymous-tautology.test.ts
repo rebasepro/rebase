@@ -174,7 +174,7 @@ describe("policy-anonymous-tautology", () => {
     describe("a guard naming the wrong literal", () => {
         /**
          * The two policies that were live on the same production database on
-         * 2026-09-02, differing only in the literals they exclude. `rebase.users`
+         * 2026-09-02, differing only in the literals they exclude. `cora.users`
          * was readable by anyone for three and a half weeks; `public.talents`,
          * carrying the same policy shape spelled correctly, returned 0 rows
          * throughout. This tool was run against that database and reported clean,
@@ -182,7 +182,7 @@ describe("policy-anonymous-tautology", () => {
          */
         const usersPolicy = snapshot({
             platform: "rebase",
-            schemas: ["public", "rebase"],
+            schemas: ["public", "cora"],
             relations: [table("rebase", "users")],
             policies: [
                 policy("rebase", "users", "authenticated_access", {
@@ -239,10 +239,10 @@ describe("policy-anonymous-tautology", () => {
             ).toEqual([]);
         });
 
-        it("reads the `rebase.uid()` spelling the same way", () => {
+        it("reads the `cora.uid()` spelling the same way", () => {
             expect(
                 policyAnonymousTautology.run(
-                    withPolicy("(rebase.uid() IS NOT NULL) AND (rebase.uid() <> 'anon'::text)", "rebase")
+                    withPolicy("(cora.uid() IS NOT NULL) AND (cora.uid() <> 'anon'::text)", "rebase")
                 )
             ).toHaveLength(1);
         });

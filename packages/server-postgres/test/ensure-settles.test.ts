@@ -103,9 +103,9 @@ describe("the boot ensure settles", () => {
 
     it("still re-plans a helper function whose volatility was changed by hand", async () => {
         await ensureTables(client, compileSet(collections), undefined, { databaseExtensions: [] });
-        await db.query("ALTER FUNCTION rebase.set_updated_at() STRICT");
+        await db.query("ALTER FUNCTION cora.set_updated_at() STRICT");
         const second = await ensureTables(client, compileSet(collections), undefined, { databaseExtensions: [] });
-        expect(second.actions.map(a => `${a.kind} ${a.target}`)).toEqual(["create-function rebase.set_updated_at"]);
+        expect(second.actions.map(a => `${a.kind} ${a.target}`)).toEqual(["create-function cora.set_updated_at"]);
     });
 
     it("still re-plans an index that was dropped by hand", async () => {

@@ -129,15 +129,15 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  * refresh tokens, MFA factors, recovery codes, `app_config`, `schema_meta`),
  * API keys, record history, the job queue, cron logs, channel history,
  * branches and idempotency keys. It also holds the functions that every
- * generated RLS policy and CDC trigger calls (`rebase.uid()`,
- * `rebase.roles()`, `rebase.rebase_cdc_notify()`).
+ * generated RLS policy and CDC trigger calls (`cora.uid()`,
+ * `cora.roles()`, `cora.rebase_cdc_notify()`).
  *
  * None of that can be left for boot to rebuild. Boot recreates the tables
  * and functions, but never the rows in them. And a dump that has a policy
  * or trigger on a `public` table without the function it calls cannot be
  * restored into an empty database: `pg_restore --exit-on-error` stops at
  * the first such statement, and every collection's generated policies call
- * `rebase.uid()`. So every scheduled backup lost every user account, and
+ * `cora.uid()`. So every scheduled backup lost every user account, and
  * could not be restored anyway, while `cora db backup` took a complete
  * one. The revision table belongs in a backup too: without it, a restored
  * database has tables but no record of the migrations that made them.

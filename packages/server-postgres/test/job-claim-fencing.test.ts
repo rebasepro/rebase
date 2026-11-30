@@ -51,13 +51,13 @@ async function enqueue(task: string, maxAttempts = 5): Promise<string> {
 
 /** Age every running claim past any visibility timeout, and reap. */
 async function expireClaims(): Promise<void> {
-    await db.query("UPDATE rebase.jobs SET locked_at = now() - interval '1 hour' WHERE status = 'running'");
+    await db.query("UPDATE cora.jobs SET locked_at = now() - interval '1 hour' WHERE status = 'running'");
     await store.reapExpired(60_000);
 }
 
 async function row(id: string) {
     const r = (await db.query<{ status: string; attempts: number; locked_by: string | null }>(
-        "SELECT status, attempts, locked_by FROM rebase.jobs WHERE id = $1", [id])).rows[0];
+        "SELECT status, attempts, locked_by FROM cora.jobs WHERE id = $1", [id])).rows[0];
     return { status: r.status, attempts: Number(r.attempts), lockedBy: r.locked_by };
 }
 

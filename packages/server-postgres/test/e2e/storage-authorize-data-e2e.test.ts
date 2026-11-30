@@ -33,7 +33,7 @@ const agencies = defineTable("agencies", {
         id: col.text().primaryKey(),
         ownerId: col.text().notNull()
     },
-    rls: [{ name: "agencies_owner", operation: "all", using: "(owner_id = (SELECT rebase.uid()))" }],
+    rls: [{ name: "agencies_owner", operation: "all", using: "(owner_id = (SELECT cora.uid()))" }],
     defaultPolicies: false
 });
 

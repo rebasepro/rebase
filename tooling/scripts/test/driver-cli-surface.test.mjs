@@ -152,7 +152,7 @@ test("the build banner introduces no colliding identifiers", () => {
  * entry, `node` otherwise". That was right only while the driver shipped
  * `src/`; once it shipped `dist/cli.js` all three switched to plain `node`, and
  * the driver loads the project's TypeScript in process — so `schema stale`
- * silently checked nothing and `db push` could not create `rebase.users`,
+ * silently checked nothing and `db push` could not create `cora.users`,
  * failing on a virgin database at "Applying RLS policies".
  *
  * Two were found and fixed; the third was missed, because a guard that asks

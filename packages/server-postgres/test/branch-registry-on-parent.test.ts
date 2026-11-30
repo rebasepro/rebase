@@ -13,7 +13,7 @@ import { quietRealtime } from "./helpers/spg-a-driver";
  * Studio's Branches pane while `cora dev` runs on a branch.
  *
  * A branch is a `CREATE DATABASE … TEMPLATE` copy, so it carries a snapshot of
- * the main database's `rebase.branches`, taken before its own row was
+ * the main database's `cora.branches`, taken before its own row was
  * written. The pane read that snapshot: it never listed the branch it was on
  * nor any made since, and a branch created from it was recorded there — where
  * `cora db branch list`, which reads the main database, never saw it. Its
@@ -50,7 +50,7 @@ describe("branches while the server runs on a branch", () => {
         answerStatements(branchExecute, (statement) => {
             const sql = textOf(statement);
             if (sql.includes("current_database()")) return queryResult([{ name: "rb_feature" }]);
-            if (sql.includes("rebase.branches")) return queryResult([{ name: "stale", db_name: "rb_stale", parent_db: "leadgen", created_at: "2026-01-01T00:00:00Z" }]);
+            if (sql.includes("cora.branches")) return queryResult([{ name: "stale", db_name: "rb_stale", parent_db: "leadgen", created_at: "2026-01-01T00:00:00Z" }]);
             return queryResult();
         });
         const main = spiedDrizzle();
@@ -60,7 +60,7 @@ describe("branches while the server runs on a branch", () => {
             const next = mainAnswersNext.shift();
             if (next) return next;
             const sql = textOf(statement);
-            if (sql.includes("FROM rebase.branches b")) {
+            if (sql.includes("FROM cora.branches b")) {
                 return queryResult([{ name: "feature", db_name: "rb_feature", parent_db: "leadgen", created_at: "2026-10-01T00:00:00Z", size_bytes: 1 }]);
             }
             return queryResult();
@@ -98,9 +98,9 @@ describe("branches while the server runs on a branch", () => {
         expect(branch.parentDatabase).toBe("leadgen");
         const created = branchExecute.mock.calls.map(([statement]) => textOf(statement)).find(sql => sql.startsWith("CREATE DATABASE"));
         expect(created).toBe("CREATE DATABASE \"rb_hotfix\" TEMPLATE \"leadgen\"");
-        const recorded = mainExecute.mock.calls.map(([statement]) => textOf(statement)).find(sql => sql.startsWith("INSERT INTO rebase.branches"));
+        const recorded = mainExecute.mock.calls.map(([statement]) => textOf(statement)).find(sql => sql.startsWith("INSERT INTO cora.branches"));
         expect(recorded).toBeDefined();
-        expect(branchExecute.mock.calls.map(([statement]) => textOf(statement)).some(sql => sql.startsWith("INSERT INTO rebase.branches"))).toBe(false);
+        expect(branchExecute.mock.calls.map(([statement]) => textOf(statement)).some(sql => sql.startsWith("INSERT INTO cora.branches"))).toBe(false);
     });
 
     it("refuses to drop the main database", async () => {

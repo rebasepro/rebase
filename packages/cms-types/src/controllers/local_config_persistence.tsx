@@ -29,7 +29,7 @@ export interface UserConfigurationPersistence {
 /**
  * Where the workspace's UI preferences are written: `frontend/src/cms/ui-config.json`
  * on a server that may write the project's source (development), rows of
- * `rebase.ui_preferences` when deployed, nowhere when the server stores none.
+ * `cora.ui_preferences` when deployed, nowhere when the server stores none.
  *
  * @group Models
  */
