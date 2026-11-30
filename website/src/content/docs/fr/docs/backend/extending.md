@@ -1,6 +1,6 @@
 ---
-sourceHash: 0783ce9f040f4c00
-title: Rebase ne fait pas X
+sourceHash: 68751547fe65a049
+title: Corabase ne fait pas X
 sidebar_label: Étendre le serveur
 description: L'échelle d'extension côté serveur — déclaration, hook de table, fonction personnalisée, vos propres routes, votre propre serveur, eject — avec ce que chacun peut et ne peut pas atteindre.
 ---
@@ -12,7 +12,7 @@ essayer les différentes approches, et — ce qui est plus utile — ce que chaq
 de monter dès le premier niveau capable de faire le travail.
 
 Il existe une page correspondante pour le panneau d'administration :
-[Étendre Rebase](/docs/frontend/extending) couvre les plugins, les slots, les surcharges
+[Étendre Corabase](/docs/frontend/extending) couvre les plugins, les slots, les surcharges
 de composants et les vues personnalisées. Celle-ci concerne le serveur.
 
 La règle codifiée par l'échelle : **chaque barreau vous coûte quelque chose que le précédent
@@ -28,7 +28,7 @@ n'atteignent plus votre projet. Grimpez donc uniquement jusqu'au niveau strictem
 | 1 | **Déclaration** — une colonne, une relation, un index, un bloc `search`, une règle `rls` | Le schéma, le SDK généré, le panneau d'administration, le planificateur de migration | Tout ce qui doit exécuter du code | Aucun. C'est la voie recommandée |
 | 2 | **Hook de table** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Chaque lecture et écriture d'une table, sur chaque transport, au sein de la transaction propre à la requête | Les requêtes qui ne touchent à aucune table ; l'enveloppe de réponse ; tout ce qui est asynchrone à l'écriture | S'exécute sur le chemin critique (hot path), maintenant la transaction ouverte |
 | 3 | **Fonction personnalisée** — une application Hono dans `functions/` | Sa propre URL, avec l'authentification résolue, le driver limité à la portée de l'appelant et `rebase` sous la main | Les routes `/api/data` intégrées. Elle se place *à côté* d'elles, pas devant | Une surface d'autorisation supplémentaire ; aucune méthode SDK n'est générée pour elle |
-| 4 | **Vos propres routes et middlewares** sur l'application Hono | Tout ce qui concerne HTTP, y compris les chemins s'exécutant *avant* les routeurs de Rebase | Le driver et l'identité de l'appelant, sauf si vous protégez la route vous-même | En dehors de tout routeur Rebase : aucun middleware d'authentification n'a été exécuté |
+| 4 | **Vos propres routes et middlewares** sur l'application Hono | Tout ce qui concerne HTTP, y compris les chemins s'exécutant *avant* les routeurs de Corabase | Le driver et l'identité de l'appelant, sauf si vous protégez la route vous-même | En dehors de tout routeur Corabase : aucun middleware d'authentification n'a été exécuté |
 | 5 | **Votre propre serveur** — construisez le backend avec `createRebaseBackend` et montez les groupes de routes souhaités, ou intégrez le driver seul dans Express, Fastify ou du `http` pur | Chaque groupe de routes, au chemin de votre choix, et le choix du processus qui démarre les timers ; tout en bas, l'adaptateur de données et le temps réel seuls | Avec le driver seul : tout le reste, des routes d'authentification et du stockage jusqu'au cron et l'API d'administration | Vous appelez chaque étape que `initializeRebaseBackend` réalisait pour vous |
 | 6 | **`rebase eject`** | Le point d'entrée et le `Dockerfile`, dans votre dépôt | — | **Les mises à niveau du runtime de la plateforme ne s'appliquent plus à ce projet.** Le CORS, la configuration de l'authentification, le stockage et l'arrêt vous incombent |
 
@@ -182,21 +182,21 @@ générée pour elle ; les appelants l'invoquent avec `client.functions.invoke(.
 
 ## 4. Vos propres routes et middlewares
 
-**Portée :** l'application Hono, avant que Rebase n'intervienne.
+**Portée :** l'application Hono, avant que Corabase n'intervienne.
 
 `initializeRebaseBackend` prend l'application que vous lui transmettez, donc tout ce que vous enregistrez sur
-cette application *avant* cet appel s'exécute avant chaque routeur Rebase — consultez
+cette application *avant* cet appel s'exécute avant chaque routeur Corabase — consultez
 [Ordre d'enregistrement des routes](/docs/backend/custom-functions#route-registration-order)
 pour en voir la structure. Un groupe de routes que vous montez vous-même depuis `backend.routes` (barreau 5)
 ne fait pas partie de ces routes : il intègre son propre middleware d'authentification.
 
 :::caution[Aucun middleware d'authentification n'a été exécuté à cet endroit]
-Une route enregistrée de cette manière est située **en dehors** de tout routeur Rebase,
+Une route enregistrée de cette manière est située **en dehors** de tout routeur Corabase,
 `getDriver(c)` n'est donc pas défini et aucun jeton n'a été vérifié. Protégez-la avec
 `requireAuth` importé depuis **`@rebasepro/server`** — la racine du paquet — qui
 vérifie lui-même le jeton, puis `requireAdmin` ou `requireScope` depuis ce même
 import pour déterminer ce que l'appelant est autorisé à faire. Les gardes exportés depuis
-`@rebasepro/server/functions` lisent une identité déjà résolue par un routeur Rebase,
+`@rebasepro/server/functions` lisent une identité déjà résolue par un routeur Corabase,
 et renverront une erreur 500 plutôt que de feindre qu'il en existe une.
 :::
 
@@ -206,7 +206,7 @@ du fichier, plusieurs mois plus tard — ne sera pas protégée. Placez les gard
 dans l'emplacement de middleware dédié de la route.
 
 **Ce qu'elle ne peut pas atteindre :** l'identité, le driver scopé et l'enveloppe d'erreur
-— à moins que vous ne les configuriez vous-même. Tout ce qu'un routeur Rebase fournit à un gestionnaire est
+— à moins que vous ne les configuriez vous-même. Tout ce qu'un routeur Corabase fournit à un gestionnaire est
 le fruit d'un traitement effectué par ce routeur.
 
 ## 5. Votre propre serveur
@@ -237,7 +237,7 @@ l'enveloppe d'erreur doivent être ajoutés par vos soins lorsque vous montez le
 En allant encore un cran plus bas, `@rebasepro/server-postgres` est indépendant de tout framework : il
 ne dépend que de Drizzle et du module `http.Server` de Node, vous pouvez donc intégrer
 le driver de données et le temps réel dans Express, Fastify ou Node pur, en vous passant
-totalement du serveur Rebase.
+totalement du serveur Corabase.
 
 → [Intégration d'un serveur personnalisé](/docs/backend/custom-server)
 
@@ -315,7 +315,7 @@ mérite l'ouverture d'une issue plutôt qu'un fork —
 
 ## Voir aussi
 
-- [Étendre Rebase (frontend)](/docs/frontend/extending) — la même échelle pour le panneau d'administration
+- [Étendre Corabase (frontend)](/docs/frontend/extending) — la même échelle pour le panneau d'administration
 - [Hooks de table](/docs/collections/callbacks)
 - [Hooks globaux](/docs/backend/hooks)
 - [Fonctions personnalisées](/docs/backend/custom-functions)

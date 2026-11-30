@@ -8,7 +8,7 @@ import { Body, checkFilm, Headline, lines, Prompt, useBodyFor, useCue, type Film
  * 08 — AGENT PREVIEWS THAT CANNOT TOUCH PROD.
  *
  * Four coding agents opening pull requests against one shared staging server
- * overwrite each other's tables, policies, and crons. On Rebase Cloud, every
+ * overwrite each other's tables, policies, and crons. On Corabase Cloud, every
  * `--preview-name` deploy boots its own isolated pod, empty Postgres instance,
  * and separate service key — behind a dedicated `/api/functions/previews/<id>`
  * route that fails closed with 404 on older control planes.
@@ -24,11 +24,11 @@ const AMBER = "#F59E0B";
 
 const SCRIPT = lines([
     ["hook", "When four coding agents open backend pull requests before lunch, a shared staging server stops being safe."],
-    ["deploy", "On Rebase Cloud, pass a preview name when you deploy, and that branch gets its own live address in seconds."],
+    ["deploy", "On Corabase Cloud, pass a preview name when you deploy, and that branch gets its own live address in seconds."],
     ["isolated", "Each preview boots in an isolated pod on a fresh, empty Postgres, with a separate service key."],
     ["why", "Production tables stay untouched, live security policies never get overwritten, and scheduled jobs can't fire against real users."],
     ["guard", "Even the upload route fails safe: hit an older control plane by mistake, and it returns four-oh-four instead of touching live traffic."],
-    ["close", "Ship ten agent branches at once, and keep production out of it. Rebase Cloud."],
+    ["close", "Ship ten agent branches at once, and keep production out of it. Corabase Cloud."],
 ]);
 
 /* ── inline glyphs (zero emojis) ────────────────────────────────────── */
@@ -763,7 +763,7 @@ const Guard: React.FC = () => {
                 >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                         <span style={{ fontFamily: FONT.mono, fontSize: tall ? 14 : 15, fontWeight: 600, letterSpacing: "0.14em", color: ACCENT }}>
-                            ✓ REBASE CLOUD · DEDICATED PREVIEW ROUTE
+                            ✓ CORABASE CLOUD · DEDICATED PREVIEW ROUTE
                         </span>
                         <span style={{ fontFamily: FONT.mono, fontSize: tall ? 14 : 15, color: GREEN }}>FAIL-CLOSED</span>
                     </div>

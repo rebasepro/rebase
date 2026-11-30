@@ -29,7 +29,7 @@ const PLAYWRIGHT =
     new URL("../../../.ds-sync/node_modules/playwright/index.mjs", import.meta.url).pathname;
 const { chromium } = await import(PLAYWRIGHT);
 
-const BASE = "https://demo.rebase.pro";
+const BASE = "https://demo.corabase.dev";
 const FPS = 30;
 const [stateFile = "demo-state.json", outDir = "out/demo"] = process.argv.slice(2);
 const only = process.argv.slice(4);

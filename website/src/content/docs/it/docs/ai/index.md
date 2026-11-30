@@ -1,23 +1,23 @@
 ---
-sourceHash: 4040537e5cc9b4d3
+sourceHash: 5566b889655d8ada
 title: AI e agenti
 sidebar_label: Panoramica
-description: Cosa offre Rebase per assistenti di codifica AI e agenti autonomi — un server MCP, skill per agenti locali al progetto, file di istruzioni con scaffolding e il modello di credenziali che stabilisce a cosa un agente può effettivamente accedere.
+description: Cosa offre Corabase per assistenti di codifica AI e agenti autonomi — un server MCP, skill per agenti locali al progetto, file di istruzioni con scaffolding e il modello di credenziali che stabilisce a cosa un agente può effettivamente accedere.
 ---
 
-**Per usare Claude con i tuoi progetti Rebase, aggiungi il [connettore Rebase](/docs/ai/rebase-connector/).**
+**Per usare Claude con i tuoi progetti Corabase, aggiungi il [connettore Corabase](/docs/ai/rebase-connector/).**
 In Claude, apri **Settings → Connectors → Add custom connector**, inserisci
-`https://app.rebase.pro/mcp` ed effettua l'accesso con il tuo account Rebase. I tuoi progetti Rebase
+`https://app.corabase.dev/mcp` ed effettua l'accesso con il tuo account Corabase. I tuoi progetti Corabase
 Cloud saranno disponibili immediatamente; aggiungi ciascun server self-hosted una sola volta con
 `rebase cloud connect https://your-app.com`. Un unico connettore consente di raggiungerli tutti.
 
-Oltre a questo, Rebase fornisce cinque elementi distinti per gli assistenti AI, che risolvono
+Oltre a questo, Corabase fornisce cinque elementi distinti per gli assistenti AI, che risolvono
 problemi differenti. Vale la pena sapere quale scegliere:
 
 | | Cos'è | Chi lo usa |
 |---|---|---|
-| [**Connettore Rebase**](/docs/ai/rebase-connector) | Un unico connettore MCP ospitato su `app.rebase.pro/mcp` per ogni progetto che esegui, su Rebase Cloud o self-hosted: dati, schema, cron e, sui deploy Cloud, env e log | Claude sul web, desktop e mobile, con la tua identità |
-| [**Server MCP**](/docs/ai/mcp) | Un server Model Context Protocol stdio con 53 strumenti relativi a schema, dati, utenti, storage, cron, dev server e progetto Rebase Cloud | Un assistente, a runtime |
+| [**Connettore Corabase**](/docs/ai/rebase-connector) | Un unico connettore MCP ospitato su `app.corabase.dev/mcp` per ogni progetto che esegui, su Corabase Cloud o self-hosted: dati, schema, cron e, sui deploy Cloud, env e log | Claude sul web, desktop e mobile, con la tua identità |
+| [**Server MCP**](/docs/ai/mcp) | Un server Model Context Protocol stdio con 53 strumenti relativi a schema, dati, utenti, storage, cron, dev server e progetto Corabase Cloud | Un assistente, a runtime |
 | [**Skill per agenti**](/docs/ai/skills) | 24 file Markdown di skill scritti nella tua repo da `rebase skills install` | Un assistente, come materiale di riferimento |
 | [**File di istruzioni**](/docs/ai/instruction-files) | `ai-instructions.md` più file di puntamento specifici per assistente, scritti da `rebase init` | Un assistente, come regole sempre attive |
 | [**Chiavi API**](/docs/backend/api-keys) | Credenziali macchina che contengono [scope](/docs/backend/roles-and-scopes), per tabella e per operazione | Qualsiasi client che invoca l'API HTTP |
@@ -28,12 +28,12 @@ quinto è l'unico che stabilisce cosa esso possa effettivamente fare.
 ## La parte che conta: cosa può toccare un agente
 
 Un agente dotato di strumenti sul tuo database è un normale client API che si trova a
-decidere autonomamente la propria richiesta successiva. Rebase non cerca di vincolarlo con
+decidere autonomamente la propria richiesta successiva. Corabase non cerca di vincolarlo con
 le istruzioni — un prompt non è un meccanismo di controllo degli accessi, e un agente che
 legge le tue righe sta leggendo testo che qualcun altro potrebbe aver scritto. Il
 vincolo deve risiedere al di sotto dell'agente, nelle credenziali che possiede.
 
-Rebase fornisce a queste credenziali due livelli di controllo indipendenti:
+Corabase fornisce a queste credenziali due livelli di controllo indipendenti:
 
 1. **Gli scope della chiave.** Dichiarati per operazione *e*, se desiderato, per
    tabella: `data:read:articles`, `data:write:articles`. `data:delete` è
@@ -68,7 +68,7 @@ prima di puntare un assistente verso qualsiasi elemento a cui tieni.
 
 ## Ricerca vettoriale
 
-Rebase offre un tipo di proprietà nativo `vector` su Postgres e un
+Corabase offre un tipo di proprietà nativo `vector` su Postgres e un
 metodo di query `.vectorSearch()` con distanze `cosine`, `l2` e `inner_product`.
 È già documentato, in due sezioni distinte:
 
@@ -77,9 +77,9 @@ metodo di query `.vectorSearch()` con distanze `cosine`, `l2` e `inner_product`.
 - [API REST → Ricerca vettoriale](/docs/backend/api#vector-search) — i parametri di
   query `vector_search`, `vector`, `vector_distance` e `vector_threshold`
 
-Tre aspetti fondamentali da sapere prima di iniziare a progettarne l'integrazione. **Rebase archivia ed effettua ricerche
+Tre aspetti fondamentali da sapere prima di iniziare a progettarne l'integrazione. **Corabase archivia ed effettua ricerche
 sugli embedding; non li calcola** — non è presente alcun provider di embedding, impostazione di modello
-o chiave API all'interno di Rebase, pertanto la generazione dei vettori è a tuo carico.
+o chiave API all'interno di Corabase, pertanto la generazione dei vettori è a tuo carico.
 **pgvector è un prerequisito e la sua installazione è facoltativa.**
 `database({ extensions: ["vector"] })` in `backend/resources.ts` consente a `rebase db
 push` e alla procedura di verifica dello schema all'avvio di eseguire `CREATE EXTENSION IF NOT EXISTS vector` al
@@ -99,7 +99,7 @@ e i due non interagiscono tra loro.
 
 ## Passaggi successivi
 
-- [Connettore Rebase](/docs/ai/rebase-connector) — Claude, connesso a ogni progetto che esegui
+- [Connettore Corabase](/docs/ai/rebase-connector) — Claude, connesso a ogni progetto che esegui
 - [Server MCP](/docs/ai/mcp) — connetti Claude Code, Cursor o qualsiasi client MCP
 - [Skill per agenti](/docs/ai/skills) — `rebase skills install` e le 24 skill
 - [File di istruzioni AI](/docs/ai/instruction-files) — il pattern delle regole con scaffolding

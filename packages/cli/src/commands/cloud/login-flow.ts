@@ -154,7 +154,7 @@ export function browserSignInClientName(): string {
     } catch {
         // No name to give; the page still shows where the request came from.
     }
-    return host ? `Rebase CLI on ${host}` : "Rebase CLI";
+    return host ? `Corabase CLI on ${host}` : "Corabase CLI";
 }
 
 /** How long to wait after a poll that could not get an answer, at most. */
@@ -304,7 +304,7 @@ export async function signInWithCode(auth: CloudAuth, email: string): Promise<Si
     }
     // The server answers the same for an address with no account, on purpose:
     // it will not say which addresses are customers. Neither does this.
-    note(`If ${email} has a Rebase Cloud account, a 6-digit code is on its way. It expires in 10 minutes.`);
+    note(`If ${email} has a Corabase Cloud account, a 6-digit code is on its way. It expires in 10 minutes.`);
 
     for (let attempt = 1; attempt <= CODE_ATTEMPTS; attempt++) {
         const { code } = await inquirer.prompt([{

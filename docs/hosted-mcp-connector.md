@@ -1,4 +1,4 @@
-# The hosted Rebase connector (one MCP server for everything)
+# The hosted Corabase connector (one MCP server for everything)
 
 **Status: built, not shipped (2026-11-05).** Approved with the recommended
 answers to every [decision](#decisions-taken). The framework half is on the
@@ -7,7 +7,7 @@ saas branch `feat/hosted-mcp-connector`. [Shipping it](#rollout-order) is a
 release, a control-plane deploy and a fleet rollout.
 
 A developer adds one connector in claude.ai (Settings → Connectors), signs in
-with their Rebase account, and gets their projects, the cloud operations on
+with their Corabase account, and gets their projects, the cloud operations on
 them, and each project's data, including the `show_table` table view. It
 works from claude.ai on the web, the desktop app and mobile, where the local
 `rebase-mcp` stdio server cannot run.
@@ -31,7 +31,7 @@ users, under their own row-level security. It is unchanged by this work.
 
 These are Francesco's decisions of 2026-11-05.
 
-1. **Identity.** The connector signs in with the person's Rebase account
+1. **Identity.** The connector signs in with the person's Corabase account
    (OAuth) and acts with exactly that account's access: the same projects, the
    same organization roles, and inside a project the same data access that the
    account's link to the project gives it. No service key and no admin shortcut
@@ -47,10 +47,10 @@ These are Francesco's decisions of 2026-11-05.
 ## Architecture
 
 ```
-claude.ai ──OAuth 2.1──▶ control plane  app.rebase.pro
-   │                     (saas/backend — itself a Rebase app)
+claude.ai ──OAuth 2.1──▶ control plane  app.corabase.dev
+   │                     (saas/backend — itself a Corabase app)
    │  POST /mcp           │
-   │  Bearer <MCP token,   │ 1. who: the Rebase account, re-read on every call
+   │  Bearer <MCP token,   │ 1. who: the Corabase account, re-read on every call
    │  aud = …/mcp>         │ 2. cloud ops: the control plane's own function routes,
    │                       │    called in-process AS that account, so the
    │                       │    existing gates (verifyProjectOwner/Admin +
@@ -67,7 +67,7 @@ the reply (and, for show_table, the ui:// view the control plane serves)
 
 ### Where it runs: inside the control plane
 
-The control plane is already a Rebase app built on `@rebasepro/server`, with
+The control plane is already a Corabase app built on `@rebasepro/server`, with
 users, organizations, project membership, the scope vocabulary
 (`project:read`, `project:deploy`, `project:logs`, `project:env`,
 `project:studio`, …) and an OAuth 2.1 authorization server it gets for free
@@ -208,7 +208,7 @@ name; ambiguity is an error that lists the matches) except `projects`.
 | 9 | `env` | `project`, `action: "set" \| "unset"`, `vars?: { KEY: value }`, `keys?: string[]`, `confirm?` | destructive, idempotent | `project:env` | the control plane's env-vars routes |
 | 10 | `cron` | `project`, `job`, `action: "run" \| "enable" \| "disable"`, `confirm?` | destructive, not idempotent | `project:studio` | the tenant's `/api/admin/cron` |
 
-Every tool also carries `openWorldHint: false` (it acts on Rebase, not the open
+Every tool also carries `openWorldHint: false` (it acts on Corabase, not the open
 web) and a `title`.
 
 Why reads and writes are separate tools: annotations are per tool. An `env`
@@ -249,7 +249,7 @@ The connector holds no storage credential. It relays each call to the tenant's
 (`packages/server/src/mcp/storage-tools.ts`, served only on the platform
 endpoint, never the public `/mcp`):
 
-- reads through its own registered storage sources — Rebase storage, an
+- reads through its own registered storage sources — Corabase storage, an
   `S3_*` bucket, GCS or local disk, whichever the project configured;
 - accepts the value a row stores (`s3://bucket/key` and the like) and resolves
   its bucket to the source that serves it, refusing a bucket no source serves.
@@ -354,7 +354,7 @@ implementation beside the OAuth store.
   read-only where they may not write, a restrictive rule closing what the
   token does not grant). The connector forwards the arguments without
   `project` and adds `actions`. A tenant on a runtime from before a tool
-  answers "Unknown tool", which the connector words as "runs a Rebase runtime
+  answers "Unknown tool", which the connector words as "runs a Corabase runtime
   from before show_app".
 - **The view's own calls** (reads, saves, deletes) come back to the
   connector, because the host relays them to the server that served the view.
@@ -387,7 +387,7 @@ implementation beside the OAuth store.
 
 ## Security model
 
-**Principals.** A person (Rebase account) → an OAuth grant to one client (the
+**Principals.** A person (Corabase account) → an OAuth grant to one client (the
 host) with a subset of the `project:*` scopes → per call, the control plane's
 gates → per tenant call, a 5-minute platform token for one project.
 
@@ -408,12 +408,12 @@ gates → per tenant call, a 5-minute platform token for one project.
 **Audit.** The control plane logs every mint (`sub`, project, scopes, `jti`)
 and every confirmed call (tool, account, client, confirmation `jti`). A deploy
 or rollback started from the connector is recorded with `triggerSource: "mcp"`
-and shows as "via the Rebase connector" in the console. The tenant logs
+and shows as "via the Corabase connector" in the console. The tenant logs
 `[Auth] Platform token accepted` with the token's `jti`.
 
 The organization's activity log (what the console's Activity page and
 `rebase cloud activity` read) records the connector's actions as the person,
-labelled "<email> via the Rebase connector". Deploys, rollbacks and env
+labelled "<email> via the Corabase connector". Deploys, rollbacks and env
 changes are recorded by the control plane's own routes, which see that the
 in-process request was the connector's: the mark is the `Request` object in a
 `WeakSet`, so no network caller can forge or shed it. Rows written and cron
@@ -472,7 +472,7 @@ branch is merged; until then the first ships without the activity log.
    that is hostile (huge, slow, `set-cookie`).
 
 **Docs:** a page in `website/src/content/docs/<locale>/docs/ai/` in the five
-locales ("Connect Claude to Rebase Cloud"), the CHANGELOG `[Unreleased]`
+locales ("Connect Claude to Corabase Cloud"), the CHANGELOG `[Unreleased]`
 entries, and this file kept as the design record.
 
 ## Rollout order
@@ -498,14 +498,14 @@ Francesco approved every recommendation on 2026-11-05.
    (owner/admin with `project:studio` and Studio on → `platform:<uid>` with the
    `admin` role, the console's Studio reach; members → no data). The
    alternative is a *linked app account*: the tenant maps the token to the app
-   user whose verified email matches the Rebase account, and runs as that user
+   user whose verified email matches the Corabase account, and runs as that user
    with their own roles. It is closer to "the same data access the user has in
    the app", but it gives nothing on a fresh project with no accounts, and it
    trusts the app's email verification, which is the customer's code.
-2. **The address.** `https://app.rebase.pro/mcp` needs no infrastructure.
-   `https://mcp.rebase.pro/mcp` reads better but needs DNS, an ingress rule,
+2. **The address.** `https://app.corabase.dev/mcp` needs no infrastructure.
+   `https://mcp.corabase.dev/mcp` reads better but needs DNS, an ingress rule,
    and a separate public URL for the MCP surface (the token audience is the
-   URL people paste). Taken: `app.rebase.pro/mcp` now, the alias later.
+   URL people paste). Taken: `app.corabase.dev/mcp` now, the alias later.
 3. **Signing in on the consent screen.** It accepts a password today, and many
    Cloud accounts sign in with Google or GitHub only. Options: (a) "Continue
    as <you>" from the console session in the same browser, with a button press

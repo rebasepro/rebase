@@ -275,7 +275,7 @@ afterAll(async () => {
 
 describe("the provisioning run's recording", () => {
     it("is a script of the schema changes the run made, and nothing else", () => {
-        expect(recorded).toMatch(/^-- Schema changes made by a Rebase provisioning run/);
+        expect(recorded).toMatch(/^-- Schema changes made by a Corabase provisioning run/);
         // The framework's own tables, the project's collection, its policies.
         expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS rebase\.api_keys/);
         expect(recorded).toMatch(/CREATE TABLE IF NOT EXISTS "rebase"\."idempotency_keys"/);

@@ -1,13 +1,13 @@
 ---
-sourceHash: 469c61a13898157e
+sourceHash: 1f366d80a819f849
 title: Esecuzione di più istanze
 sidebar_label: Più istanze
-description: Ogni elemento di stato che un processo Rebase mantiene per sé e l'impostazione per condividerlo — cosa configurare prima che una seconda replica, un rolling deploy o un deployment frazionato riceva traffico.
+description: Ogni elemento di stato che un processo Corabase mantiene per sé e l'impostazione per condividerlo — cosa configurare prima che una seconda replica, un rolling deploy o un deployment frazionato riceva traffico.
 ---
 
 ## Panoramica
 
-La maggior parte di un deployment Rebase risiede già nel database: righe, utenti e sessioni, chiavi API, la coda dei job, i claim dei cron, le chiavi di idempotenza, la cronologia dei record, i token del server OAuth MCP. Un secondo processo puntato sullo stesso database vede tutto questo.
+La maggior parte di un deployment Corabase risiede già nel database: righe, utenti e sessioni, chiavi API, la coda dei job, i claim dei cron, le chiavi di idempotenza, la cronologia dei record, i token del server OAuth MCP. Un secondo processo puntato sullo stesso database vede tutto questo.
 
 Alcune cose, invece, no. Ciascuna di esse è per processo per impostazione predefinita, poiché un solo processo costituisce il deployment predefinito e la condivisione comporta un costo: una tabella, una scrittura su bucket, una connessione al database. Eseguire due processi dietro un bilanciatore di carico (load balancer), scalare automaticamente oltre un'istanza o un rolling deploy che esegue brevemente la versione vecchia e quella nuova affiancate portano tutti a consultare questa pagina. Lo stesso vale per un [deployment frazionato](/docs/deployment/split-processes/), che per definizione è composto da più processi.
 

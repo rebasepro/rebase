@@ -8,7 +8,7 @@ import { LanguageToggle, languageName } from "../src/components/LanguageToggle";
  * A language the app adds through `<Rebase translations>` is in the language
  * menu.
  *
- * The provider has always accepted one — a language Rebase does not ship is
+ * The provider has always accepted one — a language Corabase does not ship is
  * the app's table over English — but the menu was seven hard-coded items, so
  * the only way to show the admin in Dutch was to set `locale` and give the user
  * no way back.

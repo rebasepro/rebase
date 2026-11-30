@@ -64,7 +64,7 @@ describe("a generated table", () => {
         expect(moduleOf(g, "b")).toContain("id: col.uuid().primaryKey()");
         expect(moduleOf(g, "c")).toContain("id: col.integer().primaryKey().generatedByDefaultAsIdentity()");
         expect(moduleOf(g, "d")).toContain("id: col.bigserial({ mode: \"number\" }).primaryKey()");
-        // A sequence Rebase did not create: the database keeps the default.
+        // A sequence Corabase did not create: the database keeps the default.
         expect(moduleOf(g, "e")).toContain("id: col.integer().primaryKey().dbDefault()");
         compiles(g);
     });

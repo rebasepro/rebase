@@ -28,7 +28,7 @@ import { useRebaseContext } from "../../src/hooks";
 
 const user = {
     uid: "u1",
-    email: "ada@rebase.pro",
+    email: "ada@corabase.dev",
     displayName: "Ada",
     photoURL: null,
     providerId: "password",

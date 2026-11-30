@@ -1,6 +1,6 @@
 # Modular architecture — adoption modes
 
-Rebase is built so you can adopt only the parts you want. There are three supported
+Corabase is built so you can adopt only the parts you want. There are three supported
 modes, and they are not separate products: they are the same packages, wired
 differently.
 
@@ -241,7 +241,7 @@ BaaS            server → client, common, types, utils
                 codegen → common                      (types: peer)
                 mcp → client
                 inference → types, utils
-                rls-check (leaf)                      (audits any Postgres, Rebase or not)
+                rls-check (leaf)                      (audits any Postgres, Corabase or not)
 
 CMS             ui, forms (leaves)
                 cms-types → types                     (the React half of the types)

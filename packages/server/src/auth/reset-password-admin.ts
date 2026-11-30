@@ -93,7 +93,7 @@ export function createResetPasswordRoute(config: ResetPasswordRouteConfig): Hono
                     ? (options) => emailService!.send(options)
                     : undefined,
                 emailConfigured: isEmailConfigured,
-                appName: emailConfig?.appName || "Rebase",
+                appName: emailConfig?.appName || "Corabase",
                 resetPasswordUrl: emailConfig?.resetPasswordUrl || ""
             });
             temporaryPassword = hookResult.temporaryPassword;

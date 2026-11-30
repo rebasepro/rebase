@@ -247,7 +247,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
         process.exit(1);
     }
 
-    console.log(`${chalk.bold("Rebase")} — building ${targets.length} app(s)\n`);
+    console.log(`${chalk.bold("Corabase")} — building ${targets.length} app(s)\n`);
 
     await refuseUnguardedFrontend(projectRoot);
 
@@ -566,7 +566,7 @@ async function runWorkspaceBuilds(projectRoot: string): Promise<void> {
     const cmds = getPMCommands(pm);
     const buildCmd = cmds.runAll("build");
 
-    console.log(`${chalk.bold("Rebase")} — Building all workspaces with ${chalk.cyan(pm)}...\n`);
+    console.log(`${chalk.bold("Corabase")} — Building all workspaces with ${chalk.cyan(pm)}...\n`);
 
     try {
         await execa(buildCmd[0], buildCmd.slice(1), {

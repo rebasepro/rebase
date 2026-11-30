@@ -3,7 +3,7 @@
  *
  * ## One schema, and it is ours
  *
- * Rebase creates exactly one schema in a project's database: `rebase`. These
+ * Corabase creates exactly one schema in a project's database: `rebase`. These
  * three functions live in it alongside the framework's own tables, and that is
  * the whole contract — a reader can look at a database and know precisely which
  * namespace belongs to the framework and that nothing else was touched.
@@ -11,8 +11,8 @@
  * It used to be two. `uid()`, `jwt()` and `roles()` sat in a schema called
  * `auth`, which is Supabase's name, chosen so that a developer who had written
  * Supabase RLS would recognise `auth.uid()`. The familiarity was real but the
- * name was not Rebase's to take, and taking it had a concrete cost: pointing
- * Rebase at a database that already had a Supabase `auth` schema meant
+ * name was not Corabase's to take, and taking it had a concrete cost: pointing
+ * Corabase at a database that already had a Supabase `auth` schema meant
  * `CREATE OR REPLACE FUNCTION auth.uid() RETURNS text` against Supabase's
  * `RETURNS uuid`, which Postgres rejects outright —
  *
@@ -39,13 +39,13 @@
  * ## Why the name is not configurable
  *
  * A policy body is stored SQL: Postgres parses `USING (…)` once and keeps it, so
- * these strings are written into every policy in every database Rebase has
+ * these strings are written into every policy in every database Corabase has
  * provisioned. Everything that reads policies back — the SQL-to-policy parser
  * behind the admin UI, the drift checker, `rls-check` — would have to know the
  * configured value to recognise its own output. One frozen name is the feature.
  */
 
-/** The schema Rebase owns. The only schema Rebase creates. */
+/** The schema Corabase owns. The only schema Corabase creates. */
 export const REBASE_SCHEMA = "rebase";
 
 /**

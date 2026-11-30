@@ -12,7 +12,7 @@
 //   repeat-run   the same three-word run said twice anywhere in the script
 //   same-start   two sentences opening on the same two words
 //   words        explainers: 200-280 words in all (90-120 s read aloud)
-//   rebase-last  explainers: "Rebase" in no line but the last, and in that one
+//   rebase-last  explainers: "Corabase" in no line but the last, and in that one
 //   proof        explainers that declare a proof: every statement and result
 //                the film shows appears in the proof's expected output,
 //                whitespace aside
@@ -52,7 +52,7 @@ const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 export function lintFilm(film: FilmSpec, explainer: ExplainerSpec | null): Problem[] {
     const problems: Problem[] = [];
     const add = (rule: string, message: string) => problems.push({ rule, message });
-    /* A series film names Rebase by design; an explainer declares its own. */
+    /* A series film names Corabase by design; an explainer declares its own. */
     const terms = new Set((explainer ? explainer.terms ?? [] : ["rebase"]).map((t) => t.toLowerCase()));
     const lineTexts = film.script.map((l) => l.words.join(" "));
     const full = lineTexts.join(" ");
@@ -107,7 +107,7 @@ export function lintFilm(film: FilmSpec, explainer: ExplainerSpec | null): Probl
         const last = film.script.length - 1;
         film.script.forEach((l, i) => {
             const named = /\brebase\b/i.test(lineTexts[i]);
-            if (named && i !== last) add("rebase-last", `[${l.id}] names Rebase before the last line`);
+            if (named && i !== last) add("rebase-last", `[${l.id}] names Corabase before the last line`);
             if (!named && i === last) add("rebase-last", `the last line [${l.id}] does not say who made the film`);
         });
 

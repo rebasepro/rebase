@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/mcp",
   "version": "0.38.1",
-  "description": "Model Context Protocol server for Rebase, the open-source Postgres BaaS — schema, database, document and user tools for AI agents.",
+  "description": "Model Context Protocol server for Corabase, the open-source Postgres BaaS — schema, database, document and user tools for AI agents.",
   "keywords": [
+    "corabase",
     "rebase",
     "mcp",
     "model-context-protocol",
@@ -12,7 +13,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

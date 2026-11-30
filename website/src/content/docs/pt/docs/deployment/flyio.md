@@ -1,13 +1,13 @@
 ---
-sourceHash: a87db6edbca285bc
-title: Implantando o Rebase no Fly.io
-description: Saiba como implantar o Rebase globalmente ou restringi-lo a data centers europeus usando o Fly.io.
+sourceHash: 6a56fe0f4ac9a11a
+title: Implantando o Corabase no Fly.io
+description: Saiba como implantar o Corabase globalmente ou restringi-lo a data centers europeus usando o Fly.io.
 sidebar_label: Fly.io
 ---
 
-O Fly.io executa contêineres Docker próximos aos seus usuários em uma rede anycast global e é altamente configurável sobre onde os dados residem — uma ótima opção para uma implantação do Rebase com foco estritamente europeu. O Fly possui data centers em **Amsterdã (ams)**, **Frankfurt (fra)**, **Madri (mad)** e **Paris (cdg)**.
+O Fly.io executa contêineres Docker próximos aos seus usuários em uma rede anycast global e é altamente configurável sobre onde os dados residem — uma ótima opção para uma implantação do Corabase com foco estritamente europeu. O Fly possui data centers em **Amsterdã (ams)**, **Frankfurt (fra)**, **Madri (mad)** e **Paris (cdg)**.
 
-Nada nesta página é específico do Fly em relação ao seu projeto. Uma implantação do Rebase consiste em duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `rebase build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Rebase Cloud, usando o [Helm chart](/docs/deployment/kubernetes) e aqui.
+Nada nesta página é específico do Fly em relação ao seu projeto. Uma implantação do Corabase consiste em duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `rebase build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Corabase Cloud, usando o [Helm chart](/docs/deployment/kubernetes) e aqui.
 
 ## 1. Inicialize o aplicativo Fly
 
@@ -68,7 +68,7 @@ primary_region = "fra"
 
 `/livez` em vez de `/health`: o segundo realiza uma viagem de ida e volta ao banco de dados, de modo que uma verificação de liveness nele reiniciaria uma máquina saudável durante uma breve oscilação do banco de dados.
 
-Atualizar o Rebase posteriormente se resume a alterar essa linha `FROM`. O seu bundle permanece intocado.
+Atualizar o Corabase posteriormente se resume a alterar essa linha `FROM`. O seu bundle permanece intocado.
 
 ## 3. Configure os secrets de produção
 

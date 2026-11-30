@@ -1,11 +1,11 @@
 ---
-sourceHash: 9f4e506f40edca18
+sourceHash: 7d3ae3f3075d49a8
 title: Accesso da dispositivo
 sidebar_label: Accesso da dispositivo
 description: "Consenti a un terminale o a un altro dispositivo privo di browser di accedere tramite uno con browser: un codice breve, un link e l'approvazione di un utente autenticato. Il Device Authorization Grant di RFC 8628, come utilizzato da rebase cloud login."
 ---
 
-Un terminale, un'app per smart TV o uno script non dispongono di un browser proprio, e digitare una password al loro interno è qualcosa da evitare. L'accesso da dispositivo delega il lavoro a un browser in cui l'utente ha già effettuato l'accesso: il dispositivo mostra un codice breve e un link, l'utente lo approva lì e il dispositivo riceve una sessione in risposta. Segue l'RFC 8628, l'OAuth 2.0 device authorization grant; è il modo in cui `rebase cloud login` accede a Rebase Cloud.
+Un terminale, un'app per smart TV o uno script non dispongono di un browser proprio, e digitare una password al loro interno è qualcosa da evitare. L'accesso da dispositivo delega il lavoro a un browser in cui l'utente ha già effettuato l'accesso: il dispositivo mostra un codice breve e un link, l'utente lo approva lì e il dispositivo riceve una sessione in risposta. Segue l'RFC 8628, l'OAuth 2.0 device authorization grant; è il modo in cui `rebase cloud login` accede a Corabase Cloud.
 
 ```ts
 auth: {

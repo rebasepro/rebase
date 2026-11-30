@@ -609,7 +609,7 @@ withEmail: false }); // Hack to pass empty list of providers
     // ── Account linking across sign-in methods ──────────────────────────
     //
     // Ground truth for: "user signs up with email/password, then signs in
-    // with Google using the same address". Rebase links to the EXISTING
+    // with Google using the same address". Corabase links to the EXISTING
     // account when — and only when — the provider asserts the email as
     // verified. It never silently creates a second user for the same
     // address, in either direction.

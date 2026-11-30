@@ -226,7 +226,7 @@ a partire dalle tabelle a ogni esecuzione, all'interno di `.rebase/sql/`, che è
 
 Il messaggio di commit descrive la modifica invece di annunciarne semplicemente una, ed è
 attribuito alla persona che l'ha effettuata, tramite il nome visualizzato e l'email dell'account
-(un utente senza nessuno dei due viene committato come `<uid>@users.noreply.rebase.pro`).
+(un utente senza nessuno dei due viene committato come `<uid>@users.noreply.corabase.dev`).
 
 Una modifica dello schema con un autore e un diff nella cronologia del progetto è qualcosa
 che né Firebase né Supabase offrono — le modifiche alle tabelle effettuate tramite le loro interfacce
@@ -262,7 +262,7 @@ initializeRebaseBackend({
 ```
 
 oppure `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. Il commit viene quindi attribuito
-alla credenziale per nome — `Rebase API key (7c3f)` — in modo che consultando `git log` a
+alla credenziale per nome — `Corabase API key (7c3f)` — in modo che consultando `git log` a
 distanza di un mese sia ancora possibile distinguere quali modifiche sono state apportate da una persona.
 
 `GET /api/admin/schema/status` segnala ciò che *tu* puoi fare, non solo ciò che il
@@ -440,7 +440,7 @@ finché un processo che esegue quel commit non sostituisce quello attuale. Il co
 non la memoria di questo processo, quindi è valido attraverso i riavvii, tra le repliche e per una modifica
 inviata da uno sviluppatore che non è ancora stata distribuita. Nel frattempo, la pianificazione rimane disponibile.
 
-Le copie differiscono anche quando il file è stato generato da un'altra versione di Rebase,
+Le copie differiscono anche quando il file è stato generato da un'altra versione di Corabase,
 riformattato o modificato manualmente. Se non ci sono deploy in attesa, esegui
 `rebase schema generate` con la versione utilizzata dal deploy, fai il commit del risultato e
 distribuiscilo. I caratteri di fine riga e gli spazi bianchi finali non contano come
@@ -495,7 +495,7 @@ auth: {
 Usa il token per un singolo progetto che esegue il commit su un repository di tua proprietà —
 configurare un'App solo per consentire al tuo server di eseguire il commit è una procedura eccessiva per
 una credenziale di una riga. Usa l'App per un control plane che gestisce una sola chiave su
-molti progetti, come fa Rebase Cloud: un'App, un'installazione per progetto e nessun segreto per singolo cliente da ruotare.
+molti progetti, come fa Corabase Cloud: un'App, un'installazione per progetto e nessun segreto per singolo cliente da ruotare.
 
 Il token necessita solo del permesso `contents: read and write` su quel repository, e di nient'altro.
 

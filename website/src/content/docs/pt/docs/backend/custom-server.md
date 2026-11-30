@@ -1,8 +1,8 @@
 ---
-sourceHash: ac08953dfecf5543
+sourceHash: 2374079cecabb82b
 title: Integração de Servidor Personalizado
 sidebar_label: Servidor Personalizado
-description: Construa o backend do Rebase a partir de partes públicas em seu próprio servidor — createRebaseBackend, seus grupos de rotas, mount, attachRealtime e start — ou incorpore o driver Postgres no Express.
+description: Construa o backend do Corabase a partir de partes públicas em seu próprio servidor — createRebaseBackend, seus grupos de rotas, mount, attachRealtime e start — ou incorpore o driver Postgres no Express.
 ---
 
 # Integração de Servidor Personalizado
@@ -20,7 +20,7 @@ dá um passo além e abre apenas o driver Postgres em uma aplicação Express.
 
 ## Configuração de Ambiente
 
-O Rebase fornece um utilitário `loadEnv()` centralizado em `@rebasepro/server` que valida suas variáveis de ambiente em relação a um esquema Zod estrito. Chame-o **após** carregar seu arquivo `.env`:
+O Corabase fornece um utilitário `loadEnv()` centralizado em `@rebasepro/server` que valida suas variáveis de ambiente em relação a um esquema Zod estrito. Chame-o **após** carregar seu arquivo `.env`:
 
 ```typescript
 import dotenv from "dotenv";
@@ -436,7 +436,7 @@ início desta página.
 ## Incorporando o driver Postgres
 
 Dando mais um passo além, o `@rebasepro/server-postgres` funciona totalmente sem o
-servidor Rebase: abra seu driver de dados e socket realtime dentro do Express, Fastify
+servidor Corabase: abra seu driver de dados e socket realtime dentro do Express, Fastify
 ou Node puro e monte o restante você mesmo. Consulte
 [Incorporando o Driver Postgres](/docs/backend/embedding-postgres-driver/).
 
@@ -470,7 +470,7 @@ simulada de administrador foi executada. Sem os três cabeçalhos de upload, o
 SDK não consegue acompanhar um upload vindo de outra origem e passa a enviar cada arquivo como uma
 única requisição multipart.
 
-O runtime do Rebase e o backend ejetado já enviam essa lista por padrão.
+O runtime do Corabase e o backend ejetado já enviam essa lista por padrão.
 
 ## Conteúdo relacionado
 

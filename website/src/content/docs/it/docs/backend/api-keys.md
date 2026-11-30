@@ -1,5 +1,5 @@
 ---
-sourceHash: 17891e07d06b7df7
+sourceHash: 7487355277162edb
 title: Chiavi API
 sidebar_label: Chiavi API
 description: "Chiavi a lunga durata per script, CI, agenti e integrazioni: chiavi di servizio e chiavi personali, gli scope che detengono, come si integrano con la row-level security e le route che le gestiscono."
@@ -77,7 +77,7 @@ Quindi una chiave che possiede `data:read` può comunque ottenere risultati vuot
 
 #### Una chiave di servizio legge zero righe finché una regola non concede `service`
 
-Questo è il passaggio che fa sembrare non funzionante una chiave con gli scope corretti. La policy RLS che Rebase aggiunge a ogni tabella per impostazione predefinita viene compilata in:
+Questo è il passaggio che fa sembrare non funzionante una chiave con gli scope corretti. La policy RLS che Corabase aggiunge a ogni tabella per impostazione predefinita viene compilata in:
 
 ```sql
 (SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))

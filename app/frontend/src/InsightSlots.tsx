@@ -51,7 +51,7 @@ function windowQuery(): string {
 function useInsights<T>(route: string, windowed: boolean): InsightData<T> {
     const client = useRebaseClient<RebaseClient>();
     return useInsightData<T>(route, () => {
-        if (!client) throw new Error("No Rebase client");
+        if (!client) throw new Error("No Corabase client");
         const path = windowed ? `${route}?${windowQuery()}` : route;
         return client.functions.invoke<T>("insights", undefined, { method: "GET", path });
     }, { ttl: TTL_MS });

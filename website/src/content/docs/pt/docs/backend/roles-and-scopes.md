@@ -5,7 +5,7 @@ sidebar_label: Papéis e escopos
 description: "O que um chamador pode fazer: o plano de dados que cada pessoa detém, o plano de administração concedido por papéis, os escopos que um aplicativo declara para si mesmo e como cada credencial os carrega."
 ---
 
-Cada requisição para um backend Rebase faz uma pergunta: este chamador pode fazer isso?
+Cada requisição para um backend Corabase faz uma pergunta: este chamador pode fazer isso?
 A resposta é um **escopo**, uma string no formato `resource:action`: `data:read`,
 `users:write`, `cron:read`. A sessão de uma pessoa, uma chave de API, um token MCP e um
 papel detêm escopos, e todos usam as mesmas strings. Uma concessão é lida da mesma forma
@@ -236,7 +236,7 @@ inclusive a um administrador, com `500 SCOPE_NOT_DECLARED`.
 `admin` é o único papel integrado, e ele é mais do que uma lista de escopos:
 
 - Ele detém todos os escopos do plano de administração, incluindo `keys:*`.
-- É um papel visível para o banco de dados. As políticas padrão que o Rebase adiciona
+- É um papel visível para o banco de dados. As políticas padrão que o Corabase adiciona
   a cada tabela o admitem, de modo que um admin lê e escreve em todas as linhas de uma tabela
   que as mantenha. Uma tabela com `defaultPolicies: false` as remove.
 - Apenas um admin pode conceder `admin`. Um papel que lista todos os escopos do plano de administração

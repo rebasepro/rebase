@@ -36,14 +36,14 @@ behind a `where` clause — had no declaration site at all.
 
 So the only way to have one was to write it by hand. And:
 
-:::caution[If you have hand-written indexes on a Rebase-managed table]
+:::caution[If you have hand-written indexes on a Corabase-managed table]
 `rebase db push` is declarative. An index on a managed table that was absent
 from `schema.sql` counted as drift, and Atlas planned `DROP INDEX` for it —
 which is not in the destructive-statement list, so the auto-approved apply took
 it without asking. Every hand-written index on a managed table was living on
 borrowed time.
 
-That is fixed by the ownership rule below: an index Rebase did not create is now
+That is fixed by the ownership rule below: an index Corabase did not create is now
 excluded from the diff by name and never touched. Declaring your hand-written
 indexes is still the better end state — a declared index is created on a fresh
 database and on every tenant, and a hand-written one is not — but nothing drops
@@ -147,7 +147,7 @@ operator class that the planner cannot replay.
 Single-column uniqueness is `.unique()` on the column, and declaring it here as
 well is refused rather than accepted as a synonym. `.unique()` compiles to an
 inline `UNIQUE` whose backing index
-Postgres — not Rebase — names `<table>_<column>_key`.
+Postgres — not Corabase — names `<table>_<column>_key`.
 
 ```ts
 indexes: [{ columns: ["workspaceId", "slug"], unique: true, reason: "one slug per workspace" }]
@@ -201,7 +201,7 @@ justification never rebuilds an index.
 
 The hash is over the index's *semantics* — method, columns, order, uniqueness,
 included columns, predicate — and not over its rendered SQL, so a change to how
-Rebase formats DDL never renames anything in your database.
+Corabase formats DDL never renames anything in your database.
 
 The hash is load-bearing. `CREATE INDEX IF NOT EXISTS` matches on the **name**,
 not the definition: with a readable name, changing a declaration would keep the
@@ -222,20 +222,20 @@ Two consequences worth stating:
 `_gin`, `_trgm`, `_pkey`, `_key`, the vector distances, auth's `idx_` prefix. So
 the name alone decides ownership:
 
-| The index | In the plan? | Named by Rebase? | What happens |
+| The index | In the plan? | Named by Corabase? | What happens |
 |---|---|---|---|
 | declared | yes | yes | created, then kept |
 | declaration deleted | no | yes | **dropped**, as intended |
 | hand-written, or from introspection | no | no | **excluded — never touched** |
 
 Neither case needs a prompt. Deleting a declaration *should* remove the index
-quietly; what must never be dropped is one Rebase did not create. This is also
+quietly; what must never be dropped is one Corabase did not create. This is also
 what makes the introspection round trip safe: the existing indexes of a database
-you pointed Rebase at are foreign until somebody declares them.
+you pointed Corabase at are foreign until somebody declares them.
 
 ### Declaring an index you already have
 
-When you declare an index the database already has under another name, Rebase
+When you declare an index the database already has under another name, Corabase
 takes that index over instead of building a second copy. Before building a
 declared index that is missing, `rebase db push`, `rebase db migrate` and the
 boot look for an existing index on the same table that matches it in every
@@ -254,10 +254,10 @@ These parts must all match:
 - the predicate. Postgres's quoting, literal casts and parentheses are ignored;
   anything else that differs means no match.
 
-Rebase leaves an existing index alone, and builds the declared one beside it,
+Corabase leaves an existing index alone, and builds the declared one beside it,
 when that index differs in any of those parts. It also leaves it alone when a
 key is an expression, a key uses a non-default operator class or collation, the
-index backs a constraint, the index is `INVALID`, or it already has a Rebase
+index backs a constraint, the index is `INVALID`, or it already has a Corabase
 name.
 
 `rebase db generate` writes each declared index into the migration as
@@ -301,13 +301,13 @@ that column: a `hasMany` or `hasOne` include, a nested listing such as
 `manyToMany`, and the `ON DELETE` check when a parent row is deleted. Without
 an index each of those reads every row of the child table.
 
-So Rebase derives a plain btree for:
+So Corabase derives a plain btree for:
 
 - the `localKey` of every [`belongsTo`](/docs/collections/relations/#belongsto--the-key-is-on-this-table)
   — which is also the column the far side's `hasOne` / `hasMany` reads;
 - the target column of every `manyToMany` junction. The junction's primary key
   `(source, target)` already serves lookups by the source column; the reverse
-  side of the link needs this one. A junction is Rebase's table, so this one
+  side of the link needs this one. A junction is Corabase's table, so this one
   has no opt-out.
 
 Measured on Postgres 18 with a warm cache, 1M comments over 50k posts:
@@ -344,7 +344,7 @@ relations: {
 `index` exists on `belongsTo` only: on the other kinds the foreign key is a
 column on the target (set `index` on the target's `belongsTo`) or in a junction.
 
-Rebase reads only your tables to decide this, never the database: `db
+Corabase reads only your tables to decide this, never the database: `db
 push` and the boot have to reach the same set of indexes with the same names, or
 the next push would drop what the boot built. An index you wrote by hand on the
 same column, outside `indexes:`, is therefore not seen — declare it in

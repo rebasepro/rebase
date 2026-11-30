@@ -97,9 +97,9 @@ is gone on restart.
 
 ## Concurrency Guarding
 
-To ensure stability when executing resource-heavy operations, Rebase implements a strict **single-concurrency execution lock** per job ID:
+To ensure stability when executing resource-heavy operations, Corabase implements a strict **single-concurrency execution lock** per job ID:
 - **Scheduled Overlaps**: If a job's scheduled tick fires while the previous execution is still running, the scheduler skips the tick and immediately schedules the next candidate run.
-- **Manual Trigger Collisions**: If an operator manually triggers a running job via Rebase Studio or the REST API, the request answers `409` with the code `CRON_JOB_ALREADY_EXECUTING`, protecting the active worker. `details.log` is the skip entry described below.
+- **Manual Trigger Collisions**: If an operator manually triggers a running job via Corabase Studio or the REST API, the request answers `409` with the code `CRON_JOB_ALREADY_EXECUTING`, protecting the active worker. `details.log` is the skip entry described below.
 
 Either way a row is written to `rebase.cron_logs`, so the skip is in the run
 history rather than only in the process log:

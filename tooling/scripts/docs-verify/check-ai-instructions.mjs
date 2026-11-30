@@ -41,7 +41,7 @@ const INSTRUCTION_GLOBS = [
 /**
  * `rebase.` followed by something that is not a member access at all.
  *
- * `rebase.json` is a filename, `rebase.pro` is the domain and
+ * `rebase.json` is a filename, `corabase.dev` is the domain and
  * `*.rebase.website` is the managed hostname. All three are written in
  * backticks beside real accessors, and all three are fixed strings rather than
  * a category that grows — an unknown fourth one should be reported, not
@@ -438,7 +438,7 @@ function checkScaffold(root, findings) {
  * Every pointer file carries the same "Before you write any code" block.
  *
  * The block is in all five because an assistant does not reliably follow the
- * link to `ai-instructions.md`: an agent building a game on Rebase made twelve
+ * link to `ai-instructions.md`: an agent building a game on Corabase made twelve
  * tables with `CREATE TABLE` in a function, and the rule against it was one
  * link away the whole time. Five copies of one block drift, so they are held
  * to the `CLAUDE.md` one here.

@@ -33,7 +33,7 @@ import { RebaseStudio } from "./RebaseStudio";
 import { STUDIO_GROUP_ORDER, StudioHomePage } from "./StudioHomePage";
 
 export interface RebaseStudioAppProps {
-    /** Base URL of the Rebase API (e.g. `""` for same-origin, or `"http://localhost:3000"`). */
+    /** Base URL of the Corabase API (e.g. `""` for same-origin, or `"http://localhost:3000"`). */
     apiUrl?: string;
     /** Optional pre-created RebaseClient instance. */
     client?: CreateRebaseClientResult<Record<string, unknown>>;
@@ -319,7 +319,7 @@ function StudioStandaloneShell({
 }
 
 /**
- * Standalone Rebase Studio application shell.
+ * Standalone Corabase Studio application shell.
  *
  * Mounts the full developer & zero-code BaaS console (Tables, SQL, RLS,
  * Schema Visualizer, Storage & Policies, Users & Roles, Webhooks, Cron,
@@ -330,7 +330,7 @@ export function RebaseStudioApp({
     apiUrl,
     client: providedClient,
     basename,
-    name = "Rebase Studio",
+    name = "Corabase Studio",
     tools,
     devViews,
     withoutRouter = false

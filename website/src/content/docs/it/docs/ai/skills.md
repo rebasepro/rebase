@@ -1,11 +1,11 @@
 ---
-sourceHash: 62b7632c6d62c832
+sourceHash: df425136d4ce7e07
 title: Agent Skills
 sidebar_label: Agent Skills
-description: rebase skills install scrive 24 skill di riferimento di Rebase nel tuo repository, nel layout previsto dal tuo assistente IA — Cursor, Claude Code, Windsurf, Gemini CLI e Antigravity.
+description: rebase skills install scrive 24 skill di riferimento di Corabase nel tuo repository, nel layout previsto dal tuo assistente IA — Cursor, Claude Code, Windsurf, Gemini CLI e Antigravity.
 ---
 
-Un assistente IA che ha letto la documentazione di Rebase scrive codice Rebase migliore
+Un assistente IA che ha letto la documentazione di Corabase scrive codice Corabase migliore
 rispetto a uno che cerca di indovinare basandosi sulla struttura dell'API. `rebase skills install` copia 24
 file di skill in formato Markdown nel tuo repository, nel layout previsto
 dal tuo assistente:
@@ -21,7 +21,7 @@ il framework non intercetterà al suo posto. Per gli strumenti che operano sui t
 
 ## Tramite MCP, senza installare nulla
 
-Le stesse skill possono raggiungere Claude tramite MCP. Sia il [connettore Rebase](/docs/ai/rebase-connector/#skills)
+Le stesse skill possono raggiungere Claude tramite MCP. Sia il [connettore Corabase](/docs/ai/rebase-connector/#skills)
 che il [server MCP locale](/docs/ai/mcp/#skills) forniscono tutte e 24 le skill, e un
 client con revisione del protocollo 2026-07-28 o successiva ne carica una quando ne ha bisogno.
 Claude Code le denomina `<server>:rebase-tables` e così via. Installarle nel
@@ -38,7 +38,7 @@ se configurare i tuoi agenti di codifica IA, quindi elenca quelli che trova
 sul computer:
 
 ```text
-? Set up Rebase skills and the Rebase MCP server for your AI coding agent(s)? Yes
+? Set up Corabase skills and the Corabase MCP server for your AI coding agent(s)? Yes
 
 Detecting installed AI coding agents...
   ✓ Claude Code — ~/.claude
@@ -64,7 +64,7 @@ rebase init my-app --yes --agent claude,cursor
 creato prima dell'introduzione della configurazione degli agenti — o uno il cui autore ha rifiutato la richiesta iniziale —
 ottiene la stessa configurazione tramite `rebase skills install --mcp`: le skill e il
 [server MCP](/docs/ai/mcp) registrato nella configurazione di progetto di ciascun agente. I server
-già presenti nel file vengono mantenuti e una nuova esecuzione lascia la voce di Rebase inalterata.
+già presenti nel file vengono mantenuti e una nuova esecuzione lascia la voce di Corabase inalterata.
 
 ```bash
 rebase skills install --agent cursor --mcp
@@ -97,8 +97,8 @@ Sono supportati sette target — uno per ogni file puntatore scritto da `rebase 
 
 :::note[Cursor, Windsurf, Kiro e Copilot ottengono un unico file sempre attivo]
 Questi quattro caricano l'intera directory delle regole in ogni richiesta. Avere un file di regole per
-ogni skill avrebbe significato circa **84.000 caratteri** di documentazione Rebase inclusi prima di ogni
-domanda posta dall'utente, a prescindere dal fatto che riguardasse Rebase o meno — e
+ogni skill avrebbe significato circa **84.000 caratteri** di documentazione Corabase inclusi prima di ogni
+domanda posta dall'utente, a prescindere dal fatto che riguardasse Corabase o meno — e
 un'istruzione letta superficialmente da un assistente è un'istruzione che non verrà seguita.
 
 Ricevono invece `rebase.mdc` (o `rebase.md`): un indice di ~3 KB con
@@ -157,7 +157,7 @@ rebase skills install
 ```
 
 Senza `--agent`, il comando aggiorna gli assistenti le cui directory sono già
-presenti nel progetto. I comandi mostrano inoltre una riga conclusiva quando è disponibile una nuova versione di Rebase, così un
+presenti nel progetto. I comandi mostrano inoltre una riga conclusiva quando è disponibile una nuova versione di Corabase, così un
 assistente al lavoro sul progetto viene informato della nuova release senza dover ricevere indicazioni esplicite.
 
 Ogni directory di destinazione contiene un manifest `.rebase-skills.json` di ciò che il
@@ -174,8 +174,8 @@ Le linee guida specifiche del progetto continuano a essere gestite in
 [`ai-instructions.md`](/docs/ai/instruction-files), che resta a tua completa disposizione. Una skill modificata
 smette di ricevere aggiornamenti fino all'utilizzo del flag `--force`.
 
-Il comando funziona anche all'esterno di un progetto Rebase, eseguendo il fallback sulla
-directory di lavoro — utile nel caso di un repository frontend separato che comunica con un backend Rebase.
+Il comando funziona anche all'esterno di un progetto Corabase, eseguendo il fallback sulla
+directory di lavoro — utile nel caso di un repository frontend separato che comunica con un backend Corabase.
 
 ## Le 24 skill
 
@@ -202,19 +202,19 @@ directory di lavoro — utile nel caso di un repository frontend separato che co
 | `rebase-ui-components` | La libreria di componenti `@rebasepro/ui` |
 | `rebase-design-language` | Il design language dell'interfaccia utente: token, colori, tipografia, spaziatura, anti-pattern |
 | `rebase-studio` | La suite di strumenti di sviluppo Studio — SQL, RLS, storage, cron, visualizzatore di schemi, log |
-| `rebase-cloud` | Distribuzione e gestione operativa su Rebase Cloud — progetti, database gestiti, variabili d'ambiente, domini, log, rollback |
+| `rebase-cloud` | Distribuzione e gestione operativa su Corabase Cloud — progetti, database gestiti, variabili d'ambiente, domini, log, rollback |
 | `rebase-deployment` | Self-hosting: Docker, Kubernetes, AWS, GCP, Azure, Hetzner, Railway e Render |
 | `rebase-local-env-setup` | Configurazione iniziale: Node.js, pnpm, PostgreSQL, Docker |
 
 Due di queste richiedono di essere lette spontaneamente. `rebase-basics` specifica di dover essere consultata
-ogni volta che un assistente interagisce con Rebase, mentre `rebase-design-language` impone che
+ogni volta che un assistente interagisce con Corabase, mentre `rebase-design-language` impone che
 l'agente la legga prima di creare o modificare qualsiasi interfaccia visiva — quest'ultima esiste
 perché le interfacce generate tendono a divergere da un design system più rapidamente di qualsiasi altro elemento in un codebase.
 
 ## Esempio di esecuzione
 
 ```text
-  Found 24 Rebase skills
+  Found 24 Corabase skills
 
   ✓ Claude Code — 24 skills installed (+ 8 reference files) to .claude/skills
 ```

@@ -28,7 +28,7 @@ function readLucideReexports() {
  * its type is `string | number`, so `<StarIcon size="small"/>` compiles. The
  * browser then drops `width="small"` as an invalid length and the icon grows to
  * fill its container — the favourites chip on the CMS home page rendered a star
- * the size of a card. The named sizes belong to Rebase's own icon components
+ * the size of a card. The named sizes belong to Corabase's own icon components
  * (`IconForView`, `GitHubIcon`, `AIIcon`); a lucide icon takes `iconSize.small`.
  */
 const lucideIconNumericSize = {

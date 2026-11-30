@@ -1,11 +1,11 @@
 ---
-sourceHash: 6403748b3ff6521b
+sourceHash: 86781f39dbd7f56c
 slug: pt/docs/troubleshooting
 title: Solução de problemas
-description: As falhas que impedem um backend Rebase de iniciar ou responder requisições — um banco de dados inacessível, credenciais incorretas, uma extensão ausente, uma recusa de RLS, desvio de esquema (schema drift), uma porta ocupada, uma função que não carrega — e como cada uma delas se parece.
+description: As falhas que impedem um backend Corabase de iniciar ou responder requisições — um banco de dados inacessível, credenciais incorretas, uma extensão ausente, uma recusa de RLS, desvio de esquema (schema drift), uma porta ocupada, uma função que não carrega — e como cada uma delas se parece.
 ---
 
-As falhas que impedem um backend Rebase de iniciar ou responder requisições, como cada
+As falhas que impedem um backend Corabase de iniciar ou responder requisições, como cada
 uma delas realmente se parece na tela e o que fazer a respeito.
 
 A inicialização (boot) falha de forma ruidosa e completa. Se o banco de dados estiver inacessível,
@@ -59,7 +59,7 @@ nada por lá.
 Nada está escutando nesse endereço. Inicie o banco de dados:
 
 ```bash
-docker compose up -d db       # the service a Rebase scaffold ships
+docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
@@ -102,11 +102,11 @@ nada mais lê: o runtime, todos os comandos da CLI e um bundle de formato 2
 são recusados exibindo `rebase migrate collections-to-tables` na mensagem. Execute-o
 em uma árvore git limpa; ele reescreverá o projeto para `backend/schema` e
 `frontend/src/cms`, garantirá que o SQL gerado permaneça inalterado e exibirá os passos
-restantes para você. Veja [Atualizando de 0.30 para 0.31](https://rebase.pro/docs/upgrading/0-30-to-0-31/).
+restantes para você. Veja [Atualizando de 0.30 para 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
-O pgvector é uma extensão de servidor, então o Rebase a instala apenas onde o projeto diz
+O pgvector é uma extensão de servidor, então o Corabase a instala apenas onde o projeto diz
 que pode. Declare-a em `backend/resources.ts`:
 
 ```ts

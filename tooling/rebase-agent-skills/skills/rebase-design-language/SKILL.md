@@ -1,22 +1,22 @@
 ---
 name: rebase-design-language
 description: |
-  Comprehensive Rebase UI Design Language specification. Use this skill whenever building, modifying, or reviewing any UI view, custom page, or home page in a Rebase project. This skill covers the exact design tokens, color system, typography scale, spacing conventions, layout patterns, component usage rules, and common anti-patterns to avoid. Agents MUST read this skill before creating or modifying any visual UI.
+  Comprehensive Corabase UI Design Language specification. Use this skill whenever building, modifying, or reviewing any UI view, custom page, or home page in a Corabase project. This skill covers the exact design tokens, color system, typography scale, spacing conventions, layout patterns, component usage rules, and common anti-patterns to avoid. Agents MUST read this skill before creating or modifying any visual UI.
 ---
 
-# Rebase Design Language
+# Corabase Design Language
 
-This document is the single source of truth for the visual design language used across all Rebase applications. Every custom view, home page, dashboard, or UI component **must** follow these rules exactly.
+This document is the single source of truth for the visual design language used across all Corabase applications. Every custom view, home page, dashboard, or UI component **must** follow these rules exactly.
 
 ---
 
 ## 0. Ground truth — the UI reference ships with your project
 
-Rebase ships a live reference of every UI pattern it uses: `UIReferenceView`, on the `@rebasepro/app/debug` subpath. **It is installed in your project already** — you do not need the Rebase monorepo to see it.
+Corabase ships a live reference of every UI pattern it uses: `UIReferenceView`, on the `@rebasepro/app/debug` subpath. **It is installed in your project already** — you do not need the Corabase monorepo to see it.
 
 ### Read the source
 
-The TSX lives in the Rebase repository, under `packages/app/src/debug/`:
+The TSX lives in the Corabase repository, under `packages/app/src/debug/`:
 
 ```
 packages/app/src/debug/UIReferenceView.tsx
@@ -30,7 +30,7 @@ Its header says the markup and classes are copied from the source files they nam
 
 ### See it rendered
 
-`/debug/ui` is not a framework route: the Rebase repository's own app registers the reference as a hidden custom view. Do the same in yours while you work:
+`/debug/ui` is not a framework route: the Corabase repository's own app registers the reference as a hidden custom view. Do the same in yours while you work:
 
 ```tsx
 import type { AppView } from "@rebasepro/cms-types";
@@ -45,7 +45,7 @@ export const uiReference: AppView = {
 };
 ```
 
-Then open `/debug/ui` on the frontend URL `rebase dev` prints. Use it to check spacing and dark mode before you call a view done. It is a development aid, a quarter of a megabyte of demo UI: drop it before shipping, or load it with `React.lazy` as the Rebase app does.
+Then open `/debug/ui` on the frontend URL `rebase dev` prints. Use it to check spacing and dark mode before you call a view done. It is a development aid, a quarter of a megabyte of demo UI: drop it before shipping, or load it with `React.lazy` as the Corabase app does.
 
 ### What to read for what you're building
 
@@ -68,7 +68,7 @@ Before writing a new view, **read `references/view-patterns.md` and copy the clo
 
 > **Near-zero chrome — the UI disappears so content is the interface.**
 
-Rebase applications render inside the Rebase Shell — an admin panel with a sidebar, top bar, and content area. Custom views must feel like a native part of this panel. The design is Attio-inspired: data-dense, quiet, and monochromatic. Every element exists to serve the data, not to decorate. They must **not** look like a marketing website, a Dribbble concept, or a standalone SaaS dashboard.
+Corabase applications render inside the Corabase Shell — an admin panel with a sidebar, top bar, and content area. Custom views must feel like a native part of this panel. The design is Attio-inspired: data-dense, quiet, and monochromatic. Every element exists to serve the data, not to decorate. They must **not** look like a marketing website, a Dribbble concept, or a standalone SaaS dashboard.
 
 ---
 
@@ -127,7 +127,7 @@ Always use `cls()` from `@rebasepro/ui` for combining class names. Never use tem
 
 ### Design Token Scale
 
-Rebase uses a carefully defined set of CSS custom properties. **Never invent arbitrary color values.** Always reference these tokens.
+Corabase uses a carefully defined set of CSS custom properties. **Never invent arbitrary color values.** Always reference these tokens.
 
 #### Primary & Secondary
 
@@ -238,7 +238,7 @@ as the unchecked `Checkbox` border; it paints no background in the kit. Full
    light brand. Likewise, never write the brand as a literal (`#0070F4`,
    `text-blue-500`): use `bg-primary` / `text-primary` so a rebrand reaches it.
    How projects rebrand: `rebase-customize-admin`, or
-   [Theming & Branding](https://rebase.pro/docs/frontend/theming).
+   [Theming & Branding](https://corabase.dev/docs/frontend/theming).
 7. **Never hardcode chip or badge ink.** `Chip` derives its own foreground from
    the background it will actually sit on, walking a hue-tinted colour toward
    black or white only as far as it must to clear the contrast floor — and an
@@ -349,7 +349,7 @@ tracking, not by weight.
 
 ### Page-Level Layout
 
-The reference layout used by `ContentHomePage` (the default Rebase home page):
+The reference layout used by `ContentHomePage` (the default Corabase home page):
 
 ```tsx
 <div className="py-2 overflow-auto h-full w-full bg-surface-sheet">
@@ -508,7 +508,7 @@ import { Card, cls, cardSelectedMixin } from "@rebasepro/ui";
 </Card>
 ```
 
-The mixin applies a subtle primary-tinted background and a `ring-1` primary border, matching the Rebase selection style used in entity tables and multi-select UIs.
+The mixin applies a subtle primary-tinted background and a `ring-1` primary border, matching the Corabase selection style used in entity tables and multi-select UIs.
 
 ---
 
@@ -753,7 +753,7 @@ project's `App.tsx` does.
 
 ## 17. Dark Mode
 
-- Rebase uses `dark:` variant for dark mode classes.
+- Corabase uses `dark:` variant for dark mode classes.
 - Custom variant: `@custom-variant dark (&:where(.dark, .dark *))`.
 - **Always provide dark mode equivalents** for any custom styling.
 - The role surfaces switch on their own and need no `dark:` pair:
@@ -814,15 +814,15 @@ Before submitting UI code, verify you have NONE of these:
 | 21| `bg-primary/8` icon background pills                  | Icons are plain color, no background container         |
 | 22| Decorative arrow icons on cards                       | Cards are the affordance — no `ArrowRightIcon` needed  |
 
-> **IMPORTANT FOR AGENTS:** The internal `EntityCardBinding` component (used for card-view in collection grids) uses `hover:-translate-y-0.5` and `hover:shadow-lg`. This is an **intentional exception** in Rebase's own codebase for rich media cards with thumbnails. **Do NOT copy this pattern** into custom views, home pages, or dashboard cards — it is reserved for that internal component.
+> **IMPORTANT FOR AGENTS:** The internal `EntityCardBinding` component (used for card-view in collection grids) uses `hover:-translate-y-0.5` and `hover:shadow-lg`. This is an **intentional exception** in Corabase's own codebase for rich media cards with thumbnails. **Do NOT copy this pattern** into custom views, home pages, or dashboard cards — it is reserved for that internal component.
 
 ---
 
 ## 20. Reference Components
 
-When building new views, always reference these existing implementations. The paths are in the Rebase repository (read them on GitHub, `github.com/rebasepro/rebase`): the npm packages publish only `dist`, not `src`, so none of these files is in your `node_modules`. The reference itself is the exception — its compiled, readable copy is `node_modules/@rebasepro/app/dist/debug.js` (see §0).
+When building new views, always reference these existing implementations. The paths are in the Corabase repository (read them on GitHub, `github.com/rebasepro/rebase`): the npm packages publish only `dist`, not `src`, so none of these files is in your `node_modules`. The reference itself is the exception — its compiled, readable copy is `node_modules/@rebasepro/app/dist/debug.js` (see §0).
 
-| Component            | Location (in the Rebase repository)                         | What it demonstrates           |
+| Component            | Location (in the Corabase repository)                         | What it demonstrates           |
 |----------------------|-------------------------------------------------------------|--------------------------------|
 | `UIReferenceView`    | `packages/app/src/debug/UIReferenceView.tsx`                | **Everything** — see §0        |
 | `NavigationCard`     | `packages/cms/src/components/HomePage/NavigationCard.tsx`   | Card pattern, plain icon treatment |

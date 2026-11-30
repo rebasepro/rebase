@@ -240,7 +240,7 @@ export function RebaseNavigation({ children }: RebaseNavigationProps) {
             .map((d) => d.key);
         if (missing.length > 0) {
             console.warn(
-                `[Rebase] These data source(s) declare a direct/custom transport but have no client-side driver and will fall back to the default data source: ${missing.map(k => `"${k}"`).join(", ")}. ` +
+                `[Corabase] These data source(s) declare a direct/custom transport but have no client-side driver and will fall back to the default data source: ${missing.map(k => `"${k}"`).join(", ")}. ` +
                 `Provide a \`driver\` for them in \`dataSources\` on <Rebase>.`
             );
         }

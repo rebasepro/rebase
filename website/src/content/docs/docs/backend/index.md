@@ -1,12 +1,12 @@
 ---
 title: Backend Overview
 sidebar_label: Backend
-description: The Rebase backend provides a complete server with REST API, authentication, storage, WebSocket real-time, and entity history — all initialized with a single function call.
+description: The Corabase backend provides a complete server with REST API, authentication, storage, WebSocket real-time, and entity history — all initialized with a single function call.
 ---
 
 ## Overview
 
-The Rebase backend is a **Node.js server** built on [Hono](https://hono.dev/) that provides:
+The Corabase backend is a **Node.js server** built on [Hono](https://hono.dev/) that provides:
 
 - **REST API** — Auto-generated CRUD endpoints for each table
 - **Authentication** — JWT tokens, OAuth and OIDC sign-in, magic links, one-time codes, MFA, API keys, user/role management

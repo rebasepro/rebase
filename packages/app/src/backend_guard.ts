@@ -304,7 +304,7 @@ export function htmlReferencedPaths(html: string): string[] {
  * module of the frontend's graph resolves to a file under the project's
  * `backend/` directory.
  *
- * Every Rebase frontend's `vite.config.ts` lists it; `rebase build` refuses a
+ * Every Corabase frontend's `vite.config.ts` lists it; `rebase build` refuses a
  * project whose Vite config does not, and `rebase verify` reports it
  * (`cms-backend-guard-missing`).
  *

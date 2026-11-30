@@ -1,5 +1,5 @@
 ---
-sourceHash: bbee7bded8a1462e
+sourceHash: ca9183c91cec0f0c
 title: Configurazione dello storage
 sidebar_label: Configurazione dello storage
 description: Configura backend di storage su filesystem locale, compatibili con S3 o GCS/Firebase per il caricamento di file, immagini e contenuti multimediali.
@@ -7,7 +7,7 @@ description: Configura backend di storage su filesystem locale, compatibili con 
 
 ## Panoramica
 
-Rebase supporta tre backend di storage:
+Corabase supporta tre backend di storage:
 
 - **Filesystem locale** — File archiviati su disco (ideale per lo sviluppo)
 - **Compatibile con S3** — AWS S3, MinIO, Cloudflare R2, DigitalOcean Spaces
@@ -137,7 +137,7 @@ Ciascuna chiave viene valutata esattamente come farebbe la `GET` — lo stesso h
 
 ## Trasformazioni delle immagini al volo
 
-Rebase include una pipeline integrata per l'elaborazione delle immagini basata su **Sharp**. Durante la distribuzione di risorse grafiche dallo storage, è possibile applicare operazioni dinamiche utilizzando parametri di query:
+Corabase include una pipeline integrata per l'elaborazione delle immagini basata su **Sharp**. Durante la distribuzione di risorse grafiche dallo storage, è possibile applicare operazioni dinamiche utilizzando parametri di query:
 
 ```bash
 # Serve image scaled to 300px width in webp format
@@ -304,7 +304,7 @@ import { Rebase } from "@rebasepro/app";
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
-        // "server" proxies through the Rebase backend, "direct" goes
+        // "server" proxies through the Corabase backend, "direct" goes
         // client-to-provider (and needs a `source` implementation).
         { key: "media", engine: "s3", transport: "server", label: "Media CDN" },
         { key: "firebase", engine: "firebase", transport: "server", label: "Firebase Storage" },
@@ -341,7 +341,7 @@ Chi sia autorizzato a leggere, scrivere, eliminare o elencare ciascuna chiave vi
 
 ## Reagire a un caricamento
 
-A qualsiasi altra scrittura in Rebase è possibile associare una reazione — una riga dispone di `beforeSave` e `afterSave`, una pianificazione ha un cron job — mentre per un caricamento non c'era nulla. Qualsiasi azione successiva richiesta da un caricamento doveva essere eseguita dal client con una seconda chiamata, il che comportava la mancata esecuzione se il client si disconnetteva nel frattempo.
+A qualsiasi altra scrittura in Corabase è possibile associare una reazione — una riga dispone di `beforeSave` e `afterSave`, una pianificazione ha un cron job — mentre per un caricamento non c'era nulla. Qualsiasi azione successiva richiesta da un caricamento doveva essere eseguita dal client con una seconda chiamata, il che comportava la mancata esecuzione se il client si disconnetteva nel frattempo.
 
 ```ts
 storageTriggers: [

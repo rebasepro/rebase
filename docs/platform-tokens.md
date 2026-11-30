@@ -1,6 +1,6 @@
 # Platform tokens
 
-How a Rebase Cloud owner reads their own app's admin surfaces, starting with
+How a Corabase Cloud owner reads their own app's admin surfaces, starting with
 cron state and history, without holding any static secret. Two halves ship
 from this repository: the runtime's verifier and the `rebase cloud cron` CLI.
 The control plane's half lives in `saas` and is specified in
@@ -73,7 +73,7 @@ with no roles, holding the token's scopes intersected with
 `PLATFORM_TOKEN_SCOPES`, which is `["cron:read", "cron:write"]`. A token that
 asks for `backups:read` or `data:read` there gets neither, and one that holds
 no allowed scope is refused. `cron:write` (run a job, switch one on or off) was
-added with the hosted Rebase connector ([hosted-mcp-connector.md](hosted-mcp-connector.md)). Every other admin
+added with the hosted Corabase connector ([hosted-mcp-connector.md](hosted-mcp-connector.md)). Every other admin
 route checks its own scope and answers `403 SCOPE_MISSING`. On the data
 plane, a platform token is an invalid session (401).
 

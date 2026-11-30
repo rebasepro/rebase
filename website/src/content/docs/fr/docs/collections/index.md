@@ -1,5 +1,5 @@
 ---
-sourceHash: dd9910d58ec5bf33
+sourceHash: 0d04661120aa2994
 title: Tables dans le CMS
 sidebar_label: Tables dans le CMS
 description: "Comment le CMS affiche chaque table Postgres sans aucune configuration frontend : libellés, widget associé à chaque type de colonne, champs obligatoires et en lecture seule, relations, emplacements d'affichage et contrôles Créer, Modifier et Supprimer respectant la sécurité au niveau des lignes de la table."
@@ -123,7 +123,7 @@ Un emplacement qu'aucune colonne ne remplit est laissé à l'interprétation pro
 
 Le panneau masque **Créer**, **Modifier** et **Supprimer** lorsque l'utilisateur connecté n'est pas autorisé à effectuer ces actions. Il prend cette décision en évaluant la sécurité au niveau des lignes (row-level security) de la table dans le navigateur, avec le même modèle de stratégies que celui compilé pour Postgres :
 
-- les règles que vous avez déclarées dans `rls`, ainsi que les stratégies que Rebase ajoute à leurs côtés : la base de référence administrateur (sauf si `defaultPolicies: false`), la politique d'auto-lecture et de contrôle d'écriture administrateur de la table des utilisateurs, et la règle de partitionnement multi-locataire (tenancy) (voir [stratégies attribuées à une table](/docs/collections/security-rules/#policies-a-table-gets-without-writing-them)) ;
+- les règles que vous avez déclarées dans `rls`, ainsi que les stratégies que Corabase ajoute à leurs côtés : la base de référence administrateur (sauf si `defaultPolicies: false`), la politique d'auto-lecture et de contrôle d'écriture administrateur de la table des utilisateurs, et la règle de partitionnement multi-locataire (tenancy) (voir [stratégies attribuées à une table](/docs/collections/security-rules/#policies-a-table-gets-without-writing-them)) ;
 - `rls: "admin-only"` : seuls les administrateurs voient les contrôles ;
 - une règle écrite en SQL brut ne peut pas être évaluée dans le navigateur, pas plus qu'une clause que le serveur a retenue pour cet appelant : le contrôle est affiché, et la base de données tranche au moment où l'écriture arrive ;
 - une vue SQL est en lecture seule. Une vue standard est listée et les tables qu'elle lit déterminent les lignes retournées ; une vue matérialisée est listée pour les rôles qu'elle spécifie (`["admin"]` lorsqu'elle n'en mentionne aucun).

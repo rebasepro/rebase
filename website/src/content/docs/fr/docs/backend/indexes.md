@@ -1,5 +1,5 @@
 ---
-sourceHash: f957d9b26ce4636f
+sourceHash: 25646b54ad705e13
 title: Index
 sidebar_label: Index
 description: Déclarez des index Postgres ordinaires sur une table — btree, GIN et BRIN, partiels, composites, couvrants et uniques — et découvrez pourquoi un index écrit à la main avait tendance à disparaître.
@@ -33,10 +33,10 @@ Le générateur DDL a toujours émis des instructions d'index pour exactement de
 
 La seule façon d'en avoir un était donc de l'écrire à la main. Et :
 
-:::caution[Si vous avez des index écrits à la main sur une table gérée par Rebase]
+:::caution[Si vous avez des index écrits à la main sur une table gérée par Corabase]
 `rebase db push` est déclaratif. Un index sur une table gérée qui était absent de `schema.sql` était considéré comme une dérive (drift), et Atlas planifiait un `DROP INDEX` pour celui-ci — ce qui ne figure pas dans la liste des instructions destructives, de sorte que l'application auto-approuvée l'exécutait sans demander confirmation. Chaque index écrit à la main sur une table gérée était en sursis.
 
-Cela est corrigé par la règle de propriété ci-dessous : un index que Rebase n'a pas créé est désormais exclu du diff par son nom et n'est jamais modifié. Déclarer vos index écrits à la main reste le meilleur état final — un index déclaré est créé sur une base de données vierge et sur chaque tenant, alors qu'un index écrit à la main ne l'est pas — mais rien ne les supprime entre-temps.
+Cela est corrigé par la règle de propriété ci-dessous : un index que Corabase n'a pas créé est désormais exclu du diff par son nom et n'est jamais modifié. Déclarer vos index écrits à la main reste le meilleur état final — un index déclaré est créé sur une base de données vierge et sur chaque tenant, alors qu'un index écrit à la main ne l'est pas — mais rien ne les supprime entre-temps.
 :::
 
 ## La structure
@@ -112,7 +112,7 @@ Un prédicat est une structure plutôt qu'une chaîne de caractères car une cha
 
 ### `unique` est réservé aux composites uniquement
 
-L'unicité sur une seule colonne s'exprime par `.unique()` sur la colonne, et la déclarer ici également est refusé au lieu d'être accepté comme un synonyme. `.unique()` se compile en un `UNIQUE` inline dont l'index sous-jacent est nommé par Postgres — et non par Rebase — sous la forme `<table>_<column>_key`.
+L'unicité sur une seule colonne s'exprime par `.unique()` sur la colonne, et la déclarer ici également est refusé au lieu d'être accepté comme un synonyme. `.unique()` se compile en un `UNIQUE` inline dont l'index sous-jacent est nommé par Postgres — et non par Corabase — sous la forme `<table>_<column>_key`.
 
 ```ts
 indexes: [{ columns: ["workspaceId", "slug"], unique: true, reason: "one slug per workspace" }]
@@ -146,7 +146,7 @@ Elle ne fait délibérément **pas** partie de l'identité de l'index — reform
 
 `<table>_<columns>_ix_<7 hex>`, ou `_ux_` lorsqu'il est unique. Par exemple `posts_status_publish_date_ix_a91c3f4`.
 
-Le hash est calculé sur la *sémantique* de l'index — méthode, colonnes, ordre, unicité, colonnes incluses, prédicat — et non sur son SQL généré, de sorte qu'une modification de la façon dont Rebase formate le DDL ne renomme jamais rien dans votre base de données.
+Le hash est calculé sur la *sémantique* de l'index — méthode, colonnes, ordre, unicité, colonnes incluses, prédicat — et non sur son SQL généré, de sorte qu'une modification de la façon dont Corabase formate le DDL ne renomme jamais rien dans votre base de données.
 
 Le hash joue un rôle déterminant. `CREATE INDEX IF NOT EXISTS` effectue la correspondance sur le **nom**, et non sur la définition : avec un nom lisible, modifier une déclaration conserverait l'ancien index et signalerait un succès indéfiniment. Avec le hash dans le nom, une redéfinition constitue un objet différent, de sorte qu'il est créé et que l'ancien est supprimé.
 
@@ -159,17 +159,17 @@ Deux conséquences méritent d'être soulignées :
 
 `_ix_`/`_ux_` suivi de sept caractères hexadécimaux est inaccessible à tous les autres mécanismes de nommage ici — `_fkey`, `_gin`, `_trgm`, `_pkey`, `_key`, les distances vectorielles, le préfixe `idx_` de l'authentification. Le nom seul détermine donc la propriété :
 
-| L'index | Dans le plan ? | Nommé par Rebase ? | Ce qui se passe |
+| L'index | Dans le plan ? | Nommé par Corabase ? | Ce qui se passe |
 |---|---|---|---|
 | déclaré | oui | oui | créé, puis conservé |
 | déclaration supprimée | non | oui | **supprimé**, comme prévu |
 | écrit à la main, ou issu de l'introspection | non | non | **exclu — jamais touché** |
 
-Aucun des cas ne requiert d'invite de confirmation. Supprimer une déclaration *doit* retirer l'index silencieusement ; ce qui ne doit jamais être supprimé, c'est un index que Rebase n'a pas créé. C'est également ce qui fiabilise l'aller-retour d'introspection : les index existants d'une base de données vers laquelle vous avez pointé Rebase sont considérés comme étrangers jusqu'à ce que quelqu'un les déclare.
+Aucun des cas ne requiert d'invite de confirmation. Supprimer une déclaration *doit* retirer l'index silencieusement ; ce qui ne doit jamais être supprimé, c'est un index que Corabase n'a pas créé. C'est également ce qui fiabilise l'aller-retour d'introspection : les index existants d'une base de données vers laquelle vous avez pointé Corabase sont considérés comme étrangers jusqu'à ce que quelqu'un les déclare.
 
 ### Déclarer un index que vous possédez déjà
 
-Lorsque vous déclarez un index que la base de données possède déjà sous un autre nom, Rebase prend en charge cet index au lieu d'en construire une deuxième copie. Avant de construire un index déclaré manquant, `rebase db push`, `rebase db migrate` et le démarrage (boot) recherchent un index existant sur la même table qui lui correspond en tout point. Une correspondance est renommée vers le nom déclaré avec `ALTER INDEX … RENAME TO …`, ce qui modifie le catalogue et ne reconstruit rien. Dès lors, il s'agit de l'index déclaré : retrouvé par son nom, conservé, et supprimé si la déclaration est retirée.
+Lorsque vous déclarez un index que la base de données possède déjà sous un autre nom, Corabase prend en charge cet index au lieu d'en construire une deuxième copie. Avant de construire un index déclaré manquant, `rebase db push`, `rebase db migrate` et le démarrage (boot) recherchent un index existant sur la même table qui lui correspond en tout point. Une correspondance est renommée vers le nom déclaré avec `ALTER INDEX … RENAME TO …`, ce qui modifie le catalogue et ne reconstruit rien. Dès lors, il s'agit de l'index déclaré : retrouvé par son nom, conservé, et supprimé si la déclaration est retirée.
 
 Ces éléments doivent tous correspondre :
 
@@ -179,7 +179,7 @@ Ces éléments doivent tous correspondre :
 - les colonnes `INCLUDE` ;
 - le prédicat. Les guillemets, transtypages littéraux et parenthèses de Postgres sont ignorés ; toute autre différence empêche la correspondance.
 
-Rebase laisse un index existant intact et construit l'index déclaré à côté dès lors que cet index diffère sur l'un de ces éléments. Il le laisse également intact lorsqu'une clé est une expression, qu'une clé utilise une classe d'opérateurs ou un collationnement non par défaut, que l'index sous-tend une contrainte, que l'index est `INVALID`, ou qu'il porte déjà un nom Rebase.
+Corabase laisse un index existant intact et construit l'index déclaré à côté dès lors que cet index diffère sur l'un de ces éléments. Il le laisse également intact lorsqu'une clé est une expression, qu'une clé utilise une classe d'opérateurs ou un collationnement non par défaut, que l'index sous-tend une contrainte, que l'index est `INVALID`, ou qu'il porte déjà un nom Corabase.
 
 `rebase db generate` écrit chaque index déclaré dans la migration sous la forme `CREATE INDEX IF NOT EXISTS`, de sorte que l'instruction réussit lorsque `rebase db migrate` vient de renommer un index existant vers ce nom.
 
@@ -195,10 +195,10 @@ Les deux producteurs les émettent, ce qui importe car tous les déploiements n'
 
 Postgres crée l'index vers lequel *pointe* une clé étrangère — la clé primaire de la cible — et jamais sur la colonne qui la *détient*. Chaque lecture depuis l'autre côté d'une liaison filtre sur cette colonne : une inclusion `hasMany` ou `hasOne`, une liste imbriquée telle que `/authors/5/posts` (sa page et son décompte), le côté inverse d'un `manyToMany`, et la vérification `ON DELETE` lorsqu'une ligne parente est supprimée. Sans index, chacune de ces opérations lit l'intégralité des lignes de la table enfant.
 
-Rebase dérive donc un btree standard pour :
+Corabase dérive donc un btree standard pour :
 
 - la `localKey` de chaque [`belongsTo`](/docs/collections/relations/#belongsto--the-key-is-on-this-table) — qui est également la colonne que lit le `hasOne` / `hasMany` du côté opposé ;
-- la colonne cible de chaque table de jonction `manyToMany`. La clé primaire de la jonction `(source, target)` sert déjà les recherches par la colonne source ; le côté inverse de la liaison a besoin de celle-ci. Une jonction étant une table de Rebase, celle-ci ne permet aucune option de désactivation.
+- la colonne cible de chaque table de jonction `manyToMany`. La clé primaire de la jonction `(source, target)` sert déjà les recherches par la colonne source ; le côté inverse de la liaison a besoin de celle-ci. Une jonction étant une table de Corabase, celle-ci ne permet aucune option de désactivation.
 
 Mesuré sur Postgres 18 avec un cache chaud, 1M de commentaires sur 50k publications :
 
@@ -223,7 +223,7 @@ relations: {
 
 `index` n'existe que sur `belongsTo` : sur les autres types, la clé étrangère est une colonne sur la cible (définissez `index` sur le `belongsTo` de la cible) ou dans une jonction.
 
-Rebase lit uniquement vos tables pour prendre cette décision, jamais la base de données : `db push` et le démarrage doivent aboutir au même ensemble d'index avec les mêmes noms, sinon le push suivant supprimerait ce que le démarrage a construit. Un index que vous avez écrit à la main sur la même colonne, en dehors de `indexes:`, n'est donc pas vu — déclarez-le dans `indexes:`, ou définissez `index: false`, afin de conserver un seul index plutôt que deux.
+Corabase lit uniquement vos tables pour prendre cette décision, jamais la base de données : `db push` et le démarrage doivent aboutir au même ensemble d'index avec les mêmes noms, sinon le push suivant supprimerait ce que le démarrage a construit. Un index que vous avez écrit à la main sur la même colonne, en dehors de `indexes:`, n'est donc pas vu — déclarez-le dans `indexes:`, ou définissez `index: false`, afin de conserver un seul index plutôt que deux.
 
 ### Impact de la mise à niveau sur une base de données existante
 

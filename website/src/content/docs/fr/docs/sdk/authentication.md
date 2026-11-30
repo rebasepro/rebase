@@ -1,8 +1,8 @@
 ---
-sourceHash: 3ef13c31e76183aa
+sourceHash: 07ff73af550670fb
 title: Authentification
 sidebar_label: Authentification
-description: Authentification côté client avec le SDK Rebase — connexion par e-mail/mot de passe, fournisseurs OAuth, gestion de session et écouteurs d'état d'authentification.
+description: Authentification côté client avec le SDK Corabase — connexion par e-mail/mot de passe, fournisseurs OAuth, gestion de session et écouteurs d'état d'authentification.
 ---
 
 ## Vue d'ensemble
@@ -189,7 +189,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 
 Un invité qui ne revient jamais reste sous forme de ligne dans la base. Un administrateur peut
 les supprimer avec `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` et
-`client.admin.deleteGuests({ lastSeenBefore })`, ou sur Rebase Cloud avec
+`client.admin.deleteGuests({ lastSeenBefore })`, ou sur Corabase Cloud avec
 [`rebase cloud guests`](/docs/cli/cloud/#guests). Ces opérations ne touchent jamais qu'aux invités,
 et `deleteGuests` fonctionne par lots : répétez-le tant que `remaining` n'est pas 0, avec
 `offset` défini sur le nombre d'éléments ignorés jusqu'à présent.
@@ -313,8 +313,8 @@ const client = createRebaseClient({
 | `"cookie"` | Un cookie **HttpOnly** défini par le backend. Les scripts exécutés sur votre page ne peuvent pas le lire, ce qui le protège contre les attaques XSS | Dans un navigateur |
 | `"json"` | Renvoyé dans le corps de la réponse, conservé dans `storage` (`localStorage` par défaut) | Hors du navigateur (Node, workers, React Native), et dans un navigateur si vous passez votre propre `storage` |
 
-Le mode cookie nécessite `auth.cookieAuth` sur le backend : le runtime Rebase (et donc
-Rebase Cloud) l'active toujours, et depuis la version 0.30, `initializeRebaseBackend`
+Le mode cookie nécessite `auth.cookieAuth` sur le backend : le runtime Corabase (et donc
+Corabase Cloud) l'active toujours, et depuis la version 0.30, `initializeRebaseBackend`
 fait de même sauf si `cookieAuth: false` est configuré. Le mode json fonctionne avec l'un ou l'autre : ses
 requêtes d'authentification comportent `x-rebase-auth-flow: json`, auxquelles le backend répond avec le jeton d'actualisation dans le
 corps. Un backend antérieur à la version 0.29 n'en transmet aucun à un client json, sa session se termine donc

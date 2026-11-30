@@ -1,14 +1,14 @@
 ---
 name: rebase-security
-description: Comprehensive guide to the Rebase backend security architecture and the row-level security rules every table declares in its `rls`. Use this skill when the user asks about securing their application, writing or debugging an `rls` rule (owner, public, roles, conditions, `policy.existsIn`, raw SQL), how Row-Level Security is the enforcement point, backend-level access control, request interception, global table hooks, or fail-closed design. Also use when the user needs to implement PII masking, tenant isolation, role-based access control, or cross-cutting security concerns.
+description: Comprehensive guide to the Corabase backend security architecture and the row-level security rules every table declares in its `rls`. Use this skill when the user asks about securing their application, writing or debugging an `rls` rule (owner, public, roles, conditions, `policy.existsIn`, raw SQL), how Row-Level Security is the enforcement point, backend-level access control, request interception, global table hooks, or fail-closed design. Also use when the user needs to implement PII masking, tenant isolation, role-based access control, or cross-cutting security concerns.
 ---
 
-# Rebase Security Architecture
+# Corabase Security Architecture
 
 **Authorization is PostgreSQL Row-Level Security.** Every authenticated request
 runs as the `rebase_user` role, which holds table grants precisely so that RLS —
 not the grant — decides which rows it may see. A table with RLS disabled has no
-authorization model at all, so Rebase **does not serve it**, and says so at boot.
+authorization model at all, so Corabase **does not serve it**, and says so at boot.
 
 Everything below is **defense in depth on top of that**, not a substitute for it.
 The application layers authenticate the caller, scope the driver, enforce the
@@ -19,7 +19,7 @@ that reaches the database, this framework included.
 Read that as the correction it is: an earlier version of this page said security
 worked "regardless of whether the underlying database supports native RLS". For
 the Postgres product that is not true, and an agent that believed it would write
-application checks in place of policies and ship a table Rebase refuses to
+application checks in place of policies and ship a table Corabase refuses to
 serve.
 
 > **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` and `rebase-auth` skills for auth configuration details. This skill focuses on the **security architecture** and **backend-level enforcement mechanisms**.
@@ -409,7 +409,7 @@ under such a database). Those tables are served whatever the catalogue says and
 the boot names them in one warning. Postgres then enforces none of the declared
 `rls` — `"admin-only"` does not stop a signed-in non-admin — so sign-in, roles
 and hooks carry it. **Never add it to make a `TABLE_WITHHELD` go away**: the
-fix for an unprotected table Rebase owns is `rebase db push`.
+fix for an unprotected table Corabase owns is `rebase db push`.
 
 ### Rule forms
 
@@ -435,7 +435,7 @@ clause of a rule is ANDed.
 | Roles only | `{ operation: "delete", roles: ["admin"] }` | every row, for the roles | the same |
 
 Shared keys: `operation` (`"select" | "insert" | "update" | "delete" | "all"`,
-default `"all"`), `operations` (several; one policy each), `roles` (Rebase
+default `"all"`), `operations` (several; one policy each), `roles` (Corabase
 application roles, ANDed with the rule), `mode` (`"restrictive"` makes the rule
 a gate that must also pass), `name` (else derived from the table, the operation
 and a hash of the rule), `pgRoles` (native Postgres roles for the `TO` clause —
@@ -495,7 +495,7 @@ the database only.
 ---
 ## Fail-Closed Design
 
-Rebase follows a **fail-closed** security model throughout the stack:
+Corabase follows a **fail-closed** security model throughout the stack:
 
 1. **Scoped driver or nothing** — The REST API's `getScopedDriver()` throws if no scoped driver is available. It **never** falls back to the unscoped driver:
    ```typescript no-verify
@@ -529,7 +529,7 @@ or a relation (the target table's `afterRead`, at every depth an include loads),
 and history snapshots (history is served as reads).
 
 **A client-direct engine** is the other case the database does not enforce:
-`@rebasepro/firebase` talks to Firestore from the browser; Rebase policies and
+`@rebasepro/firebase` talks to Firestore from the browser; Corabase policies and
 hooks never see those reads, and Firebase Security Rules are what enforce them.
 
 What this section is **not** is an alternative to writing policies. A table
@@ -783,7 +783,7 @@ export const auditLogs = defineTable("audit_logs", {
 
 ## Security Checklist
 
-Use this checklist when setting up security for a Rebase project:
+Use this checklist when setting up security for a Corabase project:
 
 - [ ] **Auth is configured** — `auth.jwtSecret` is set with a strong secret (≥ 32 chars)
 - [ ] **`requireAuth` is `true`** — The default. Only set to `false` if you explicitly need unauthenticated access

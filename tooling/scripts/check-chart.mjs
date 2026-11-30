@@ -299,7 +299,7 @@ if (!strict.ok) {
  * A documented topology that nothing exercised, and it was broken end to end.
  *
  * The runtime's fetch looked for a marker file no bundle has ever carried, so
- * every `mode: url` install rejected its own bundle as "not a Rebase bundle".
+ * every `mode: url` install rejected its own bundle as "not a Corabase bundle".
  * `helm lint` and a render cannot see that — but they can see the four things
  * the working version needs, which is what this checks.
  */

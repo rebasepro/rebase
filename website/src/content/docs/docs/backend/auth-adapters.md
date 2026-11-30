@@ -1,14 +1,14 @@
 ---
 title: Custom auth adapters
 sidebar_label: Custom auth adapters
-description: Replace Rebase's built-in authentication with Clerk, Firebase Auth or your own identity provider by implementing the AuthAdapter contract.
+description: Replace Corabase's built-in authentication with Clerk, Firebase Auth or your own identity provider by implementing the AuthAdapter contract.
 ---
 
-Rebase ships its own authentication — [configure it here](/docs/backend/authentication/). This page is the other case: an identity provider you already run, or already pay for.
+Corabase ships its own authentication — [configure it here](/docs/backend/authentication/). This page is the other case: an identity provider you already run, or already pay for.
 
 ## Custom Auth Adapters
 
-Rebase allows complete replacement of the built-in authentication system via a pluggable authentication architecture. This decouples authentication verification from the database and REST/WebSocket layers, enabling seamless integration with external providers such as **Clerk**, **Auth0**, **Firebase Auth**, or custom JWT identity services.
+Corabase allows complete replacement of the built-in authentication system via a pluggable authentication architecture. This decouples authentication verification from the database and REST/WebSocket layers, enabling seamless integration with external providers such as **Clerk**, **Auth0**, **Firebase Auth**, or custom JWT identity services.
 
 ### The AuthAdapter Contract
 
@@ -80,7 +80,7 @@ and functions routes ask it, and so do `GET /api/schema/tables`, the OpenAPI
 document at `/api/docs` and every admin surface under `/api/admin` (UI
 preferences, live schema editing, the schema editor, cron, logs, backups and
 the rest). An API key (`rk_`) or a platform token (`rpt_`) is still resolved by
-Rebase before the adapter is asked. A credential the adapter does not
+Corabase before the adapter is asked. A credential the adapter does not
 recognise is a `401`, never read as nobody; a request with no credential is
 nobody, which the schema endpoint and the document answer `401` (unless
 `schemaTables.public`) and the admin surfaces always answer `401`. The roles
@@ -94,7 +94,7 @@ and its admin panel did not load.
 
 ### The Authenticated User Payload
 
-Regardless of the external authentication provider chosen, your adapter must resolve successful token verifications to a uniform `AuthenticatedUser` object. The Rebase RLS Scope Injector maps these values directly to PostgreSQL session variables inside transactions:
+Regardless of the external authentication provider chosen, your adapter must resolve successful token verifications to a uniform `AuthenticatedUser` object. The Corabase RLS Scope Injector maps these values directly to PostgreSQL session variables inside transactions:
 
 ```typescript
 export interface AuthenticatedUser {
@@ -119,7 +119,7 @@ For standard scenarios (such as validating JWTs from a third-party service), you
 
 #### Example: Integrating with Clerk
 
-To connect a Rebase backend with **Clerk**, you can verify Clerk JWT tokens using Clerk's JSON Web Key Set (JWKS):
+To connect a Corabase backend with **Clerk**, you can verify Clerk JWT tokens using Clerk's JSON Web Key Set (JWKS):
 
 ```typescript no-verify
 import { initializeRebaseBackend } from "@rebasepro/server";
@@ -226,7 +226,7 @@ const backend = await initializeRebaseBackend({
 #### The client half
 
 The adapter verifies the provider's token; the client has to send it. Give the
-Rebase client a getter for it, once:
+Corabase client a getter for it, once:
 
 ```typescript
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));

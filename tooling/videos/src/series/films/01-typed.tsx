@@ -27,12 +27,12 @@ const ACCENT = CHROMA.cyan;
 
 const SCRIPT = lines([
     ["hook", "What if your editor knew your database as well as you do?"],
-    ["schema", "In Rebase, a collection file describes each table once."],
-    ["generate", "From it, Rebase writes the types for your client, and keeps them current while you work."],
+    ["schema", "In Corabase, a collection file describes each table once."],
+    ["generate", "From it, Corabase writes the types for your client, and keeps them current while you work."],
     ["query", "So your editor checks every query as you write it."],
     ["typo", "A typo is a red line in your editor, not an error in production."],
     ["server", "Your server code gets the same typed API, so the backend and the frontend agree."],
-    ["close", "Rebase is open source. Point it at your Postgres, and your types come with it."],
+    ["close", "Corabase is open source. Point it at your Postgres, and your types come with it."],
 ]);
 
 const POSTS = `const postsCollection = defineCollection({
@@ -104,14 +104,14 @@ const Generate: React.FC = () => {
     const kept = useCue({ line: "generate", word: "current", plus: -6 }) ?? 9999;
     return (
         <>
-            <Headline text="Rebase writes the types." accent={ACCENT} mark={["types."]} />
+            <Headline text="Corabase writes the types." accent={ACCENT} mark={["types."]} />
             <At x={x} y={y} w={tall ? w : 1240}>
                 <Window title="zsh">
                     <Prompt command="rebase generate-sdk" at={8} size={tall ? 27 : 30} rate={0.6} />
                     <Log
                         size={tall ? 23 : 26}
                         lines={[
-                            { text: "  🔧 Rebase SDK Generator", at: t, color: INK.high },
+                            { text: "  🔧 Corabase SDK Generator", at: t, color: INK.high },
                             { text: "  → Loading collection definitions...", at: t + 6, color: ACCENT },
                             { text: "  ✓ Found 4 collection(s): posts, authors, tags, users", at: t + 14, color: "#34D399" },
                             { text: "  → Generating SDK files...", at: t + 20, color: ACCENT },

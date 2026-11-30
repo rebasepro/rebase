@@ -37,7 +37,7 @@ const queryable = (db: PGlite) => ({
     }
 });
 
-describe("tables Rebase does not manage, with names it would not choose", () => {
+describe("tables Corabase does not manage, with names it would not choose", () => {
     let db: PGlite;
 
     beforeEach(async () => {

@@ -1,13 +1,13 @@
 ---
-sourceHash: 0dcbce5cfcf3e2de
-title: Claude mit Rebase verbinden
-sidebar_label: Rebase-Connector
-description: Ein MCP-Connector für alle Ihre Rebase-Projekte, auf Rebase Cloud oder selbst gehostet – fügen Sie ihn einmal in Claude hinzu, melden Sie sich mit Ihrem Rebase-Konto an und lesen, deployen und ändern Sie Ihre Projekte mit denselben Zugriffsrechten, die Sie in der Konsole haben, wobei jede Änderung zuerst bestätigt wird.
+sourceHash: ac69ac2fc8ec14ff
+title: Claude mit Corabase verbinden
+sidebar_label: Corabase-Connector
+description: Ein MCP-Connector für alle Ihre Corabase-Projekte, auf Corabase Cloud oder selbst gehostet – fügen Sie ihn einmal in Claude hinzu, melden Sie sich mit Ihrem Corabase-Konto an und lesen, deployen und ändern Sie Ihre Projekte mit denselben Zugriffsrechten, die Sie in der Konsole haben, wobei jede Änderung zuerst bestätigt wird.
 ---
 
-Der Rebase-Connector ist ein MCP-Server für jedes Rebase-Projekt, das Sie betreiben: auf
-Rebase Cloud und auf Ihren eigenen Servern. Sie fügen ihn einmal in Claude hinzu, melden sich
-mit Ihrem Rebase-Konto an, und Claude kann Ihre Projekte sehen, deren Logs lesen, sie deployen
+Der Corabase-Connector ist ein MCP-Server für jedes Corabase-Projekt, das Sie betreiben: auf
+Corabase Cloud und auf Ihren eigenen Servern. Sie fügen ihn einmal in Claude hinzu, melden sich
+mit Ihrem Corabase-Konto an, und Claude kann Ihre Projekte sehen, deren Logs lesen, sie deployen
 und zurückrollen, deren Umgebungsvariablen setzen sowie deren Daten lesen und ändern. Er
 funktioniert in Claude im Web, in der Desktop-App und auf Mobilgeräten.
 
@@ -20,15 +20,15 @@ und der Datenzugriff, den Ihnen das Studio der Konsole gewährt. Er besitzt kein
 Öffnen Sie in Claude **Settings → Connectors → Add custom connector** und geben Sie Folgendes ein:
 
 ```text
-https://app.rebase.pro/mcp
+https://app.corabase.dev/mcp
 ```
 
-Claude öffnet den Rebase-Zustimmungsbildschirm. Wenn Sie im selben Browser in der Konsole
+Claude öffnet den Corabase-Zustimmungsbildschirm. Wenn Sie im selben Browser in der Konsole
 angemeldet sind, wird dieses Konto angeboten: Klicken Sie auf **Allow**. Andernfalls melden
 Sie sich dort an. Der Bildschirm listet auf, welche Berechtigungen Sie erteilen; Sie können
 die Verbindung später erneut herstellen, um weniger Berechtigungen zu gewähren.
 
-Ihre Rebase-Cloud-Projekte sind bereits vorhanden. Das ist die gesamte Einrichtung für diese.
+Ihre Corabase-Cloud-Projekte sind bereits vorhanden. Das ist die gesamte Einrichtung für diese.
 
 ## Selbst gehostete Instanzen hinzufügen
 
@@ -38,7 +38,7 @@ Führen Sie dies einmal für jeden Server aus, den Sie selbst hosten:
 rebase cloud connect https://admin.example.com
 ```
 
-Dadurch wird die Instanz zu Ihrem Rebase-Konto hinzugefügt und es werden zwei Variablen ausgegeben.
+Dadurch wird die Instanz zu Ihrem Corabase-Konto hinzugefügt und es werden zwei Variablen ausgegeben.
 Setzen Sie diese auf dem Server und starten Sie ihn neu; der Befehl wartet, bis der Server antwortet,
 und meldet dann, dass er verbunden ist. Innerhalb des Projektordners wird angeboten, sie für Sie
 in `.env` zu schreiben.
@@ -53,14 +53,14 @@ Weise ansprechen: „Zeige mir die Bestellungen auf admin.example.com“. Bei ei
 Instanz liest und ändert der Connector Daten, liest deren Schema und führt deren Cron-Jobs aus.
 Deployments, Umgebungsvariablen und Logs verbleiben auf Ihrem eigenen Server.
 
-- **Der Server benötigt Rebase 0.28.1 oder höher** und muss über HTTPS unter einer öffentlichen
-  Adresse erreichbar sein. Da Rebase Cloud ihn aufruft, kann ein Server, der sich nur in einem
+- **Der Server benötigt Corabase 0.28.1 oder höher** und muss über HTTPS unter einer öffentlichen
+  Adresse erreichbar sein. Da Corabase Cloud ihn aufruft, kann ein Server, der sich nur in einem
   privaten Netzwerk befindet, nicht verbunden werden.
 - **Die Variablen enthalten kein Geheimnis.** Der Schlüssel ist der öffentliche Schlüssel von
-  Rebase Cloud; die Audience benennt diese Instanz. Damit akzeptiert der Server kurzlebige Tokens,
-  die Rebase Cloud ausschließlich für diese Instanz signiert, und gewährt ihnen höchstens das,
+  Corabase Cloud; die Audience benennt diese Instanz. Damit akzeptiert der Server kurzlebige Tokens,
+  die Corabase Cloud ausschließlich für diese Instanz signiert, und gewährt ihnen höchstens das,
   was auch Studio erhalten würde: Daten (gemäß Row-Level Security) und Cron.
-- **Aufrufe laufen über Rebase Cloud.** Claude kommuniziert mit dem Connector und der Connector
+- **Aufrufe laufen über Corabase Cloud.** Claude kommuniziert mit dem Connector und der Connector
   mit Ihrem Server. Ein Server, den Sie nie verbinden, behält seinen eigenen
   [Remote-MCP-Endpunkt](/docs/ai/remote-mcp/) ohne Zwischeninstanz.
 - **Um eine Instanz zu trennen**, führen Sie `rebase cloud connect --remove https://admin.example.com`
@@ -104,7 +104,7 @@ Datenbank-Branches abdeckt.
 
 ## Skills
 
-Der Connector stellt außerdem die 24 [Rebase-Agent-Skills](/docs/ai/skills/) bereit – dieselben, die `rebase skills install` in ein Projekt kopiert. Claude lädt einen Skill, wenn die Aufgabe es erfordert: wie man eine Tabelle definiert, einen Hook schreibt, Authentifizierung einrichtet, deployt. Es muss nichts installiert werden. Claude Code listet sie als `<connector>:rebase-tables` usw. unter dem Namen auf, den Sie dem Connector gegeben haben. Skills über MCP erfordern einen Client mit der Protokollversion 2026-07-28 oder neuer und befinden sich in Claude Code in der Public Beta.
+Der Connector stellt außerdem die 24 [Corabase-Agent-Skills](/docs/ai/skills/) bereit – dieselben, die `rebase skills install` in ein Projekt kopiert. Claude lädt einen Skill, wenn die Aufgabe es erfordert: wie man eine Tabelle definiert, einen Hook schreibt, Authentifizierung einrichtet, deployt. Es muss nichts installiert werden. Claude Code listet sie als `<connector>:rebase-tables` usw. unter dem Namen auf, den Sie dem Connector gegeben haben. Skills über MCP erfordern einen Client mit der Protokollversion 2026-07-28 oder neuer und befinden sich in Claude Code in der Public Beta.
 
 ## Jede Änderung wird bestätigt
 
@@ -130,7 +130,7 @@ Konversation übermittelt.
   Eigentümer oder Admins der Organisation bei einem Projekt, für das der Studio-Zugriff aktiviert ist,
   oder bei einer selbst gehosteten Instanz, die von der Organisation verbunden wurde. Aufrufe werden
   innerhalb des Projekts unter dessen Row-Level Security mit der Admin-Rolle ausgeführt, die auch
-  Studio besitzt. Dateien werden über die projekteigenen Speicherquellen (Rebase Storage oder der
+  Studio besitzt. Dateien werden über die projekteigenen Speicherquellen (Corabase Storage oder der
   durch die `S3_*`-Variablen konfigurierte Bucket) unter Einhaltung der Speicherregeln gelesen und
   niemals geschrieben oder gelöscht. Das Deaktivieren des Studio-Zugriffs für ein Projekt deaktiviert
   dies ebenfalls.
@@ -146,9 +146,9 @@ darauf hin.
 ## Verbindung trennen
 
 Entfernen Sie den Connector in den Einstellungen von Claude. Dessen Zugriffstoken wird innerhalb
-einer Stunde ungültig. Das Löschen Ihres Rebase-Kontos oder das Abmelden auf allen Geräten stoppt
+einer Stunde ungültig. Das Löschen Ihres Corabase-Kontos oder das Abmelden auf allen Geräten stoppt
 ihn beim nächsten Aufruf.
 
-Der Connector ist für Personen gedacht, die mit Rebase entwickeln. Um den Personen, die Ihre
+Der Connector ist für Personen gedacht, die mit Corabase entwickeln. Um den Personen, die Ihre
 App **nutzen**, zu ermöglichen, Claude als sie selbst damit zu verbinden, stellen Sie den
 [Remote-MCP-Endpunkt](/docs/ai/remote-mcp/) über Ihr eigenes Backend bereit.

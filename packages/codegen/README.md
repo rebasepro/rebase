@@ -1,6 +1,6 @@
 # @rebasepro/codegen
 
-Generates typed TypeScript definitions from Rebase table descriptors — produces `Database` interface with `Row`, `Insert`, and `Update` types for each collection.
+Generates typed TypeScript definitions from Corabase table descriptors — produces `Database` interface with `Row`, `Insert`, and `Update` types for each collection.
 
 ## Installation
 

@@ -210,7 +210,7 @@ function junctionTableFor(owner: TableDescriptor, relation: RelationDescriptor):
 }
 
 /**
- * Lightweight REST API generator that leverages existing Rebase DataDriver.
+ * Lightweight REST API generator that leverages existing Corabase DataDriver.
  * Supports `include` query parameter for eager-loading relations via Drizzle.
  */
 /** Rows accepted by a single POST /<collection>/bulk. See `maxBulkRows`. */

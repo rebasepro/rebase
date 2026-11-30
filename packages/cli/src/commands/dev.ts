@@ -12,7 +12,7 @@
  * and injects VITE_API_URL into the frontend so it connects automatically.
  *
  * Each project gets a deterministic default port derived from the project
- * root path, so multiple Rebase instances never collide.
+ * root path, so multiple Corabase instances never collide.
  */
 import chalk from "chalk";
 import {
@@ -251,7 +251,7 @@ function resolveDevRuntimeEntry(): string {
         dir = parent;
     }
     throw new Error(
-        "Could not find the Rebase dev runtime (runtime/dev-server.mjs). " +
+        "Could not find the Corabase dev runtime (runtime/dev-server.mjs). " +
         "Reinstall @rebasepro/cli, or add a backend/src/index.ts to run your own entrypoint."
     );
 }
@@ -738,7 +738,7 @@ export function appBannerLines(frontendUrl: string, api: string, shape: DevStati
     const deployedNote = (address: string): [string, string] => ["         ", `${address} when deployed`];
     const lines: Array<[string, string]> = [
         ["", ""],
-        ["✦ Rebase is ready!", ""],
+        ["✦ Corabase is ready!", ""],
         ["➜ Admin: ", frontendUrl]
     ];
     const servedDeployed = shape.served?.address.host ? formatAppAddress(shape.served.address) : undefined;
@@ -799,7 +799,7 @@ export function databaseBannerValue(prepared: PreparedDatabase | null): string {
  * `--port` used to be advice, not an instruction: `resolveStartPort` returned
  * the number, the banner printed it, and the server then walked past the
  * collision to 3141, 3142. Because dev ports are derived per project, the
- * number typed into `--port` is very often *another Rebase backend*, so the
+ * number typed into `--port` is very often *another Corabase backend*, so the
  * curl that followed answered 200 from the wrong project rather than refusing
  * — the one failure mode a port collision is supposed to rule out.
  *
@@ -1467,7 +1467,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
         const { port: startPort } = resolveStartPort(workDir, args["--port"]);
 
         console.log("");
-        console.log(chalk.bold("  🚀 Rebase Zero-Code BaaS Dev Server"));
+        console.log(chalk.bold("  🚀 Corabase Zero-Code BaaS Dev Server"));
         console.log("");
 
         const prepared = noDb
@@ -1550,7 +1550,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
     const tsxBin = startsBackend ? requireUsableTsx(projectRoot) : null;
 
     console.log("");
-    console.log(chalk.bold("  🚀 Rebase Dev Server"));
+    console.log(chalk.bold("  🚀 Corabase Dev Server"));
     console.log("");
 
     // Start the development database and give it a schema, when this project
@@ -1698,7 +1698,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
             /** `[label, value]` per line; an empty pair is a blank line. */
             const lines: Array<[string, string]> = declaresStaticApp
                 ? appBannerLines(stripAnsi(frontendUrl), api, staticShape)
-                : [["", ""], ["✦ Rebase API is ready!", ""], ["➜ API:      ", api]];
+                : [["", ""], ["✦ Corabase API is ready!", ""], ["➜ API:      ", api]];
             // Same rule as Swagger: only once the backend said `/mcp` mounted.
             const mcpUrl = mcpMountedLine ? mcpMountedUrl(mcpMountedLine, api) : undefined;
             if (declaresStaticApp && mcpUrl) lines.push(...mcpBannerLines(mcpUrl, lines));
@@ -1888,7 +1888,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
      * ({@link frontendCanStartWithBackend}) and something took that port in the
      * second the backend booted, so the backend moved. Left alone, the admin
      * panel would talk to whatever now answers on the old port — very often
-     * another Rebase backend, since dev ports are derived per project.
+     * another Corabase backend, since dev ports are derived per project.
      */
     async function restartFrontend(backendPort: number): Promise<void> {
         const stale = frontendChild;
@@ -1945,7 +1945,7 @@ export async function devCommand(rawArgs: string[]): Promise<void> {
 
         // Always inject PORT so the backend uses our resolved port instead of
         // its hardcoded default (3001). This prevents cross-project collisions
-        // when multiple Rebase instances run simultaneously.
+        // when multiple Corabase instances run simultaneously.
         env.PORT = String(startPort);
         // …and whether that number was typed or derived, which decides whether
         // the server may walk past a collision. Always stated, never merely
@@ -2589,7 +2589,7 @@ ${chalk.green.bold("Description")}
 
   Each project automatically receives a unique default port derived
   from its directory path, preventing collisions when running multiple
-  Rebase instances simultaneously.
+  Corabase instances simultaneously.
 
   If the assigned port is already in use, the server will automatically
   try the next available port. The frontend starts beside the backend

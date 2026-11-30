@@ -198,11 +198,11 @@ export function machineCommitAuthor(
     principal: SchemaEditPrincipal
 ): { name: string; email: string } {
     const label = principal.machineKind === "service-key"
-        ? "Rebase service key"
-        : `Rebase API key (${principal.uid.replace(/^api-key:/, "")})`;
+        ? "Corabase service key"
+        : `Corabase API key (${principal.uid.replace(/^api-key:/, "")})`;
     return {
         name: label,
         // `noreply` because it is not an address and nothing should write to it.
-        email: `${principal.uid.replace(/[^A-Za-z0-9._-]/g, "-")}@machines.noreply.rebase.pro`
+        email: `${principal.uid.replace(/[^A-Za-z0-9._-]/g, "-")}@machines.noreply.corabase.dev`
     };
 }

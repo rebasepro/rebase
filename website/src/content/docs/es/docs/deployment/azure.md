@@ -1,15 +1,15 @@
 ---
-sourceHash: 8db3310038827635
-title: Desplegar Rebase en Microsoft Azure
-description: Despliega tu instancia de Rebase de forma segura en Azure usando Azure Database for PostgreSQL y Azure Container Apps.
+sourceHash: 5357b4e1a5e8e5f0
+title: Desplegar Corabase en Microsoft Azure
+description: Despliega tu instancia de Corabase de forma segura en Azure usando Azure Database for PostgreSQL y Azure Container Apps.
 sidebar_label: Azure
 ---
 
-Microsoft Azure ofrece integraciones estrechas y cumplimiento normativo empresarial. La arquitectura óptima para ejecutar Rebase en Azure utiliza **Azure Database for PostgreSQL – Flexible Server** para la capa de datos y **Azure Container Apps** para el runtime.
+Microsoft Azure ofrece integraciones estrechas y cumplimiento normativo empresarial. La arquitectura óptima para ejecutar Corabase en Azure utiliza **Azure Database for PostgreSQL – Flexible Server** para la capa de datos y **Azure Container Apps** para el runtime.
 
 Para cumplir con la normativa europea de datos y obtener tiempos de respuesta locales rápidos, aprovisiona tus recursos en regiones como **West Europe (Amsterdam)**, **North Europe (Ireland)** o **France Central (Paris)**.
 
-Nada en esta página es específico de Azure con respecto a tu proyecto. Un despliegue de Rebase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que genera `rebase build`; y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Rebase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
+Nada en esta página es específico de Azure con respecto a tu proyecto. Un despliegue de Corabase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que genera `rebase build`; y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
 
 ## 1. Aprovisionar PostgreSQL Flexible Server
 
@@ -50,7 +50,7 @@ COPY dist-bundle /bundle
    docker push yourregistryname.azurecr.io/rebase-backend:latest
    ```
 
-Actualizar Rebase más adelante consiste simplemente en cambiar esa línea `FROM`. Tu bundle no se modifica.
+Actualizar Corabase más adelante consiste simplemente en cambiar esa línea `FROM`. Tu bundle no se modifica.
 
 ## 3. Desplegar la Container App
 

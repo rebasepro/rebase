@@ -63,7 +63,7 @@ describe("index adoption", () => {
         expect(indexMatchesSpec(gin, shape({ method: "gin", keys: ["tags"], options: [0] }))).toBe(true);
     });
 
-    it("plans one rename per declared index, never twice, never over a Rebase name, never when the name is held", () => {
+    it("plans one rename per declared index, never twice, never over a Corabase name, never when the name is held", () => {
         const shapes = [shape(), shape({ index: "events_kind_at_twin" }), shape({ index: "events_kind_at_ix_abcdef0" })];
         expect(planIndexAdoptions([spec()], shapes)).toEqual([
             { schema: "public", table: "events", from: "events_kind_at", to: "events_kind_at_ix_1234567" }

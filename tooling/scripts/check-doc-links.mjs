@@ -58,7 +58,7 @@ function markdownFiles(target) {
  * A link target this check can resolve on disk.
  *
  * Skipped: absolute URLs, protocol-relative, `mailto:`, in-page anchors, and
- * site-absolute paths (`/docs/…`), which are routes on rebase.pro rather than
+ * site-absolute paths (`/docs/…`), which are routes on corabase.dev rather than
  * files here — `verify:docs` owns those.
  */
 function isRelativePath(target) {

@@ -1,11 +1,11 @@
 ---
 name: rebase-admin
-description: Guide for navigating the Rebase admin panel, opening entities in side drawers, building URLs, embedding collection panels, using the collection registry, and programmatic navigation. Use this skill when an agent or user needs to navigate to a collection view, open an entity in the side panel/drawer, build admin URLs, embed a collection inside a custom page, use the entity selection dialog, or access admin-specific controllers.
+description: Guide for navigating the Corabase admin panel, opening entities in side drawers, building URLs, embedding collection panels, using the collection registry, and programmatic navigation. Use this skill when an agent or user needs to navigate to a collection view, open an entity in the side panel/drawer, build admin URLs, embed a collection inside a custom page, use the entity selection dialog, or access admin-specific controllers.
 ---
 
-# Rebase Admin (`@rebasepro/cms`)
+# Corabase Admin (`@rebasepro/cms`)
 
-The `@rebasepro/cms` package provides the admin-panel layer for Rebase. It handles collection views, entity editing, navigation, side panels (drawers), URL routing, breadcrumbs, and the full admin context. This skill covers the **programmatic APIs** for navigating and interacting with the admin.
+The `@rebasepro/cms` package provides the admin-panel layer for Corabase. It handles collection views, entity editing, navigation, side panels (drawers), URL routing, breadcrumbs, and the full admin context. This skill covers the **programmatic APIs** for navigating and interacting with the admin.
 
 > **IMPORTANT FOR AGENTS:** All hooks in this skill must be called **inside** the `<RebaseShell>` component tree. They rely on React contexts provided by `<RebaseNavigation>`, `<SidePanelProvider>`, and `<RebaseRouteDefs>`. In a page of your own app with no shell, a `CollectionsProvider` provides the collection, URL, side-panel and side-dialog controllers instead (0.25+, see §4).
 
@@ -489,7 +489,7 @@ import { CollectionPanel, CollectionsProvider } from "@rebasepro/cms";
   `prefers-color-scheme` unless the host app owns the theme. To own it, pass your
   controller — `<Rebase modeController={{ mode, setMode }}>` (0.25+, a
   `ModeController`: `mode: "light" | "dark"`, `setMode("light" | "dark" | "system")`)
-  — and Rebase never touches `<html>`, the media query or localStorage.
+  — and Corabase never touches `<html>`, the media query or localStorage.
 
 ---
 
@@ -999,7 +999,7 @@ The admin package exports the following components (from `@rebasepro/cms`):
 | `RecordDetail` | One record, read-only, in a page of your own app; `fields`, `collectionOverrides` (0.29+) |
 | `FieldValue` | One value of a flat row, drawn as the admin draws it (0.29+) |
 | `CollectionsProvider` | The minimal scope for collection views and record forms outside the CMS (0.25+) |
-| `CollectionViewBinding` | The collection view, bound to Rebase data |
+| `CollectionViewBinding` | The collection view, bound to Corabase data |
 | `CollectionTableBinding` | The table rendering of a collection |
 | `CollectionCardViewBinding` | The card/grid rendering of a collection |
 | `EntityViewBinding` | Entity detail/edit view |

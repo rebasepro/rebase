@@ -1,5 +1,5 @@
 ---
-sourceHash: d482e63c42ac3a1a
+sourceHash: caf07251f2cb579f
 title: Accesso ai campi
 sidebar_label: Accesso ai campi
 description: "Permessi di lettura e scrittura per colonna in base al ruolo con .access(), colonne che non lasciano mai il server con .private() e colonne che i client non possono scrivere con .readOnly(). Un chiamante autorizzato dalle policy della riga non riceve comunque una colonna che i suoi ruoli non possono leggere."
@@ -41,11 +41,11 @@ La regola precedente non impone alcun filtro di riga su `select`, quindi ogni ch
 | `[]` | Nessuno, tramite l'API, a qualsiasi livello di privilegio — né `admin`, né la chiave di servizio, né una lettura in-process. |
 | `["hr"]` | Un chiamante con ruolo `hr`, **oppure** `admin`, **oppure** codice server fidato senza alcuna richiesta sottostante. |
 
-I ruoli sono ruoli applicativi di Rebase — gli stessi che `rebase.roles()` restituisce all'interno di una policy e su cui `policy.rolesOverlap` esegue la compilazione. Provengono dal contesto di chiamata: `user.roles` sulla richiesta autenticata.
+I ruoli sono ruoli applicativi di Corabase — gli stessi che `rebase.roles()` restituisce all'interno di una policy e su cui `policy.rolesOverlap` esegue la compilazione. Provengono dal contesto di chiamata: `user.roles` sulla richiesta autenticata.
 
 ### Perché `admin` passa sempre
 
-Ogni policy di base inserita da Rebase include un ramo `rolesOverlap(['admin'])`, e `rebase.dataAsAdmin` viene eseguito come `{ uid: "service", roles: ["admin"] }`. Una regola di campo che potesse escludere un amministratore da una colonna del proprio database impedirebbe anche allo Studio di visualizzarla e alla CLI di esportarla. Se serve una colonna che nessun amministratore possa leggere tramite l'API, si usa `read: []`.
+Ogni policy di base inserita da Corabase include un ramo `rolesOverlap(['admin'])`, e `rebase.dataAsAdmin` viene eseguito come `{ uid: "service", roles: ["admin"] }`. Una regola di campo che potesse escludere un amministratore da una colonna del proprio database impedirebbe anche allo Studio di visualizzarla e alla CLI di esportarla. Se serve una colonna che nessun amministratore possa leggere tramite l'API, si usa `read: []`.
 
 ### Perché il piano attendibile passa
 
@@ -130,7 +130,7 @@ Lo stesso vale per ogni relazione, attraverso qualsiasi elemento la sua join leg
 
 Un `via` attraverso una tabella non servita dal server — una che viene trattenuta (`TABLE_WITHHELD`) o che le sue tabelle non dichiarano — è precluso a ogni chiamante, incluso il codice attendibile: le sue colonne di join sono considerate non leggibili e non scrivibili, quindi viene omesso da `include`, e un filtro, ordinamento o percorso che lo attraversa viene rifiutato (`FIELD_NOT_READABLE`, o `503 TABLE_WITHHELD` indicando la tabella trattenuta).
 
-Un `manyToMany` la cui tabella di giunzione è dichiarata (`through` fa riferimento a un `defineTable`) è soggetto alle regole di colonna di quella tabella: una scrittura che imposta una colonna di collegamento su `.readOnly()`, `.private()` o chiusa da `access.write` sulla tabella di giunzione viene rifiutata (`VALIDATION_EXCLUDED_FIELDS` / `FIELD_NOT_WRITABLE`), così come un campo `_pivot` precluso dalla tabella di giunzione. Lo stesso vale per le route annidate (`POST`, `PATCH` e `DELETE /:table/:id/:relation/:targetId`, e una modifica a `_pivot`) e via WebSocket. Una giunzione creata automaticamente da Rebase non ha regole proprie.
+Un `manyToMany` la cui tabella di giunzione è dichiarata (`through` fa riferimento a un `defineTable`) è soggetto alle regole di colonna di quella tabella: una scrittura che imposta una colonna di collegamento su `.readOnly()`, `.private()` o chiusa da `access.write` sulla tabella di giunzione viene rifiutata (`VALIDATION_EXCLUDED_FIELDS` / `FIELD_NOT_WRITABLE`), così come un campo `_pivot` precluso dalla tabella di giunzione. Lo stesso vale per le route annidate (`POST`, `PATCH` e `DELETE /:table/:id/:relation/:targetId`, e una modifica a `_pivot`) e via WebSocket. Una giunzione creata automaticamente da Corabase non ha regole proprie.
 
 `strictWrites: false` su una tabella consente solo a una chiave non dichiarata dalla tabella di passare al driver. Non allenta mai una regola su una colonna dichiarata, un timestamp, il tenant, la chiave, la destinazione di una relazione o `_pivot`.
 

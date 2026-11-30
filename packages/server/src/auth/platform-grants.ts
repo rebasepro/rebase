@@ -2,7 +2,7 @@
  * Which of an account's roles the platform hosting this backend granted.
  *
  * `POST /auth/platform-signin` adds `admin` to the account of a person the
- * platform vouches for (on Rebase Cloud: an owner or admin of the project's
+ * platform vouches for (on Corabase Cloud: an owner or admin of the project's
  * organization, or a member of the project). `POST /auth/platform-revoke`
  * takes it back when the platform withdraws that access — and must take back
  * only what the platform gave: an `admin` somebody granted by hand inside the

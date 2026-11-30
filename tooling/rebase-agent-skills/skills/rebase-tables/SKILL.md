@@ -1,13 +1,13 @@
 ---
 name: rebase-tables
-description: Authoring a Rebase schema — tables in backend/schema with defineTable, columns (col.*), JSON shapes (json.*), relations (rel.*), the required rls posture, table hooks and column transforms, the users table (defineAuthTable), views (defineView), search and indexes — and the CMS layer on top of it (customizeTable in frontend/src/cms, kanban boards, Firestore collections with defineFirestoreCollection). Use it whenever the user creates or changes a table, a column, a relation or a hook, makes a table searchable (including when search finds nothing for content stored in a JSON column), declares an index, changes how a table looks in the admin, or is migrating a project from config/collections (read references/migrate-from-collections.md for that).
+description: Authoring a Corabase schema — tables in backend/schema with defineTable, columns (col.*), JSON shapes (json.*), relations (rel.*), the required rls posture, table hooks and column transforms, the users table (defineAuthTable), views (defineView), search and indexes — and the CMS layer on top of it (customizeTable in frontend/src/cms, kanban boards, Firestore collections with defineFirestoreCollection). Use it whenever the user creates or changes a table, a column, a relation or a hook, makes a table searchable (including when search finds nothing for content stored in a JSON column), declares an index, changes how a table looks in the admin, or is migrating a project from config/collections (read references/migrate-from-collections.md for that).
 ---
 
-# Rebase tables (and their CMS collections)
+# Corabase tables (and their CMS collections)
 
-A Rebase project's data model is **tables**, declared in TypeScript in
+A Corabase project's data model is **tables**, declared in TypeScript in
 `backend/schema/`. That declaration is the only thing the backend knows about
-the data. From it Rebase generates the Postgres tables and their row-level
+the data. From it Corabase generates the Postgres tables and their row-level
 security policies, serves every table over REST (`/api/data/<slug>`),
 realtime and MCP, and types the SDK.
 
@@ -221,7 +221,7 @@ can be declared once and shared between tables.
 After the dot a column reads like Drizzle's `pg-core`: the same builder names,
 an optional SQL column name first, then Drizzle's config object, then the chain
 (`col.varchar({ length: 32 })`, `col.timestamp({ withTimezone: true })`,
-`col.text().array()`, `` .default(sql`now()`) ``). A Drizzle spelling Rebase does
+`col.text().array()`, `` .default(sql`now()`) ``). A Drizzle spelling Corabase does
 not accept fails to compile with a message that says what to write instead.
 Two differences matter:
 
@@ -298,7 +298,7 @@ export const products = defineTable("products", {
 | `.defaultNow()` | temporal columns | `DEFAULT now()`: a database default a client may override |
 | `.onCreateNow()` / `.onUpdateNow()` | temporal columns | the server stamps the time on create / on every write |
 | `.onCreateUser()` / `.onUpdateUser()` | text columns, `col.uuid()` | the server writes the caller's id on create / on every write |
-| `.userId()` | text columns, `col.uuid()`, `text[]` items | the column holds a Rebase user id: the CMS renders the user picker, and whoever may write the table may look users up |
+| `.userId()` | text columns, `col.uuid()`, `text[]` items | the column holds a Corabase user id: the CMS renders the user picker, and whoever may write the table may look users up |
 | `.multiple()` | `col.storage()` | several files (`TEXT[]`) |
 
 A stamp overwrites whatever the client sent. `.onCreateUser()` is how a
@@ -385,7 +385,7 @@ each other in either import order, with no type annotation.
 | `rel.belongsTo` | on **this** table | one row | `localKey`, `notNull`, `unique`, `onDelete`, `onUpdate`, `index`, `constraint` |
 | `rel.hasOne` | on the **target**, unique | one row | `foreignKey`, `sourceKey` |
 | `rel.hasMany` | on the **target** | many rows | `foreignKey`, `sourceKey`, `orderBy` |
-| `rel.manyToMany` | in a **junction table** Rebase creates | many rows | `through`, `sourceKey`, `targetKey`, `pivot`, `onDelete` |
+| `rel.manyToMany` | in a **junction table** Corabase creates | many rows | `through`, `sourceKey`, `targetKey`, `pivot`, `onDelete` |
 | `rel.via` | where `steps` say | one or many | `steps` (required), `cardinality` |
 
 Every kind also takes `access: { read?, write? }` and `private: true`.
@@ -501,13 +501,13 @@ out is a type error, and the compiler refuses a table without a usable posture.
 | `rls` | Means |
 |---|---|
 | `"admin-only"` | RLS on, only the admin baseline: the `admin` role and server code reach rows. The posture to start with until you have decided. |
-| `"external"` | Postgres enforces RLS, with policies managed outside Rebase (SQL migrations, Supabase, Terraform, a DBA). Rebase writes no RLS or policy DDL for the table and never prunes its policies (`--prune-policies`); boot and `rebase doctor` still check that RLS is enabled on it. |
-| `"unmanaged"` | No Postgres RLS: the app enforces access (sign-in, roles, scopes, hooks). Rebase writes no RLS or policy DDL, serves the table without withholding it, and names it once at boot. Refused on `defineAuthTable` and with `rlsRequired: true`. |
+| `"external"` | Postgres enforces RLS, with policies managed outside Corabase (SQL migrations, Supabase, Terraform, a DBA). Corabase writes no RLS or policy DDL for the table and never prunes its policies (`--prune-policies`); boot and `rebase doctor` still check that RLS is enabled on it. |
+| `"unmanaged"` | No Postgres RLS: the app enforces access (sign-in, roles, scopes, hooks). Corabase writes no RLS or policy DDL, serves the table without withholding it, and names it once at boot. Refused on `defineAuthTable` and with `rlsRequired: true`. |
 | `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`; refused when there is none. `defaultRls` may be `"admin-only"`, `"external"`, `"unmanaged"` or a list of rules. |
 | a list of rules | The policies to generate. `[]` is refused. |
 
 `"external"` and `"unmanaged"` generate no policies, so the compiler refuses
-either one with `tenant` (tenant isolation is a policy Rebase writes) or with
+either one with `tenant` (tenant isolation is a policy Corabase writes) or with
 `defaultPolicies: true`.
 
 ```ts
@@ -794,7 +794,7 @@ export const posts = defineTable("posts", {
 - **Do not index the primary key.**
 - **Changing a declaration is a DROP and a CREATE.** Fine on a dev database;
   on a large live table, say so before suggesting the edit.
-- Ownership is by name (`<table>_<columns>_ix_<7 hex>`): an index Rebase did
+- Ownership is by name (`<table>_<columns>_ix_<7 hex>`): an index Corabase did
   not create is never touched by `db push`, so do not tell a user to re-create a
   hand-written index defensively, and never rename one to look generated.
 
@@ -1024,4 +1024,4 @@ database. Never hand-edit `schema.generated.ts`.
 - `rebase-auth` — the users table, roles, scopes
 - `rebase-sdk` — reading and writing tables from code
 - `rebase-customize-admin`, `rebase-custom-views` — React components in the CMS
-- Docs: <https://rebase.pro/docs/schema/>, <https://rebase.pro/docs/collections/relations/>, <https://rebase.pro/docs/frontend/customize-table/>
+- Docs: <https://corabase.dev/docs/schema/>, <https://corabase.dev/docs/collections/relations/>, <https://corabase.dev/docs/frontend/customize-table/>

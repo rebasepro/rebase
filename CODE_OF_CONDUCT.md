@@ -56,15 +56,15 @@ Examples of representing our community include using an official email address,
 posting via an official social media account, or acting as an appointed
 representative at an online or offline event.
 
-For Rebase this includes: the GitHub repository (issues, pull requests,
-discussions and code review), the Discord server, and any official Rebase
+For Corabase this includes: the GitHub repository (issues, pull requests,
+discussions and code review), the Discord server, and any official Corabase
 account or event.
 
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement at
-**hello@rebase.pro**.
+**hello@corabase.dev**.
 
 All complaints will be reviewed and investigated promptly and fairly.
 

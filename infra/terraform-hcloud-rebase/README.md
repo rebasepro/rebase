@@ -1,6 +1,6 @@
 # terraform-hcloud-rebase
 
-Terraform module that runs a [Rebase](https://rebase.pro) backend on a Hetzner
+Terraform module that runs a [Corabase](https://corabase.dev) backend on a Hetzner
 Cloud server: the published runtime and Postgres under Docker Compose, TLS from
 Caddy, and state on a volume that outlives the host.
 
@@ -24,9 +24,9 @@ module "rebase" {
 
 ## The module knows nothing about your project
 
-A Rebase deployment is two separable things: the published runtime image, and a
+A Corabase deployment is two separable things: the published runtime image, and a
 **bundle** — the output of `rebase build`. The same bundle runs under
-`docker compose` on a laptop, on Rebase Cloud, under the Helm chart on
+`docker compose` on a laptop, on Corabase Cloud, under the Helm chart on
 Kubernetes, and here. Hetzner is a host for it, not a variant of it.
 
 So this module takes no project configuration at all. It provisions
@@ -93,7 +93,7 @@ Postgres data, Caddy's certificates and the bundle cache all live on an attached
 the provisioning, is the reason to use this rather than the shell recipe.
 
 Two things it does not protect against, both of which need
-[`rebase db backup`](https://rebase.pro/docs/deployment/backups):
+[`rebase db backup`](https://corabase.dev/docs/deployment/backups):
 
 - **A Postgres major upgrade is not in-place.** The image is pinned to a major
   on purpose; Postgres refuses to start against a data directory written by an
@@ -159,7 +159,7 @@ looking identical to one that worked.
 
 One server, no cluster. No load balancer, no read replica, no Kubernetes, and no
 split of the runtime into separate `functions`/`worker` processes. Those are
-real things Rebase supports — they are just not what a single-host module should
+real things Corabase supports — they are just not what a single-host module should
 grow into. For multi-node, use the Helm chart on a Hetzner Kubernetes cluster.
 
 It also does not manage DNS. Hetzner DNS has its own provider; this module

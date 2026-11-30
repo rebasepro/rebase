@@ -1,29 +1,29 @@
 ---
 title: Introduction
 sidebar_label: Introduction
-description: Rebase is the open-source backend for Postgres, with an admin panel for your team, built with React and TypeScript. Define your schema in TypeScript, and Rebase generates a full CRUD UI, REST API, authentication, storage, and real-time sync — powered by PostgreSQL.
+description: Corabase is the open-source backend for Postgres, with an admin panel for your team, built with React and TypeScript. Define your schema in TypeScript, and Corabase generates a full CRUD UI, REST API, authentication, storage, and real-time sync — powered by PostgreSQL.
 ---
 
 import { AdminDemoCarousel } from "../../../components/demos/AdminDemoCarousel";
 
 <AdminDemoCarousel client:only="react" height={400} showTabs={false} defaultTab={1} autoPlay={false} scale={0.75} />
 
-## What is Rebase?
+## What is Corabase?
 
-Rebase is the **open-source backend for PostgreSQL**, with an **admin panel** for your team, built with React and TypeScript. It gives you everything you need to build a production-ready application on **PostgreSQL**:
+Corabase is the **open-source backend for PostgreSQL**, with an **admin panel** for your team, built with React and TypeScript. It gives you everything you need to build a production-ready application on **PostgreSQL**:
 
-- **Schema as Code** — Declare your Postgres tables in TypeScript, each with a required row-level security posture. Rebase generates the tables and their policies, REST API endpoints, a typed SDK and a full CRUD UI from that single source of truth.
+- **Schema as Code** — Declare your Postgres tables in TypeScript, each with a required row-level security posture. Corabase generates the tables and their policies, REST API endpoints, a typed SDK and a full CRUD UI from that single source of truth.
 - **Instant Admin Panel** — A beautiful, fast React-based panel with spreadsheet tables, lists, forms, Kanban boards, inline editing, and real-time sync.
 - **Integrated Backend** — Authentication (passwords, magic links, one-time codes, MFA, API keys and twelve OAuth/OIDC providers), file storage (local, S3 or GCS), Row Level Security, entity history, and WebSocket real-time — all built in.
-- **Radically Extensible** — If you can build it in React, you can add it to Rebase. Custom fields, custom views, plugins, and full access to internal hooks.
+- **Radically Extensible** — If you can build it in React, you can add it to Corabase. Custom fields, custom views, plugins, and full access to internal hooks.
 
 :::tip
-Rebase runs either way, and your code does not change between them. **Self-host it** — you own the data, the code, and the machine it runs on. Or deploy the same project to **Rebase Cloud** ([app.rebase.pro](https://app.rebase.pro)), which is the same Rebase run for you; it is live with real tenants today and opening in batches while it is in private beta. Think of it as an open-source alternative to Supabase or Retool where *you* decide who operates it.
+Corabase runs either way, and your code does not change between them. **Self-host it** — you own the data, the code, and the machine it runs on. Or deploy the same project to **Corabase Cloud** ([app.corabase.dev](https://app.corabase.dev)), which is the same Corabase run for you; it is live with real tenants today and opening in batches while it is in private beta. Think of it as an open-source alternative to Supabase or Retool where *you* decide who operates it.
 :::
 
 ## Choose your path
 
-Rebase is a backend and an admin panel that share a server. Start from the one you
+Corabase is a backend and an admin panel that share a server. Start from the one you
 came for:
 
 | I want… | Start here | What you get |
@@ -41,14 +41,14 @@ tables down in `backend/schema/` when it wants them in code.
 ┌──────────────────────────────────────────────────────┐
 │                 Client Applications                  │
 │  ┌──────────────┐  ┌───────────────────────────────┐ │
-│  │   Your App   │  │   Rebase CMS + Studio         │ │
+│  │   Your App   │  │   Corabase CMS + Studio         │ │
 │  │  (Any Tech)  │  │   Tables / Lists / Kanban     │ │
 │  └──────┬───────┘  └──────────────┬────────────────┘ │
 └─────────┼──────────────────────────┼─────────────────┘
           │  HTTP + WebSocket        │
           ▼                          ▼
 ┌──────────────────────────────────────────────────────┐
-│              Rebase Backend (Node.js + Hono)         │
+│              Corabase Backend (Node.js + Hono)         │
 │  ┌─────────┐ ┌──────┐ ┌─────────┐ ┌───────────────┐  │
 │  │ REST API│ │ Auth │ │ Storage │ │ WebSocket RT  │  │
 │  └────┬────┘ └──┬───┘ └────┬────┘ └──────┬────────┘  │

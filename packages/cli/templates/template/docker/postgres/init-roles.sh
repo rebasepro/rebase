@@ -3,7 +3,7 @@
 #
 # The Postgres image runs every script in /docker-entrypoint-initdb.d once, as
 # the superuser, the first time the data volume is empty. This one gives the
-# runtime the same shape of database Rebase Cloud gives it:
+# runtime the same shape of database Corabase Cloud gives it:
 #
 #   - `rebase_app` (REBASE_DB_USER), a NON-superuser that owns the `rebase`
 #     database (REBASE_DB_NAME). The runtime

@@ -5,7 +5,7 @@ description: Serve MCP from a deployed backend at /mcp, so the people who use yo
 ---
 
 :::tip[Connecting Claude to your own projects?]
-That is the [Rebase connector](/docs/ai/rebase-connector/): one connector for
+That is the [Corabase connector](/docs/ai/rebase-connector/): one connector for
 all of them, and a self-hosted server joins it with `rebase cloud connect`. This
 page is for the people who **use** your app.
 :::
@@ -62,7 +62,7 @@ With no terminal, or under `--json`, and no `--client`, the command prints what
 `--print` does and connects nothing.
 
 The server it asks is the project's own: `REBASE_BASE_URL`, else the running
-`rebase dev`. `--cloud` asks the Rebase Cloud project the directory is linked
+`rebase dev`. `--cloud` asks the Corabase Cloud project the directory is linked
 to, and `--url <server>` any backend. A server with `/mcp` off answers nothing
 there, and the command says how to switch it on.
 
@@ -121,7 +121,7 @@ does, with how to turn it on.
     starts from the `values` the model filled in, for the person to check and
     save themselves.
   - `show_app` runs an app the model writes for the task at hand: one React
-    component (`code`) and the `tables` it reads. It imports Rebase's
+    component (`code`) and the `tables` it reads. It imports Corabase's
     own packages, so the same code works in your project:
     - `@rebasepro/app`: `useRows`, `useRow`, `useRowCount`, `useAggregate`
       and `useRowWrites` over the project's rows;

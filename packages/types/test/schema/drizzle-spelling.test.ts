@@ -72,7 +72,7 @@ export function drizzleRowTypes(): void {
 }
 
 /**
- * The spellings Rebase had before it took Drizzle's (`drizzle-alignment-renames.json`)
+ * The spellings Corabase had before it took Drizzle's (`drizzle-alignment-renames.json`)
  * are gone: each fails to compile, and the ones a JavaScript caller can still
  * reach throw the instruction.
  */
@@ -169,7 +169,7 @@ export function refusedSpellings(): void {
     col.interval("gap");
 }
 
-describe("Drizzle spellings Rebase refuses", () => {
+describe("Drizzle spellings Corabase refuses", () => {
     const throwsWith = (message: string, call: () => unknown) => expect(call).toThrow(message);
     // Calls through `Reflect.apply`: what a JavaScript caller does, with the
     // types out of the way.

@@ -1,12 +1,12 @@
 ---
-title: Deploying Rebase on Fly.io
-description: Learn how to deploy Rebase globally or restrict it to European data centers using Fly.io.
+title: Deploying Corabase on Fly.io
+description: Learn how to deploy Corabase globally or restrict it to European data centers using Fly.io.
 sidebar_label: Fly.io
 ---
 
-Fly.io runs Docker containers close to your users on a global anycast network, and is highly configurable about where data lives — a good fit for a Rebase deployment with a strict European focus. Fly has data centers in **Amsterdam (ams)**, **Frankfurt (fra)**, **Madrid (mad)** and **Paris (cdg)**.
+Fly.io runs Docker containers close to your users on a global anycast network, and is highly configurable about where data lives — a good fit for a Corabase deployment with a strict European focus. Fly has data centers in **Amsterdam (ams)**, **Frankfurt (fra)**, **Madrid (mad)** and **Paris (cdg)**.
 
-Nothing on this page is Fly-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Rebase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Fly-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Initialize the Fly app
 
@@ -67,7 +67,7 @@ primary_region = "fra"
 
 `/livez` rather than `/health`: the second performs a database round-trip, so a liveness check on it restarts a healthy machine during a brief database hiccup.
 
-Upgrading Rebase later is a change to that `FROM` line. Your bundle is untouched.
+Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouched.
 
 ## 3. Set production secrets
 

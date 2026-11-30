@@ -74,7 +74,7 @@ export const S02_OneCommand: React.FC = () => (
                                 command: "rebase dev",
                                 output: [
                                     { text: "↳ PORT = 3479 (derived)", tone: "muted", at: 6 },
-                                    { text: "✦ Rebase is ready!", tone: "plain", at: 12 },
+                                    { text: "✦ Corabase is ready!", tone: "plain", at: 12 },
                                     { text: "➜ Admin: http://localhost:5175", tone: "plain", at: 16 },
                                     { text: "➜ API:   http://localhost:3479", tone: "plain", at: 20 },
                                 ],

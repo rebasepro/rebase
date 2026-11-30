@@ -1,5 +1,5 @@
 ---
-sourceHash: 25f7a68655385605
+sourceHash: 94bbd2e48f24d766
 title: Tempo real entre instâncias
 sidebar_label: Tempo real entre instâncias
 description: "Como canais de broadcast e presença sobrevivem a mais de um processo de servidor: o barramento LISTEN/NOTIFY, o que cada instância possui e como escrever seu próprio transporte."
@@ -7,7 +7,7 @@ description: "Como canais de broadcast e presença sobrevivem a mais de um proce
 
 ## Broadcasting entre instâncias e arquitetura LISTEN/NOTIFY
 
-Para ambientes de cluster com múltiplas instâncias (por exemplo, executando dentro do Kubernetes ou em contêineres Docker atrás de um balanceador de carga), o Rebase depende do `LISTEN/NOTIFY` do PostgreSQL para sincronizar **alterações de linhas** entre instâncias. Portanto, as inscrições de tabelas e entidades abrangem instâncias sem necessidade de configuração — é isso o que esta seção descreve.
+Para ambientes de cluster com múltiplas instâncias (por exemplo, executando dentro do Kubernetes ou em contêineres Docker atrás de um balanceador de carga), o Corabase depende do `LISTEN/NOTIFY` do PostgreSQL para sincronizar **alterações de linhas** entre instâncias. Portanto, as inscrições de tabelas e entidades abrangem instâncias sem necessidade de configuração — é isso o que esta seção descreve.
 
 **Canais de broadcast e presença são separados** e funcionam por instância até que você ative um barramento de canais. Consulte [Canais e presença entre instâncias](#canais-e-presença-entre-instâncias) abaixo.
 
@@ -80,7 +80,7 @@ valor não reconhecido faz fallback para o que foi configurado em vez de reverte
 
 ### Por que não há uma opção com Redis inclusa
 
-O Rebase é implantado como Postgres + backend + frontend. Um barramento que precisasse de um message broker colocaria um segundo serviço com estado (stateful) em cada `docker-compose.yml` gerado pela CLI, para um recurso que a maioria das aplicações nunca usa — portanto, o critério para adicionar um é que o banco de dados genuinamente não consiga suportar a carga.
+O Corabase é implantado como Postgres + backend + frontend. Um barramento que precisasse de um message broker colocaria um segundo serviço com estado (stateful) em cada `docker-compose.yml` gerado pela CLI, para um recurso que a maioria das aplicações nunca usa — portanto, o critério para adicionar um é que o banco de dados genuinamente não consiga suportar a carga.
 
 E ele consegue. Medido em duas instâncias de backend contra um único contêiner Postgres, o barramento Postgres entregou **~10.000 mensagens entre instâncias por segundo sem perdas**, e manteve-se estável até **oito instâncias** (14.000 entregas, sem perdas). Vinte pessoas arrastando cursores a 60 fps geram cerca de 1.200 mensagens por segundo — aproximadamente um oitavo disso.
 
@@ -104,7 +104,7 @@ Com `REBASE_METRICS=true`, cada instância relata o que está transportando em `
 | `rebase_realtime_bus_frames_skipped_total` | counter | Transmissões e alterações de presença não enviadas porque nenhuma outra instância tinha membros no canal |
 | `rebase_realtime_socket_opens_total` | counter | Sockets abertos nesta instância |
 | `rebase_realtime_socket_closes_total` | counter | Sockets fechados, por `closed_by`: `client` (um frame de fechamento), `client_watchdog` (o SDK desistiu de um socket em silêncio, código 4003), `network` (sumiu sem frame de fechamento, 1006), `no_pong` e `backlog` (este servidor o liberou), `session`, `ceiling`, `shutdown`, `oversized_frame`, `server` |
-| `rebase_realtime_socket_close_codes_total` | counter | Sockets fechados, por `code` de fechamento (`other` para um código de aplicação que o Rebase não usa) |
+| `rebase_realtime_socket_close_codes_total` | counter | Sockets fechados, por `code` de fechamento (`other` para um código de aplicação que o Corabase não usa) |
 | `rebase_realtime_frames_in_total` / `rebase_realtime_bytes_in_total` | counter | Frames recebidos dos clientes, e seus bytes |
 | `rebase_realtime_frames_out_total` / `rebase_realtime_bytes_out_total` | counter | Frames enviados pelo serviço de tempo real (transmissões, presença, atualizações de assinaturas), e seus bytes |
 | `rebase_realtime_frames_refused_total` | counter | Frames recusados, por `code`: `RATE_LIMITED`, `CHANNEL_FORBIDDEN`, `CHANNEL_BUS_PAYLOAD_TOO_LARGE`, `FRAME_TOO_LARGE`, `AUTH_UNAVAILABLE` (o armazenamento de autenticação não conseguiu verificar a identidade de novo), `UNAUTHORIZED` |
@@ -113,7 +113,7 @@ Cada abertura e fechamento de socket também é uma linha info: `[WebSocket Serv
 
 Os contadores iniciam do zero junto com a instância e contam frames, dos quais o barramento pode agrupar vários em uma única notificação. Mensagens retidas sempre trafegam, portanto nunca são ignoradas. No barramento `memory` padrão, ambos permanecem em zero.
 
-Colete métricas (scrape) de cada instância em vez de um balanceador de carga à frente delas: os números são por processo. Um grupo que permanece em uma única instância é exibido com o `skipped` aumentando enquanto `broadcast` e `presence_diff` permanecem estáveis, e os sockets distribuem-se entre as instâncias. Broadcasts que aumentam em todas as instâncias significam que os canais se estendem por elas. No Rebase Cloud, `rebase cloud metrics` mostra as mesmas contagens por instância.
+Colete métricas (scrape) de cada instância em vez de um balanceador de carga à frente delas: os números são por processo. Um grupo que permanece em uma única instância é exibido com o `skipped` aumentando enquanto `broadcast` e `presence_diff` permanecem estáveis, e os sockets distribuem-se entre as instâncias. Broadcasts que aumentam em todas as instâncias significam que os canais se estendem por elas. No Corabase Cloud, `rebase cloud metrics` mostra as mesmas contagens por instância.
 
 ### Coalescing
 
@@ -185,7 +185,7 @@ A entrega aos clientes locais não é sua preocupação — o serviço de tempo 
 
 ### O limite de 8 KB no barramento Postgres
 
-`pg_notify` recusa um payload de 8.000 bytes ou mais. Cursores e presença cabem com folga; um snapshot de documento não. O Rebase lida com isso da mesma forma que lida com grandes alterações de entidade — enviando um endereço em vez de um corpo:
+`pg_notify` recusa um payload de 8.000 bytes ou mais. Cursores e presença cabem com folga; um snapshot de documento não. O Corabase lida com isso da mesma forma que lida com grandes alterações de entidade — enviando um endereço em vez de um corpo:
 
 - **Em um canal retido** (consulte [Retenção de canais](/docs/backend/realtime#channel-retention)), a mensagem já está armazenada com um número de sequência, portanto a notificação transporta apenas `(channel, seq)` e cada instância de recebimento lê o corpo de volta. Não há limite de tamanho. Isso se aplica a todas as mensagens retidas, pequenas ou grandes: qualquer login no banco de dados pode executar `LISTEN`, de modo que o corpo nunca trafega na notificação. Isso custa uma leitura de chave primária por mensagem em cada instância com um membro no canal.
 - **Transmissões efêmeras e presença** ainda trafegam na própria notificação, portanto qualquer login no banco de dados pode lê-las. Coloque qualquer coisa que não deva ser legível dessa forma em um canal retido.
@@ -195,7 +195,7 @@ Um canal que transmite mensagens grandes com frequência continua mais barato co
 
 ### Presença é estado compartilhado, não apenas fan-out
 
-`presence_state` precisa responder "quem está neste canal?" para todo o cluster, o que a memória por instância não consegue fazer. Quando um barramento está ativo, o Rebase mantém a lista (roster) em `rebase.channel_presence` (criada automaticamente) e responde às requisições de lista a partir dela.
+`presence_state` precisa responder "quem está neste canal?" para todo o cluster, o que a memória por instância não consegue fazer. Quando um barramento está ativo, o Corabase mantém a lista (roster) em `rebase.channel_presence` (criada automaticamente) e responde às requisições de lista a partir dela.
 
 | Coluna        | Conteúdo                                       |
 |---------------|------------------------------------------------|
@@ -208,7 +208,7 @@ Um canal que transmite mensagens grandes com frequência continua mais barato co
 O SDK envia heartbeats de presença a cada ~20 segundos contra um timeout de 30 segundos. Linhas que param de ser atualizadas são eliminadas, e as saídas são anunciadas para todas as instâncias — o que também funciona como recuperação de falhas: um pod que morre deixa linhas para trás que parecem, após uma janela de timeout, exatamente como qualquer outro cliente que ficou inativo. Um encerramento gracioso (graceful shutdown) limpa suas próprias linhas imediatamente, para que um rolling deploy não exiba uma janela de 'fantasmas'.
 
 :::caution[The LISTEN connection must bypass your pooler]
-`LISTEN` é um estado de sessão, portanto o barramento Postgres precisa de uma conexão direta — e não do pgBouncer ou de qualquer pooler em modo de transação. O Rebase usa `DATABASE_DIRECT_URL` quando configurado; atrás de um pooler, aponte-o diretamente para o serviço de banco de dados. Sem uma URL direta utilizável, o barramento registra um aviso e permanece no modo de memória.
+`LISTEN` é um estado de sessão, portanto o barramento Postgres precisa de uma conexão direta — e não do pgBouncer ou de qualquer pooler em modo de transação. O Corabase usa `DATABASE_DIRECT_URL` quando configurado; atrás de um pooler, aponte-o diretamente para o serviço de banco de dados. Sem uma URL direta utilizável, o barramento registra um aviso e permanece no modo de memória.
 :::
 
 ## Próximos passos

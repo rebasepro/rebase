@@ -1,5 +1,5 @@
 ---
-sourceHash: cd3015585fe4e355
+sourceHash: e1f1324a2f5cde25
 title: Backups und Wiederherstellung
 sidebar_label: Backups
 description: "Erstellen, planen, auflisten und wiederherstellen von Datenbank-Backups mit pg_dump – was ein Backup enthält, die begleitende Rollendatei und das Einzige, was nicht abgedeckt ist: Ihre hochgeladenen Dateien."
@@ -7,7 +7,7 @@ description: "Erstellen, planen, auflisten und wiederherstellen von Datenbank-Ba
 
 ## Übersicht
 
-Rebase sichert eine Postgres-Datenbank mit `pg_dump` und stellt sie mit
+Corabase sichert eine Postgres-Datenbank mit `pg_dump` und stellt sie mit
 `pg_restore` wieder her. Sie können ein Backup manuell erstellen, eines über
 einen Cron-Job planen, vorhandene Backups über das CLI oder das Studio-Panel
 **Backups** auflisten und in eine neue Datenbank wiederherstellen, ohne die
@@ -214,7 +214,7 @@ stillschweigend nur die Zeilen, die durch die Richtlinien der sichernden Rolle z
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** Rebase setzt `app.uid` und
+2. **`rebase db backup --enable-row-security`.** Corabase setzt `app.uid` und
    `app.user_roles`, sodass die generierte `admin_full_access`-Richtlinie den
    Dump zulässt, und gibt eine Warnung aus, die erklärt, welcher Kompromiss eingegangen wurde: Eine Tabelle, deren
    Richtlinien keine Admin-Regel enthalten, fällt unvollständig aus, ohne dass ein Fehler gemeldet wird.

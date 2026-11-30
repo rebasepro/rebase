@@ -183,7 +183,7 @@ function bootFailed(logs: string | null | undefined): boolean {
 
 /**
  * The live app's public `GET /api/auth/config`, or `undefined` when it does
- * not answer in time or is not a Rebase backend. Read by `status` for the
+ * not answer in time or is not a Corabase backend. Read by `status` for the
  * sign-in methods the app switched on and cannot offer (`unavailable`).
  */
 export async function readAuthConfig(
@@ -278,7 +278,7 @@ nextAction: "rebase cloud db test" };
 
     // Live, and nobody can sign in: the app switched magic-link (or email
     // code) sign-in on, and the deployment has no email service, so the route
-    // answers 503. Rebase Cloud sends no mail of its own, and nothing else in
+    // answers 503. Corabase Cloud sends no mail of its own, and nothing else in
     // a deploy or a status said so.
     const unavailable = input.authConfig?.unavailable;
     if (unavailable?.magicLink === "EMAIL_NOT_CONFIGURED" || unavailable?.emailOtp === "EMAIL_NOT_CONFIGURED") {
@@ -940,7 +940,7 @@ async function historyMetrics(
 export const WEBHOOKS_RETIRED_HINT =
     "For a project's events (deploy failed, backups, billing, usage) to Slack, Discord or any URL: "
     + "`rebase cloud notifications add <url>`. For row changes in your app's own tables: a WebhookDispatcher "
-    + "in your app's code — https://rebase.pro/docs/recipes/webhooks/";
+    + "in your app's code — https://corabase.dev/docs/recipes/webhooks/";
 
 export async function webhooksCommand(_subcommand: string | undefined, _rawArgs: string[]): Promise<void> {
     fail(
@@ -968,7 +968,7 @@ export async function storageCommand(action: string | undefined, rawArgs: string
     // subcommand ever matched.
     if (action === "create") return storageCreateCommand(rawArgs);
     if (action === "attach") return storageAttachCommand(rawArgs);
-    // Rebase Storage: the platform's own S3-compatible buckets (rebase-storage.ts).
+    // Corabase Storage: the platform's own S3-compatible buckets (rebase-storage.ts).
     if (action === "delete") return storageDeleteBucket(rawArgs);
     if (action === "keys") return storageKeysCommand(rawArgs);
     if (action === "usage") return storageUsageCommand(rawArgs);
@@ -988,7 +988,7 @@ maxPositionals: 0 });
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
     try {
-        // Rebase Storage (buckets, keys, usage) and the project's `storages`
+        // Corabase Storage (buckets, keys, usage) and the project's `storages`
         // rows — what the deployed app is pointed at, including a bucket of
         // its own attached with `attach` — side by side. Neither replaces the
         // other: a project can have both, and only the rows say which bucket
@@ -1019,7 +1019,7 @@ maxPositionals: 0 });
                 if (overview) {
                     printRebaseStorageOverview(overview);
                 } else if ("unavailable" in found && found.unavailable === "error") {
-                    console.log(chalk.gray(`  Rebase Storage could not be read: ${found.message}`));
+                    console.log(chalk.gray(`  Corabase Storage could not be read: ${found.message}`));
                     console.log("");
                 }
                 if (stores.length === 0) {
@@ -1044,7 +1044,7 @@ maxPositionals: 0 });
             },
             {
                 projectId,
-                // `null` when this platform has no Rebase Storage, or the
+                // `null` when this platform has no Corabase Storage, or the
                 // control plane predates it; `rebaseStorageUnavailable` says which.
                 rebaseStorage: overview ?? null,
                 rebaseStorageUnavailable: "unavailable" in found ? found.unavailable : null,
@@ -1063,9 +1063,9 @@ maxPositionals: 0 });
     }
 }
 
-/** The Rebase Storage half of `rebase cloud storage`: endpoint, buckets, keys, one usage line. */
+/** The Corabase Storage half of `rebase cloud storage`: endpoint, buckets, keys, one usage line. */
 function printRebaseStorageOverview(o: StorageOverview): void {
-    console.log(chalk.bold("  Rebase Storage"));
+    console.log(chalk.bold("  Corabase Storage"));
     keyValues([["Endpoint", o.endpoint], ["Region", o.region]]);
     console.log("");
     if (o.buckets.length === 0) {
@@ -1094,10 +1094,10 @@ export function printStorageHelp(): void {
         title: "The project's object storage",
         actions: [
             { action: "list",
-description: "Rebase Storage's endpoint, buckets, keys and usage, and what the app is attached to" },
+description: "Corabase Storage's endpoint, buckets, keys and usage, and what the app is attached to" },
             { action: "create",
 args: "<bucket>",
-description: "Create a Rebase Storage bucket. Names are global" },
+description: "Create a Corabase Storage bucket. Names are global" },
             { action: "delete",
 args: "<bucket>",
 description: "Delete a bucket and its files. Confirms" },
@@ -1130,10 +1130,10 @@ description: "Show or set the storage cap, which bounds the bill" },
             },
             {
                 action: "import",
-                description: "Copy another S3 bucket into Rebase Storage, run by the platform",
+                description: "Copy another S3 bucket into Corabase Storage, run by the platform",
                 flags: [
                     ["--from s3://<bucket>[/<prefix>]", "The source. Required"],
-                    ["--to <bucket>", "The Rebase Storage bucket to fill. Required"],
+                    ["--to <bucket>", "The Corabase Storage bucket to fill. Required"],
                     ["--region <region>", "Source region. Required"],
                     ["--access-key-id <id>", "Source key. Required"],
                     ["--secret-access-key <s|->", "Source secret, `-` for stdin, or REBASE_IMPORT_SECRET_ACCESS_KEY"],
@@ -1181,12 +1181,12 @@ async function storageCreateCommand(rawArgs: string[]): Promise<void> {
         command: "cloud storage create",
         maxPositionals: 1
     });
-    // `storage create <bucket>` is Rebase Storage. Without a name it is the
+    // `storage create <bucket>` is Corabase Storage. Without a name it is the
     // older platform-managed provisioning, kept working and deprecated.
     if (positionals[0]) return storageCreateBucket(rawArgs, positionals[0]);
     warnDeprecated(
         "cli.cloud-storage-create-managed",
-        "`rebase cloud storage create` with no bucket name is deprecated. Create a Rebase Storage bucket and a key "
+        "`rebase cloud storage create` with no bucket name is deprecated. Create a Corabase Storage bucket and a key "
         + "instead: `rebase cloud storage create <bucket>`, then `rebase cloud storage keys create --bucket <bucket>`."
     );
     const { client } = await requireClient(rawArgs);

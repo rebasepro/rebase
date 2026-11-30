@@ -24,7 +24,7 @@ export const authors = defineTable("authors", {
         twitter: col.text().describe("Twitter/X handle (e.g. @username)"),
         github: col.text().describe("GitHub username"),
         website: col.text().describe("Personal website URL"),
-        userId: col.text().userId().describe("Link to a Rebase user")
+        userId: col.text().userId().describe("Link to a Corabase user")
     },
     relations: {
         posts: rel.hasMany(() => posts)

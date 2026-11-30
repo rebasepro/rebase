@@ -26,16 +26,16 @@ function builtPageIsNoindex(page) {
 
 // https://astro.build/config
 export default defineConfig({
-    site: "https://rebase.pro",
+    site: "https://corabase.dev",
     integrations: [
         react({
             experimentalReactChildren: true
         }),
         starlight({
-            title: "Rebase Postgres BaaS Docs",
+            title: "Corabase Postgres BaaS Docs",
             // The site's 404 is src/pages/404.astro. Starlight's own sent every
-            // mistyped rebase.pro URL to a docs-shell page whose way out was
-            // "Back to rebase.pro ↗" — an external-link icon, on rebase.pro.
+            // mistyped corabase.dev URL to a docs-shell page whose way out was
+            // "Back to corabase.dev ↗" — an external-link icon, on corabase.dev.
             disable404Route: true,
             // Untranslated locale pages: canonical → English, noindex, and no
             // hreflang pointing at them. See the file for why.
@@ -46,8 +46,8 @@ export default defineConfig({
             // one would mean generating 1,200 of them, and the section is the
             // useful unit anyway.
             head: [
-                { tag: "meta", attrs: { property: "og:image", content: "https://rebase.pro/img/og/docs.png" } },
-                { tag: "meta", attrs: { name: "twitter:image", content: "https://rebase.pro/img/og/docs.png" } },
+                { tag: "meta", attrs: { property: "og:image", content: "https://corabase.dev/img/og/docs.png" } },
+                { tag: "meta", attrs: { name: "twitter:image", content: "https://corabase.dev/img/og/docs.png" } },
                 { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
                 // Starlight links favicon.svg itself; these are the rasters and the
                 // manifest the marketing layout also links.
@@ -144,7 +144,7 @@ export default defineConfig({
                     ]
                 },
                 {
-                    // The BaaS path. Half of what Rebase is has no admin panel
+                    // The BaaS path. Half of what Corabase is has no admin panel
                     // in it, and until this group existed the only route from
                     // the landing page to the SDK ran through Frontend pages —
                     // so a reader who wanted an API over their database was
@@ -259,7 +259,7 @@ export default defineConfig({
                         { label: "Frontend Setup", slug: "docs/frontend" },
                         { label: "Customizing the Admin", slug: "docs/frontend/customizing" },
                         { label: "Panels in your own pages", slug: "docs/frontend/panels" },
-                        { label: "Extending Rebase", slug: "docs/frontend/extending" },
+                        { label: "Extending Corabase", slug: "docs/frontend/extending" },
                         { label: "Theming & Branding", slug: "docs/frontend/theming" },
                         { label: "Styling Custom UI", slug: "docs/frontend/styling" },
                         { label: "Translations", slug: "docs/frontend/i18n" },
@@ -327,7 +327,7 @@ export default defineConfig({
                         { label: "MCP Server", slug: "docs/ai/mcp" },
                         { label: "MCP tool reference", slug: "docs/ai/mcp-tool-reference" },
                         { label: "Remote MCP endpoint", slug: "docs/ai/remote-mcp" },
-                        { label: "Rebase connector", slug: "docs/ai/rebase-connector" },
+                        { label: "Corabase connector", slug: "docs/ai/rebase-connector" },
                         { label: "Agent Skills", slug: "docs/ai/skills" },
                         { label: "AI Instruction Files", slug: "docs/ai/instruction-files" }
                     ]
@@ -348,7 +348,7 @@ export default defineConfig({
                     label: "Architecture",
                     collapsed: true,
                     items: [
-                        { label: "How Rebase Works", slug: "docs/architecture" },
+                        { label: "How Corabase Works", slug: "docs/architecture" },
                         { label: "Schema as Code", slug: "docs/architecture/schema-as-code" },
                         { label: "Runtime & Bundles", slug: "docs/architecture/runtime-and-bundles" },
                         { label: "Apps & Repositories", slug: "docs/architecture/apps-and-repositories" },
@@ -361,12 +361,12 @@ export default defineConfig({
                     items: [
                         { label: "Overview", slug: "docs/deployment" },
                         { label: "Deployment Guide", slug: "docs/getting-started/deployment" },
-                        { label: "Rebase Cloud", slug: "docs/deployment/cloud" },
+                        { label: "Corabase Cloud", slug: "docs/deployment/cloud" },
                         { label: "Cloud Beta Limits", slug: "docs/deployment/cloud-beta-limits" },
                         { label: "Cloud CI and Agents", slug: "docs/deployment/cloud-agents" },
                         { label: "Cloud Notifications", slug: "docs/deployment/cloud-notifications" },
                         { label: "Managed Runtime", slug: "docs/deployment/managed-runtime" },
-                        { label: "Rebase Storage", slug: "docs/deployment/rebase-storage" },
+                        { label: "Corabase Storage", slug: "docs/deployment/rebase-storage" },
                         { label: "Self-Hosting", slug: "docs/deployment/self-hosting" },
                         { label: "Connection Pooling", slug: "docs/deployment/connection-pooling" },
                         { label: "Split Processes", slug: "docs/deployment/split-processes" },

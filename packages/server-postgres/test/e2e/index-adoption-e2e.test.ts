@@ -2,7 +2,7 @@
  * E2E: a declared index adopts an identical index the database already has,
  * against a real Postgres (`schema/index-adoption.ts`).
  *
- * An application brought to Rebase declares the indexes it made by hand. The
+ * An application brought to Corabase declares the indexes it made by hand. The
  * boot and `db push` used to find a declared index only by its derived name,
  * so they built a twin beside the hand-made one and every write maintained
  * both. What must hold:

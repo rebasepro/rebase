@@ -1,8 +1,8 @@
 ---
-sourceHash: a63ce157610d02d8
+sourceHash: feef9a5f5738153f
 title: Campi personalizzati
 sidebar_label: Campi personalizzati
-description: Crea campi modulo personalizzati per la modifica delle entità con accesso completo al contesto del modulo, ai valori dell'entità e agli hook di Rebase.
+description: Crea campi modulo personalizzati per la modifica delle entità con accesso completo al contesto del modulo, ai valori dell'entità e agli hook di Corabase.
 ---
 
 <video className="intro_video" loop autoPlay muted>

@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c1d614961675bb5
+sourceHash: 776516fd0baa7e40
 title: Tenancy
 sidebar_label: Tenancy
 description: Defina o escopo de cada linha de uma tabela para um site, organização ou workspace com uma única declaração de tenant, aplicada pelo row-level security do Postgres.
@@ -9,7 +9,7 @@ description: Defina o escopo de cada linha de uma tabela para um site, organiza�
 
 `tenant` em uma tabela define a coluna que armazena o tenant ao qual uma linha
 pertence (um site, uma organização, um workspace) e especifica de onde o tenant do
-chamador é originado. A partir dessa única declaração, o Rebase gera:
+chamador é originado. A partir dessa única declaração, o Corabase gera:
 
 - **Uma política RLS restritiva**, `<table>_tenant_scope`. Políticas restritivas
   são combinadas com `AND` a qualquer outra política na tabela, portanto a tenancy restringe o que o

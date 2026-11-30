@@ -1,5 +1,5 @@
 ---
-sourceHash: 7f09b99cbb85db3d
+sourceHash: 40ba7a704b88c071
 title: Relations
 sidebar_label: Relations
 description: "Vincule tabelas com rel.belongsTo, hasOne, hasMany, manyToMany e via: chaves estrangeiras vinculadas ou derivadas, tabelas de junção com colunas _pivot, regras de exclusão, regras de nomenclatura e joins multi-hop."
@@ -195,7 +195,7 @@ origem não pode determinar a qual delas uma linha relacionada pertence. Uma lin
 
 ## manyToMany — através de uma junção
 
-O `manyToMany` vincula linhas por meio de uma tabela de junção criada pelo Rebase, com
+O `manyToMany` vincula linhas por meio de uma tabela de junção criada pelo Corabase, com
 segurança em nível de linha (RLS) própria. A remoção de um vínculo exclui a linha da junção, nunca
 o destino.
 

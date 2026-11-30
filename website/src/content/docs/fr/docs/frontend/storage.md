@@ -1,5 +1,5 @@
 ---
-sourceHash: 11a70a4f7a976bf5
+sourceHash: 7388f52715d2a5f1
 title: Stockage et téléversement de fichiers
 sidebar_label: Stockage et téléversement de fichiers
 description: Ajoutez des champs de téléversement de fichiers à vos collections, gérez les fichiers par programmation et routez les téléversements vers différents backends de stockage.
@@ -7,7 +7,7 @@ description: Ajoutez des champs de téléversement de fichiers à vos collection
 
 ## Présentation
 
-Rebase prend en charge nativement le téléversement de fichiers dans les formulaires de collection :
+Corabase prend en charge nativement le téléversement de fichiers dans les formulaires de collection :
 
 - Champs de téléversement de fichiers par **glisser-déposer**
 - **Aperçus d'images** dans les formulaires et les cellules de tableau
@@ -60,7 +60,7 @@ import type { RebaseStorageSource } from "@rebasepro/app";
 | `transport` | `"server" \| "direct"` | `"server"` passe par le backend (proxy) ; `"direct"` téléverse directement depuis le navigateur |
 | `source` | `StorageSource` | Implémentation côté client de `StorageSource` (requise pour le transport `"direct"`) |
 
-Le système résout automatiquement la source appropriée par propriété — les propriétés de collection avec `storageSource: "firebase"` utiliseront la source directe correspondante, tandis que les propriétés sans `storageSource` (ou avec `transport: "server"`) passeront par le backend Rebase.
+Le système résout automatiquement la source appropriée par propriété — les propriétés de collection avec `storageSource: "firebase"` utiliseront la source directe correspondante, tandis que les propriétés sans `storageSource` (ou avec `transport: "server"`) passeront par le backend Corabase.
 
 ## Hook useStorageSource
 

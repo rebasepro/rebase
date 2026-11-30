@@ -16,7 +16,7 @@ const paths = vi.hoisted(() => {
     // `node:` imports are not available inside `vi.hoisted` before the mocks
     // below are set, so the paths are plain strings off the OS temp root.
     const root = `${process.env.TMPDIR || "/tmp"}/rebase-mcp-w3-cloud-${process.pid}`;
-    return { root, home: `${root}/home`, dirA: `${root}/project-a`, hostA: "https://cp-a.example", hostB: "https://app.rebase.pro" };
+    return { root, home: `${root}/home`, dirA: `${root}/project-a`, hostA: "https://cp-a.example", hostB: "https://app.corabase.dev" };
 });
 
 const HOST_A = paths.hostA;

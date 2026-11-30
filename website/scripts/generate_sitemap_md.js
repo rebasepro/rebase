@@ -39,7 +39,7 @@ import { extractSidebarSlugs } from "./sidebar-slugs.js";
      * The marketing routes, read off the routes.
      *
      * This was sixteen hand-written rows in a file that calls itself a list of
-     * "all pages of the Rebase website", against thirty-one routes: the word
+     * "all pages of the Corabase website", against thirty-one routes: the word
      * "pricing" appeared in it zero times, and so did every comparison page.
      * A hand-kept mirror of a directory is a mirror that is wrong from the next
      * page onwards, and `robots.txt` points crawlers at this file.
@@ -51,9 +51,9 @@ import { extractSidebarSlugs } from "./sidebar-slugs.js";
     const pagesDir = path.resolve(__dirname, "../src/pages/[...lang]");
     const NAMES = {
         index: "Home",
-        compare: "Compare Rebase",
-        cms: "Rebase CMS",
-        studio: "Rebase Studio",
+        compare: "Compare Corabase",
+        cms: "Corabase CMS",
+        studio: "Corabase Studio",
         sdk: "Typed SDK",
         cli: "CLI Tooling",
         backend: "Backend & APIs",
@@ -62,7 +62,7 @@ import { extractSidebarSlugs } from "./sidebar-slugs.js";
         ui: "UI Components",
         startups: "For Startups",
         agencies: "For Agencies",
-        about: "About Rebase",
+        about: "About Corabase",
         developers: "Developers Overview",
         product: "Product Catalog",
         contact: "Contact",
@@ -73,10 +73,10 @@ import { extractSidebarSlugs } from "./sidebar-slugs.js";
     const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
     const titleFor = (slug) => {
         if (NAMES[slug]) return NAMES[slug];
-        // The comparison pages read as a sentence, not as a slug: "Rebase vs
-        // Supabase", never "Rebase Vs Supabase".
+        // The comparison pages read as a sentence, not as a slug: "Corabase vs
+        // Supabase", never "Corabase Vs Supabase".
         const versus = /^rebase-vs-(.+)$/.exec(slug);
-        if (versus) return `Rebase vs ${cap(versus[1])}`;
+        if (versus) return `Corabase vs ${cap(versus[1])}`;
         return slug.split("-").map(cap).join(" ");
     };
 
@@ -100,9 +100,9 @@ import { extractSidebarSlugs } from "./sidebar-slugs.js";
     
     const languages = ["en", "es", "de", "fr"];
     
-    let mdContent = `# Rebase Sitemap (Markdown Format for AI Agents)
+    let mdContent = `# Corabase Sitemap (Markdown Format for AI Agents)
     
-This sitemap lists all pages of the Rebase website and documentation. It is formatted specifically for AI agents, web crawlers, and search engines.
+This sitemap lists all pages of the Corabase website and documentation. It is formatted specifically for AI agents, web crawlers, and search engines.
 
 ## Marketing Pages (Multilingual)
 `;
@@ -113,7 +113,7 @@ This sitemap lists all pages of the Rebase website and documentation. It is form
         mdContent += `\n### ${langName} Pages\n`;
         for (const page of marketingPages) {
             const pagePath = page.path === "/" ? (langPrefix || "/") : `${langPrefix}${page.path}`;
-            const fullUrl = `https://rebase.pro${pagePath}`;
+            const fullUrl = `https://corabase.dev${pagePath}`;
             
             // `[page].md.ts` mirrors the flat routes only; the nested
             // `/alternatives/*` pages have no `.md` twin, and advertising one
@@ -126,9 +126,9 @@ This sitemap lists all pages of the Rebase website and documentation. It is form
             let fullMdUrl;
             if (pagePath === "/" || pagePath === "/es" || pagePath === "/de" || pagePath === "/fr") {
                 const prefix = pagePath === "/" ? "" : pagePath;
-                fullMdUrl = `https://rebase.pro${prefix}/index.md`;
+                fullMdUrl = `https://corabase.dev${prefix}/index.md`;
             } else {
-                fullMdUrl = `https://rebase.pro${pagePath}.md`;
+                fullMdUrl = `https://corabase.dev${pagePath}.md`;
             }
 
             mdContent += `- [${page.name} (${langName})](${fullUrl}) — [Markdown Version](${fullMdUrl})\n`;
@@ -181,7 +181,7 @@ This sitemap lists all pages of the Rebase website and documentation. It is form
         const langName = lang.toUpperCase();
         mdContent += `\n### ${langName} Documentation\n`;
         for (const slug of slugs) {
-            const fullUrl = `https://rebase.pro${langPrefix}/${slug}`;
+            const fullUrl = `https://corabase.dev${langPrefix}/${slug}`;
             mdContent += `- [${titleForDocsSlug(slug)} (${langName})](${fullUrl})\n`;
         }
     }

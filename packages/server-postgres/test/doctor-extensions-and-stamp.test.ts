@@ -8,7 +8,7 @@ import { missingExtensionIssues, schemaStampIssues } from "../src/schema/doctor"
  *
  * A `col.vector()` column plans a column of a type that does not exist
  * until pgvector is installed — and installing it is a deployment decision
- * Rebase deliberately does not make, so the absence is often correct
+ * Corabase deliberately does not make, so the absence is often correct
  * configuration and a wrong image. Without this check the first symptom is
  * `type "vector" does not exist` on a write to a table the report has just
  * called healthy.
@@ -44,7 +44,7 @@ describe("missing extensions", () => {
         const [issue] = missingExtensionIssues(descriptorsOf(withVector), new Set(["plpgsql"]));
         expect(issue.severity).toBe("error");
         expect(issue.message).toContain("pgvector");
-        // Both halves of the fix: the declaration Rebase needs, and the image
+        // Both halves of the fix: the declaration Corabase needs, and the image
         // that ships the library. Either alone leaves the reader stuck.
         expect(issue.fix).toContain('extensions: ["vector"]');
         expect(issue.fix).toContain("pgvector/pgvector");

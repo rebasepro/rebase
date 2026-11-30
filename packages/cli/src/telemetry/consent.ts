@@ -92,9 +92,9 @@ export async function promptForConsent(options: PromptOptions = {}): Promise<boo
 
     try {
         console.log("");
-        console.log(chalk.bold("Help improve Rebase?"));
+        console.log(chalk.bold("Help improve Corabase?"));
         console.log("");
-        console.log(chalk.gray("  Rebase is self-hosted, so we only learn what works if you tell us."));
+        console.log(chalk.gray("  Corabase is self-hosted, so we only learn what works if you tell us."));
         console.log(chalk.gray("  Anonymous: random ids, the CLI version, your OS, and which template and"));
         console.log(chalk.gray("  package manager you used. Never project names, paths, schemas, URLs or"));
         console.log(chalk.gray("  error messages."));

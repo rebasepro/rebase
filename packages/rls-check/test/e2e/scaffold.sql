@@ -1,4 +1,4 @@
--- A Rebase scaffold's database, exactly as the runtime provisions it at boot.
+-- A Corabase scaffold's database, exactly as the runtime provisions it at boot.
 --
 -- NOT hand-written. This is `pg_dump -s` of a database that
 -- `packages/cli/templates/template/backend/schema/*` was booted against —
@@ -8,7 +8,7 @@
 -- helpers the policies call, and the request roles (`rebase_user`, and the
 -- `rebase_admin` family admin policies are written to) with their grants. It
 -- exists so `scaffold-baseline.e2e.test.ts` can assert what `rls-check` says
--- about a stock Rebase project on day one: the baseline is a product decision
+-- about a stock Corabase project on day one: the baseline is a product decision
 -- (the scaffold's `defaultRls` grants unfiltered reads on purpose;
 -- `posts` reads only published rows), and a scanner that quietly starts saying
 -- something else about it — in either direction — is a regression in one of

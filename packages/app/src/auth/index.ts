@@ -1,8 +1,8 @@
 /**
- * Authentication controller for Rebase frontends.
+ * Authentication controller for Corabase frontends.
  *
  * Provides the `useRebaseAuthController` hook and API utilities for
- * communicating with a Rebase backend's JWT auth endpoints.
+ * communicating with a Corabase backend's JWT auth endpoints.
  *
  * The generic LoginView and RebaseAuth components that render on top of this
  * controller are in `../components`. Both are re-exported from the package

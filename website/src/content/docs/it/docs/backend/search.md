@@ -1,5 +1,5 @@
 ---
-sourceHash: ceff4ba3bdacfb06
+sourceHash: 19721bf041ce6f0d
 title: Ricerca
 sidebar_label: Ricerca
 description: Come si comporta .search() per impostazione predefinita e come una tabella può abilitare la ricerca full-text con ranking sulle colonne specificate — inclusi contenuti JSONB e array.
@@ -118,7 +118,7 @@ espressione sul posto — perciò aggiungere un campo, cambiare un peso, modific
 o abilitare `unaccent` **non** è un'operazione che `ADD COLUMN IF NOT EXISTS` può
 applicare a una colonna già esistente.
 
-Rebase memorizza un'impronta (fingerprint) dell'espressione sulla colonna al momento della creazione
+Corabase memorizza un'impronta (fingerprint) dell'espressione sulla colonna al momento della creazione
 e la confronta a ogni avvio e a ogni `db push`. Una modifica viene esplicitamente rifiutata,
 fornendo le due istruzioni necessarie per applicarla — un `DROP COLUMN` e un `ADD COLUMN`,
 che riscrivono la tabella e ricostruiscono l'indice GIN. Puoi eseguirle nel momento che

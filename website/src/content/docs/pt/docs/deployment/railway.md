@@ -1,13 +1,13 @@
 ---
-sourceHash: c12502ed91092e5c
-title: Implantando o Rebase na Railway
-description: Implante o Rebase na Railway a partir da imagem de runtime publicada e do bundle do seu projeto. Mantenha o foco na UE.
+sourceHash: bc8544d05692f345
+title: Implantando o Corabase na Railway
+description: Implante o Corabase na Railway a partir da imagem de runtime publicada e do bundle do seu projeto. Mantenha o foco na UE.
 sidebar_label: Railway
 ---
 
 A Railway é uma PaaS moderna que elimina as dores do DevOps e oferece suporte a regiões de implantação europeias (Amsterdã), para que você mantenha a conformidade com a hospedagem regional.
 
-Nada nesta página é específico da Railway em relação ao seu projeto. Uma implantação do Rebase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `rebase build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Rebase Cloud, com o [Helm chart](/docs/deployment/kubernetes) e aqui.
+Nada nesta página é específico da Railway em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `rebase build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Corabase Cloud, com o [Helm chart](/docs/deployment/kubernetes) e aqui.
 
 ## 1. Criar um projeto e uma região da UE
 
@@ -38,7 +38,7 @@ FROM rebasepro/server:0.38.1
 COPY dist-bundle /bundle
 ```
 
-Gere o bundle no CI e faça o commit ou envie-o como parte do seu release, ou execute `rebase build` antes de fazer o push. De qualquer forma, a imagem criada pela Railway não contém toolchain nem código-fonte — atualizar o Rebase mais tarde consiste apenas em alterar essa linha `FROM`, mantendo o seu bundle intocado.
+Gere o bundle no CI e faça o commit ou envie-o como parte do seu release, ou execute `rebase build` antes de fazer o push. De qualquer forma, a imagem criada pela Railway não contém toolchain nem código-fonte — atualizar o Corabase mais tarde consiste apenas em alterar essa linha `FROM`, mantendo o seu bundle intocado.
 
 Em seguida: **New → GitHub Repo**, selecione o seu repositório e deixe a Railway detectar o Dockerfile na raiz.
 

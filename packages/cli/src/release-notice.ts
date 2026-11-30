@@ -4,10 +4,10 @@ import os from "os";
 import path from "path";
 
 /**
- * "Rebase X is out" — one line on stderr when this CLI is behind the release
+ * "Corabase X is out" — one line on stderr when this CLI is behind the release
  * on its channel.
  *
- * Rebase moves fast, and the agents that work in a project only learn about a
+ * Corabase moves fast, and the agents that work in a project only learn about a
  * release if something in front of them says so: they do not read changelogs,
  * but they do read what a command prints. So every command but `upgrade` ends
  * with the line while one is due, naming the command that moves the project
@@ -126,11 +126,11 @@ export function newerRelease(current: string, distTags: Record<string, string>):
 
 /** The line itself: what is out, and the command that gets it. */
 export function releaseNoticeLines(current: string, newer: string, inProject: boolean): string[] {
-    const head = `Rebase ${newer} is out; this CLI is ${current}.`;
+    const head = `Corabase ${newer} is out; this CLI is ${current}.`;
     return inProject
         ? [
             `${head} \`rebase upgrade\` moves this project to it and refreshes its agent skills.`,
-            "Read the changelog first: https://rebase.pro/docs/changelog/. (REBASE_NO_UPDATE_CHECK=1 hides this.)"
+            "Read the changelog first: https://corabase.dev/docs/changelog/. (REBASE_NO_UPDATE_CHECK=1 hides this.)"
         ]
         : [
             `${head} Update it with \`npm install -g @rebasepro/cli@${newer}\` (or your package manager's equivalent).`,

@@ -1,8 +1,8 @@
 ---
-sourceHash: 6d4a5f8b72b38f97
+sourceHash: 6b74a8342e32e244
 title: Auth-Endpunkte und Tokens
 sidebar_label: Auth-Endpunkte
-description: Die Authentifizierungs-Routen, die das Rebase-Backend bereitstellt, ihre Antwortformate, Multi-Faktor-Authentifizierung, der Datenbankkontext für Policies, JWKS und Service-Keys.
+description: Die Authentifizierungs-Routen, die das Corabase-Backend bereitstellt, ihre Antwortformate, Multi-Faktor-Authentifizierung, der Datenbankkontext für Policies, JWKS und Service-Keys.
 ---
 
 Die Routen, die [der `auth`-Block](/docs/backend/authentication/) bereitstellt, und die Tokens, die sie zurückgeben.
@@ -119,7 +119,7 @@ Mit Passwort-Hashes:
   `"bcrypt"` (`$2a$`, `$2b$` oder `$2y$`): das, was Supabase in
   `auth.users.encrypted_password` speichert und was Auth0, Clerk sowie die meisten Rails-,
   Laravel- und Django-bcrypt-Anwendungen verwenden. Das Konto meldet sich dann mit seinem bisherigen
-  Passwort an, und bei der ersten Anmeldung wird der Hash durch das Rebase-eigene
+  Passwort an, und bei der ersten Anmeldung wird der Hash durch das Corabase-eigene
   scrypt ersetzt, ohne andere Sessions zu beenden. Ein Hash ohne `passwordHashAlgorithm`
   oder einer, der nicht diesem Format entspricht, schlägt für dieses Konto fehl (`INVALID_INPUT`,
   `INVALID_PASSWORD_HASH`); der Hash wird niemals zurückgegeben. Ein Projekt mit
@@ -336,7 +336,7 @@ Konto besitzen; aktivieren Sie ihn nur, wenn Ihr Einladungs-Workflow dies erford
 
 ## Datenbankkontext für Row-Level Security (RLS)
 
-Rebase leitet die Authentifizierung von Anfragen direkt an die PostgreSQL Row-Level Security (RLS) weiter. Jede Datenbankabfrage, die über einen benutzerspezifischen Treiber ausgeführt wird, läuft innerhalb einer Datenbanktransaktion (`db.transaction()`), die transaktionslokale Konfigurationsparameter setzt:
+Corabase leitet die Authentifizierung von Anfragen direkt an die PostgreSQL Row-Level Security (RLS) weiter. Jede Datenbankabfrage, die über einen benutzerspezifischen Treiber ausgeführt wird, läuft innerhalb einer Datenbanktransaktion (`db.transaction()`), die transaktionslokale Konfigurationsparameter setzt:
 
 *   `app.uid` – Die eindeutige ID des authentifizierten Benutzers (`uid`). Standardmäßig `'anonymous'` für nicht authentifizierte Anfragen. Das frühere `app.user_id` wird weiterhin parallel mitgeschrieben, für Policies, die vor der Umbenennung kompiliert wurden.
 *   `app.user_roles` – Ein kommagetrennter String mit den zugewiesenen Rollen des Benutzers.
@@ -355,7 +355,7 @@ SELECT
 
 ### PostgreSQL Policy-Hilfsfunktionen
 
-Um das Schreiben von Row-Level-Security-Policies zu vereinfachen, erstellt Rebase beim Bootstrapping der Datenbank Hilfsfunktionen im Schema `rebase`:
+Um das Schreiben von Row-Level-Security-Policies zu vereinfachen, erstellt Corabase beim Bootstrapping der Datenbank Hilfsfunktionen im Schema `rebase`:
 
 *   **`rebase.uid()`** – Gibt die ID des authentifizierten Benutzers als `text` zurück oder `NULL`, falls nicht gesetzt:
     ```sql
@@ -394,7 +394,7 @@ dass jede Komponente, die ein Token *verifizieren* muss, auch den Schlüssel bes
 Gateway oder ein Edge-Worker, der eine Session prüft, könnte somit auch Tokens fälschen – und
 eine Änderung des Secrets meldet alle Benutzer gleichzeitig ab.
 
-Wenn Sie einen Signierschlüssel konfigurieren, signiert Rebase Access-Tokens stattdessen asymmetrisch
+Wenn Sie einen Signierschlüssel konfigurieren, signiert Corabase Access-Tokens stattdessen asymmetrisch
 und veröffentlicht den öffentlichen Teil unter **`/.well-known/jwks.json`**, sodass jeder dagegen verifizieren
 kann:
 
@@ -475,13 +475,13 @@ Clients authentifizieren sich mit dem Header `Authorization: Bearer <service-key
 
 ### Interner Schlüssel pro Serverstart (Per-Boot Key)
 
-Wenn `REBASE_SERVICE_KEY` nicht in Ihrer Konfiguration angegeben ist, generiert Rebase automatisch einen zufälligen **internen Per-Boot-Schlüssel**. 
+Wenn `REBASE_SERVICE_KEY` nicht in Ihrer Konfiguration angegeben ist, generiert Corabase automatisch einen zufälligen **internen Per-Boot-Schlüssel**. 
 
 Dieser Schlüssel wird niemals protokolliert und verlässt den Prozess nicht. Er wird vom `rebase`-Singleton verwendet, um sich gegenüber den servereigenen Control-Plane-APIs (Auth, Storage usw.) zu authentifizieren. Dadurch wird sichergestellt, dass administrative Aufgaben (wie das Versenden einer Willkommens-E-Mail oder das Generieren einer Storage-URL) sowohl in der Entwicklung als auch in der Produktion sofort funktionieren, ohne dass eine manuelle Schlüsselverwaltung erforderlich ist.
 
 ### Schutz vor Timing-Angriffen & Schlüsselanforderungen
 
-Um Timing-Angriffe zu verhindern, validiert Rebase sowohl den vom Benutzer konfigurierten Service-Key als auch den internen Schlüssel mittels String-Vergleich in konstanter Laufzeit (`safeCompare`). Der benutzerdefinierte Service-Key **muss mindestens 32 Zeichen lang sein**; wird ein Schlüssel mit weniger als 32 Zeichen konfiguriert, löst Rebase beim Start einen Konfigurationsfehler aus und bricht sicher ab (Fail-Closed).
+Um Timing-Angriffe zu verhindern, validiert Corabase sowohl den vom Benutzer konfigurierten Service-Key als auch den internen Schlüssel mittels String-Vergleich in konstanter Laufzeit (`safeCompare`). Der benutzerdefinierte Service-Key **muss mindestens 32 Zeichen lang sein**; wird ein Schlüssel mit weniger als 32 Zeichen konfiguriert, löst Corabase beim Start einen Konfigurationsfehler aus und bricht sicher ab (Fail-Closed).
 
 ## Nächste Schritte
 

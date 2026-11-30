@@ -101,7 +101,7 @@ export interface RebaseErrorInit {
 }
 
 /**
- * The single error type thrown across the entire Rebase client surface —
+ * The single error type thrown across the entire Corabase client surface —
  * HTTP data/control-plane calls, realtime/WebSocket operations, and
  * client-side logic errors (e.g. an unknown collection accessor). A `catch`
  * block only ever needs to check for this one class:

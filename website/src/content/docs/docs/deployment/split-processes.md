@@ -6,7 +6,7 @@ description: Run one bundle as several cooperating processes — an API, a funct
 
 ## Overview
 
-A Rebase deployment is normally one process serving everything: the data API,
+A Corabase deployment is normally one process serving everything: the data API,
 auth, storage, your custom functions, cron and the job queue. That is the right
 shape for almost every deployment and it stays the default.
 

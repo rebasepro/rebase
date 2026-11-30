@@ -1,13 +1,13 @@
 ---
-sourceHash: ce7831be934cb96a
+sourceHash: d2c2b3b840ad0c6d
 title: "Receta: Publicación editorial"
 sidebar_label: Publicación editorial
-description: "Gestione un blog o una sala de redacción en Rebase: redactores y editores, revisión, publicación programada, borradores de publicaciones activas, vistas previas, traducciones, una biblioteca de medios, bloques de contenido, feeds, notas editoriales y una importación de WordPress."
+description: "Gestione un blog o una sala de redacción en Corabase: redactores y editores, revisión, publicación programada, borradores de publicaciones activas, vistas previas, traducciones, una biblioteca de medios, bloques de contenido, feeds, notas editoriales y una importación de WordPress."
 ---
 
 ## Descripción general
 
-Esta receta construye la parte editorial de una publicación en Rebase. Cada parte es
+Esta receta construye la parte editorial de una publicación en Corabase. Cada parte es
 un punto de extensión documentado, por lo que puede tomar solo las partes que necesite:
 
 | Obtiene | Construido con |
@@ -352,7 +352,7 @@ export default function PostPreview({ modifiedValues }: EntityCustomViewParams) 
 
 Para previsualizar con el propio diseño del sitio, renderice el componente de artículo del sitio en
 esta pestaña, o inserte en un iframe la página de vista previa del sitio y envíele `modifiedValues` con
-`postMessage`. Un sitio estático servido por Rebase solo puede insertarse en marcos desde su propio
+`postMessage`. Un sitio estático servido por Corabase solo puede insertarse en marcos desde su propio
 origen.
 
 ## Notas editoriales
@@ -499,7 +499,7 @@ puede ejecutarse nuevamente sin duplicar nada: consulte
 
 ## Dos publicaciones en una sola instalación
 
-Para un blog y un sitio de noticias que comparten una sola instancia de Rebase, agregue una columna `site` a
+Para un blog y un sitio de noticias que comparten una sola instancia de Corabase, agregue una columna `site` a
 `posts`, `post_drafts`, `post_notes` y `media`, y declare
 [`tenant`](/docs/collections/tenancy/) en cada una con una tabla de membresía. Un
 editor que trabaje en ambos sitios verá ambos, un redactor en uno verá solo ese

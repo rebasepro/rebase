@@ -152,7 +152,7 @@ export interface SecurityRuleBase {
      * **Important:** These are NOT native PostgreSQL database roles — names
      * like `public`, `anon` or `authenticated` belong to {@link pgRoles} and
      * produce a condition no user can satisfy if used here. These are
-     * application roles managed by Rebase, stored as an inline `roles TEXT[]`
+     * application roles managed by Corabase, stored as an inline `roles TEXT[]`
      * column on the users table, and injected into each transaction as
      * `app.user_roles` — which `rebase.roles()` reads.
      *

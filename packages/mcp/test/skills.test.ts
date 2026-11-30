@@ -25,7 +25,7 @@ function shippedSkills(): string[] {
     return readdirSync(dir).filter((name) => existsSync(join(dir, name, "SKILL.md"))).sort();
 }
 
-describe("the Rebase agent skills over the skills extension", () => {
+describe("the Corabase agent skills over the skills extension", () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });
@@ -67,7 +67,7 @@ params: { uri: `skill://rebase-basics/${path}` } });
         }
     });
 
-    it("keeps the Rebase resources beside the skills", async () => {
+    it("keeps the Corabase resources beside the skills", async () => {
         const catalog = await loadRebaseSkills();
         const send = rawHandler(createServer(catalog).server);
         const templates = await send({ method: "resources/templates/list",

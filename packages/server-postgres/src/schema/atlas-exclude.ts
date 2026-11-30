@@ -2,8 +2,8 @@
  * The names `db push` hands Atlas's `--exclude`, spelled so they match.
  *
  * An exclude is the only thing between `atlas schema apply --auto-approve` and
- * an object Rebase does not own: a table no collection backs, a hand-written
- * index, a CHECK constraint, the search and vector columns Rebase applies
+ * an object Corabase does not own: a table no collection backs, a hand-written
+ * index, a CHECK constraint, the search and vector columns Corabase applies
  * itself. Atlas reads each one as a glob split on `.`, so a name is not a
  * pattern as it stands. Measured against the pinned 1.2.3:
  *

@@ -1,7 +1,7 @@
 {
     "name": "@rebasepro/videos",
     "version": "0.0.1",
-    "description": "Remotion product videos for Rebase",
+    "description": "Remotion product videos for Corabase",
     "private": true,
     "type": "module",
     "dependencies": {

@@ -1,5 +1,5 @@
 /**
- * Rebase runs every request as one role, `rebase_user` unless the project
+ * Corabase runs every request as one role, `rebase_user` unless the project
  * names another (`rls.requestRole`). The scan has to know which, or a project
  * on a shared cluster that runs as `acme_prod_user` scans as though nothing
  * could reach its tables.
@@ -16,7 +16,7 @@ describe("resolveRequestRoles", () => {
         expect(resolveRequestRoles(["acme_prod_user"], "other_role")).toEqual(["acme_prod_user"]);
     });
 
-    it("reads the roles a Rebase boot recorded in rebase.schema_meta", () => {
+    it("reads the roles a Corabase boot recorded in rebase.schema_meta", () => {
         expect(resolveRequestRoles(undefined, "authenticated, anon")).toEqual(["authenticated", "anon"]);
         expect(resolveRequestRoles([], "acme_prod_user")).toEqual(["acme_prod_user"]);
     });

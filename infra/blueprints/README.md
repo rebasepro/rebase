@@ -1,6 +1,6 @@
 # One-click deploy configurations
 
-Platform blueprints for a Rebase project. Each one deploys a project built with
+Platform blueprints for a Corabase project. Each one deploys a project built with
 `rebase build` and started with `rebase start` — the same bundle, the same
 runtime, four different hosts.
 
@@ -33,7 +33,7 @@ not a preference.
 `{ type: "vector" }` column compiles to `VECTOR(n)`, and a stock Postgres
 answers `type "vector" does not exist`. Managed Postgres on Render, Railway, Fly
 and DigitalOcean all ship the extension; you still have to `CREATE EXTENSION`
-it, which Rebase does at boot when the extension is available.
+it, which Corabase does at boot when the extension is available.
 
 **`JWT_SECRET` and `REBASE_SERVICE_KEY` must be generated, never defaulted.**
 A blueprint that ships a working literal value is a blueprint that puts that
@@ -66,7 +66,7 @@ them with `fly secrets set` in its header, and all three also set
 `DISABLE_SELF_REGISTRATION=true`. Clearing that does not give the first visitor
 the deployment — sign-up opens only with `ALLOW_REGISTRATION=true`, and an
 account made that way is an ordinary one. See
-[Your first admin](https://rebase.pro/docs/getting-started/deployment/#your-first-admin).
+[Your first admin](https://corabase.dev/docs/getting-started/deployment/#your-first-admin).
 
 **Local storage is switched off in production.** The container filesystem is
 destroyed on every restart, so a `local` storage backend in production would be

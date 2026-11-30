@@ -1,11 +1,11 @@
 ---
-sourceHash: 90e4ac2603a6ef96
+sourceHash: f3538d71b8d21ca0
 title: Integrar el driver de Postgres
 sidebar_label: Integrar el driver de Postgres
-description: Abre el driver de datos y el socket en tiempo real de @rebasepro/server-postgres dentro de Express, Fastify o Node puro, sin el servidor de Rebase — réplicas de lectura, Drizzle y drenaje de conexiones incluidos.
+description: Abre el driver de datos y el socket en tiempo real de @rebasepro/server-postgres dentro de Express, Fastify o Node puro, sin el servidor de Corabase — réplicas de lectura, Drizzle y drenaje de conexiones incluidos.
 ---
 
-Un paso por debajo de un [servidor personalizado](/docs/backend/custom-server/), `@rebasepro/server-postgres` funciona completamente sin el servidor de Rebase. Depende de Drizzle y de `http.Server` de Node, por lo que puedes abrir el driver de datos y el socket en tiempo real dentro de Express, Fastify o Node puro. En este nivel, tú mismo ensamblas el backend: no hay rutas de autenticación, ni almacenamiento ni API de administración a menos que los construyas.
+Un paso por debajo de un [servidor personalizado](/docs/backend/custom-server/), `@rebasepro/server-postgres` funciona completamente sin el servidor de Corabase. Depende de Drizzle y de `http.Server` de Node, por lo que puedes abrir el driver de datos y el socket en tiempo real dentro de Express, Fastify o Node puro. En este nivel, tú mismo ensamblas el backend: no hay rutas de autenticación, ni almacenamiento ni API de administración a menos que los construyas.
 
 ## Instalación
 
@@ -33,13 +33,13 @@ async function startServer() {
     const app = express();
 
     // The socket needs the raw http.Server, so listen on it, not on app.listen.
-    // 64 KB of headers, as the Rebase runtime takes: a vector search in the URL
+    // 64 KB of headers, as the Corabase runtime takes: a vector search in the URL
     // outgrows Node's 16 KB.
     const server = createServer({ maxHeaderSize: 64 * 1024 }, app);
 
     const { db, pool, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
 
-    // The environment, read the way the Rebase server's boot reads it:
+    // The environment, read the way the Corabase server's boot reads it:
     // DATABASE_READ_URL, DATABASE_DIRECT_URL and the REALTIME_* variables.
     // Leave this call out and the driver reads no environment variable at all.
     const pgConfig = postgresDriverConfigFromEnv({ connection: db, connectionString });
@@ -123,20 +123,20 @@ import { products, orders } from "./schema";
 export const tables = compileSchema([products, orders]);
 ```
 
-`openPostgresDriver` es lo que ejecuta `createPostgresAdapter` cuando arranca el servidor de Rebase, después de que `postgresDriverConfigFromEnv` haya leído el entorno en la configuración. Su segundo argumento indica qué abrir: las `tables`, si la apertura puede ejecutar su propio DDL (`provision`, por defecto `true`) y qué papel toma este proceso en tiempo real (`realtime: false` para ninguno).
+`openPostgresDriver` es lo que ejecuta `createPostgresAdapter` cuando arranca el servidor de Corabase, después de que `postgresDriverConfigFromEnv` haya leído el entorno en la configuración. Su segundo argumento indica qué abrir: las `tables`, si la apertura puede ejecutar su propio DDL (`provision`, por defecto `true`) y qué papel toma este proceso en tiempo real (`realtime: false` para ninguno).
 
-No crea ninguna tabla de la aplicación, por lo que contra una base de datos sin ella, `POST /api/products` responderá `500` "Table not found for 'products' (table: products)". Crea las tablas primero. `rebase db push` lo hace desde un proyecto de Rebase cuyo `backend/schema` las declare. En este servidor, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` antes de `openPostgresDriver` añade las tablas y columnas que le faltan a la base de datos, tal como lo hace el arranque del servidor de Rebase, y no modifica nada de lo existente.
+No crea ninguna tabla de la aplicación, por lo que contra una base de datos sin ella, `POST /api/products` responderá `500` "Table not found for 'products' (table: products)". Crea las tablas primero. `rebase db push` lo hace desde un proyecto de Corabase cuyo `backend/schema` las declare. En este servidor, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` antes de `openPostgresDriver` añade las tablas y columnas que le faltan a la base de datos, tal como lo hace el arranque del servidor de Corabase, y no modifica nada de lo existente.
 
 ## Conexiones de réplica de lectura
 Define `readConnectionString` en la configuración del driver, o la variable de entorno `DATABASE_READ_URL`, la cual es leída por el arranque del servidor y por `postgresDriverConfigFromEnv`, y el driver abrirá un segundo pool de conexiones contra tu réplica de lectura, bajo `internals.readDb`. Las lecturas van a la réplica; las escrituras permanecen en el primario.
 
 ## Integración con Drizzle
-No tienes que elegir entre Rebase y Drizzle. El driver compila tus esquemas dinámicamente, e `internals.db` es el cliente tipado `NodePgDatabase` de Drizzle, para SQL directo o constructores de Drizzle con seguridad de tipos junto a los servicios REST de Rebase.
+No tienes que elegir entre Corabase y Drizzle. El driver compila tus esquemas dinámicamente, e `internals.db` es el cliente tipado `NodePgDatabase` de Drizzle, para SQL directo o constructores de Drizzle con seguridad de tipos junto a los servicios REST de Corabase.
 
 ## Drenaje ordenado de conexiones
 En entornos serverless u orquestadores (como Kubernetes), la finalización de pods puede resultar en conexiones rotas. Implementa siempre manejadores de señales que llamen a `internals.realtimeService.stopListening()` (lo que finaliza el cliente dedicado de pg LISTEN) y `pool.end()`, para no dejar conexiones huérfanas en tu servidor de base de datos.
 
 ## Relacionado
 
-- [Integración de servidor personalizado](/docs/backend/custom-server/) — todo el backend de Rebase, construido a partir de piezas públicas en tu propio servidor
+- [Integración de servidor personalizado](/docs/backend/custom-server/) — todo el backend de Corabase, construido a partir de piezas públicas en tu propio servidor
 - [Scripts y la consola](/docs/backend/scripts/) — los datos del proyecto desde un script, una prueba o un REPL, sin necesidad de un servidor

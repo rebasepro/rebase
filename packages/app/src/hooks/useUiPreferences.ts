@@ -5,7 +5,7 @@ import { isUiTablePreferences, mergeUiTablePreferences } from "@rebasepro/types"
 import { stripCollectionPath } from "@rebasepro/cms-types";
 import { DEFAULT_API_PATH } from "./ApiConfigContext";
 
-/** How the hook reaches the server: the Rebase client, or its parts. */
+/** How the hook reaches the server: the Corabase client, or its parts. */
 export interface UiPreferencesTransport {
     baseUrl?: string;
     apiPath?: string;

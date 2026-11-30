@@ -1,7 +1,7 @@
 /**
  * There are two control planes, and only one of them is production.
  *
- * `app.rebase.pro` is served by a GKE Deployment with in-cluster Postgres. A separate,
+ * `app.corabase.dev` is served by a GKE Deployment with in-cluster Postgres. A separate,
  * older Cloud Run + Cloud SQL stack still exists, still deploys, still returns success —
  * and serves nothing. Terraform changes to that stack's environment never reach
  * production either. The failure mode is not an error; it is a green deploy followed by
@@ -111,7 +111,7 @@ export function run(_ctx, { command = "" } = {}) {
             finding(
                 id,
                 WARN,
-                `This deploys to Cloud Run. app.rebase.pro is served by the GKE cluster — a Cloud Run deploy will succeed and change nothing in production.`,
+                `This deploys to Cloud Run. app.corabase.dev is served by the GKE cluster — a Cloud Run deploy will succeed and change nothing in production.`,
                 `If you meant production, deploy to the GKE Deployment instead. If you meant the demo, the service name should be rebase-demo.`,
             ),
         );

@@ -4,7 +4,7 @@
  *
  * ## Why this exists
  *
- * A Rebase Cloud project runs under `NODE_ENV=production`, where the first
+ * A Corabase Cloud project runs under `NODE_ENV=production`, where the first
  * account to register is not promoted (`registration-policy.ts`), so a fresh
  * project's admin panel is a login form nobody holds credentials for. The way
  * in was `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` set before the first

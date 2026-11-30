@@ -2,7 +2,7 @@
  * BaaS mode, end to end, against a real Postgres.
  *
  * Every other test in this repo checks a piece of this with the database
- * mocked. The claim is bigger than any piece: point Rebase at a database you
+ * mocked. The claim is bigger than any piece: point Corabase at a database you
  * already have, declare nothing, and get an API. This is the only thing that
  * makes the whole claim and checks it — no collection files, no generated
  * schema, one connection string.
@@ -157,7 +157,7 @@ async function main(): Promise<void> {
 
         await seed.query(SEED);
         await seed.end();
-        console.log("Seeded. Booting Rebase in BaaS mode…\n");
+        console.log("Seeded. Booting Corabase in BaaS mode…\n");
 
         // What BaaS refuses to serve, and why, is only ever said at boot.
         for (const level of ["info", "warn"] as const) {

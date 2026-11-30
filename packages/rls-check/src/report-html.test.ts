@@ -31,7 +31,7 @@ function finding(overrides: Partial<Finding> = {}): Finding {
         detail: "The table has row-level security disabled, so every policy on it is inert.",
         impact: "Any caller reaching this table over an API reads and writes every row.",
         fix: "ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.profiles FORCE ROW LEVEL SECURITY;",
-        docs: "https://rebase.pro/docs/rls-check#rls-disabled",
+        docs: "https://corabase.dev/docs/rls-check#rls-disabled",
         confidence: "certain",
         ...overrides
     };
@@ -150,7 +150,7 @@ describe("hostile content from the scanned database", () => {
     it("keeps an ordinary https docs link", () => {
         const html = render();
 
-        expect(html).toContain('href="https://rebase.pro/docs/rls-check#rls-disabled"');
+        expect(html).toContain('href="https://corabase.dev/docs/rls-check#rls-disabled"');
     });
 });
 

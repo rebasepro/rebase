@@ -1,13 +1,13 @@
 ---
-sourceHash: 26f6f53fc55b88dc
-title: Estendendo o Rebase
-sidebar_label: Estendendo o Rebase
+sourceHash: 7b184bd2f66df9a1
+title: Estendendo o Corabase
+sidebar_label: Estendendo o Corabase
 description: Um guia de decisão para escolher o mecanismo de extensão correto — plugins, slots, substituições de componentes, visualizações de entidades, ações e muito mais.
 ---
 
 ## Visão Geral
 
-O Rebase oferece cerca de uma dúzia de mecanismos de extensão — plugins, slots, substituições de componentes (component overrides), visualizações de entidades, ações, campos personalizados e muito mais. Cada um visa um escopo diferente (em toda a aplicação, por coleção, por entidade, por propriedade) e uma parte diferente da UI.
+O Corabase oferece cerca de uma dúzia de mecanismos de extensão — plugins, slots, substituições de componentes (component overrides), visualizações de entidades, ações, campos personalizados e muito mais. Cada um visa um escopo diferente (em toda a aplicação, por coleção, por entidade, por propriedade) e uma parte diferente da UI.
 
 Este guia ajuda você a escolher o mecanismo correto para o seu caso de uso e, em seguida, vincula à referência detalhada de cada um.
 
@@ -17,7 +17,7 @@ Cada mecanismo abaixo é a mesma coisa por baixo dos panos: um componente React 
 
 Tudo aqui se refere ao **painel administrativo**. Para o servidor — restringir uma leitura,
 adicionar uma rota, incorporar o driver em seu próprio processo, `rebase eject` — consulte
-[O Rebase não faz X](/docs/backend/extending), que é o mesmo tipo de tabela
+[O Corabase não faz X](/docs/backend/extending), que é o mesmo tipo de tabela
 para o backend.
 
 ## Tabela de Decisão
@@ -262,7 +262,7 @@ painel exibe, esta não é a página certa. O servidor possui sua própria hiera
 | Fazer a busca encontrar substrings *e* ignorar acentos | `search.mode: "hybrid"` | [Busca](/docs/backend/search) |
 | Controlar o processo do servidor | servidor personalizado, depois `rebase eject` | [Estendendo o servidor](/docs/backend/extending) |
 
-→ [O Rebase não faz X](/docs/backend/extending)
+→ [O Corabase não faz X](/docs/backend/extending)
 
 ## Resumo de Precedência
 

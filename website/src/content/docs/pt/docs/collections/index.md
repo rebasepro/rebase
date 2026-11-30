@@ -1,5 +1,5 @@
 ---
-sourceHash: dd9910d58ec5bf33
+sourceHash: 0d04661120aa2994
 title: Tabelas no CMS
 sidebar_label: Tabelas no CMS
 description: "Como o CMS exibe todas as tabelas do Postgres sem nenhuma configuração de frontend: rótulos, o widget atribuído a cada tipo de coluna, campos obrigatórios e somente leitura, relações, slots de exibição e controles de Criação, Edição e Exclusão que respeitam a segurança em nível de linha (RLS) da tabela."
@@ -179,7 +179,7 @@ tem permissão para executá-los. Ele decide isso avaliando a segurança em nív
 linha (RLS) da tabela no navegador, com o mesmo modelo de políticas compilado
 para o Postgres:
 
-- as regras declaradas por você em `rls`, mais as políticas que o Rebase adiciona
+- as regras declaradas por você em `rls`, mais as políticas que o Corabase adiciona
   junto a elas: a linha de base de administrador (a menos que `defaultPolicies: false`),
   a leitura própria e o controle de escrita de administrador da tabela de
   usuários, e a regra de multilocação (tenancy) (consulte

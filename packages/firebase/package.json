@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/firebase",
   "version": "0.38.1",
-  "description": "Firebase data source for Rebase (open-source Postgres BaaS) — run the Rebase admin panel and SDK against Firestore.",
+  "description": "Firebase data source for Corabase (open-source Postgres BaaS) — run the Corabase admin panel and SDK against Firestore.",
   "keywords": [
+    "corabase",
     "rebase",
     "firebase",
     "firestore",
@@ -12,7 +13,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

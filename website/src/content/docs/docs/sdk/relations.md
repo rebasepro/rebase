@@ -384,7 +384,7 @@ with row-level security and no `SELECT` policy for `rebase_user` is opaque, so
 every row looks unmatched and a `!=` / `not-in` filter over-reports. Nothing
 leaks — the listed table's own policies still decide which rows exist at all,
 and the positive direction correctly returns nothing. The fix is a `SELECT`
-policy on the target. Rebase derives one for a declared many-to-many; a
+policy on the target. Corabase derives one for a declared many-to-many; a
 hand-written schema has to supply it.
 
 ### Engine support

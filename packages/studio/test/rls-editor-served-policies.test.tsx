@@ -111,7 +111,7 @@ beforeEach(() => {
 
 describe("the policies the server serves", () => {
 
-    it("lists a declared rule's policy and the baseline Rebase injects, by the names the server compiled", async () => {
+    it("lists a declared rule's policy and the baseline Corabase injects, by the names the server compiled", async () => {
         livePolicies = [live("posts", "posts_raw_read")];
         render(<RLSEditor/>);
 

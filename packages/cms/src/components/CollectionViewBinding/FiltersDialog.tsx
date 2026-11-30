@@ -12,7 +12,7 @@ import { FilterFieldBinding } from "../SelectableTable/filters/FilterFieldBindin
  * `WhereFilterOp` is declared twice: once in `@rebasepro/types` as the canonical
  * operator set every driver translates, and once in `@rebasepro/ui` for the
  * table's own props. That is deliberate — `ui` is a standalone design system and
- * depends on no Rebase package, so it cannot import the canonical one (and a
+ * depends on no Corabase package, so it cannot import the canonical one (and a
  * type-only import would not help: `ui` emits declarations with `tsc`, which
  * references external types rather than inlining them, so its published `.d.ts`
  * would demand `@rebasepro/types` from every consumer).

@@ -1,7 +1,7 @@
 ---
-sourceHash: 97c35f9eb89a72e1
-title: Implantando o Rebase na Scaleway
-description: Aprenda como implantar o Rebase na Scaleway para uma infraestrutura em nuvem segura e sediada na França usando Serverless Containers.
+sourceHash: bd5e0d70cf0fcaf7
+title: Implantando o Corabase na Scaleway
+description: Aprenda como implantar o Corabase na Scaleway para uma infraestrutura em nuvem segura e sediada na França usando Serverless Containers.
 sidebar_label: Scaleway
 ---
 
@@ -9,7 +9,7 @@ A Scaleway é uma provedora de nuvem europeia sediada na França, com data cente
 
 Use o **Managed Database** da Scaleway para Postgres e o **Serverless Containers** para o runtime.
 
-Nada nesta página é específico da Scaleway em relação ao seu projeto. Uma implantação do Rebase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** gerado por `rebase build` — e o mesmo bundle é executado no Docker Compose em um laptop, no Rebase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) e aqui.
+Nada nesta página é específico da Scaleway em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** gerado por `rebase build` — e o mesmo bundle é executado no Docker Compose em um laptop, no Corabase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) e aqui.
 
 ## 1. Criar um Banco de Dados Postgres Gerenciado
 
@@ -47,7 +47,7 @@ docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
 docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
 ```
 
-Atualizar o Rebase posteriormente resume-se a alterar essa linha `FROM`. Seu bundle permanece intocado.
+Atualizar o Corabase posteriormente resume-se a alterar essa linha `FROM`. Seu bundle permanece intocado.
 
 ## 3. Implantar o Serverless Container
 

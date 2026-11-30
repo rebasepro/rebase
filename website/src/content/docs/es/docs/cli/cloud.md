@@ -1,12 +1,12 @@
 ---
-sourceHash: ea9a6d9deb4ba31b
+sourceHash: 63904aeeb439df61
 title: rebase cloud
 sidebar_label: rebase cloud
-description: Los grupos de comandos para Rebase Cloud en la CLI — autenticación, enlace de proyectos, despliegues, notificaciones, configuración, organizaciones, bases de datos, recursos, cómputo, almacenamiento, clústeres, facturación y uso.
+description: Los grupos de comandos para Corabase Cloud en la CLI — autenticación, enlace de proyectos, despliegues, notificaciones, configuración, organizaciones, bases de datos, recursos, cómputo, almacenamiento, clústeres, facturación y uso.
 ---
 
-Todo lo relacionado con Rebase Cloud, que está en beta privada. Consulta la
-[guía de Rebase Cloud](/docs/deployment/cloud/) para saber qué es y qué no
+Todo lo relacionado con Corabase Cloud, que está en beta privada. Consulta la
+[guía de Corabase Cloud](/docs/deployment/cloud/) para saber qué es y qué no
 incluye la beta.
 
 Cada grupo responde a `--help`, y `--help` nunca ejecuta el comando. La mayoría de los comandos
@@ -55,7 +55,7 @@ te envía por correo electrónico. Con la autenticación de dos factores activad
 código de autenticación (o un código de recuperación); a través del navegador, aprueba desde una
 sesión de consola que lo haya utilizado. Sin una terminal no se puede escribir ninguno de los dos códigos: establece
 `REBASE_TOKEN` con un token de acceso creado en la consola en Settings → Access
-tokens. Consulta [Rebase Cloud](/docs/deployment/cloud#link-a-project).
+tokens. Consulta [Corabase Cloud](/docs/deployment/cloud#link-a-project).
 
 ## Project link
 
@@ -82,7 +82,7 @@ rebase cloud connect --list                    # the instances you added, and wh
 rebase cloud connect --remove https://your-app.com
 ```
 
-El [conector de Rebase](/docs/ai/rebase-connector/) (`https://app.rebase.pro/mcp`)
+El [conector de Corabase](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
 podrá acceder a ella junto a tus proyectos de Cloud. `connect` imprime
 `REBASE_PLATFORM_TOKEN_KEY` y `REBASE_PLATFORM_TOKEN_AUDIENCE`; establécelos en
 el servidor y reinícialo. En la carpeta del proyecto ofrece escribirlos en
@@ -173,7 +173,7 @@ por sí sola aún no se puede revertir; consulta
 `--preview` sirve la compilación en `https://<project>--<name>.rebase.website` y
 deja la producción intacta. Una vista previa (preview) del backend ejecuta su propio backend, en una
 base de datos vacía propia, con sus aplicaciones estáticas integradas. Una aplicación estática aún no se puede
-previsualizar por sí sola en Rebase Cloud: `rebase cloud deploy <app> --preview`
+previsualizar por sí sola en Corabase Cloud: `rebase cloud deploy <app> --preview`
 se rechaza con `PREVIEW_STATIC_UNSERVED` y no publica nada. Una vista previa del backend
 se factura como una unidad de aplicación adicional en el tamaño predeterminado mientras exista, y
 el despliegue indica a cuánto equivale al mes, según la cotización del propio plano de control
@@ -209,7 +209,7 @@ rebase cloud logs --runtime --raw                 # the lines exactly as the pod
   líneas en la ventana que esa cantidad, la salida indica que las más antiguas no se
   buscaron (`filter.scanCapped` bajo `--json`).
 - `--level error|warn|info|debug` conserva las líneas con esa severidad o peor. Lee
-  la `severity` estructurada que registra un backend de Rebase, una palabra de nivel al inicio de una
+  la `severity` estructurada que registra un backend de Corabase, una palabra de nivel al inicio de una
   línea de texto sin formato o un patrón de error como `TypeError:`. Las líneas que no contengan ninguno se omiten.
 - Una línea estructurada se imprime de forma legible: `14:30:32.126 WARN  [boot] Driver version skew …  fix="bump …"`, y una solicitud como `GET /api/data/rooms/RCTF 404 16ms  requestId=…`. `--raw` imprime en su lugar cada línea exactamente como la escribió el pod; las líneas de texto plano se imprimen sin cambios en ambos casos, y `--json` siempre incluye las líneas originales.
 
@@ -308,9 +308,9 @@ rebase cloud orgs invites [list] | revoke <id|email> | resend <id|email>
 rebase cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
 ```
 
-`members invite <email>` añade a alguien que ya tiene una cuenta de Rebase con una
+`members invite <email>` añade a alguien que ya tiene una cuenta de Corabase con una
 dirección de correo electrónico verificada, al igual que la opción Add member de la consola. Tienen acceso
-de inmediato y no se envía nada por correo. Rebase Cloud aún no envía invitaciones, por lo que una
+de inmediato y no se envía nada por correo. Corabase Cloud aún no envía invitaciones, por lo que una
 persona sin cuenta no recibe ningún enlace: el comando lo rechaza con `no_account` y
 te pide que primero se registre y luego lo ejecutes de nuevo. Un plano de control que
 gestione invitaciones crea una en su lugar e imprime su enlace (de un solo uso, válido por 7
@@ -462,7 +462,7 @@ rebase cloud compute set        # change it
 `--scale-to-zero` está retirado: cada backend ejecuta al menos una instancia, por lo
 que `true` es rechazado y `false` es ignorado con una advertencia. No existen niveles de
 planes: todo tiene un precio por recurso. Consulta
-[Rebase Cloud](/docs/deployment/cloud/).
+[Corabase Cloud](/docs/deployment/cloud/).
 
 ## Storage, notifications, clusters, billing and usage
 
@@ -507,7 +507,7 @@ se sella cuando se escribe y nunca se vuelve a leer. Al igual que el resto de `c
 requiere el rol de platform-admin. El operador crea el repositorio y ambas
 cuentas con Terraform (`saas/infra/gcp/registry-linked-clusters.tf`).
 
-`clusters add --platform-capacity` registra capacidad operada por Rebase: los proyectos
+`clusters add --platform-capacity` registra capacidad operada por Corabase: los proyectos
 ubicados en su región se despliegan allí una vez que su línea base (baseline) está lista. No ofrece
 la región a los clientes. `--open-to-customers` sí lo hace, al momento del registro, o posteriormente
 con `clusters open <id-or-name>`; `clusters close <id-or-name>` deja de ofrecerla.

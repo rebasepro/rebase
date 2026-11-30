@@ -1,5 +1,5 @@
 /**
- * Storage configuration and types for Rebase backend
+ * Storage configuration and types for Corabase backend
  */
 
 import { StorageSource, UploadFileProps, UploadFileResult, DownloadConfig, DownloadMetadata, StorageListResult, StorageReference } from "@rebasepro/types";

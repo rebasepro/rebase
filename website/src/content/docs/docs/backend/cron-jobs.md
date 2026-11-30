@@ -1,14 +1,14 @@
 ---
 title: Cron Jobs
 sidebar_label: Cron Jobs
-description: Schedule recurring background tasks with Rebase's built-in cron job system. Define jobs as TypeScript files, monitor them in Studio, and manage them via the REST API.
+description: Schedule recurring background tasks with Corabase's built-in cron job system. Define jobs as TypeScript files, monitor them in Studio, and manage them via the REST API.
 ---
 
 ## Overview
 
-Rebase includes a built-in **cron job scheduler** for running recurring background tasks — data cleanup, report generation, health checks, external API syncs, and more.
+Corabase includes a built-in **cron job scheduler** for running recurring background tasks — data cleanup, report generation, health checks, external API syncs, and more.
 
-Cron jobs follow the same **file-based discovery** pattern as custom functions: drop a TypeScript file in your `crons/` directory, and Rebase automatically registers and schedules it.
+Cron jobs follow the same **file-based discovery** pattern as custom functions: drop a TypeScript file in your `crons/` directory, and Corabase automatically registers and schedules it.
 
 - **Zero dependencies** — No external scheduler libraries required
 - **Admin API** — REST endpoints to list, trigger, enable/disable, and view logs
@@ -77,7 +77,7 @@ const instance = await initializeRebaseBackend({
 });
 ```
 
-That's it. Rebase will:
+That's it. Corabase will:
 
 1. Scan the directory for `.ts` / `.js` files
 2. Register each default export as a cron job
@@ -179,7 +179,7 @@ interface CronJobDefinition {
 
 ## Handler Context
 
-Each handler receives a `CronJobContext` containing utility methods and the Rebase Client instance:
+Each handler receives a `CronJobContext` containing utility methods and the Corabase Client instance:
 
 ```typescript no-verify
 interface CronJobContext {
@@ -197,14 +197,14 @@ interface CronJobContext {
     // wait for it runs out
     signal: AbortSignal;
 
-    // The server-side Rebase singleton — the same object `import { rebase }
+    // The server-side Corabase singleton — the same object `import { rebase }
     // from "@rebasepro/server"` returns, and the same one `defineFunction`
     // hands its callback.
     rebase: RebaseServerClient;
 }
 ```
 
-Use `ctx.log()` to emit structured output. These lines are captured in the execution log and visible in Studio and via the REST API. Each line is also written to the server log at `info` level with a `cron` field holding the job ID, so it shows up wherever your container's output is collected, including Rebase Cloud's debug logs. That copy is redacted the way the server's own log lines are: the values of keys such as `password` or `apiKey`, and the SQL and parameters of a failed query, are replaced. The execution log stores the line without that redaction.
+Use `ctx.log()` to emit structured output. These lines are captured in the execution log and visible in Studio and via the REST API. Each line is also written to the server log at `info` level with a `cron` field holding the job ID, so it shows up wherever your container's output is collected, including Corabase Cloud's debug logs. That copy is redacted the way the server's own log lines are: the values of keys such as `password` or `apiKey`, and the SQL and parameters of a failed query, are replaced. The execution log stores the line without that redaction.
 
 The execution log keeps a run's first 500 lines or 64 KB of them, whichever comes first, and then one line saying how many more there were: `… 9500 more lines not kept — see the server log`. The server log gets every line. A job that logs one line per item it processes should expect its history to show the start of the run.
 
@@ -295,7 +295,7 @@ export default defineCron({
                 status: "disabled"
             });
             
-            // Send email notification using the Rebase email service
+            // Send email notification using the Corabase email service
             await ctx.rebase.email.send({
                 to: user.email,
                 subject: "Your trial has expired",
@@ -316,7 +316,7 @@ Listing, triggering, pausing and resuming jobs over HTTP, and the typed SDK's `c
 
 ## Studio Dashboard
 
-When cron jobs are configured, a **Scheduled jobs** tool appears in Rebase Studio under **Compute**, beside the JS console. The dashboard provides:
+When cron jobs are configured, a **Scheduled jobs** tool appears in Corabase Studio under **Compute**, beside the JS console. The dashboard provides:
 
 - **Job list** — All registered jobs with live status indicators
 - **Detail panel** — Schedule, next/last run, duration, and error information
@@ -335,18 +335,18 @@ The counts are all-time; the history is the last 30 days. Each run's row in `reb
 
 ## Schedule Validation & AST Parsing
 
-At backend initialization, Rebase parses all registered cron schedules using a zero-dependency JS-based cron expander:
+At backend initialization, Corabase parses all registered cron schedules using a zero-dependency JS-based cron expander:
 - **Syntax Check**: Verifies that the string contains exactly 5 whitespace-separated fields (`minute`, `hour`, `day of month`, `month`, `day of week`).
 - **Range Expansion**: Deconstructs steps (`*/15`), ranges (`9-17`), and comma-separated lists (`0,30`) into explicit arrays of valid integers mapped to their respective bounds (e.g., minutes `0-59`, hours `0-23`, months `1-12`).
 - **Whole Tokens**: Every number, range bound and step must be a whole number: `5abc`, `*/5x` and `1.5` are refused, as is a range that runs backwards (`5-1`).
-- If any cron expression fails validation, Rebase rejects the definition, logs a startup error, and refuses to register the job to prevent runtime execution failures.
+- If any cron expression fails validation, Corabase rejects the definition, logs a startup error, and refuses to register the job to prevent runtime execution failures.
 
 ---
 
 ## Under the Hood: Clock-Drift Correction
 
-Standard interval-based schedulers (such as `setInterval`) drift over time and cause significant CPU spikes due to OS-level event loop scheduling delays. To guarantee execution accuracy, Rebase implements a **dynamic target-time calculation loop**:
-1. **Candidate Calculation**: Upon completing a job or starting the scheduler, Rebase calculates the exact timestamp of the *next* matching candidate minute.
+Standard interval-based schedulers (such as `setInterval`) drift over time and cause significant CPU spikes due to OS-level event loop scheduling delays. To guarantee execution accuracy, Corabase implements a **dynamic target-time calculation loop**:
+1. **Candidate Calculation**: Upon completing a job or starting the scheduler, Corabase calculates the exact timestamp of the *next* matching candidate minute.
 2. **Dynamic Sleep**: It calculates the difference in milliseconds (`nextRun.getTime() - now.getTime()`) and schedules a single `setTimeout`.
 3. **Drift Safety Threshold**: A minimum sleep buffer (`MIN_SCHEDULE_INTERVAL_MS`) of **5,000ms** is enforced. If a scheduler tick completes extremely quickly, this threshold prevents near-instant double-firing.
 4. **Shutdown Friendliness**: Timer handles are explicitly detached from the Node.js event loop using `timer.unref()`, ensuring background cron schedulers do not block clean process terminations during deployments.
@@ -369,13 +369,13 @@ runs beside a scheduled run are on [Cron across instances](/docs/backend/cron-ac
   The abort is the half that stops the *work*; the rejection only stops the scheduler waiting. A handler that ignores `ctx.signal` keeps running past its own run.
 - **Shutdown**: `backend.shutdown()` waits for a run in flight, within the same budget as the job queue (two-thirds of the shutdown timeout). A run still going when it runs out has `ctx.signal` aborted and is recorded as failed, with the reason. Its slot stays claimed, so no other instance re-runs it.
 - **Fail-Safe Try/Catch**: Each job handler runs inside an isolated wrapper. Any uncaught exceptions are intercepted, recording the error's message (redacted) as a string, setting the job status to `"error"`, and updating the job's failure counter. A crash inside a single cron task will never crash the scheduler loop or the primary Hono HTTP web server.
-- **In-Memory Ring Buffer**: The scheduler maintains a ring buffer containing the last **50 runs** per job. This buffer is kept in memory to allow near-instant reads from Rebase Studio.
+- **In-Memory Ring Buffer**: The scheduler maintains a ring buffer containing the last **50 runs** per job. This buffer is kept in memory to allow near-instant reads from Corabase Studio.
 
 ---
 
 ## Database Persistence Schema
 
-When database adapters supporting SQL (e.g. PostgreSQL) are active, Rebase provisions the `rebase.cron_logs` table:
+When database adapters supporting SQL (e.g. PostgreSQL) are active, Corabase provisions the `rebase.cron_logs` table:
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS rebase;

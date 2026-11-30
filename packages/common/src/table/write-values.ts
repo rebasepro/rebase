@@ -70,7 +70,7 @@ export function defaultOnCreate(column: ColumnDescriptor): { value: unknown } | 
 }
 
 /**
- * Whether the database owns this column's default without Rebase stating it
+ * Whether the database owns this column's default without Corabase stating it
  * (`.dbDefault()`): a create that sends `null` for it means "nothing given",
  * so the column is left out of the INSERT for the database to fill rather
  * than stored as NULL.

@@ -1,5 +1,5 @@
 /**
- * Build the stock bundle: what a new Rebase Cloud project runs before anyone
+ * Build the stock bundle: what a new Corabase Cloud project runs before anyone
  * has deployed code to it.
  *
  *     pnpm build:stock-bundle                      # → infra/stock-bundle/out/

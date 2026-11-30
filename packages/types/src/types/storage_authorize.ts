@@ -103,7 +103,7 @@ export type StorageRuleAllow = "public" | "authenticated" | "owner" | { roles: s
 /**
  * One storage access rule, as data: the form `STORAGE_POLICIES` takes (a JSON
  * array of these), for a deployment that runs no code of its own — the managed
- * runtime, Rebase Cloud's console. The same deny-by-default list as
+ * runtime, Corabase Cloud's console. The same deny-by-default list as
  * `storagePolicies`: a key no rule matches is refused, and a rule that matched
  * and did not grant is a denial.
  *
@@ -130,7 +130,7 @@ export interface StorageRule {
 }
 
 /**
- * Where a project with no storage rules of its own starts — what Rebase
+ * Where a project with no storage rules of its own starts — what Corabase
  * Cloud gives a new project and what its console offers as "recommended":
  * a `public/` folder anyone may read, a `users/<uid>/` folder only its user
  * may touch, and every key to admins. Rules are deny-by-default, so this is

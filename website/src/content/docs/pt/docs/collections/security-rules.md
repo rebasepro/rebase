@@ -2,10 +2,10 @@
 sourceHash: 2ae2a242ddb74b52
 title: Segurança a nível de linha
 sidebar_label: Segurança a nível de linha
-description: "Cada tabela declara sua postura de rls — admin-only, inherit ou uma lista de regras — e o Rebase a compila em políticas de row-level security do Postgres. Formatos de regra, condições abreviadas, defaultRls e o que falha em modo fechado."
+description: "Cada tabela declara sua postura de rls — admin-only, inherit ou uma lista de regras — e o Corabase a compila em políticas de row-level security do Postgres. Formatos de regra, condições abreviadas, defaultRls e o que falha em modo fechado."
 ---
 
-Cada tabela define quem acessa suas linhas em sua chave `rls`. O Rebase compila
+Cada tabela define quem acessa suas linhas em sua chave `rls`. O Corabase compila
 isso em segurança a nível de linha (row-level security) do Postgres: `ENABLE ROW LEVEL SECURITY`
 na tabela e um `CREATE POLICY` por regra e operação. O Postgres então filtra cada
 instrução, em cada rota — REST, realtime, MCP, o CMS e SQL executado como o
@@ -140,7 +140,7 @@ Todos os formatos também aceitam as chaves compartilhadas:
 | `name` | derivado | O nome da política. Sem ele, o nome é derivado da tabela, da operação e de um hash da regra, de modo que editar uma regra renomeia sua política. |
 | `pgRoles` | `["public"]` | Papéis nativos do Postgres: a cláusula `TO` de `CREATE POLICY`. Diferente de `roles`. |
 
-`roles` são papéis de aplicação do Rebase, armazenados na coluna `roles` da tabela
+`roles` são papéis de aplicação do Corabase, armazenados na coluna `roles` da tabela
 de usuários e lidos dentro de uma política por meio de `rebase.roles()`. Eles não
 são papéis do Postgres: nomes como `anon` ou `authenticated` pertencem a `pgRoles`,
 e em `roles` produzem uma condição que nenhum usuário atende. Quase todos os projetos
@@ -335,7 +335,7 @@ linha, planejando a execução como se a checagem passasse por metade da tabela 
 1,5% dela, mantendo paginações profundas de tabelas grandes nos índices adequados. Quem
 pode ler ou gravar o quê permanece inalterado, com uma exceção descrita abaixo.
 
-O SQL puro recebe o mesmo tratamento quando o Rebase consegue interpretar sua estrutura
+O SQL puro recebe o mesmo tratamento quando o Corabase consegue interpretar sua estrutura
 (como em `owner_id = rebase.uid()`). Qualquer outra expressão é inserida exatamente como
 escrita; portanto, envolva as chamadas manualmente: `(SELECT rebase.uid())`.
 

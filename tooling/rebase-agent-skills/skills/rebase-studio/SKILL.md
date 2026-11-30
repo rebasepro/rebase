@@ -1,11 +1,11 @@
 ---
 name: rebase-studio
-description: Guide for using and customizing the Rebase Studio developer tools layer. Use this skill when the user needs help with Studio dev tools (SQL/JS/RLS/Storage/Cron/Schema Visualizer/Branches/API Explorer/Logs), admin modes (cms/studio), Studio home page customization, bridge hooks, or Studio configuration. Studio is NOT the CMS — the CMS lives in @rebasepro/cms.
+description: Guide for using and customizing the Corabase Studio developer tools layer. Use this skill when the user needs help with Studio dev tools (SQL/JS/RLS/Storage/Cron/Schema Visualizer/Branches/API Explorer/Logs), admin modes (cms/studio), Studio home page customization, bridge hooks, or Studio configuration. Studio is NOT the CMS — the CMS lives in @rebasepro/cms.
 ---
 
-# Rebase Studio
+# Corabase Studio
 
-Rebase Studio (`@rebasepro/studio`) is the developer tools layer for Rebase. It provides 15 built-in tools — Tables, SQL Console, JS Console, RLS Editor, Storage browser, Cron Jobs manager, Schema Visualizer, Branches manager, Backups, Database, API Explorer, Webhooks, Logs Explorer, Roles, and API Keys — accessible via the "Studio" mode toggle in the sidebar or standalone via `<RebaseStudioApp />`.
+Corabase Studio (`@rebasepro/studio`) is the developer tools layer for Corabase. It provides 15 built-in tools — Tables, SQL Console, JS Console, RLS Editor, Storage browser, Cron Jobs manager, Schema Visualizer, Branches manager, Backups, Database, API Explorer, Webhooks, Logs Explorer, Roles, and API Keys — accessible via the "Studio" mode toggle in the sidebar or standalone via `<RebaseStudioApp />`.
 
 ## Overview
 
@@ -90,7 +90,7 @@ The Studio ships 15 built-in dev tools, all **lazy-loaded** (code-split) so they
 |----------|-----------|------|-------|------|-------------|
 | `"tables"` | `TableEditorView` | Tables | Database | `Table` | Per table: Data (owner reads with paging, filters, FK links, CSV import/export, "Read as" an API user), Structure (columns, indexes, constraints, triggers), Policies, Relations, Stats, Settings, and View SQL; the list switches to a Diagram of the whole schema. Deep links: `/tables?table=schema.name&tableTab=policies`, `/tables?tablesView=diagram` |
 | `"sql"` | `SQLEditor` | SQL Console | Database | `terminal` | Execute raw SQL queries against the database |
-| `"js"` | `JSEditor` | JS Console | Compute | `code` | Run JavaScript with the Rebase SDK in a live sandbox |
+| `"js"` | `JSEditor` | JS Console | Compute | `code` | Run JavaScript with the Corabase SDK in a live sandbox |
 | `"rls"` | `RLSEditor` | RLS Policies | Database | `ShieldCheck` | Configure Row Level Security for fine-grained data access |
 | `"storage"` | `StorageView` | Storage | Storage | `HardDrive` | Browse, upload, and manage files and declarative storage policies |
 | `"cron"` | `CronJobsView` | Cron Jobs | Compute | `Clock` | Monitor and manage scheduled background tasks |
@@ -206,7 +206,7 @@ the same thing spelled out.
 
 ## Global Component Overrides (Swizzling)
 
-Rebase allows you to override default UI components globally by passing a `components` prop to the `<Rebase>` provider. This implements Docusaurus-style component swizzling, supporting both **Eject** and **Wrap** patterns.
+Corabase allows you to override default UI components globally by passing a `components` prop to the `<Rebase>` provider. This implements Docusaurus-style component swizzling, supporting both **Eject** and **Wrap** patterns.
 
 ```tsx
 import { Rebase } from "@rebasepro/app";
@@ -295,7 +295,7 @@ These components can be overridden globally on `<Rebase>` (applied to every coll
 ```typescript
 interface RebaseCMSConfig {
     tableCustomizations?: readonly TableCustomization[]; // the customizations from frontend/src/cms, one per table
-    externalCollections?: readonly AdminCollection[];    // Firestore collections and other non-Rebase sources
+    externalCollections?: readonly AdminCollection[];    // Firestore collections and other non-Corabase sources
     tables?: readonly TableDescriptor[];                 // embedding and tests: render these instead of the served tables
     uiConfig?: { tables?: { [slug: string]: object } };
     views?: AppView[] | AppViewsBuilder;
@@ -664,7 +664,7 @@ These hooks are exported from `@rebasepro/app` and available inside any `<Rebase
 
 | Hook | Return Type | Description |
 |------|-------------|-------------|
-| `useRebaseContext()` | `RebaseContext` | Full Rebase context with all controllers |
+| `useRebaseContext()` | `RebaseContext` | Full Corabase context with all controllers |
 | `useAuthController()` | `AuthController` | Access current user and auth state |
 | `useAdminModeController()` | `AdminModeController` | Read/set admin mode (`cms` / `studio`) |
 | `useEffectiveRoleController()` | `EffectiveRoleController` | Simulate a role for previewing |
@@ -711,8 +711,8 @@ setMode("dark");     // Force dark mode
 setMode("system");   // Follow OS preference
 ```
 
-When the host app owns the theme, hand Rebase its controller with
-`<Rebase modeController={…}>` (0.25+): Rebase then reads `mode`, calls
+When the host app owns the theme, hand Corabase its controller with
+`<Rebase modeController={…}>` (0.25+): Corabase then reads `mode`, calls
 `setMode`, and never touches `<html>`, `prefers-color-scheme` or localStorage.
 
 ### useClipboard
@@ -772,7 +772,7 @@ context.client                // RebaseClient instance
 
 ```typescript
 interface RebaseShellProps {
-    title?: string;              // App title (default: "Rebase")
+    title?: string;              // App title (default: "Corabase")
     appBar?: React.ReactNode;    // Top bar — only rendered when given (or "Shell.AppBar" is overridden)
     drawer?: React.ReactNode;    // Custom drawer
     autoOpenDrawer?: boolean;    // Expand the drawer on hover (default: true)
@@ -836,6 +836,6 @@ This starts both frontend and backend. The Studio is at the frontend URL `rebase
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
-- **Icons:** [rebase.pro/docs/ui/icons](https://rebase.pro/docs/ui/icons) (Lucide-based)
+- **Icons:** [corabase.dev/docs/ui/icons](https://corabase.dev/docs/ui/icons) (Lucide-based)

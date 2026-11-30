@@ -24,7 +24,7 @@ const DatabaseView = lazyChunk(() => import("./Database/DatabaseView").then(m =>
 import { StudioHomePage } from "./StudioHomePage";
 
 /**
- * Declarative component to configure the Studio in Rebase.
+ * Declarative component to configure the Studio in Corabase.
  * Renders nothing — purely registers config into the RebaseRegistry.
  */
 const DEFAULT_HOME_PAGE = <StudioHomePage/>;
@@ -47,7 +47,7 @@ let usersToolWarned = false;
 function warnUsersToolRenamed(): void {
     if (usersToolWarned) return;
     usersToolWarned = true;
-    console.warn("[Rebase] The Studio tool \"users\" is now \"roles\": users are a collection, edited in the content. " +
+    console.warn("[Corabase] The Studio tool \"users\" is now \"roles\": users are a collection, edited in the content. " +
         "Pass \"roles\" in `tools`; \"users\" still works and will be removed in a future release.");
 }
 

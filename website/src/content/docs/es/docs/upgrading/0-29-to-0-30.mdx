@@ -1,5 +1,5 @@
 ---
-sourceHash: 851ad92a5b10f789
+sourceHash: 8d30799ccf0bd06d
 slug: es/docs/upgrading/0-29-to-0-30
 title: Actualización de 0.29 a 0.30
 sidebar_label: 0.29 → 0.30
@@ -14,7 +14,7 @@ Estas son las entradas de `### Breaking` que 0.30 incluye para una aplicación e
 
 ## 107. Un backend iniciado mediante librería mantiene el refresh token en una cookie
 
-**A quién afecta:** a un backend que inicias tú mismo con `initializeRebaseBackend` que no define `auth.cookieAuth`, y a quien lo consuma leyendo el refresh token del cuerpo de la respuesta sin enviar `x-rebase-auth-flow: json`: un cliente móvil hecho a medida, un script de `curl`, o un `@rebasepro/client` anterior a 0.29 en modo json. Un backend ejecutado por el runtime de Rebase (`rebase dev`, un bundle, Rebase Cloud) y la plantilla desacoplada (ejected template) ya lo tenían activado, por lo que allí no cambia nada.
+**A quién afecta:** a un backend que inicias tú mismo con `initializeRebaseBackend` que no define `auth.cookieAuth`, y a quien lo consuma leyendo el refresh token del cuerpo de la respuesta sin enviar `x-rebase-auth-flow: json`: un cliente móvil hecho a medida, un script de `curl`, o un `@rebasepro/client` anterior a 0.29 en modo json. Un backend ejecutado por el runtime de Corabase (`rebase dev`, un bundle, Corabase Cloud) y la plantilla desacoplada (ejected template) ya lo tenían activado, por lo que allí no cambia nada.
 
 **Qué cambió:** `cookieAuth` está habilitado por defecto a menos que lo configures. El inicio de sesión y la renovación responden con `tokens.refreshToken: ""` en el cuerpo y establecen el token como una cookie `HttpOnly`, `Secure`, `SameSite=Lax` (`__rb_refresh`). Antes, el token se devolvía en el cuerpo. Eso es lo que un `@rebasepro/client` de navegador esperaba desde la versión 0.28, razón por la cual su aplicación mostraba la pantalla de inicio de sesión en cada recarga contra dicho backend.
 

@@ -220,10 +220,10 @@ export type RelationDescriptor =
  * "open".
  *
  * `"external"` means Postgres enforces row-level security with policies owned
- * outside Rebase (SQL migrations, Supabase, Terraform, a DBA): Rebase emits no
+ * outside Corabase (SQL migrations, Supabase, Terraform, a DBA): Corabase emits no
  * RLS or policy DDL for the table and verifies `relrowsecurity = true` at boot.
  * `"unmanaged"` means no Postgres RLS is expected on the table and access is
- * enforced by the application: Rebase emits no RLS or policy DDL and serves it
+ * enforced by the application: Corabase emits no RLS or policy DDL and serves it
  * with a boot notice. Both carry `rules: []` and `defaultPolicies: false`.
  *
  * `"view"` is the posture of every `defineView`: a view has no policies of its
@@ -235,7 +235,7 @@ export type RelationDescriptor =
  * A table introspected from a database nobody declared (`introspectTables`)
  * is described from the catalogue: `posture: "rules"`, its `pg_policies` as
  * the rules (each with its policy's `name`), and `defaultPolicies: false`,
- * because Rebase injected nothing. Row-level security on with **no** policy is
+ * because Corabase injected nothing. Row-level security on with **no** policy is
  * `{ posture: "rules", rules: [], defaultPolicies: false }`: no rule and no
  * baseline, so nothing grants a row — closed, the one shape `defineTable`
  * itself refuses to write. A reader must take `rules: []` with
@@ -306,7 +306,7 @@ export interface PolicyDescriptor {
     roles: string[];
     using: string | null;
     withCheck: string | null;
-    /** Rebase injected it (admin baseline, auth, tenant, junction). */
+    /** Corabase injected it (admin baseline, auth, tenant, junction). */
     injected: boolean;
     /** The index in `rules` of the rule it was generated from. */
     rule?: number;

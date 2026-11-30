@@ -3,7 +3,7 @@ import { BookOpenIcon, Button, Card, iconSize, TableIcon, Typography } from "@re
 import { useTranslation } from "@rebasepro/app";
 
 /** The docs page that explains `defineTable`. */
-export const DEFINE_TABLES_DOCS_URL = "https://rebase.pro/docs/schema";
+export const DEFINE_TABLES_DOCS_URL = "https://corabase.dev/docs/schema";
 
 const EXAMPLE_TABLE = `// backend/schema/notes.ts
 import { defineTable, col } from "@rebasepro/server/schema";

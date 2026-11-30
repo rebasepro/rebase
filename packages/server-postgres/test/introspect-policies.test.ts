@@ -114,7 +114,7 @@ describe("writing a table's policies into its `rls`", () => {
         expect(source).toContain(`operation: "update"`);
     });
 
-    /** The admin baseline every table is given, as a database Rebase built holds it. */
+    /** The admin baseline every table is given, as a database Corabase built holds it. */
     const BASELINE = [
         rlsPolicy("customers", "customers_default_admin_read", { cmd: "SELECT", qual: "true" }),
         rlsPolicy("customers", "customers_default_admin_write_insert", { cmd: "INSERT", with_check: "true" }),

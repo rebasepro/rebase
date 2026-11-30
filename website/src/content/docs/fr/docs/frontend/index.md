@@ -1,13 +1,13 @@
 ---
-sourceHash: 3d9958fb7e16f02e
+sourceHash: 3b4ee9f71fd7f45d
 title: Vue d'ensemble du Frontend
 sidebar_label: Frontend
-description: "Construisez et personnalisez le panneau d'administration — Rebase CMS et Rebase Studio — avec React : contrôleurs, scaffold, routage et vues."
+description: "Construisez et personnalisez le panneau d'administration — Corabase CMS et Corabase Studio — avec React : contrôleurs, scaffold, routage et vues."
 ---
 
 ## Vue d'ensemble
 
-Le frontend de Rebase est un **framework React** qui affiche votre panneau d'administration. Il
+Le frontend de Corabase est un **framework React** qui affiche votre panneau d'administration. Il
 lit les tables servies par le backend et génère à partir de celles-ci la navigation, les tables,
 les formulaires et les routes, sans aucune configuration (voir
 [Tables in the CMS](/docs/collections/)). Ce que vous ajoutez correspond à ce qui diffère.
@@ -117,9 +117,9 @@ ne désigne qu'une seule collection :
 La manière dont le panneau attend les tables et ce qu'il affiche lorsqu'elles ne peuvent pas
 être chargées est détaillée dans [Tables in the CMS](/docs/collections/#loading-and-errors).
 
-## Le provider Rebase
+## Le provider Corabase
 
-`<Rebase>` est le provider racine qui rend toutes les fonctionnalités de Rebase disponibles pour les composants enfants via le contexte. Il accepte :
+`<Rebase>` est le provider racine qui rend toutes les fonctionnalités de Corabase disponibles pour les composants enfants via le contexte. Il accepte :
 
 L'ensemble des vingt-trois props au complet — le tableau n'en listait auparavant que dix, et deux d'entre
 elles n'étaient même jamais lues par le composant :
@@ -148,7 +148,7 @@ elles n'étaient même jamais lues par le composant :
 | `entityActions` | Actions d'entité, disponibles pour toute table mentionnant leur `key` dans ses `entityActions` |
 | `effectiveRoleController` | Simuler un rôle différent lorsque le mode dev est actif |
 | `simulateAccess` | Afficher « Simuler l'accès », le contrôle d'administrateur qui exécute chaque vue de données en tant que rôle, utilisateur ou clé de service, en lecture seule, par rapport aux politiques réelles de sécurité au niveau des lignes (RLS). Désactivé sauf si `true` |
-| `modeController` | Confier à Rebase le mode clair/sombre de l'application hôte ; Rebase ne touche alors jamais à `<html>`, `prefers-color-scheme` ou localStorage — voir [Styles](#styles) |
+| `modeController` | Confier à Corabase le mode clair/sombre de l'application hôte ; Corabase ne touche alors jamais à `<html>`, `prefers-color-scheme` ou localStorage — voir [Styles](#styles) |
 | `translations` | Surcharger ou étendre n'importe quelle chaîne de l'interface, indexée par locale — voir [Traductions](/docs/frontend/i18n) |
 | `components` | Remplacer les composants intégrés — voir [Surcharges de composants](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->
@@ -240,7 +240,7 @@ routes de l'administration, le composant plus léger `CollectionsProvider` const
 [Panels in a page of your own](/docs/frontend/panels).
 
 Chaque couche est utilisable séparément. `<RebaseAuthGate>` seul protège votre propre application
-derrière l'authentification de Rebase. Remplacez `<RebaseLayout>` par votre propre composant pour conserver le
+derrière l'authentification de Corabase. Remplacez `<RebaseLayout>` par votre propre composant pour conserver le
 routage tout en retirant l'habillage ; supprimez également `<RebaseRouteDefs>` et vous construisez
 vous-même les routes à partir des composants de la section
 [Composants de scaffold](#composants-de-scaffold).
@@ -417,10 +417,10 @@ Pour placer une vue sous **Studio** plutôt que sous le CMS, transmettez-la à
 
 ## Styles
 
-Rebase utilise **Tailwind CSS v4** et prend en charge les modes clair/sombre. Personnalisez via :
+Corabase utilise **Tailwind CSS v4** et prend en charge les modes clair/sombre. Personnalisez via :
 
 - **Propriétés personnalisées CSS (custom properties)** — Surchargez les jetons de design (tokens)
-- **`<Rebase modeController>`** — Transmettez à Rebase le mode clair/sombre de votre application
+- **`<Rebase modeController>`** — Transmettez à Corabase le mode clair/sombre de votre application
 - **Configuration Tailwind** — Personnalisation Tailwind standard
 
 ```css
@@ -443,7 +443,7 @@ est démonté, il supprime la classe `dark` qu'il a ajoutée ; une classe déjà
 est conservée.
 
 Lorsque votre application
-possède déjà un thème, transmettez-le via `modeController`. Rebase y lit la valeur de `mode`,
+possède déjà un thème, transmettez-le via `modeController`. Corabase y lit la valeur de `mode`,
 appelle sa fonction `setMode` depuis son propre sélecteur de thème, et ne touche jamais à `<html>`,
 `prefers-color-scheme` ou au localStorage :
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 3c089e6c404f4635
+sourceHash: 94e108d0ceffac98
 title: Zusätzliche Spalten
 sidebar_label: Zusätzliche Spalten
 description: Fügen Sie Sammlungs-Tabellen berechnete/virtuelle Spalten hinzu, die Werte aus Entitätsdaten ableiten.
@@ -59,7 +59,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 |------|------|-------------|
 | `row` | `Record<string, unknown>` | Der Datensatz, wie der Server die Zeile sendet: Datumsangaben als ISO-Strings, ein belongsTo als dessen Fremdschlüssel-Spalte, `id` nur dort, wo die Tabelle diese Spalte hat. Eine Relation, die der Admin geladen hat, ist unter ihrem Namen als die eigenen Spalten des verknüpften Datensatzes verschachtelt |
 | `id` | `string` | Die ID des Datensatzes: sein Primärschlüssel als String, bei einem zusammengesetzten Schlüssel die durch `:::` verbundenen Teile. Die ID, die `useSidePanel().open` und eine Route entgegennehmen |
-| `context` | `RebaseContext` | Vollständiger Rebase-Kontext |
+| `context` | `RebaseContext` | Vollständiger Corabase-Kontext |
 
 `value({ row, id, context })` empfängt dieselben Props.
 

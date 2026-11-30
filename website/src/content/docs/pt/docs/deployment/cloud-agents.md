@@ -1,11 +1,11 @@
 ---
-sourceHash: b4a48b328135ef8c
+sourceHash: e1095739be9c51fd
 title: CI, Agentes e Backends Reivindicáveis
 sidebar_label: CI e Agentes
-description: Faça deploy no Rebase Cloud a partir de CI ou de um agente com um token com escopo definido em vez de uma senha, e deixe um agente provisionar um backend ativo sem conta para que uma pessoa o reivindique mais tarde.
+description: Faça deploy no Corabase Cloud a partir de CI ou de um agente com um token com escopo definido em vez de uma senha, e deixe um agente provisionar um backend ativo sem conta para que uma pessoa o reivindique mais tarde.
 ---
 
-Um projeto do [Rebase Cloud](/docs/deployment/cloud/) não precisa de uma pessoa em um
+Um projeto do [Corabase Cloud](/docs/deployment/cloud/) não precisa de uma pessoa em um
 terminal para fazer deploy. Um job de CI ou um agente atua com um token restrito a algumas
 ações em um projeto, e um agente pode criar um projeto antes que alguém tenha uma
 conta e, em seguida, entregar um link para reivindicá-lo.
@@ -112,7 +112,7 @@ qualquer pessoa se cadastrar, entregando à pessoa para quem trabalha um link pa
 rebase cloud init --claim
 ```
 
-Isso provisiona um projeto no Rebase Cloud, define `REBASE_BASE_URL` no `.env` com
+Isso provisiona um projeto no Corabase Cloud, define `REBASE_BASE_URL` no `.env` com
 seu endereço ativo, vincula o diretório e faz o deploy das tabelas locais com
 `rebase cloud deploy --bundle`. O comando exibe a URL pública, a URL do painel de administração e uma
 **URL de reivindicação**. Qualquer pessoa que abrir a URL de reivindicação e fizer login poderá mover
@@ -121,7 +121,7 @@ reivindicar em até 72 horas é excluído, incluindo o banco de dados. `rebase c
 de reivindicação novamente junto com o tempo restante, e `--open` a abre no navegador. A ferramenta
 `rebase_cloud_provision` do servidor MCP executa o mesmo comando e retorna as mesmas URLs;
 suas outras ferramentas de nuvem podem então verificar, fazer deploy, ler logs, definir variáveis e reverter
-o projeto sem necessidade de login (consulte [Servidor MCP](/docs/ai/mcp#rebase-cloud)).
+o projeto sem necessidade de login (consulte [Servidor MCP](/docs/ai/mcp#corabase-cloud)).
 
 `REBASE_BASE_URL` no `.env` também é para onde `rebase api-keys`, `rebase storage`
 e `rebase auth reset-password` enviam a chave de serviço local. Portanto, após o `init

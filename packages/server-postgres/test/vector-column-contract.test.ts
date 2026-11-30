@@ -1,5 +1,5 @@
 /**
- * A `{ type: "vector" }` property is Rebase's to apply, not Atlas's.
+ * A `{ type: "vector" }` property is Corabase's to apply, not Atlas's.
  *
  * `rebase db push` hands Atlas a desired state and Atlas computes the diff by
  * *materialising* that state in a dev database. The dev database is created
@@ -21,7 +21,7 @@
  * already had, for its own reasons.
  *
  * What this file pins is the split: nothing vector-shaped in what Atlas sees,
- * everything vector-shaped in the file Rebase applies, and the same names on
+ * everything vector-shaped in the file Corabase applies, and the same names on
  * both sides so the exclude list and the DDL cannot drift apart.
  */
 import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
@@ -109,7 +109,7 @@ describe("installing pgvector is opt-in", () => {
      * The permission is `database({ extensions: ["vector"] })`. It exists
      * because none of what makes the install possible — the image carrying the
      * library, the role's grant, a managed provider's allow-list — is visible
-     * from inside the connection, so it is not Rebase's call to make.
+     * from inside the connection, so it is not Corabase's call to make.
      */
     it("issues no CREATE EXTENSION when no database declared one", () => {
         expect(generatePostgresVectorDdl(compileSet(collections))).not.toMatch(/CREATE\s+EXTENSION/i);
@@ -155,7 +155,7 @@ describe("installing pgvector is opt-in", () => {
     });
 });
 
-describe("the file Rebase applies", () => {
+describe("the file Corabase applies", () => {
     it("adds the column rather than defining it inline — the table already exists", () => {
         const sql = generatePostgresVectorDdl(compileSet(collections));
         expect(sql).toContain(
@@ -354,8 +354,8 @@ describe("boot provisions what the push provisions", () => {
     });
 
     it("plans no extension for a project with no vector property, opted in or not", () => {
-        // The declaration is a permission, not a request: it says Rebase *may*
-        // install pgvector, and Rebase installs it only where the schema needs
+        // The declaration is a permission, not a request: it says Corabase *may*
+        // install pgvector, and Corabase installs it only where the schema needs
         // it. A project that names it and stores no embeddings gets nothing.
         for (const options of [undefined, optedIn]) {
             const planned = planTableSchemaEnsure(compileSet(noVectors), emptyDb, options).actions

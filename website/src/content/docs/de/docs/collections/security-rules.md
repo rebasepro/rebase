@@ -2,10 +2,10 @@
 sourceHash: 2ae2a242ddb74b52
 title: Row-Level-Security
 sidebar_label: Row-Level-Security
-description: "Jede Tabelle deklariert ihre RLS-Grundhaltung – admin-only, inherit oder eine Liste von Regeln – und Rebase kompiliert sie zu Postgres-Row-Level-Security-Policies. Regelformen, Kurzschreibweisen für Bedingungen, defaultRls und was fail-closed ist."
+description: "Jede Tabelle deklariert ihre RLS-Grundhaltung – admin-only, inherit oder eine Liste von Regeln – und Corabase kompiliert sie zu Postgres-Row-Level-Security-Policies. Regelformen, Kurzschreibweisen für Bedingungen, defaultRls und was fail-closed ist."
 ---
 
-Jede Tabelle legt in ihrem `rls`-Schlüssel fest, wer auf ihre Zeilen zugreifen kann. Rebase kompiliert dies in Postgres-Row-Level-Security: `ENABLE ROW LEVEL SECURITY` auf der Tabelle und ein `CREATE POLICY` pro Regel und Operation. Postgres filtert dann jede Anweisung auf jeder Route – REST, Realtime, MCP, dem CMS und SQL, das im Kontext des Aufrufers ausgeführt wird –, da sich die Regeln in der Datenbank und nicht im Anwendungscode befinden.
+Jede Tabelle legt in ihrem `rls`-Schlüssel fest, wer auf ihre Zeilen zugreifen kann. Corabase kompiliert dies in Postgres-Row-Level-Security: `ENABLE ROW LEVEL SECURITY` auf der Tabelle und ein `CREATE POLICY` pro Regel und Operation. Postgres filtert dann jede Anweisung auf jeder Route – REST, Realtime, MCP, dem CMS und SQL, das im Kontext des Aufrufers ausgeführt wird –, da sich die Regeln in der Datenbank und nicht im Anwendungscode befinden.
 
 ```ts
 import { defineTable, col } from "@rebasepro/server/schema";
@@ -103,7 +103,7 @@ Jede Form akzeptiert auch die gemeinsamen Schlüssel:
 | `name` | abgeleitet | Der Policy-Name. Ohne diesen wird der Name aus der Tabelle, der Operation und einem Hash der Regel abgeleitet, sodass das Bearbeiten einer Regel deren Policy umbenennt. |
 | `pgRoles` | `["public"]` | Native Postgres-Rollen: die `TO`-Klausel von `CREATE POLICY`. Nicht identisch mit `roles`. |
 
-`roles` sind Rebase-Anwendungsrollen, die in der Spalte `roles` der Benutzertabelle gespeichert und innerhalb einer Policy über `rebase.roles()` ausgelesen werden. Es sind keine Postgres-Rollen: Namen wie `anon` oder `authenticated` gehören zu `pgRoles`, und unter `roles` erzeugen sie eine Bedingung, die kein Benutzer erfüllt. Nahezu jedes Projekt benötigt `roles`.
+`roles` sind Corabase-Anwendungsrollen, die in der Spalte `roles` der Benutzertabelle gespeichert und innerhalb einer Policy über `rebase.roles()` ausgelesen werden. Es sind keine Postgres-Rollen: Namen wie `anon` oder `authenticated` gehören zu `pgRoles`, und unter `roles` erzeugen sie eine Bedingung, die kein Benutzer erfüllt. Nahezu jedes Projekt benötigt `roles`.
 
 :::note[Aus Version 0.30 migrierte Regeln]
 Der 0.30-Compiler hat nur eine Klausel einer Regel gelesen und kannte außer `"public"` keinen `access`-Wert, sodass vier Varianten jetzt etwas anderes gewähren – ein einfaches `access: "authenticated"` gewährte zuvor nichts und lässt nun jeden angemeldeten Aufrufer zu. `rebase migrate collections-to-tables` listet jeden dieser Fälle unter „Review before deploying“ auf; siehe [den Upgrade-Leitfaden](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning).
@@ -253,7 +253,7 @@ Reines SQL wird allein von Postgres durchgesetzt: Das CMS kann es nicht auswerte
 
 Jeder Teil einer Regel, der die Zeile nicht liest – die ID des Aufrufers, eine Rollenprüfung, ein Claim, `serverContext()` –, wird innerhalb einer skalaren Unterabfrage kompiliert. Eine Owner-Regel wird zu `(user_id)::text = (SELECT rebase.uid())`. Postgres berechnet eine solche Unterabfrage einmal pro Anweisung statt einmal pro Zeile und plant so, als ob die Prüfung die Hälfte der Tabelle statt 1,5 % davon passiert, wodurch auch tiefe Seiten einer großen Tabelle auf ihrem Index bleiben. Wer was lesen oder schreiben darf, bleibt unverändert, mit einer Ausnahme (siehe unten).
 
-Reines SQL wird genauso behandelt, wenn Rebase seine Struktur lesen kann (`owner_id = rebase.uid()` tut dies). Alles andere wird unverändert eingefügt; kapseln Sie die Aufrufe daher selbst: `(SELECT rebase.uid())`.
+Reines SQL wird genauso behandelt, wenn Corabase seine Struktur lesen kann (`owner_id = rebase.uid()` tut dies). Alles andere wird unverändert eingefügt; kapseln Sie die Aufrufe daher selbst: `(SELECT rebase.uid())`.
 
 Weil die Policies jeder Tabelle jetzt eine Unterabfrage enthalten, darf eine Regel ihre eigene Tabelle nicht lesen, und die Regeln zweier Tabellen dürfen sich nicht gegenseitig lesen: Postgres weigert sich, eine Policy zu expandieren, deren Unterabfrage zu einer Tabelle zurückführt, die es gerade expandiert. Eine `team_members`-Regel mit `EXISTS (SELECT 1 FROM team_members …)` scheitert dann bei jeder Anweisung, die sie schützt, mit `infinite recursion detected in policy for relation "team_members"` (42P17) – für angemeldete Benutzer ebenso wie für den Service-Key und `dataAsAdmin`. `rebase verify` meldet jede solche Regel als Fehler. Verlagern Sie das Lesen in eine `SECURITY DEFINER`-Funktion mit `SET search_path = ''`, die Postgres nicht expandiert, legen Sie sie mit eigenem SQL an und rufen Sie sie aus der Regel auf: `using: "public.is_team_manager({team_id})"`.
 

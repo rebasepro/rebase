@@ -20,7 +20,7 @@ import {
  * 05 — BUILT-IN ROW UNDO (`time-machine`).
  *
  * When a runtime agent script with a bad filter corrupts customer records,
- * Rebase already has the full before/after timeline in `rebase.entity_history`
+ * Corabase already has the full before/after timeline in `rebase.entity_history`
  * (`REBASE_HISTORY=true` by default on managed runtime, `history: true` per
  * table), enforces the table's exact RLS policy without embedding related
  * rows, and lets you inspect and rewind via `rebase data history` and
@@ -34,7 +34,7 @@ const AMBER = "#F59E0B";
 
 const SCRIPT = lines([
     ["hook", "Sooner or later, an agent script with a bad filter deletes the wrong customer records. What matters is whether you can undo it."],
-    ["on", "In Rebase, entity history is on out of the box. Every create, update, and delete records what changed, who did it, and what was there before."],
+    ["on", "In Corabase, entity history is on out of the box. Every create, update, and delete records what changed, who did it, and what was there before."],
     ["privacy", "Reading that audit trail checks the exact policy protecting the record, and never leaks columns from related tables."],
     ["cli", "Open a terminal, pull the timeline for the broken order, and compare every version in seconds."],
     ["revert", "One revert command writes the previous values back through the API, with hooks and permissions intact."],

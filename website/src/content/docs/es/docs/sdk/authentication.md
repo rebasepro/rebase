@@ -1,8 +1,8 @@
 ---
-sourceHash: 3ef13c31e76183aa
+sourceHash: 07ff73af550670fb
 title: Autenticación
 sidebar_label: Autenticación
-description: Autenticación en el lado del cliente con el SDK de Rebase — inicio de sesión con correo/contraseña, proveedores OAuth, gestión de sesiones y escuchadores de estado de autenticación.
+description: Autenticación en el lado del cliente con el SDK de Corabase — inicio de sesión con correo/contraseña, proveedores OAuth, gestión de sesiones y escuchadores de estado de autenticación.
 ---
 
 ## Visión general
@@ -171,7 +171,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 | `NOT_ANONYMOUS` (400) | La sesión actual pertenece a una cuenta ordinaria |
 | `EMAIL_EXISTS` (409) | La dirección ya tiene una cuenta — inicia sesión en esa en su lugar |
 
-Un invitado que nunca regresa permanece como una fila. Un administrador los elimina con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` y `client.admin.deleteGuests({ lastSeenBefore })`, o en Rebase Cloud con [`rebase cloud guests`](/docs/cli/cloud/#guests). Estos métodos solo afectan a los invitados, y `deleteGuests` funciona en lotes: repítelo mientras `remaining` no sea 0, con `offset` configurado según cuántos se han omitido hasta el momento.
+Un invitado que nunca regresa permanece como una fila. Un administrador los elimina con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` y `client.admin.deleteGuests({ lastSeenBefore })`, o en Corabase Cloud con [`rebase cloud guests`](/docs/cli/cloud/#guests). Estos métodos solo afectan a los invitados, y `deleteGuests` funciona en lotes: repítelo mientras `remaining` no sea 0, con `offset` configurado según cuántos se han omitido hasta el momento.
 
 ## Vincular un proveedor a una cuenta existente
 
@@ -274,7 +274,7 @@ const client = createRebaseClient({
 | `"cookie"` | Una cookie **HttpOnly** que establece el backend. Los scripts que se ejecutan en tu página no pueden leerla, lo que la hace segura frente a XSS | En un navegador |
 | `"json"` | Se devuelve en el cuerpo de la respuesta, se guarda en `storage` (`localStorage` de forma predeterminada) | Fuera del navegador (Node, workers, React Native), y en un navegador cuando pasas tu propio `storage` |
 
-El modo cookie necesita `auth.cookieAuth` en el backend: el entorno de ejecución de Rebase (y por ende Rebase Cloud) siempre lo habilita, y a partir de la versión 0.30 también lo hace `initializeRebaseBackend` a menos que configure `cookieAuth: false`. El modo json funciona con ambos: sus solicitudes de autenticación llevan `x-rebase-auth-flow: json`, respondiendo con el token de actualización en el cuerpo. Un backend anterior a la versión 0.29 no entrega ninguno a un cliente json, por lo que su sesión termina tras aproximadamente una hora, y el cliente registra en los logs qué modo usar (a menos que haya pasado `storage`).
+El modo cookie necesita `auth.cookieAuth` en el backend: el entorno de ejecución de Corabase (y por ende Corabase Cloud) siempre lo habilita, y a partir de la versión 0.30 también lo hace `initializeRebaseBackend` a menos que configure `cookieAuth: false`. El modo json funciona con ambos: sus solicitudes de autenticación llevan `x-rebase-auth-flow: json`, respondiendo con el token de actualización en el cuerpo. Un backend anterior a la versión 0.29 no entrega ninguno a un cliente json, por lo que su sesión termina tras aproximadamente una hora, y el cliente registra en los logs qué modo usar (a menos que haya pasado `storage`).
 
 Pasar tu propio `storage` mantiene un cliente de navegador en modo json, útil para un segundo cliente que mantiene su propio inicio de sesión aparte de la cookie de la página, como un invitado junto a la cuenta que ha iniciado sesión. Su token de actualización reside en ese almacenamiento, donde los scripts de la página pueden leerlo, por lo que se recomienda mantener la cuenta principal de la página en modo cookie.
 

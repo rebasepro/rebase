@@ -32,7 +32,7 @@ function table(slug: string): TableDescriptor {
 }
 
 function user(uid: string, roles: string[]): User {
-    return { uid, email: `${uid}@rebase.pro`, displayName: uid, photoURL: null, providerId: "password", isAnonymous: false, roles };
+    return { uid, email: `${uid}@corabase.dev`, displayName: uid, photoURL: null, providerId: "password", isAnonymous: false, roles };
 }
 
 function auth(signedIn: User | null, initialLoading = false): AuthController {

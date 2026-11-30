@@ -1,5 +1,5 @@
 ---
-sourceHash: 1decbd73d73d8d9b
+sourceHash: e840124a76b29f53
 title: Push-Benachrichtigungen
 sidebar_label: Push-Benachrichtigungen
 description: Web Push an die Browser Ihrer Benutzer – Chrome, Firefox, Edge und Safari auf iPhone, iPad und Mac – gesendet aus Funktionen und Cron-Jobs mit rebase.push.
@@ -8,7 +8,7 @@ description: Web Push an die Browser Ihrer Benutzer – Chrome, Firefox, Edge un
 ## Übersicht
 
 Web Push zeigt eine Benachrichtigung auf dem Sperrbildschirm oder Desktop eines Benutzers an,
-während Ihre App geschlossen ist. Rebase kümmert sich um die Serverseite: Es speichert
+während Ihre App geschlossen ist. Corabase kümmert sich um die Serverseite: Es speichert
 das Abonnement jedes Browsers, signiert Nachrichten mit Ihren VAPID-Schlüsseln, verschlüsselt
 sie, sodass nur dieser Browser sie lesen kann, und entfernt Browser, die das Abonnement abbestellt haben.
 
@@ -233,7 +233,7 @@ Sie dies vor dem Senden, falls Ihr Code auch ohne Push fortfahren kann.
 
 ## Eigene Daten pro Browser
 
-Rebase speichert nur, was für die Zustellung einer Nachricht erforderlich ist, und nichts weiter. Für eigene
+Corabase speichert nur, was für die Zustellung einer Nachricht erforderlich ist, und nichts weiter. Für eigene
 Einstellungen pro Browser, wie beispielsweise eine Erinnerungszeit, führen Sie eine Tabelle, die den
 Schlüssel der Abonnement-ID verwendet. `subscribe()` gibt diese ID im Browser zurück, und
 `subscriptionsOf()` gibt sie auf dem Server zurück.

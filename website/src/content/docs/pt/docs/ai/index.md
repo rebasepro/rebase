@@ -1,23 +1,23 @@
 ---
-sourceHash: 4040537e5cc9b4d3
+sourceHash: 5566b889655d8ada
 title: IA & Agentes
 sidebar_label: Visão Geral
-description: O que o Rebase oferece para assistentes de codificação de IA e agentes autônomos — um servidor MCP, agent skills locais do projeto, arquivos de instrução estruturados e o modelo de credenciais que decide o que um agente pode realmente acessar.
+description: O que o Corabase oferece para assistentes de codificação de IA e agentes autônomos — um servidor MCP, agent skills locais do projeto, arquivos de instrução estruturados e o modelo de credenciais que decide o que um agente pode realmente acessar.
 ---
 
-**Para usar o Claude com seus projetos Rebase, adicione o [conector Rebase](/docs/ai/rebase-connector/).**
+**Para usar o Claude com seus projetos Corabase, adicione o [conector Corabase](/docs/ai/rebase-connector/).**
 No Claude, abra **Settings → Connectors → Add custom connector**, insira
-`https://app.rebase.pro/mcp` e faça login com sua conta do Rebase. Seus projetos do
-Rebase Cloud estarão disponíveis imediatamente; adicione cada servidor self-hosted uma vez com
+`https://app.corabase.dev/mcp` e faça login com sua conta do Corabase. Seus projetos do
+Corabase Cloud estarão disponíveis imediatamente; adicione cada servidor self-hosted uma vez com
 `rebase cloud connect https://your-app.com`. Um único conector acessa todos eles.
 
-Além disso, o Rebase oferece cinco recursos distintos para assistentes de IA, e eles resolvem
+Além disso, o Corabase oferece cinco recursos distintos para assistentes de IA, e eles resolvem
 problemas diferentes. Vale a pena entender qual deles você precisa usar:
 
 | | O que é | Quem consome |
 |---|---|---|
-| [**Rebase connector**](/docs/ai/rebase-connector) | Um conector MCP hospedado em `app.rebase.pro/mcp` para cada projeto que você executa, no Rebase Cloud ou self-hosted: dados, esquema, cron e, em deploys no Cloud, variáveis de ambiente (env) e logs | Claude na web, desktop e mobile, atuando como você |
-| [**Servidor MCP**](/docs/ai/mcp) | Um servidor Model Context Protocol via stdio com 53 ferramentas sobre seu esquema, dados, usuários, armazenamento, cron, servidor de desenvolvimento e projeto do Rebase Cloud | Um assistente, em tempo de execução |
+| [**Corabase connector**](/docs/ai/rebase-connector) | Um conector MCP hospedado em `app.corabase.dev/mcp` para cada projeto que você executa, no Corabase Cloud ou self-hosted: dados, esquema, cron e, em deploys no Cloud, variáveis de ambiente (env) e logs | Claude na web, desktop e mobile, atuando como você |
+| [**Servidor MCP**](/docs/ai/mcp) | Um servidor Model Context Protocol via stdio com 53 ferramentas sobre seu esquema, dados, usuários, armazenamento, cron, servidor de desenvolvimento e projeto do Corabase Cloud | Um assistente, em tempo de execução |
 | [**Agent skills**](/docs/ai/skills) | 24 arquivos Markdown de skills gravados em seu repositório por `rebase skills install` | Um assistente, como material de referência |
 | [**Arquivos de instrução**](/docs/ai/instruction-files) | `ai-instructions.md` mais arquivos de apontamento por assistente, gravados por `rebase init` | Um assistente, como regras sempre ativas |
 | [**Chaves de API**](/docs/backend/api-keys) | Credenciais de máquina contendo [escopos](/docs/backend/roles-and-scopes), por tabela e por operação | Qualquer coisa que chame a API HTTP |
@@ -28,12 +28,12 @@ quinto é o único que decide o que ele pode realmente fazer.
 ## A parte que importa: o que um agente pode acessar
 
 Um agente com ferramentas sobre o seu banco de dados é um chamador de API comum que
-por acaso decide sua própria próxima requisição. O Rebase não tenta restringi-lo com
+por acaso decide sua própria próxima requisição. O Corabase não tenta restringi-lo com
 instruções — um prompt não é um mecanismo de controle de acesso, e um agente que
 lê suas linhas está lendo texto que outra pessoa pode ter escrito. A
 restrição deve residir abaixo do agente, na credencial que ele carrega.
 
-O Rebase fornece a essa credencial duas barreiras independentes:
+O Corabase fornece a essa credencial duas barreiras independentes:
 
 1. **Os escopos da chave.** Declarados por operação *e*, quando você desejar, por
    tabela: `data:read:articles`, `data:write:articles`. `data:delete` é
@@ -68,7 +68,7 @@ antes de apontar um assistente para qualquer coisa importante.
 
 ## Busca vetorial
 
-O Rebase possui um tipo de propriedade nativo `vector` no Postgres e um
+O Corabase possui um tipo de propriedade nativo `vector` no Postgres e um
 método de consulta `.vectorSearch()` com distância `cosine`, `l2` e `inner_product`.
 Isso já está documentado, em dois lugares:
 
@@ -77,9 +77,9 @@ Isso já está documentado, em dois lugares:
 - [API REST → Busca Vetorial](/docs/backend/api#vector-search) — os
   parâmetros de consulta `vector_search`, `vector`, `vector_distance` e `vector_threshold`
 
-Três coisas a saber antes de projetar em torno disso. **O Rebase armazena e busca
+Três coisas a saber antes de projetar em torno disso. **O Corabase armazena e busca
 embeddings; ele não os calcula** — não há nenhum provedor de embeddings, configuração
-de modelo ou chave de API no Rebase, portanto, gerar os vetores é sua responsabilidade.
+de modelo ou chave de API no Corabase, portanto, gerar os vetores é sua responsabilidade.
 **O pgvector é um pré-requisito e sua instalação é opcional.**
 `database({ extensions: ["vector"] })` em `backend/resources.ts` permite que o `rebase db push`
 e a verificação de esquema de inicialização executem `CREATE EXTENSION IF NOT EXISTS vector` para
@@ -99,7 +99,7 @@ mecanismo diferente e os dois não interagem.
 
 ## Próximos passos
 
-- [Rebase connector](/docs/ai/rebase-connector) — Claude conectado a todos os projetos que você executa
+- [Corabase connector](/docs/ai/rebase-connector) — Claude conectado a todos os projetos que você executa
 - [Servidor MCP](/docs/ai/mcp) — conecte o Claude Code, Cursor ou qualquer cliente MCP
 - [Agent Skills](/docs/ai/skills) — `rebase skills install` e as 24 skills
 - [Arquivos de Instrução de IA](/docs/ai/instruction-files) — o padrão de regras estruturadas

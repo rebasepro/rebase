@@ -1,8 +1,8 @@
 # Explainers — voice-over scripts
 
 Short lessons for developers about Postgres and the things around it. They
-are **not about Rebase**: Rebase is named once, in the last line, as who
-made the film, and the end card carries the mark and rebase.pro (no
+are **not about Corabase**: Corabase is named once, in the last line, as who
+made the film, and the end card carries the mark and corabase.dev (no
 command). Each film runs 90–120 seconds and comes in **two shapes from the
 same take**: 16:9 (`Explainer-<id>`) and 9:16 (`Explainer-<id>-Tall`).
 
@@ -15,7 +15,7 @@ The hook is said to camera and states the surprise in one sentence.
 script, and every SQL statement and result on screen is the real statement
 and its real output. The *Proof* table under each script says which part of
 the proof script shows each claim. Never mentioned: rls-check, Studio,
-Rebase Cloud.
+Corabase Cloud.
 
 **Each film has its own visual device.** No template: the series kit
 (`src/series/kit.tsx`) supplies the voice-following timeline, the
@@ -26,7 +26,7 @@ designed for the subject.
 
 ```bash
 pnpm lint:film <id>      # script: banned phrases, repetition, 200-280 words,
-                         # Rebase only in the last line, on-screen SQL = proof
+                         # Corabase only in the last line, on-screen SQL = proof
 pnpm audit:film <id>     # both shapes at a simulated read: bare ground at cuts,
                          # headline sizes (≤3), headline wrapping (≤2 lines);
                          # writes out/audit/<id>/{wide,tall}/{sheet,cuts}.png
@@ -130,7 +130,7 @@ results.
 | after | Now the view checks the policy as whoever runs the query, and Alice is back to her one order. For new views, write the option into the create statement. |
 | matview | Materialized views have the same problem, and no such option. They store whatever their owner could read at refresh time, so keep them away from the roles your users connect as. |
 | check | To find these in your own database, run one query against the catalog. It lists every view and materialized view that reads a protected table without security invoker. |
-| close | We build Rebase, an open-source backend for Postgres. |
+| close | We build Corabase, an open-source backend for Postgres. |
 
 **Proof.** `scripts/proof/view-side-door.sql`, run by
 `pnpm proof:view-side-door` (`scripts/proof-view-side-door.sh`) on a
@@ -201,8 +201,8 @@ built. **Bold** chapters are new.
 | Check your database | check | To find these in your own database, run one query against the catalog. It lists every view and materialized view that reads a protected table without security invoker. | §7, §7b |
 |  | checkLimits *(new)* | Treat the list as a place to start, not a verdict. Views whose owner is still under the policy show up too, and those are fine. | §14: harmless `reporter_list` is listed too |
 | Close | recap *(new)* | So switch on security invoker for your views, keep materialized views away from your users, and run the check. | — |
-|  | close | We build Rebase, an open-source backend for Postgres. | — |
-| Short · sign-off | shortClose *(changed)* | The full version shows how to check your own database. We build Rebase, an open-source backend for Postgres. | — |
+|  | close | We build Corabase, an open-source backend for Postgres. | — |
+| Short · sign-off | shortClose *(changed)* | The full version shows how to check your own database. We build Corabase, an open-source backend for Postgres. | — |
 
 **The short** (9:16): `hook` → `table` → `view` → `door` → `fix` → `shortClose` —
 **131 words, about 55 seconds.** It ends on the surprise

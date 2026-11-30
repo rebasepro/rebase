@@ -8,7 +8,7 @@ import {
 } from "./internal-tables";
 
 /**
- * The privilege boundary around Rebase's own tables.
+ * The privilege boundary around Corabase's own tables.
  *
  * This module is the only thing keeping `rebase_user` away from refresh-token
  * hashes, TOTP secrets and API keys, and until now nothing tested it. Its

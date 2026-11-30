@@ -1,5 +1,5 @@
 ---
-sourceHash: cd3015585fe4e355
+sourceHash: e1f1324a2f5cde25
 title: Backup e ripristino
 sidebar_label: Backup
 description: Esegui, pianifica, elenca e ripristina i backup del database con pg_dump — cosa contiene un backup, il file dei ruoli associato e l'unico elemento non coperto, ovvero i file caricati.
@@ -7,7 +7,7 @@ description: Esegui, pianifica, elenca e ripristina i backup del database con pg
 
 ## Panoramica
 
-Rebase esegue il backup di un database Postgres con `pg_dump` e lo ripristina con
+Corabase esegue il backup di un database Postgres con `pg_dump` e lo ripristina con
 `pg_restore`. È possibile creare un backup manualmente, pianificarne uno con un cron job,
 elencare i backup disponibili dalla CLI o dal pannello **Backups** di Studio e ripristinarli
 in un nuovo database senza toccare quello in produzione.
@@ -213,7 +213,7 @@ solo le righe ammesse dalle policy del ruolo utilizzato per il dump. Le due solu
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** Rebase imposta `app.uid` e
+2. **`rebase db backup --enable-row-security`.** Corabase imposta `app.uid` e
    `app.user_roles` in modo che la policy generata `admin_full_access` consenta l'esecuzione
    del dump, e stampa un avviso per spiegare il compromesso: una tabella le cui
    policy non includono alcuna regola admin verrà esportata priva di righe, senza che nulla segnali l'anomalia.

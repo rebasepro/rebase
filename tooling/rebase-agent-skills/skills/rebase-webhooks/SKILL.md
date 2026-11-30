@@ -1,17 +1,17 @@
 ---
 name: rebase-webhooks
-description: Guide for sending outbound HTTP webhooks on entity changes in a Rebase backend. Use this skill when the user needs to notify external services on INSERT, UPDATE, or DELETE, verify HMAC signatures, understand retry/backoff behavior, or build a webhook receiver.
+description: Guide for sending outbound HTTP webhooks on entity changes in a Corabase backend. Use this skill when the user needs to notify external services on INSERT, UPDATE, or DELETE, verify HMAC signatures, understand retry/backoff behavior, or build a webhook receiver.
 ---
 
-# Rebase Webhooks
+# Corabase Webhooks
 
 > **IMPORTANT FOR AGENTS**: The `WebhookDispatcher` is a **standalone service class** exported from `@rebasepro/server`. It is **not** auto-wired into the backend init pipeline — you must instantiate it yourself and call `onEntityChange()` (or `enqueueEntityChange()`) from your application code (e.g. table hooks, custom functions, or cron jobs). Do NOT look for a `webhooks` key in `RebaseBackendConfig`.
 
-> **IMPORTANT FOR AGENTS**: Webhooks are **outbound** HTTP POST requests sent by your Rebase backend to external URLs. They are NOT inbound endpoints. To receive webhooks FROM external services, use Rebase custom functions instead (see `rebase-custom-functions` skill).
+> **IMPORTANT FOR AGENTS**: Webhooks are **outbound** HTTP POST requests sent by your Corabase backend to external URLs. They are NOT inbound endpoints. To receive webhooks FROM external services, use Corabase custom functions instead (see `rebase-custom-functions` skill).
 
 ## Overview
 
-Rebase provides a `WebhookDispatcher` class for sending HTTP webhook notifications when entities change. It handles:
+Corabase provides a `WebhookDispatcher` class for sending HTTP webhook notifications when entities change. It handles:
 
 - **Table + event matching** — Only dispatches to webhooks whose `table` and `events` match
 - **HMAC-SHA256 signing** — Optional payload signing for receiver verification
@@ -284,7 +284,7 @@ app.post("/webhooks/rebase", express.raw({ type: "application/json" }), (req, re
 });
 ```
 
-#### Rebase Custom Function Receiver
+#### Corabase Custom Function Receiver
 
 Author it with `defineFunction`, which hands you a typed `Hono` app and the
 `rebase` singleton. Mount no auth middleware on this route — external services
@@ -726,5 +726,5 @@ const webhookHooks: TableHooks = {
 
 ## References
 
-- **Documentation:** [rebase.pro/docs/recipes/webhooks](https://rebase.pro/docs/recipes/webhooks)
+- **Documentation:** [corabase.dev/docs/recipes/webhooks](https://corabase.dev/docs/recipes/webhooks)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)

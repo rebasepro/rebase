@@ -1,13 +1,13 @@
 ---
-sourceHash: 54382ae26efa26ea
+sourceHash: ac787b9e2b500acf
 title: Deployment
 sidebar_label: Deployment
-description: Distribuisci il tuo progetto Rebase in produzione utilizzando Docker, piattaforme cloud o configurazioni manuali.
+description: Distribuisci il tuo progetto Corabase in produzione utilizzando Docker, piattaforme cloud o configurazioni manuali.
 ---
 
 ## Cosa gestisce un deployment
 
-Un progetto Rebase viene distribuito come **un unico server** (su Rebase Cloud: `https://<project>.rebase.website`). Quel server gestisce:
+Un progetto Corabase viene distribuito come **un unico server** (su Corabase Cloud: `https://<project>.rebase.website`). Quel server gestisce:
 
 - **`/api/*`** — l'API dei dati, l'autenticazione, il realtime e lo storage
 - **tutto il resto** — la tua cartella `frontend/` compilata come SPA statica
@@ -27,9 +27,9 @@ Un nuovo deployment di **produzione** non offre una schermata di bootstrap e la 
 
 ## Docker Compose (Consigliato)
 
-Il progetto generato include già un file `docker-compose.yml` funzionante — **questo file è quello da utilizzare per un progetto basato su scaffold**, così com'è anziché scritto a mano o copiato da altrove. `rebase init` ha configurato i relativi segreti, il suo primo account amministratore e la versione bloccata del runtime, e viene avviato dal gate di accettazione del framework stesso a ogni push. Esegue **due** container: Postgres e il runtime di Rebase pubblicato con il bundle compilato montato al suo interno. Non c'è alcuna immagine dell'applicazione da compilare.
+Il progetto generato include già un file `docker-compose.yml` funzionante — **questo file è quello da utilizzare per un progetto basato su scaffold**, così com'è anziché scritto a mano o copiato da altrove. `rebase init` ha configurato i relativi segreti, il suo primo account amministratore e la versione bloccata del runtime, e viene avviato dal gate di accettazione del framework stesso a ogni push. Esegue **due** container: Postgres e il runtime di Corabase pubblicato con il bundle compilato montato al suo interno. Non c'è alcuna immagine dell'applicazione da compilare.
 
-[Self-Hosting](/docs/deployment/self-hosting) illustra lo stesso deployment senza uno scaffold alle spalle, utilizzando [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml) dal repository di Rebase — e le due cose che questo file tralascia deliberatamente: un connection pooler e l'esecuzione di funzioni e job worker come processi indipendenti.
+[Self-Hosting](/docs/deployment/self-hosting) illustra lo stesso deployment senza uno scaffold alle spalle, utilizzando [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml) dal repository di Corabase — e le due cose che questo file tralascia deliberatamente: un connection pooler e l'esecuzione di funzioni e job worker come processi indipendenti.
 
 ```bash
 rebase build          # produces ./dist-bundle
@@ -52,7 +52,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U rebase_app -d rebase"]
 
   api:
-    # The published runtime. Upgrading Rebase is a tag change, not a rebuild.
+    # The published runtime. Upgrading Corabase is a tag change, not a rebuild.
     image: rebasepro/server:${REBASE_VERSION:-latest}
     depends_on:
       db:
@@ -105,7 +105,7 @@ Per un **flusso di lavoro in team basato su versioni**, esegui il commit dei fil
 
 **Imposta `REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD` prima del primo avvio.** Tutte le guide alle piattaforme presenti su questo sito rimandano a questo punto, poiché questo è l'unico passaggio per cui non è possibile alcun ripristino dall'esterno.
 
-Su Rebase Cloud non c'è nulla da impostare: i proprietari e gli amministratori dell'organizzazione a cui appartiene il progetto aprono il relativo pannello di amministrazione dalla pagina del progetto nella console (**Open CMS**, o **Continue with Rebase Cloud** nella schermata di accesso dell'admin) e accedono già autenticati come amministratori. Questa sezione riguarda qualsiasi altro ambiente in cui viene eseguito Rebase.
+Su Corabase Cloud non c'è nulla da impostare: i proprietari e gli amministratori dell'organizzazione a cui appartiene il progetto aprono il relativo pannello di amministrazione dalla pagina del progetto nella console (**Open CMS**, o **Continue with Corabase Cloud** nella schermata di accesso dell'admin) e accedono già autenticati come amministratori. Questa sezione riguarda qualsiasi altro ambiente in cui viene eseguito Corabase.
 
 Un database appena creato non contiene utenti, e al di fuori della produzione la policy di registrazione ammette la prima iscrizione promuovendola ad amministratore. Deve funzionare così: il bootstrap di un amministratore richiede un chiamante già autenticato, quindi un database vuoto privo di tale regola si troverebbe in un vicolo cieco. Su un computer portatile, la persona alla tastiera è l'operatore e questo comportamento è del tutto corretto.
 
@@ -154,7 +154,7 @@ Prima di distribuire in produzione, assicurati di verificare quanto segue:
 
 ## Moduli nativi sul runtime gestito
 
-Il runtime gestito di Rebase Cloud esegue il tuo bundle all'interno di un'immagine condivisa. Non dispone di un compilatore né di alcun modo per caricare un **modulo nativo** — ossia qualsiasi componente che distribuisca un binario `.node` precompilato. Il più comune in assoluto è `sharp`, che è anche la dipendenza più scontata per qualsiasi servizio che elabori immagini.
+Il runtime gestito di Corabase Cloud esegue il tuo bundle all'interno di un'immagine condivisa. Non dispone di un compilatore né di alcun modo per caricare un **modulo nativo** — ossia qualsiasi componente che distribuisca un binario `.node` precompilato. Il più comune in assoluto è `sharp`, che è anche la dipendenza più scontata per qualsiasi servizio che elabori immagini.
 
 `rebase cloud deploy` rifiuta questo scenario prima del caricamento anziché dopo:
 
@@ -207,7 +207,7 @@ Guide dettagliate passo dopo passo per ciascuna piattaforma:
 | **Hostman** | App Platform + PostgreSQL gestito, o VPS | [Distribuisci su Hostman →](/docs/deployment/hostman) |
 
 :::caution
-Cloud Run e altre piattaforme serverless sono stateless. Utilizza uno **storage S3** anziché il filesystem locale per l'upload dei file, e imposta `--min-instances 1` se utilizzi le funzionalità realtime di Rebase (le connessioni WebSocket vengono terminate quando le istanze scalano verso il basso).
+Cloud Run e altre piattaforme serverless sono stateless. Utilizza uno **storage S3** anziché il filesystem locale per l'upload dei file, e imposta `--min-instances 1` se utilizzi le funzionalità realtime di Corabase (le connessioni WebSocket vengono terminate quando le istanze scalano verso il basso).
 :::
 
 
@@ -226,9 +226,9 @@ Se desideri che l'amministrazione venga eseguita su un sotto-percorso (es. `/adm
 }
 ```
 
-`cms` indica la posizione del CMS a cui Rebase Cloud fa riferimento, e deve trovarsi all'interno del parametro `path` dell'app. Lo scaffold imposta entrambi su `/`, quindi lo spostamento del solo `path` viene rifiutato — il CMS si troverebbe su `/`, all'esterno di un'app che ora inizia su `/admin`.
+`cms` indica la posizione del CMS a cui Corabase Cloud fa riferimento, e deve trovarsi all'interno del parametro `path` dell'app. Lo scaffold imposta entrambi su `/`, quindi lo spostamento del solo `path` viene rifiutato — il CMS si troverebbe su `/`, all'esterno di un'app che ora inizia su `/admin`.
 
-Per assegnare all'admin un proprio hostname anziché un sotto-percorso, imposta `path` come URL completo — `"path": "https://admin.example.com"` — e lascia `cms` su `"/"`. In questo modo l'admin risponderà solo su quell'hostname e non sull'indirizzo del progetto, risultando quindi irraggiungibile finché il DNS dell'hostname non viene verificato. Anche l'API rimane su `/api` su quell'hostname. Vedi [Un'app con un proprio hostname](/docs/architecture/apps-and-repositories/#an-app-on-its-own-hostname) per i dettagli su come vengono associate le richieste e su come il deploy di Rebase Cloud gestisce l'hostname.
+Per assegnare all'admin un proprio hostname anziché un sotto-percorso, imposta `path` come URL completo — `"path": "https://admin.example.com"` — e lascia `cms` su `"/"`. In questo modo l'admin risponderà solo su quell'hostname e non sull'indirizzo del progetto, risultando quindi irraggiungibile finché il DNS dell'hostname non viene verificato. Anche l'API rimane su `/api` su quell'hostname. Vedi [Un'app con un proprio hostname](/docs/architecture/apps-and-repositories/#an-app-on-its-own-hostname) per i dettagli su come vengono associate le richieste e su come il deploy di Corabase Cloud gestisce l'hostname.
 
 `rebase build` passa `path` a Vite come `base` (tramite `REBASE_APP_BASE`), Vite lo restituisce come `import.meta.env.BASE_URL`, e il file `main.tsx` dello scaffold lo fornisce già al router — in questo modo gli asset, le route e il server concordano senza dover specificare il prefisso tre volte:
 

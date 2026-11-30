@@ -38,7 +38,7 @@ reasons that compose:
    the ten `policy-always-true` entries recording "this table is public-read on
    purpose" also accept *public write* on those tables — and the check that
    exists to catch anonymous writes (`anonymous-write-allowed`) is structurally
-   incapable of firing on a Rebase-generated schema. Those two compose into a
+   incapable of firing on a Corabase-generated schema. Those two compose into a
    complete, silent hole (F2 + F4 below).
 3. **`checkPolicyDrift` does not look at `relrowsecurity` at all.** A table with
    `ALTER TABLE … DISABLE ROW LEVEL SECURITY` and all its policies intact
@@ -179,7 +179,7 @@ Now walk the fourteen checks:
 - `policy-always-true` fires, **critical** — and its key is
   `policy-always-true public.posts`, which is baselined. Accepted silently.
 - `anonymous-write-allowed` cannot fire — see **H4**.
-- `grant-to-public` cannot fire: Rebase grants DML to `rebase_user`, never to
+- `grant-to-public` cannot fire: Corabase grants DML to `rebase_user`, never to
   PUBLIC (`packages/server-postgres/src/security/rls-enforcement.ts:245-247`).
 - `rls-disabled` cannot fire: RLS is enabled.
 - Nothing else looks at write policies.
@@ -269,7 +269,7 @@ hand-widened expression is a first-class drift category rather than a hole.
 
 ---
 
-### H4 — `anonymous-write-allowed` cannot fire on any Rebase-generated schema
+### H4 — `anonymous-write-allowed` cannot fire on any Corabase-generated schema
 
 `packages/rls-check/src/checks/util.ts:22`;
 `packages/rls-check/src/checks/anonymous-write-allowed.ts:130-140`, `:71-78`;
@@ -286,7 +286,7 @@ export const ANONYMOUS_ROLES = ["public", "anon", "web_anon"];
 ```
 
 For Supabase the split is exactly right: `authenticated` is exposed but not
-anonymous. For Rebase it is wrong. `rebase_user` is the role **both** signed-in
+anonymous. For Corabase it is wrong. `rebase_user` is the role **both** signed-in
 and signed-out requests arrive as — the server `SET LOCAL ROLE rebase_user`s for
 every request and coerces a missing caller id to the `'anonymous'` sentinel
 (which is the whole premise of `policy-anonymous-tautology`'s `rebase` branch,
@@ -297,11 +297,11 @@ Trace the check on the H2 policy (`FOR UPDATE TO "public" WITH CHECK (true)`):
 
 - `anonymousIdentities(snapshot, ["public"])` → `named = ["public"]`; `public`
   is a public role, so it appends every *present* role in `ANONYMOUS_ROLES` —
-  and on a Rebase database `anon` and `web_anon` do not exist. Returns
+  and on a Corabase database `anon` and `web_anon` do not exist. Returns
   `["public"]`.
 - `effectivePrivileges(snapshot, …, "public")` → `rolesUsableBy` is `{"public"}`
   (there is no `public` row in `pg_roles` to inherit from), so only grants whose
-  grantee is literally `PUBLIC` count. Rebase grants to `rebase_user`
+  grantee is literally `PUBLIC` count. Corabase grants to `rebase_user`
   (`rls-enforcement.ts:245-247`). `granted.size === 0` → `continue`.
 
 No finding. The check is dead on the platform it ships with — and doubly dead if
@@ -526,7 +526,7 @@ policy `TO ["admin"]` asserting the finding stays critical; the current
 `rebase_user` is created `NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT`
 (`rls-enforcement.ts:210`) and the connection role is granted membership so it
 can `SET ROLE`. So if a collection table is *owned* by `rebase_user` and FORCE
-is not set — and Rebase never emits `FORCE ROW LEVEL SECURITY` for collection
+is not set — and Corabase never emits `FORCE ROW LEVEL SECURITY` for collection
 tables; every `ENABLE ROW LEVEL SECURITY` site in
 `generate-postgres-ddl-logic.ts` is a plain ENABLE — then **every request
 bypasses every policy on that table**, because ownership exempts the session
@@ -544,7 +544,7 @@ role from non-FORCE RLS.
 ```
 
 "or a role that can SET ROLE to it is used by an application" is not a
-hypothetical on Rebase — it is the architecture, on every request. The check
+hypothetical on Corabase — it is the architecture, on every request. The check
 reasons about LOGIN as the proxy for reachability and never consults
 `memberOf`, which `readRoles` already computes transitively
 (`introspect.ts:395-424`) and `policy-role-unreachable.isReachable` already uses

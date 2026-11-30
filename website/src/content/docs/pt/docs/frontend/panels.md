@@ -1,5 +1,5 @@
 ---
-sourceHash: 41940d8e882be98e
+sourceHash: 4ae915920069971c
 title: Painéis em uma página própria
 sidebar_label: Painéis em suas próprias páginas
 description: "Exiba uma tabela, o formulário de um registro, um registro ou um valor em uma página própria: CollectionPanel, RecordForm, RecordDetail, FieldValue e CollectionsProvider, sem nenhuma estrutura de admin em torno deles."
@@ -36,7 +36,7 @@ componentes ali. Qualquer roteador funciona: um `<BrowserRouter>` simples, um
 `<MemoryRouter>` ou um roteador de dados (data router). Um roteador ainda é obrigatório. Um data router
 também permite que um registro com alterações não salvas impeça a navegação dentro do app; sob os
 outros, apenas o aviso de saída de página do navegador o protege. Envolva o painel em `<RebaseAuthGate>` se a página
-deve exibir o login do Rebase primeiro.
+deve exibir o login do Corabase primeiro.
 
 ## O que um painel exibe
 

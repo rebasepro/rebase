@@ -1,5 +1,5 @@
 ---
-sourceHash: 0bf57d1cace4fe7c
+sourceHash: 94c6c327bc4729a8
 title: API REST
 sidebar_label: API REST
 description: Endpoints de API REST autogenerados para cada tabla, con filtrado, ordenación, paginación e inclusión de relaciones.
@@ -7,7 +7,7 @@ description: Endpoints de API REST autogenerados para cada tabla, con filtrado, 
 
 ## Descripción general
 
-Rebase genera automáticamente una API completa a partir de tus tablas:
+Corabase genera automáticamente una API completa a partir de tus tablas:
 
 - **API REST** — Endpoints CRUD para cada tabla en `/api/data/:slug`
 - **Especificación OpenAPI** — Especificación legible por máquina en `/api/docs`, servida a cada cliente autenticado para las tablas que puede ver
@@ -50,7 +50,7 @@ DELETE /api/data/authors/42/posts/7       → delete the post
 
 #### Mecánica de enrutamiento y análisis de segmentos
 
-Para manejar profundidades de anidamiento arbitrarias, Rebase enruta las solicitudes entrantes utilizando la expresión regular de parámetros `:rest{.+}` de Hono. El motor interno de análisis de segmentos examina las rutas contando los segmentos separados por barras:
+Para manejar profundidades de anidamiento arbitrarias, Corabase enruta las solicitudes entrantes utilizando la expresión regular de parámetros `:rest{.+}` de Hono. El motor interno de análisis de segmentos examina las rutas contando los segmentos separados por barras:
 - **Recuento impar de segmentos** (por ejemplo, `authors/42/posts` -> 3 segmentos) representa una solicitud de listado en la tabla relacionada.
 - **Recuento par de segmentos** (por ejemplo, `authors/42/posts/7` -> 4 segmentos) representa una operación en un id de fila específico. El último segmento se extrae como el id de destino.
 

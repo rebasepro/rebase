@@ -79,7 +79,7 @@ type Day = { day: string; revenue: number };
 function DashboardView() {
     const client = useRebaseClient<RebaseClient>();
     const read = <T,>(path: string) => () => {
-        if (!client) throw new Error("No Rebase client");
+        if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<T>("dashboard", undefined, { method: "GET", path });
     };
     const summary = useInsightData("dashboard/summary", read<Summary>("summary"));

@@ -1,5 +1,5 @@
 /**
- * The Rebase Cloud tools past provisioning, and the guard that holds every
+ * The Corabase Cloud tools past provisioning, and the guard that holds every
  * cloud tool's advertised schema to what its handler actually parses.
  *
  * A schema is a promise to the model: these keys, these types, these are
@@ -229,10 +229,10 @@ describe("cloud tool argv", () => {
     it("answers what a production change would do, and does nothing, without confirm: true", () => {
         // The hosted connector plans, then confirms, the same three; an MCP
         // call has no terminal for the CLI's own prompt.
-        expect(() => parseCloudToolArgs("rebase_cloud_deploy", { app: "web" })).toThrow(/would deploy the app "web" to the linked Rebase Cloud project's production\. Nothing was done/);
-        expect(() => parseCloudToolArgs("rebase_cloud_env_set", { key: "K", value: "v" })).toThrow(/would set K in the linked Rebase Cloud project's production/);
+        expect(() => parseCloudToolArgs("rebase_cloud_deploy", { app: "web" })).toThrow(/would deploy the app "web" to the linked Corabase Cloud project's production\. Nothing was done/);
+        expect(() => parseCloudToolArgs("rebase_cloud_env_set", { key: "K", value: "v" })).toThrow(/would set K in the linked Corabase Cloud project's production/);
         expect(() => parseCloudToolArgs("rebase_cloud_rollback", {})).toThrow(/confirm: true/);
-        expect(() => parseCloudToolArgs("rebase_cloud_provision", { name: "Todo" })).toThrow(/would create a public Rebase Cloud project named "Todo"/);
+        expect(() => parseCloudToolArgs("rebase_cloud_provision", { name: "Todo" })).toThrow(/would create a public Corabase Cloud project named "Todo"/);
         // What leaves production alone needs no confirmation.
         expect(parseCloudToolArgs("rebase_cloud_deploy", { preview: true }).argv).toContain("--preview");
         expect(parseCloudToolArgs("rebase_cloud_env_set", { key: "K", value: "v", preview: true }).argv).toContain("--preview");
@@ -361,7 +361,7 @@ describe("running the cloud tools", () => {
     beforeEach(() => vi.clearAllMocks());
 
     it("status: the CLI's JSON, fenced, behind a trusted line about the claim link", async () => {
-        const claimUrl = `https://app.rebase.pro/claim/rcl_${"a".repeat(48)}`;
+        const claimUrl = `https://app.corabase.dev/claim/rcl_${"a".repeat(48)}`;
         cliPrints(JSON.stringify({ projectId: "p1", status: "running", unclaimed: { claimUrl, expiresAt: "2026-10-26T05:00:00.000Z" } }));
         const result = await call("rebase_cloud_status", {});
         expect(spawnedArgv()).toEqual(expect.arrayContaining(["rebase", "cloud", "status", "--json"]));

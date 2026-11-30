@@ -191,7 +191,7 @@ path: "/" });
 
     it("scaffolds NO Dockerfiles, because a managed project builds no image", () => {
         // `rebase build` produces a bundle and the published runtime boots it —
-        // the artifact you self-host is the artifact Rebase Cloud runs. The
+        // the artifact you self-host is the artifact Corabase Cloud runs. The
         // template used to ship a backend image whose CMD ran an entrypoint the
         // managed runtime never loads, and a second nginx image for the SPA the
         // runtime now serves itself.
@@ -827,7 +827,7 @@ describe(".env.example", () => {
         // `rebase_app`, not `rebase`: a role named the same as a schema puts
         // that schema ahead of `public` in the default `search_path` ("$user",
         // public), so unqualified SQL from any tool that does not pin the path
-        // lands in the wrong place. Rebase creates a schema called `rebase`.
+        // lands in the wrong place. Corabase creates a schema called `rebase`.
         expect(dbMatch![1]).toContain("postgresql://rebase_app:");
 
         // Verify DATABASE_PASSWORD matches the one in DATABASE_URL

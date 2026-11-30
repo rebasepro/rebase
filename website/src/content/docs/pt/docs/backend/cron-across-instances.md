@@ -1,5 +1,5 @@
 ---
-sourceHash: eb2b1e4f16ef2812
+sourceHash: 362b02517a300411
 title: Cron entre instâncias
 sidebar_label: Cron entre instâncias
 description: "Como os cron jobs se comportam com mais de um processo de servidor: uma execução por slot, um slot perdido por reinicialização, uma pausa que todas as réplicas respeitam e execuções que nunca se sobrepõem."
@@ -98,9 +98,9 @@ desaparece após a reinicialização.
 
 ## Proteção contra Concorrência
 
-Para garantir a estabilidade ao executar operações com uso intenso de recursos, o Rebase implementa um rigoroso **bloqueio de execução de concorrência única** por ID de job:
+Para garantir a estabilidade ao executar operações com uso intenso de recursos, o Corabase implementa um rigoroso **bloqueio de execução de concorrência única** por ID de job:
 - **Sobreposições Agendadas**: Se o tick agendado de um job disparar enquanto a execução anterior ainda estiver em andamento, o agendador pula o tick e agenda imediatamente a próxima execução candidata.
-- **Colisões de Disparos Manuais**: Se um operador disparar manualmente um job em execução por meio do Rebase Studio ou da REST API, a requisição responde com `409` e o código `CRON_JOB_ALREADY_EXECUTING`, protegendo o worker ativo. `details.log` é a entrada de skip descrita abaixo.
+- **Colisões de Disparos Manuais**: Se um operador disparar manualmente um job em execução por meio do Corabase Studio ou da REST API, a requisição responde com `409` e o código `CRON_JOB_ALREADY_EXECUTING`, protegendo o worker ativo. `details.log` é a entrada de skip descrita abaixo.
 
 De qualquer forma, uma linha é gravada em `rebase.cron_logs`, de modo que o skip fica no
 histórico de execução e não apenas no log do processo:

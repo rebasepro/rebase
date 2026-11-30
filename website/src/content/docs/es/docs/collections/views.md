@@ -1,5 +1,5 @@
 ---
-sourceHash: d3c645c7930945a3
+sourceHash: d7d60763f8e00f1b
 title: Vistas
 sidebar_label: Vistas
 description: "Sirve una vista SQL o una vista materializada de solo lectura con defineView: vistas security_invoker gobernadas por las tablas que leen, vistas materializadas restringidas por roles, actualizadas bajo demanda, creadas mediante db push."
@@ -32,7 +32,7 @@ escritura es un `405 TABLE_READ_ONLY`. Escribe en las tablas que lee la vista.
 la añade a la migración, y un arranque administrado la crea en su paso de esquema.
 Una vista cuya consulta no ha cambiado se deja intacta; una cuya consulta haya cambiado se
 elimina y se crea de nuevo, junto con cualquiera de tus vistas que la lean.
-Rebase se niega a reemplazar una tabla, o una vista que no haya creado él mismo, que ya
+Corabase se niega a reemplazar una tabla, o una vista que no haya creado él mismo, que ya
 tenga ese nombre.
 
 ## Opciones
@@ -86,7 +86,7 @@ export const langs = defineView("langs", {
 ```
 
 Postgres no aplica seguridad a nivel de fila en una vista materializada: quienquiera que pueda leerla,
-la lee por completo. Por lo tanto, Rebase solo la sirve a los emisores que tengan uno de los `roles`
+la lee por completo. Por lo tanto, Corabase solo la sirve a los emisores que tengan uno de los `roles`
 (`["admin"]` cuando se omite, el cual posee `dataAsAdmin`) y rechaza a todos los demás
 con `403 VIEW_NOT_READABLE`. No pongas nada en ella que sus lectores no deban ver.
 
@@ -111,7 +111,7 @@ POST /api/data/langs/refresh
 ```
 
 `concurrently` sigue sirviendo las filas antiguas mientras se calculan las nuevas.
-Requiere el índice único que Rebase crea en las columnas `.primaryKey()`, por lo que estas
+Requiere el índice único que Corabase crea en las columnas `.primaryKey()`, por lo que estas
 deben ser únicas en el resultado de la consulta. Para actualizar de forma programada, llama a
 `refresh()` desde un [trabajo cron](/docs/backend/cron-jobs/). Una vista materializada puede
 tener sus propios `indexes` (consulta [Índices](/docs/backend/indexes/)), construidos sobre sus

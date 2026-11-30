@@ -1,6 +1,6 @@
 ---
-title: Deploying Rebase on Google Cloud Platform
-description: Deploy your Rebase instance securely on GCP using Cloud SQL and Cloud Run, focusing on EU data center regions.
+title: Deploying Corabase on Google Cloud Platform
+description: Deploy your Corabase instance securely on GCP using Cloud SQL and Cloud Run, focusing on EU data center regions.
 sidebar_label: Google Cloud
 ---
 
@@ -8,7 +8,7 @@ Google Cloud Platform (GCP) offers a seamless developer experience for container
 
 To maintain strict European data compliance, operate entirely within an EU region such as **europe-west3 (Frankfurt)**, **europe-west9 (Paris)**, or **europe-west1 (Belgium)**.
 
-Nothing on this page is GCP-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Rebase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is GCP-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Provision Cloud SQL (PostgreSQL)
 
@@ -52,7 +52,7 @@ docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:lates
 docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest
 ```
 
-Upgrading Rebase later is a change to that `FROM` line. Your bundle is untouched.
+Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouched.
 
 ## 3. Deploy to Cloud Run
 

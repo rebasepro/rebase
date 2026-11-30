@@ -185,7 +185,7 @@ export type AdminCollectionOptions<
      *   every visitor.
      *
      * This exists for collections on a `direct` or `custom` transport — a
-     * Firestore collection the panel talks to itself, with no Rebase server in
+     * Firestore collection the panel talks to itself, with no Corabase server in
      * the request path. Nothing server-side sees those writes, so `callbacks`
      * can never fire for them; this block is the only place their lifecycle
      * logic can live.

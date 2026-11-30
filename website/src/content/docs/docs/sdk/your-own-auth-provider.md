@@ -1,7 +1,7 @@
 ---
 title: Your Own Auth Provider
 sidebar_label: Your Own Auth Provider
-description: "Authenticating the Rebase SDK with a provider of your own — Clerk, Firebase Auth or an existing session — through a token getter, over HTTP and the realtime socket."
+description: "Authenticating the Corabase SDK with a provider of your own — Clerk, Firebase Auth or an existing session — through a token getter, over HTTP and the realtime socket."
 ---
 
 When users sign in with a provider of your own (Clerk, Firebase Auth, or a

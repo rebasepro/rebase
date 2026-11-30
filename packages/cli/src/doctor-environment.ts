@@ -98,7 +98,7 @@ export function checkAtlasBinary(state: AtlasBinaryState | null): EnvironmentFin
                 + "`db push`, `db generate` and `db migrate` will fail. `rebase dev` does not need it.",
             fix: `Download https://release.ariga.io/atlas/atlas-windows-amd64-v${ATLAS_WINDOWS_VERSION}.exe, `
                 + "save it as atlas.exe in a folder on PATH, and open a new terminal. "
-                + "Step by step: https://rebase.pro/docs/getting-started/windows/"
+                + "Step by step: https://corabase.dev/docs/getting-started/windows/"
         }];
     }
 
@@ -180,7 +180,7 @@ export function checkNodeVersion(running: string, required: string | undefined):
     return [{
         check: "node",
         severity: "error",
-        message: `Node ${running} is running, and Rebase needs ${required}.`,
+        message: `Node ${running} is running, and Corabase needs ${required}.`,
         fix: `Install Node ${minimum[0]} or newer (nvm install ${minimum[0]}), then reinstall dependencies.`
     }];
 }
@@ -198,7 +198,7 @@ export const LOCKFILES: Record<string, string> = {
 /**
  * Two package managers in one project.
  *
- * A Rebase project is a pnpm workspace, and running `npm install` inside one
+ * A Corabase project is a pnpm workspace, and running `npm install` inside one
  * rewrites `node_modules` into a hoisted layout that pnpm then disagrees with.
  * The result is not an install error: it is `Cannot find module` from inside a
  * dependency, hours later, on a machine where it worked yesterday. The
@@ -333,7 +333,7 @@ export interface DeclaredDependency {
 /**
  * The same `@rebasepro/*` package pinned to different versions in one project.
  *
- * A Rebase project declares them in several package.json files — the root, the
+ * A Corabase project declares them in several package.json files — the root, the
  * backend, the frontend — and nothing has ever compared
  * them. The failure that produces is not an install error: pnpm installs both,
  * `instanceof` stops working across the two copies, and the symptom is a
@@ -365,7 +365,7 @@ export function checkVersionSkew(declared: DeclaredDependency[]): EnvironmentFin
             check: "versions",
             severity: "error",
             message: `${name} is pinned to different versions in this project: ${described}.`,
-            fix: "Run `rebase upgrade` to pin every @rebasepro package to one release and reinstall. Two copies of a Rebase package break `instanceof` between them, which fails as a type guard rejecting its own type."
+            fix: "Run `rebase upgrade` to pin every @rebasepro package to one release and reinstall. Two copies of a Corabase package break `instanceof` between them, which fails as a type guard rejecting its own type."
         });
     }
     return findings;

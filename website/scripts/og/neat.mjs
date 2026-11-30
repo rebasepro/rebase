@@ -38,7 +38,7 @@ export const CARD_TEMPLATE = path.join(SITE, "og", "card.html");
 export const CHROMIUM_ARGS = ["--use-gl=angle", "--use-angle=swiftshader"];
 
 /**
- * The licence is domain-locked to rebase.pro, and `@firecms/neat` accepts
+ * The licence is domain-locked to corabase.dev, and `@firecms/neat` accepts
  * `localhost` alongside it — which is why the card is served over HTTP rather
  * than opened as a `file://` URL. The check also runs through `crypto.subtle`,
  * and Web Crypto is only exposed in a secure context: `file://` is not one, so

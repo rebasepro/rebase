@@ -15,7 +15,7 @@ export interface RoutedRebaseDataParams<T extends RoutableData = RebaseData> {
     /**
      * The default data source. Handles every table that does not
      * resolve to an entry in `sources` (i.e. server-transport tables,
-     * which ride the Rebase client).
+     * which ride the Corabase client).
      */
     defaultData: T;
 

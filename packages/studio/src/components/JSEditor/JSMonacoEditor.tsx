@@ -46,7 +46,7 @@ interface MonacoTypeScriptApi {
 }
 
 /**
- * Ambient type definitions for the Rebase client SDK injected into Monaco.
+ * Ambient type definitions for the Corabase client SDK injected into Monaco.
  *
  * Hand-mirrored from `@rebasepro/client`, so it drifts: this block spent long
  * enough declaring the ten Firestore-era filter operators and a
@@ -56,7 +56,7 @@ interface MonacoTypeScriptApi {
  * fall behind. The rest still has to be kept in step by hand.
  */
 const REBASE_CLIENT_TYPES = `
-// ─── Rebase Client SDK Type Definitions ─────────────────────────────
+// ─── Corabase Client SDK Type Definitions ─────────────────────────────
 
 /** A flat database row with the id merged at the top level. */
 
@@ -239,8 +239,8 @@ type RebaseData = {
 };
 
 /**
- * The Rebase client instance. Use \`client.data\`, \`client.auth\`, \`client.admin\`,
- * \`client.storage\`, and \`client.call()\` to interact with your Rebase backend.
+ * The Corabase client instance. Use \`client.data\`, \`client.auth\`, \`client.admin\`,
+ * \`client.storage\`, and \`client.call()\` to interact with your Corabase backend.
  *
  * @example
  * // Query a table
@@ -398,7 +398,7 @@ export const JSMonacoEditor = ({
                 diagnosticCodesToIgnore: [1375, 1108]
             });
 
-            // Inject the Rebase Client SDK type definitions
+            // Inject the Corabase Client SDK type definitions
             ts.typescriptDefaults.addExtraLib(
                 REBASE_CLIENT_TYPES,
                 "ts:rebase-client.d.ts"

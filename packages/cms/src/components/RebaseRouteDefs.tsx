@@ -48,7 +48,7 @@ export interface RebaseRouteDefsProps {
  * Defines all standard routes: home, studio home, collection view,
  * settings, debug, custom views, and a catch-all 404.
  *
- * **Independently usable**: Use this when you want Rebase routes
+ * **Independently usable**: Use this when you want Corabase routes
  * inside your own layout/navigation setup.
  *
  * @example

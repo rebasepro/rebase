@@ -10,7 +10,7 @@ const rebaseLogo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAA
 export function useBrowserTitleAndIcon(name: string, logo?: string) {
     useEffect(() => {
         if (document) {
-            document.title = `${name} - Rebase`;
+            document.title = `${name} - Corabase`;
             let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement | null;
             if (!link) {
                 link = document.createElement("link");

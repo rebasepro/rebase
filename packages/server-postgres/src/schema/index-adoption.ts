@@ -7,7 +7,7 @@
  * `db push` built the same index again under the derived name, and every write
  * to the table then maintained two. Declaring the indexes an application
  * already has is the first thing anyone does when they bring a database to
- * Rebase, so that was the common case, not an edge.
+ * Corabase, so that was the common case, not an edge.
  *
  * So before an index is built, an existing one with the same definition on the
  * same table takes the derived name (`ALTER INDEX … RENAME TO …`: a catalogue
@@ -20,7 +20,7 @@
  * and — because two indexes over the same columns can still answer different
  * queries — that every key uses its type's default operator class and the
  * column's own collation. An index that differs in any of those, is over an
- * expression, backs a constraint, is INVALID, or already carries a Rebase name
+ * expression, backs a constraint, is INVALID, or already carries a Corabase name
  * is left alone, and the declared one is built beside it as before.
  *
  * A partial index is adopted only when the two predicates read the same once
@@ -159,7 +159,7 @@ export function indexMatchesSpec(spec: TableIndexSpec, shape: ExistingIndexShape
 /**
  * The renames that make existing indexes the declared ones: for each spec
  * whose derived name the catalogue does not hold, the first existing index on
- * its table with the same definition — never one carrying a Rebase name (it is
+ * its table with the same definition — never one carrying a Corabase name (it is
  * some declaration's, or one a removed declaration left for push to drop), and
  * never the same one twice.
  */
@@ -190,7 +190,7 @@ export function indexAdoptionStatement(adoption: IndexAdoption): string {
 }
 
 /**
- * A migration's `CREATE INDEX` of a declared (Rebase-named) index, written
+ * A migration's `CREATE INDEX` of a declared (Corabase-named) index, written
  * `CREATE INDEX IF NOT EXISTS`. `rebase db migrate` adopts an identical
  * existing index before it applies — renaming it to the declared name — and
  * the migration's own statement then finds it there instead of failing on the

@@ -5,7 +5,7 @@
  *
  * Every figure reads through the app's client (`useRebaseClient`,
  * `useRowCount`, `useAggregate`); a widget rendered outside it says "No
- * Rebase client" in place of its number, which is the regression this guards
+ * Corabase client" in place of its number, which is the regression this guards
  * along with the numbers themselves.
  */
 import { test, expect, go } from "./admin-fixtures";
@@ -22,7 +22,7 @@ test.describe("home page and collection widgets", () => {
         }
         // A money figure and a count, not a placeholder or an error.
         await expect(main.getByText(/^\$[\d.,]+K?$/).first()).toBeVisible({ timeout: 15_000 });
-        await expect(main.getByText(/No Rebase client|Could not load|Error/i)).toHaveCount(0);
+        await expect(main.getByText(/No Corabase client|Could not load|Error/i)).toHaveCount(0);
 
         // Revenue per day: a series with a point per day, readable as a table.
         await expect(main.getByRole("heading", { name: "Revenue per day" })).toBeVisible();

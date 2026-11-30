@@ -1,15 +1,15 @@
 ---
-sourceHash: dae0d9a7e36f01c4
+sourceHash: 4f7239e707f52f06
 title: Umgebung & Konfiguration
 sidebar_label: Konfiguration
-description: Alle Umgebungsvariablen und Konfigurationsoptionen für Rebase-Projekte.
+description: Alle Umgebungsvariablen und Konfigurationsoptionen für Corabase-Projekte.
 ---
 
 ## Environment Variables
 
 Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei im Projektstammverzeichnis.
 
-> **Wichtig**: Rebase validiert Umgebungsvariablen beim Start mit **Zod**. Wenn
+> **Wichtig**: Corabase validiert Umgebungsvariablen beim Start mit **Zod**. Wenn
 > ein erforderlicher Wert fehlt oder fehlerhaft formatiert ist (eine URL, die keine URL ist, ein Port,
 > der keine Zahl ist), verweigert der Server den Start und nennt die betreffende Variable.
 >
@@ -30,7 +30,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 > **Bei einer Managed Database bedeutet `sslmode=require` möglicherweise nicht das, wonach es aussieht.**
 >
 > Für `psql` und jedes libpq-Tool bedeutet `require` „verschlüsselt, Zertifikat nicht
-> überprüft“. Der Node-Treiber, auf dem Rebase läuft, interpretiert dies als `verify-full`. Eine
+> überprüft“. Der Node-Treiber, auf dem Corabase läuft, interpretiert dies als `verify-full`. Eine
 > Datenbank, deren Zertifikat nicht von einer öffentlichen Zertifizierungsstelle signiert wurde — was bei Managed
 > Postgres häufig vorkommt —, lehnt die Runtime mit `self-signed certificate` ab, während sich `psql`
 > mit derselben URL problemlos verbindet. Die Runtime und `rebase db`-Befehle brechen mit einer
@@ -40,7 +40,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 >
 > - **`sslmode=no-verify`** — verschlüsselt, nicht überprüft: was `require` für
 >   libpq bedeutet. Dies ist eine Schreibweise von node-postgres, die libpq nicht kennt, weshalb `psql`, `pg_dump`
->   und Atlas sie mit `invalid sslmode value: "no-verify"` ablehnen. Die Rebase-eigenen
+>   und Atlas sie mit `invalid sslmode value: "no-verify"` ablehnen. Die Corabase-eigenen
 >   Befehle (`rebase db push`, `rebase db backup`, `rebase db restore`) übergeben es
 >   an diese als `sslmode=require`, sodass sie mit der konfigurierten URL funktionieren; für
 >   manuelles `psql` ersetzen Sie es durch `sslmode=require`.
@@ -48,7 +48,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 >   des Anbieters überprüft. Identisch für jedes Tool.
 >
 > `uselibpqcompat=true&sslmode=require`, was die Warnung des Node-Treibers selbst
-> vorschlägt, funktioniert auch für die Runtime; die Befehle von Rebase entfernen `uselibpqcompat`,
+> vorschlägt, funktioniert auch für die Runtime; die Befehle von Corabase entfernen `uselibpqcompat`,
 > bevor sie die URL an libpq-Tools übergeben, die sie sonst ablehnen würden.
 
 ### Frontend
@@ -62,7 +62,7 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen in Ihrer `.env`-Datei
 > **Lassen Sie `VITE_API_URL` in Produktions-Builds ungesetzt.**
 >
 > In der Entwicklung sind Frontend und Backend getrennte Origins, daher injectet der
-> Dev-Server diesen Wert. In der Produktion liefert das Rebase-Backend die SPA aus, sodass die
+> Dev-Server diesen Wert. In der Produktion liefert das Corabase-Backend die SPA aus, sodass die
 > API der Origin der Seite selbst ist und der Client dies automatisch so auflöst.
 >
 > Das Einbetten einer absoluten URL in ein Produktions-Bundle funktioniert genau so lange, bis ein zweiter
@@ -150,7 +150,7 @@ mit dessen Sitzung authentifizierte Anfragen an den Dev-Server senden und die An
 | `SLACK_CLIENT_SECRET` | Slack-OAuth-Client-Secret | — |
 | `SPOTIFY_CLIENT_ID` | Spotify-OAuth-Client-ID | — |
 | `SPOTIFY_CLIENT_SECRET` | Spotify-OAuth-Client-Secret | — |
-| `APPLE_CLIENT_ID` | Apple Services ID für die Web-Anmeldung. Sie ist öffentlich und wird in `GET /auth/config` veröffentlicht. Apple hat kein statisches Client-Secret, da Rebase für jeden Token-Austausch ein kurzlebiges ES256-JWT signiert. Daher benötigt Apple `APPLE_TEAM_ID`, `APPLE_KEY_ID` und `APPLE_PRIVATE_KEY` sowie diesen Wert oder `APPLE_BUNDLE_IDS` und konfiguriert ohne diese Angaben nichts. | — |
+| `APPLE_CLIENT_ID` | Apple Services ID für die Web-Anmeldung. Sie ist öffentlich und wird in `GET /auth/config` veröffentlicht. Apple hat kein statisches Client-Secret, da Corabase für jeden Token-Austausch ein kurzlebiges ES256-JWT signiert. Daher benötigt Apple `APPLE_TEAM_ID`, `APPLE_KEY_ID` und `APPLE_PRIVATE_KEY` sowie diesen Wert oder `APPLE_BUNDLE_IDS` und konfiguriert ohne diese Angaben nichts. | — |
 | `APPLE_BUNDLE_IDS` | Kommagetrennte Bundle-IDs der nativen iOS/macOS-Apps, deren „Mit Apple anmelden“-Codes akzeptiert werden. | — |
 | `APPLE_TEAM_ID` | Apple Developer Team ID, der Aussteller (Issuer) des JWT. | — |
 | `APPLE_KEY_ID` | Key-ID des bei Apple registrierten privaten Schlüssels. | — |
@@ -158,7 +158,7 @@ mit dessen Sitzung authentifizierte Anfragen an den Dev-Server senden und die An
 | `REBASE_SERVICE_KEY` | Statischer Admin-API-Schlüssel. Umgeht die normale JWT-Authentifizierung für Server-zu-Server-Aufrufe, wenn er als `Authorization: Bearer <key>` übergeben wird. (In der Entwicklung automatisch generiert). | — |
 | `REBASE_PLATFORM_TOKEN_KEY` | Der öffentliche Schlüssel der Hosting-Plattform (PEM, EC P-256), gegen den `rpt_`-Plattform-Tokens verifiziert werden; mehrere PEM-Blöcke während einer Schlüsselrotation. Die Plattform setzt ihn beim Deployment und er enthält keine Geheimnisse. Zusammen mit `REBASE_PLATFORM_TOKEN_AUDIENCE` ermöglicht er dem Admin-Gate, ein Plattform-Token für `cron:read` zu akzeptieren — und für nichts anderes. | — |
 | `REBASE_PLATFORM_TOKEN_AUDIENCE` | Die Projekt-ID, mit der der `aud`-Wert eines Plattform-Tokens übereinstimmen muss, damit ein für ein anderes Projekt erstelltes Token abgewiesen wird. Wenn nur eine der beiden Variablen gesetzt ist, startet der Server, protokolliert eine Warnung und beantwortet jedes `rpt_`-Token mit `401 PLATFORM_TOKENS_OFF`. | — |
-| `REBASE_PLATFORM_SIGNIN_URL` | Wohin **Continue with Rebase Cloud** im Admin-Panel führt: die Projektseite in der Konsole der Plattform, die die Eigentümer des Projekts anmeldet und zurückkehrt. Die Plattform setzt dies beim Deployment zusammen mit den beiden oben genannten Werten; damit akzeptiert `POST /api/auth/platform-signin` das einminütige `auth:admin-signin`-Token der Plattform und öffnet eine Admin-Sitzung. Ohne diesen Wert funktioniert der Zugang weiterhin über **Open CMS** in der Konsole, und der Anmeldebildschirm erklärt dies lediglich. | — |
+| `REBASE_PLATFORM_SIGNIN_URL` | Wohin **Continue with Corabase Cloud** im Admin-Panel führt: die Projektseite in der Konsole der Plattform, die die Eigentümer des Projekts anmeldet und zurückkehrt. Die Plattform setzt dies beim Deployment zusammen mit den beiden oben genannten Werten; damit akzeptiert `POST /api/auth/platform-signin` das einminütige `auth:admin-signin`-Token der Plattform und öffnet eine Admin-Sitzung. Ohne diesen Wert funktioniert der Zugang weiterhin über **Open CMS** in der Konsole, und der Anmeldebildschirm erklärt dies lediglich. | — |
 | `REBASE_RATE_LIMIT_STORE` | Wo die Rate-Limit-Zähler gespeichert werden, für die Auth-Routen und für `rateLimit` in benutzerdefinierten Funktionen: `memory` (prozessbezogen) oder `sql` (über Replikate hinweg geteilt). Ein Prozess kann die Anzahl seiner Replikate nicht sehen, daher muss ein Deployment mit mehreren Instanzen dies angeben — drei Replikate beim Standardwert erzwingen das dreifache Limit. Jeder andere Wert **verhindert den Start**, anstatt auf einen Standardwert zurückzufallen, einschließlich `postgres`. | `memory` |
 | `AUTH_MAGIC_LINK` | Bindet den passwortlosen Anmeldelink-Flow (Magic Link) ein. Erfordert einen konfigurierten E-Mail-Dienst, da der Link sonst nirgendwohin gesendet werden kann. | `false` |
 | `AUTH_EMAIL_OTP` | Bindet die passwortlose Anmeldung mit einem per E-Mail gesendeten sechsstelligen Code ein. Dieselbe E-Mail-Anforderung wie oben. | `false` |
@@ -215,7 +215,7 @@ einem aus `backend/storage.ts` exportierten `storageAuthorize`-Hook (Standard im
 | `SMTP_FROM` | Absenderadresse für System-E-Mails |
 | `SMTP_NAME` | Anzeigename der Absenderadresse |
 | `APP_NAME` | Produktname, der in E-Mail-Betreffzeilen und Texten verwendet wird (Standard: `Rebase`) |
-| `EMAIL_LOGO_URL` | Logo, das oben in den Standard-E-Mail-Vorlagen angezeigt wird. Absolute `http(s)`-PNG- oder JPG-URL — E-Mail-Clients entfernen SVGs und blockieren `data:`-URIs. Wenn nicht gesetzt, erhält eine App, die noch `Rebase` heißt, das Rebase-Logo, und eine umbenannte App keines |
+| `EMAIL_LOGO_URL` | Logo, das oben in den Standard-E-Mail-Vorlagen angezeigt wird. Absolute `http(s)`-PNG- oder JPG-URL — E-Mail-Clients entfernen SVGs und blockieren `data:`-URIs. Wenn nicht gesetzt, erhält eine App, die noch `Rebase` heißt, das Corabase-Logo, und eine umbenannte App keines |
 | `MAGIC_LINK_URL` | Wohin ein per E-Mail gesendeter Magic Link führt. An eine Basis wird `/auth/magic-link?token=…` angehängt; eine URL, die `{token}` enthält, ist der vollständige Link für ein Frontend, das `/auth/magic-link` nicht bereitstellt. Setzen Sie sie in `.env` in Anführungszeichen, da ein nicht quotiertes `#` einen Kommentar einleitet: `MAGIC_LINK_URL="https://app.example.com/app.html#ml={token}"`. Ein Wert mit einer Raute oder einem Dateipfad ohne `{token}` löst beim Start eine Warnung aus. Wenn nicht gesetzt, ist die Basis `FRONTEND_URL` |
 
 ### Datenbank-Verbindungspool
@@ -242,8 +242,8 @@ Server-Image. Ein Projekt, bei dem ein Eject durchgeführt wurde, steuert diese 
 | `REBASE_RLS_AUDIT` | `true` führt das geplante [Row-Level-Security-Audit](/docs/rls-check#running-it-on-a-schedule) aus, das Tabellen meldet, die ohne Policies bereitgestellt werden. Das Projekt muss `@rebasepro/rls-check` in seinen Abhängigkeiten deklarieren: Die Runtime liefert keine Kopie mit, und ohne das Paket verweigert der Start mit Nennung des Pakets den Dienst. `false` deaktiviert den Scan auf diesem Prozess. | — |
 | `REBASE_RLS_REQUEST_ROLE` | Die Postgres-Rolle, unter der authentifizierte und anonyme Anfragen ausgeführt werden. Weisen Sie jedem Projekt auf einem gemeinsam genutzten Cluster eine eigene Rolle zu. Eine Datenbank zeichnet die Rolle auf, unter der sie läuft, und ein Start mit einer abweichenden Konfiguration verweigert den Start, bis `rebase db request-role migrate` die Migration durchführt. Siehe [Ausführung auf einer bestehenden oder geteilten Datenbank](/docs/deployment/existing-database/). | `rebase_user` |
 | `REBASE_RLS_PROVISION_ROLE` | `auto` erstellt die Request-Rolle und ermöglicht der Verbindung den Wechsel zu dieser; `never` überlässt beides Ihnen und überprüft sie lediglich. | `auto` |
-| `REBASE_RLS_GRANTS` | Was Rebase der Request-Rolle gewährt: `schema` (jede Tabelle in den bereitgestellten Schemas plus Standardprivilegien), `managed` (nur die bereitgestellten Tabellen) oder `none`. | `schema` |
-| `REBASE_RLS_POLICY_TARGET` | `requestRole` beschränkt die permissiven Policies von Rebase auf die Request-Rolle(n), sodass andere Rollen, die dieselben Tabellen lesen, keine Berechtigungen daraus erhalten. | `public` |
+| `REBASE_RLS_GRANTS` | Was Corabase der Request-Rolle gewährt: `schema` (jede Tabelle in den bereitgestellten Schemas plus Standardprivilegien), `managed` (nur die bereitgestellten Tabellen) oder `none`. | `schema` |
+| `REBASE_RLS_POLICY_TARGET` | `requestRole` beschränkt die permissiven Policies von Corabase auf die Request-Rolle(n), sodass andere Rollen, die dieselben Tabellen lesen, keine Berechtigungen daraus erhalten. | `public` |
 | `REBASE_RLS_ADMIN_POLICIES` | `public` schreibt die Policies, die nur der Serverkontext oder ein Administrator passieren kann, mit `TO public` und führt Administratoren als Request-Rolle aus. Standardmäßig lauten sie `TO rebase_admin`, sodass eigentümerbezogene Lesezugriffe angemeldeter Benutzer den Eigentümer-Index nutzen können. Siehe [Admin-Anfragen und `rebase_admin`](/docs/deployment/existing-database/#admin-requests-and-rebase_admin). | `adminRole` |
 | `REBASE_RLS_DEFAULT_POLICIES` | `false` entfernt die Server-oder-Admin-Basis-Policy von jeder Tabelle. | `true` |
 | `REBASE_RLS_IDENTITY` | `supabase` setzt zusätzlich `request.jwt.claims` und `request.jwt.claim.*`, sodass mit `auth.uid()` geschriebene Policies den Aufrufer sehen. | `rebase` |
@@ -259,7 +259,7 @@ Server-Image. Ein Projekt, bei dem ein Eject durchgeführt wurde, steuert diese 
 | `REBASE_VAPID_SUBJECT` | Eine `mailto:`-Adresse oder `https://`-URL, die von den Push-Diensten kontaktiert werden kann. Standardmäßig der Origin einer `https`-`REBASE_PUBLIC_URL`. | — |
 | `REBASE_MAX_BODY_SIZE` | Maximaler Request-Body, **in Bytes** (`10485760`, nicht `10MB` — ein Wert, der keine Zahl ist, verweigert den Start, anstatt das Limit stillschweigend aufzuheben). `0` deaktiviert das Limit. | `10485760` (10 MiB) |
 | `REBASE_ENABLE_SWAGGER` | Die OpenAPI-Oberfläche. Dreiwertiger Zustand (Tri-State). Nicht gesetzt, in jeder Umgebung: `/api/docs` wird für die Aufrufer bereitgestellt, für die `GET /api/schema/tables` Tabellen beschreibt (jeweils das Dokument der für sie beschriebenen Tabellen), und es gibt keine Swagger-UI. `true` veröffentlicht das gesamte Dokument für alle, mit der Swagger-**UI** unter `/api/swagger` außerhalb der Produktion (niemals in der Produktion). `false` behält das Dokument hinter dem Admin-Zugangsschutz. | — |
-| `REBASE_DEPLOYMENT_ID` | Das Deployment, das dieser Prozess ausführt, wie von der Plattform benannt; wird in der Zeile genannt, die angibt, dass die Runtime lauscht. Wird von Rebase Cloud gesetzt. | — |
+| `REBASE_DEPLOYMENT_ID` | Das Deployment, das dieser Prozess ausführt, wie von der Plattform benannt; wird in der Zeile genannt, die angibt, dass die Runtime lauscht. Wird von Corabase Cloud gesetzt. | — |
 | `REBASE_METRICS` | Prometheus-Metriken unter `/metrics` bereitstellen. | `false` |
 | `REBASE_HSTS_INCLUDE_SUBDOMAINS` | Fügt `includeSubDomains` zum `Strict-Transport-Security`-Header hinzu, sodass Browser für sechs Monate einfaches HTTP auf jeder Subdomain des Hosts verweigern — einschließlich Hosts, die dieser Prozess nicht bedient. Nur aktivieren, wenn jede Subdomain der Domain ausschließlich HTTPS nutzt. Jeder Wert außer `true`/`false` verweigert den Start. Siehe [Sicherheits-Header](/docs/deployment/self-hosting/#security-headers). | `false` |
 | `REBASE_METRICS_TOKEN` | Bearer-Token zum Schutz von `/metrics`. Wenn nicht gesetzt, bleibt der Endpunkt für alles offen, was den Port erreichen kann — in einem privaten Netzwerk in Ordnung, in einem öffentlichen nicht, worauf die Startprotokolle hinweisen. | — |
@@ -384,16 +384,16 @@ Wird von `rebase` gelesen, nicht vom Server. Nichts hiervon wirkt sich auf ein D
 | `REBASE_CLOUD_PASSWORD` | Dessen Passwort, damit ein Secret-Store es übergeben kann, ohne dass es in den Shell-Verlauf gelangt. | — |
 | `REBASE_TOKEN` | Ein Token aus `rebase cloud tokens create`. Wenn gesetzt, authentifiziert sich jeder `rebase cloud`-Befehl damit anstelle der `rebase cloud login`-Sitzung und liest oder schreibt niemals die gespeicherte Sitzung. In einem Verzeichnis, das von `rebase cloud init --claim` verknüpft wurde, wird es zugunsten des projekteigenen Tokens zurückgestellt, wenn es keinen Scope für das Projekt besitzt. Die Methode zur Ausführung von `rebase cloud` in CI — siehe [CI und Agenten](/docs/deployment/cloud/#ci-and-agents). Der [MCP-Server](/docs/ai/mcp/) übergibt es an die CLI, die seine Cloud-Tools starten, und sendet es niemals an die App: Setzen Sie dafür `REBASE_API_TOKEN`. | — |
 | `REBASE_DEBUG` | `1` gibt den zugrunde liegenden Fehler und die Anfragedetails anstelle der Kurzmitteilung aus. Das Erste, was Sie setzen sollten, wenn ein `rebase cloud`-Befehl ohne hilfreiche Meldung fehlschlägt. | — |
-| `REBASE_ATLAS_DEV_URL` | Die leere Datenbank, gegen die `rebase db push`, `db generate` und `db migrate` planen, anstelle der `<db>_dev_diff`, die sie neben `DATABASE_URL` erstellen. Rebase erstellt oder löscht hier angegebene Datenbanken nicht und lehnt eine Datenbank ab, die mit `DATABASE_URL` identisch ist. Auf der verwalteten Entwicklungsdatenbank setzt die CLI diesen Wert auf ein eigenes flüchtiges In-Memory-PGlite. Setzen Sie dies dort, wo `CREATE DATABASE` nicht gewährt wird. | `<db>_dev_diff` |
+| `REBASE_ATLAS_DEV_URL` | Die leere Datenbank, gegen die `rebase db push`, `db generate` und `db migrate` planen, anstelle der `<db>_dev_diff`, die sie neben `DATABASE_URL` erstellen. Corabase erstellt oder löscht hier angegebene Datenbanken nicht und lehnt eine Datenbank ab, die mit `DATABASE_URL` identisch ist. Auf der verwalteten Entwicklungsdatenbank setzt die CLI diesen Wert auf ein eigenes flüchtiges In-Memory-PGlite. Setzen Sie dies dort, wo `CREATE DATABASE` nicht gewährt wird. | `<db>_dev_diff` |
 | `REBASE_DEV_NO_DB` | `rebase dev` startet keine Datenbank und provisioniert nichts — Sie bringen Ihre eigene mit. Identisch mit `--no-db`. | — |
 | `REBASE_FRONTEND_PORT` | Legt den Port des Frontend-Dev-Servers fest, den `rebase dev` sonst aus dem Pfad des Projekts ableitet. | — |
 | `REBASE_DEV_READY_TIMEOUT_MS` | Wie lange `rebase dev` darauf wartet, dass sich das Backend meldet, bevor gemeldet wird, dass es nicht gestartet ist. `0` deaktiviert den Bericht. | `30000` |
 | `DATABASE_PASSWORD` | Das Passwort, das `rebase dev --docker` in die aus `docker-compose.yml` abgeleitete Verbindungszeichenfolge einfügt. | — |
 | `DO_NOT_TRACK` | Die werkzeugübergreifende Konvention. Auf einen beliebigen Wert außer `0` gesetzt, sendet die CLI keine Telemetrie. | — |
-| `REBASE_TELEMETRY_DISABLED` | Dasselbe, speziell für Rebase. Benötigt keine Datei, weshalb dies die bevorzugte Variable für CI und Images ist. | — |
+| `REBASE_TELEMETRY_DISABLED` | Dasselbe, speziell für Corabase. Benötigt keine Datei, weshalb dies die bevorzugte Variable für CI und Images ist. | — |
 | `REBASE_TELEMETRY_ENDPOINT` | Wohin Telemetriedaten gesendet werden, für einen selbst gehosteten Collector. | — |
-| `REBASE_NO_UPDATE_CHECK` | `1` verhindert, dass die CLI die npm-Registry (oder `npm_config_registry`) einmal täglich in einem Hintergrundprozess nach den dist-tags von `@rebasepro/cli` abfragt, und blendet die Zeile „Rebase X is out; this CLI is Y“ aus, mit der jeder Befehl außer `rebase upgrade` auf stderr endet. Die Antwort wird in `~/.rebase/release-check.json` gespeichert, und die Anfrage sendet sonst nichts. In CI bereits deaktiviert; `NO_UPDATE_NOTIFIER` bewirkt dasselbe. | — |
-| `REBASE_RELEASE_NOTICE_SHOWN` | Wird von der CLI für die von ihr gestarteten Prozesse gesetzt, sodass ein Befehl, der die CLI erneut ausführt, die Zeile „Rebase X is out“ nur einmal ausgibt. Wenn Sie diesen Wert selbst setzen, wird die Zeile für diesen Prozess ausgeblendet, ähnlich wie bei `REBASE_NO_UPDATE_CHECK`. | — |
+| `REBASE_NO_UPDATE_CHECK` | `1` verhindert, dass die CLI die npm-Registry (oder `npm_config_registry`) einmal täglich in einem Hintergrundprozess nach den dist-tags von `@rebasepro/cli` abfragt, und blendet die Zeile „Corabase X is out; this CLI is Y“ aus, mit der jeder Befehl außer `rebase upgrade` auf stderr endet. Die Antwort wird in `~/.rebase/release-check.json` gespeichert, und die Anfrage sendet sonst nichts. In CI bereits deaktiviert; `NO_UPDATE_NOTIFIER` bewirkt dasselbe. | — |
+| `REBASE_RELEASE_NOTICE_SHOWN` | Wird von der CLI für die von ihr gestarteten Prozesse gesetzt, sodass ein Befehl, der die CLI erneut ausführt, die Zeile „Corabase X is out“ nur einmal ausgibt. Wenn Sie diesen Wert selbst setzen, wird die Zeile für diesen Prozess ausgeblendet, ähnlich wie bei `REBASE_NO_UPDATE_CHECK`. | — |
 
 ## Secrets in der Entwicklung
 
@@ -527,14 +527,14 @@ function Widget() {
 
 ### SQL Editor Permission Denied (`permission denied for table <name>`)
 
-* **Symptome:** Benutzerdefinierte Abfragen, die im SQL-Editor von Rebase Studio ausgeführt werden, schlagen mit `cause: error: permission denied for table <name>` fehl, obwohl die Tabellenansicht (Spreadsheet) des CMS Daten erfolgreich lädt.
-* **Ursache:** Standardmäßig versucht Rebase, Abfragen im SQL-Editor auszuführen, indem die Datenbankrollen temporär gewechselt werden, um der Anwendungsrolle des aktiven Benutzers zu entsprechen (z. B. `SET LOCAL ROLE "admin"`). Wenn Sie eine benutzerdefinierte Authentifizierung verwenden, bei der Rollen nur in Datenbanktabellen und nicht als tatsächliche PostgreSQL-Rollen existieren, schlägt der Rollenwechsel fehl oder es fehlen Datenbankberechtigungen. Die CMS-Tabellenansicht wird unter dem Standardbenutzer des Verbindungseigentümers ausgeführt und umgeht dies.
-* **Lösung:** Fügen Sie `DISABLE_DB_ROLE_SWITCHING=true` zu Ihrer Backend-`.env`-Konfiguration hinzu. Dies zwingt Rebase dazu, Abfragen im SQL-Editor mit den Berechtigungen des Verbindungseigentümers (in der Regel ein Superuser/Owner) auszuführen. Der SQL-Editor meldet dann über den Ergebnissen, dass sie als Verbindungseigentümer gelesen wurden, und deaktiviert die Rollenauswahl.
+* **Symptome:** Benutzerdefinierte Abfragen, die im SQL-Editor von Corabase Studio ausgeführt werden, schlagen mit `cause: error: permission denied for table <name>` fehl, obwohl die Tabellenansicht (Spreadsheet) des CMS Daten erfolgreich lädt.
+* **Ursache:** Standardmäßig versucht Corabase, Abfragen im SQL-Editor auszuführen, indem die Datenbankrollen temporär gewechselt werden, um der Anwendungsrolle des aktiven Benutzers zu entsprechen (z. B. `SET LOCAL ROLE "admin"`). Wenn Sie eine benutzerdefinierte Authentifizierung verwenden, bei der Rollen nur in Datenbanktabellen und nicht als tatsächliche PostgreSQL-Rollen existieren, schlägt der Rollenwechsel fehl oder es fehlen Datenbankberechtigungen. Die CMS-Tabellenansicht wird unter dem Standardbenutzer des Verbindungseigentümers ausgeführt und umgeht dies.
+* **Lösung:** Fügen Sie `DISABLE_DB_ROLE_SWITCHING=true` zu Ihrer Backend-`.env`-Konfiguration hinzu. Dies zwingt Corabase dazu, Abfragen im SQL-Editor mit den Berechtigungen des Verbindungseigentümers (in der Regel ein Superuser/Owner) auszuführen. Der SQL-Editor meldet dann über den Ergebnissen, dass sie als Verbindungseigentümer gelesen wurden, und deaktiviert die Rollenauswahl.
 
 ### SQL Editor Schema Fetch Failed (`Cross-database execution requires adminConnectionString`)
 
 * **Symptome:** Studio kann den Schema-Baum nicht laden oder der SQL-Editor gibt `Failed to fetch schema: Cross-database execution requires adminConnectionString to be configured in the backend.` aus.
-* **Ursache:** Rebase benötigt administrative Berechtigungen, um Datenbanksystemkataloge abzufragen und administrative Befehle auszuführen. Wenn dem Bootstrapper kein `adminConnectionString` übergeben wird oder `getAdmin()` überschrieben wurde, um `undefined` zurückzugeben, schlagen diese Operationen fehl.
+* **Ursache:** Corabase benötigt administrative Berechtigungen, um Datenbanksystemkataloge abzufragen und administrative Befehle auszuführen. Wenn dem Bootstrapper kein `adminConnectionString` übergeben wird oder `getAdmin()` überschrieben wurde, um `undefined` zurückzugeben, schlagen diese Operationen fehl.
 * **Lösung:** Stellen Sie sicher, dass `adminConnectionString` während der Initialisierung des Backend-Bootstrappers konfiguriert ist:
   ```typescript
   createPostgresBootstrapper({

@@ -1,13 +1,13 @@
 ---
-sourceHash: 3d9958fb7e16f02e
+sourceHash: 3b4ee9f71fd7f45d
 title: Panoramica del Frontend
 sidebar_label: Frontend
-description: "Costruisci e personalizza il pannello — Rebase CMS e Rebase Studio — con React: controller, scaffold, routing e viste."
+description: "Costruisci e personalizza il pannello — Corabase CMS e Corabase Studio — con React: controller, scaffold, routing e viste."
 ---
 
 ## Panoramica
 
-Il frontend di Rebase è un **framework React** che esegue il rendering del tuo pannello di amministrazione. Legge le tabelle fornite dal backend e genera la navigazione, le tabelle, i moduli e le rotte a partire da esse, senza alcuna configurazione (vedi [Tabelle nel CMS](/docs/collections/)). Ciò che aggiungi è solo ciò che differisce.
+Il frontend di Corabase è un **framework React** che esegue il rendering del tuo pannello di amministrazione. Legge le tabelle fornite dal backend e genera la navigazione, le tabelle, i moduli e le rotte a partire da esse, senza alcuna configurazione (vedi [Tabelle nel CMS](/docs/collections/)). Ciò che aggiungi è solo ciò che differisce.
 
 Nello scaffold predefinito, il pannello di amministrazione **è** il frontend: viene servito alla radice dell'URL distribuito. Se invece crei la tua app di prodotto personalizzata, puoi montare l'admin sotto un prefisso come `/admin` nello stesso deployment — vedi [Modificare l'URL di base](/docs/getting-started/deployment#changing-the-base-url).
 
@@ -96,9 +96,9 @@ Le collezioni del pannello vengono composte nel seguente ordine, che è anche qu
 
 Il modo in cui il pannello attende il caricamento delle tabelle e ciò che mostra in caso di errore è illustrato in [Tabelle nel CMS](/docs/collections/#loading-and-errors).
 
-## Il Provider Rebase
+## Il Provider Corabase
 
-`<Rebase>` è il provider principale che rende disponibili tutte le funzionalità di Rebase ai componenti figli tramite context. Accetta:
+`<Rebase>` è il provider principale che rende disponibili tutte le funzionalità di Corabase ai componenti figli tramite context. Accetta:
 
 Tutte e ventitré le proprietà complete — la tabella in precedenza ne elencava dieci, e due di esse erano proprietà che il componente non leggeva mai:
 
@@ -126,7 +126,7 @@ Tutte e ventitré le proprietà complete — la tabella in precedenza ne elencav
 | `entityActions` | Azioni sull'entità, disponibili per qualsiasi tabella che ne referenzia la `key` nel proprio `entityActions` |
 | `effectiveRoleController` | Simula un ruolo diverso mentre la modalità di sviluppo è attiva |
 | `simulateAccess` | Mostra "Simula accesso", il controllo per l'amministratore che esegue ogni vista dati come un ruolo, un utente o una chiave di servizio, in sola lettura, rispetto alle vere policy di row-level security. Disattivato a meno che non sia `true` |
-| `modeController` | Assegna a Rebase la modalità light/dark dell'app host; Rebase non toccherà quindi `<html>`, `prefers-color-scheme` o il localStorage — vedi [Stili](#stili) |
+| `modeController` | Assegna a Corabase la modalità light/dark dell'app host; Corabase non toccherà quindi `<html>`, `prefers-color-scheme` o il localStorage — vedi [Stili](#stili) |
 | `translations` | Sovrascrivi o estendi qualsiasi stringa dell'interfaccia utente, indicizzata per locale — vedi [Traduzioni](/docs/frontend/i18n) |
 | `components` | Sostituisci i componenti predefiniti — vedi [Sovrascrittura dei Componenti](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->
@@ -179,7 +179,7 @@ Tutto ciò che segue serve a sostituire `<RebaseShell>`. È necessario solo quan
 
 L'ordine è obbligatorio: `RebaseAuthGate → RebaseNavigation → RebaseRouteDefs → RebaseLayout`. `RebaseAuthGate` mostra la vista di accesso finché non è presente un utente, in modo che nulla di quanto sta al suo interno venga renderizzato per un visitatore non autenticato; `RebaseNavigation` crea i controller di navigazione, URL e registro delle collezioni letti da `RebaseRouteDefs` e da ogni vista delle collezioni, quindi usare `RebaseRouteDefs` al di fuori di esso genera un errore. Per incorporare la vista di una collezione o il modulo di un record all'interno di una pagina personalizzata, senza le rotte dell'admin, il componente più leggero `CollectionsProvider` si occupa di creare tali controller — vedi [Pannelli in una pagina personalizzata](/docs/frontend/panels).
 
-Ciascun livello è utilizzabile singolarmente. Il solo `<RebaseAuthGate>` protegge la tua applicazione dietro il login di Rebase. Sostituisci `<RebaseLayout>` con un componente personalizzato per preservare il routing eliminando l'interfaccia predefinita; ometti anche `<RebaseRouteDefs>` e potrai costruire le rotte autonomamente utilizzando i componenti descritti in [Componenti di Scaffold](#componenti-di-scaffold).
+Ciascun livello è utilizzabile singolarmente. Il solo `<RebaseAuthGate>` protegge la tua applicazione dietro il login di Corabase. Sostituisci `<RebaseLayout>` con un componente personalizzato per preservare il routing eliminando l'interfaccia predefinita; ometti anche `<RebaseRouteDefs>` e potrai costruire le rotte autonomamente utilizzando i componenti descritti in [Componenti di Scaffold](#componenti-di-scaffold).
 
 A un livello ancora più basso, `<Rebase>` accetta anche una **render prop** al posto dei figli, la quale restituisce il contesto e il flag di caricamento lasciando l'intero albero di componenti sotto il tuo controllo:
 
@@ -333,10 +333,10 @@ Per posizionare una vista all'interno di **Studio** anziché del CMS, passala a 
 
 ## Stili
 
-Rebase utilizza **Tailwind CSS v4** e supporta le modalità light/dark. Può essere personalizzato tramite:
+Corabase utilizza **Tailwind CSS v4** e supporta le modalità light/dark. Può essere personalizzato tramite:
 
 - **Proprietà personalizzate CSS** — Sovrascrivi i design token
-- **`<Rebase modeController>`** — Assegna a Rebase la modalità light/dark della tua app
+- **`<Rebase modeController>`** — Assegna a Corabase la modalità light/dark della tua app
 - **Configurazione Tailwind** — Personalizzazione standard di Tailwind
 
 ```css
@@ -354,7 +354,7 @@ Per impostazione predefinita `<Rebase>` gestisce autonomamente il tema della pag
 
 Quando `<Rebase>` viene smontato, rimuove la classe `dark` aggiunta; un'eventuale classe già presente sul documento rimane invariata.
 
-Se la tua applicazione include già un sistema di temi, passalo tramite `modeController`. Rebase leggerà `mode` da esso, ne invocherà `setMode` dal proprio interruttore di tema e non toccherà mai `<html>`, `prefers-color-scheme` o il localStorage:
+Se la tua applicazione include già un sistema di temi, passalo tramite `modeController`. Corabase leggerà `mode` da esso, ne invocherà `setMode` dal proprio interruttore di tema e non toccherà mai `<html>`, `prefers-color-scheme` o il localStorage:
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";

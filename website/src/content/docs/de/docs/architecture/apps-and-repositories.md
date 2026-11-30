@@ -1,5 +1,5 @@
 ---
-sourceHash: af88a900323a0f86
+sourceHash: f3677636caef0b53
 title: Apps und Repositories
 sidebar_label: Apps & Repositories
 description: Ein Projekt besteht aus einem Backend und den damit kommunizierenden Apps, die jeweils in einem eigenen Repository liegen können.
@@ -28,7 +28,7 @@ separater App-Typ:
 | `managed` | Das Runtime-Image der Plattform führt Ihr Bundle aus. Sie stellen Tabellen, Functions, Crons und Schema bereit. |
 | `custom` | Sie stellen den Server bereit: Ihr eigenes Dockerfile und Ihren Entrypoint. `rebase eject` richtet dies ein. |
 
-Dies ist unabhängig davon, *wo* es läuft. Beide laufen auf Rebase Cloud und
+Dies ist unabhängig davon, *wo* es läuft. Beide laufen auf Corabase Cloud und
 beide lassen sich selbst hosten – das Ziel befindet sich in
 `.rebase/cloud.json`, nicht im Manifest.
 
@@ -70,7 +70,7 @@ Typsystem sie prüfen kann.
 
 Ein einziger Prozess liefert alles aus: die API unter `/api`, die Website unter
 `/`, das Admin-Panel unter `/admin`. Das ist das Self-Hosting-Konzept und eine
-vollkommen ausreichende kleine Stufe auf Rebase Cloud.
+vollkommen ausreichende kleine Stufe auf Corabase Cloud.
 
 Der `path` einer statischen App nimmt eine von zwei Formen an:
 
@@ -80,7 +80,7 @@ Der `path` einer statischen App nimmt eine von zwei Formen an:
 | `"https://www.example.com"`, `"https://admin.example.com/cms"` | Nur auf diesem Hostnamen unter dem Pfad dahinter. Siehe [Eine App auf einem eigenen Hostnamen](#eine-app-auf-einem-eigenen-hostnamen). |
 
 Über die URL-Form wird aus einem Projekt mit einer Website pro Domain (wie
-einem Vercel- oder Netlify-Projekt pro Domain) ein einziges Rebase-Projekt: eine
+einem Vercel- oder Netlify-Projekt pro Domain) ein einziges Corabase-Projekt: eine
 statische App pro Hostname, die alle über dasselbe Deployment ausgeliefert
 werden.
 
@@ -101,7 +101,7 @@ Sie es nicht notieren, weiß es niemand.
 
 Wer es weiß, macht etwas daraus:
 
-- **Rebase Cloud** platziert einen *Open CMS*-Link im Projekt-Header und listet
+- **Corabase Cloud** platziert einen *Open CMS*-Link im Projekt-Header und listet
   die Adresse in der Projektübersicht auf – auf dem eigenen Hostnamen der App,
   falls sie einen hat. Ohne `cms` kann die Konsole nur den Projekt-Host
   anbieten – welcher das CMS nur erreicht, wenn das CMS zufällig im
@@ -159,7 +159,7 @@ rebase apps init      # write an inferred rebase.json
 Die Ableitung kann zwei Dinge nicht wissen, die das `rebase.json` eines Scaffolds
 deklariert. Sie benennt die statische App `web`, wo ein Scaffold sie `admin`
 nennt, und sie kann die `cms`-Route der App nicht kennen. Der Name ändert sich
-nicht: Rebase Cloud hat `web` für jedes Projekt registriert, das ohne
+nicht: Corabase Cloud hat `web` für jedes Projekt registriert, das ohne
 `rebase.json` deployed wurde.
 `rebase apps init --force` behält die Namen, `path`, `cms`, `routes`,
 `frameAncestors`, `redirects` und `cleanUrls` der Apps bei, die von der ersetzten Datei
@@ -197,7 +197,7 @@ eigenen Hostnamen gibt:
 
 `https://admin.example.com` liefert `admin` aus. Jeder andere Hostname, auf dem
 das Projekt antwortet – `example.com` oder die eigene Adresse des Projekts auf
-Rebase Cloud – liefert `web` aus, und `admin` ist dort überhaupt nicht
+Corabase Cloud – liefert `web` aus, und `admin` ist dort überhaupt nicht
 erreichbar. Es handelt sich nach wie vor um einen einzigen Prozess und ein
 einziges Deployment; der Hostname entscheidet lediglich, welche App auf eine
 Anfrage antwortet.
@@ -268,7 +268,7 @@ ursprünglichen `Host` weiterleiten – Caddy tut dies standardmäßig, nginx
 benötigt `proxy_set_header Host $host;`. `X-Forwarded-Host` wird nicht gelesen,
 da jeder Client einen solchen senden kann.
 
-### Auf Rebase Cloud
+### Auf Corabase Cloud
 
 `rebase cloud deploy` registriert den Hostnamen im Projekt – genau wie
 `rebase cloud domains add` –, sodass kein separater Schritt vergessen werden
@@ -493,7 +493,7 @@ Verknüpfung mit dem Projekt:
 
 ```bash
 rebase cloud link https://api.example.com   # a self-hosted project
-rebase cloud link                           # or pick a Rebase Cloud project
+rebase cloud link                           # or pick a Corabase Cloud project
 ```
 
 Die Verknüpfung wird in `.rebase/cloud.json` geschrieben und wird **nicht

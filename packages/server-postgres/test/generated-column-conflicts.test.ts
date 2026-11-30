@@ -148,7 +148,7 @@ describe("partitionByOwnership", () => {
         blocking: [{ column: "title", kind: "type" as const }]
     };
 
-    it("treats an excluded column as Rebase's, because that list is why it is hidden from Atlas", () => {
+    it("treats an excluded column as Corabase's, because that list is why it is hidden from Atlas", () => {
         const { managed, foreign } = partitionByOwnership(
             [conflict],
             ["public.posts.search_vector", "public.posts.posts_search_vector_gin"]

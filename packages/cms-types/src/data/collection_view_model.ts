@@ -38,7 +38,7 @@ export type CollectionResolver = (slug: string) => CollectionConfig | undefined;
  * server, over `client.data` — the view model turned back into the wire values
  * the REST API documents ({@link viewModelToWire}), filters included. Every hook resolves
  * the collection when asked, not up front: the data layer is created by
- * `Rebase`, which sits above the admin that owns the collections.
+ * `Corabase`, which sits above the admin that owns the collections.
  */
 export function collectionEntityDataOptions(
     resolveCollection: CollectionResolver,
@@ -101,7 +101,7 @@ function createPrimaryKeyResolver(resolveCollection: CollectionResolver): (slug:
  *
  * Values already in view-model form pass through untouched: a direct driver
  * (Firestore, a custom one) that serves a `Date` or an `EntityRelation` is
- * served by the same walk. A Rebase server never sends one — its every read
+ * served by the same walk. A Corabase server never sends one — its every read
  * is the wire row.
  */
 function toViewModelValues(

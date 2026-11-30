@@ -86,7 +86,7 @@ const rejectApiKeyAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
         throw ApiError.forbidden(
             "API keys cannot manage API keys. Authenticate as a person, or use the service key — " +
             "REBASE_SERVICE_KEY in this server's environment, or `rebase cloud env reveal REBASE_SERVICE_KEY` " +
-            "on Rebase Cloud.",
+            "on Corabase Cloud.",
             "API_KEY_SELF_MANAGEMENT_FORBIDDEN"
         );
     }

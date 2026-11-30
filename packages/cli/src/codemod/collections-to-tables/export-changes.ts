@@ -26,7 +26,7 @@
 import type { MovedSymbol } from "./types";
 
 /** The upgrade guide this release's manual steps point into. */
-export const UPGRADE_GUIDE = "https://rebase.pro/docs/upgrading/0-30-to-0-31/";
+export const UPGRADE_GUIDE = "https://corabase.dev/docs/upgrading/0-30-to-0-31/";
 
 /** Sections of the upgrade guide, by number: the anchor of each heading. */
 export const GUIDE = {

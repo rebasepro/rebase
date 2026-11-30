@@ -1,13 +1,13 @@
 ---
-sourceHash: ce7831be934cb96a
+sourceHash: d2c2b3b840ad0c6d
 title: "Receita: Publicação editorial"
 sidebar_label: Publicação editorial
-description: "Execute um blog ou redação no Rebase: redatores e editores, revisão, publicação agendada, rascunhos de posts ativos, pré-visualizações, traduções, biblioteca de mídia, blocos de conteúdo, feeds, notas editoriais e importação do WordPress."
+description: "Execute um blog ou redação no Corabase: redatores e editores, revisão, publicação agendada, rascunhos de posts ativos, pré-visualizações, traduções, biblioteca de mídia, blocos de conteúdo, feeds, notas editoriais e importação do WordPress."
 ---
 
 ## Visão Geral
 
-Esta receita desenvolve o lado editorial de uma publicação no Rebase. Cada parte é
+Esta receita desenvolve o lado editorial de uma publicação no Corabase. Cada parte é
 um ponto de extensão documentado, permitindo que você use apenas o que precisa:
 
 | O que você obtém | Desenvolvido com |
@@ -352,7 +352,7 @@ export default function PostPreview({ modifiedValues }: EntityCustomViewParams) 
 
 Para pré-visualizar com o design real do site, renderize o componente de artigo do próprio
 site nesta aba, ou carregue em um iframe a página de pré-visualização do site e envie
-`modifiedValues` via `postMessage`. Um site estático hospedado pelo Rebase só pode ser
+`modifiedValues` via `postMessage`. Um site estático hospedado pelo Corabase só pode ser
 incorporado em iframes a partir de sua própria origem.
 
 ## Notas editoriais
@@ -499,7 +499,7 @@ permitindo que seja executado novamente sem duplicar nada: consulte
 
 ## Duas publicações em uma única instalação
 
-Para um blog e um site de notícias compartilhando o mesmo Rebase, adicione uma coluna `site` em
+Para um blog e um site de notícias compartilhando o mesmo Corabase, adicione uma coluna `site` em
 `posts`, `post_drafts`, `post_notes` e `media`, e declare
 [`tenant`](/docs/collections/tenancy/) em cada uma com uma tabela de associação (membership). Um
 editor que trabalha em ambos os sites verá os dois, enquanto um redator verá apenas

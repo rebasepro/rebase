@@ -51,7 +51,7 @@ const DEFAULT_SIGN_IN_OPTIONS = [
 ];
 
 /**
- * This is the default implementation of a Rebase app using the Firebase services
+ * This is the default implementation of a Corabase app using the Firebase services
  * as a backend.
  * You can use this component as a full app, by specifying collections and
  * entity collections.

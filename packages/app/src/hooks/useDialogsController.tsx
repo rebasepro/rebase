@@ -8,7 +8,7 @@ import { DialogsControllerContext } from "../contexts/DialogsProvider";
  * Alternatively, you can use dialogs declaratively using the `Dialog` component.
  *
  * Consider that in order to use this hook you need to have a parent
- * `Rebase`
+ * `Corabase`
  *
  * @group Hooks and utilities
  */

@@ -1,5 +1,5 @@
 ---
-sourceHash: ceff4ba3bdacfb06
+sourceHash: 19721bf041ce6f0d
 title: Busca
 sidebar_label: Busca
 description: Como o .search() se comporta por padrão e como uma tabela adota a busca de texto completo ranqueada sobre as colunas que você especificar — incluindo conteúdo JSONB e de arrays.
@@ -118,7 +118,7 @@ expressão in-place — portanto, adicionar um campo, mover um peso, mudar o idi
 ou habilitar o `unaccent` **não** é algo que o `ADD COLUMN IF NOT EXISTS` consiga
 aplicar a uma coluna que já existe.
 
-O Rebase registra uma impressão digital (fingerprint) da expressão na coluna ao criá-la
+O Corabase registra uma impressão digital (fingerprint) da expressão na coluna ao criá-la
 e a compara a cada inicialização e a cada `db push`. Qualquer alteração é recusada, explicitamente,
 com as duas instruções necessárias para aplicá-la — um `DROP COLUMN` e um `ADD COLUMN`,
 que reescrevem a tabela e reconstroem o índice GIN. Execute-as no momento de sua

@@ -1,12 +1,12 @@
 ---
 title: Runtime and Bundles
 sidebar_label: Runtime & Bundles
-description: How a Rebase project separates into a project bundle and a versioned runtime, and why that separation is what makes upgrades, multi-repo apps and managed hosting possible.
+description: How a Corabase project separates into a project bundle and a versioned runtime, and why that separation is what makes upgrades, multi-repo apps and managed hosting possible.
 ---
 
 ## The two halves of a deployment
 
-A Rebase deployment is two things, not one:
+A Corabase deployment is two things, not one:
 
 - **The bundle** — your project. Compiled tables, hooks, functions and cron
   jobs, plus a generated manifest describing what they need.
@@ -27,7 +27,7 @@ anything you wrote.
   rebase.json                     dist-bundle/manifest.json
 ```
 
-The runtime you self-host is the same runtime Rebase Cloud runs. There is no
+The runtime you self-host is the same runtime Corabase Cloud runs. There is no
 separate "platform" build, and nothing about the managed tier is unavailable to
 someone running `docker compose up`.
 
@@ -120,7 +120,7 @@ one contract major, any bundle that validated keeps validating. Patches and
 minors are drop-in; a major is not, and a runtime will refuse a bundle from a
 different one rather than start and misbehave later.
 
-This is why upgrading Rebase in a self-hosted deployment is a tag change:
+This is why upgrading Corabase in a self-hosted deployment is a tag change:
 
 ```yaml
 image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched

@@ -133,7 +133,7 @@ describe("column types", () => {
         expect(row).toContain("doc?: Record<string, unknown> | null;");
     });
 
-    it("types a column of a type Rebase serves but does not create as unknown", () => {
+    it("types a column of a type Corabase serves but does not create as unknown", () => {
         // What introspection reports for `inet`, `citext`, `interval`, … .
         const ts = generateTypedefs([rawTable("hosts", [
             { key: "id", column: "id", type: { kind: "uuid" }, nullable: false, primaryKey: true },

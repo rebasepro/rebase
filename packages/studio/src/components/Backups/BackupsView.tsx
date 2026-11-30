@@ -284,7 +284,7 @@ export function BackupsView() {
                                     <strong>{t("studio_backups_not_configured_title")}</strong>{" "}
                                     {t("studio_backups_not_configured_body")}{" "}
                                     <a
-                                        href="https://rebase.pro/docs/backend/jobs"
+                                        href="https://corabase.dev/docs/backend/jobs"
                                         target="_blank"
                                         rel="noreferrer"
                                         className="text-primary underline"

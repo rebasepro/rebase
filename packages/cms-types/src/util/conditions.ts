@@ -24,7 +24,7 @@ function getIn(obj: Record<string, unknown> | unknown, path: string): unknown {
 let operationsRegistered = false;
 
 /**
- * Register custom JSON Logic operations for Rebase.
+ * Register custom JSON Logic operations for Corabase.
  * Call this once at app initialization.
  */
 export function registerConditionOperations(): void {

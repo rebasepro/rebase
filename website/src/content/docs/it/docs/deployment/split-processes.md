@@ -1,5 +1,5 @@
 ---
-sourceHash: afeb7a05b191470d
+sourceHash: 080f57a9a0608cd6
 title: Suddivisione in più processi
 sidebar_label: Processi separati
 description: Esegui un unico bundle come più processi cooperanti — un'API, un livello di funzioni, un worker — dalla stessa immagine runtime pubblicata, in modo che una funzione personalizzata pesante non competa più con l'API dei dati.
@@ -7,7 +7,7 @@ description: Esegui un unico bundle come più processi cooperanti — un'API, un
 
 ## Panoramica
 
-Una distribuzione di Rebase è normalmente un unico processo che gestisce tutto: l'API dei dati,
+Una distribuzione di Corabase è normalmente un unico processo che gestisce tutto: l'API dei dati,
 l'autenticazione, lo storage, le tue funzioni personalizzate, il cron e la coda di job. Questa è la struttura
 ideale per quasi ogni distribuzione e rimane l'impostazione predefinita.
 

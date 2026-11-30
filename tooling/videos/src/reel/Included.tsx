@@ -8,7 +8,7 @@ import { CHROMA, FONT, INK } from "../theme";
 /**
  * CANDIDATE — the list you are not writing.
  *
- * The film says what Rebase generates, several times, as prose in a column
+ * The film says what Corabase generates, several times, as prose in a column
  * beside a screenshot. Prose is the wrong instrument for SCOPE: "auth, storage,
  * realtime, functions, cron, backups" read aloud is six words and lands as six
  * words. The same six items struck off a list of twenty-four lands as a season

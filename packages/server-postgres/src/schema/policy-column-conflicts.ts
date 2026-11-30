@@ -101,7 +101,7 @@ const literal = (text: string): string => `'${text.replace(/'/g, "''")}'`;
 
 /**
  * The statements that put a policy back exactly as it was: `CREATE POLICY`, and
- * `COMMENT ON POLICY` when it had one (Rebase keeps its policy stamps there).
+ * `COMMENT ON POLICY` when it had one (Corabase keeps its policy stamps there).
  *
  * Run on the connection that read the definition, so the expressions, which
  * `pg_get_expr` prints relative to that session's `search_path`, resolve to

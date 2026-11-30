@@ -10,7 +10,7 @@ import { checkFilm, Headline, lines, useCue, useSceneEnd, useSeries, useStage, t
 /**
  * EXPLAINER 01 — YOUR VIEW IS A SIDE DOOR AROUND ROW-LEVEL SECURITY.
  *
- * Not about Rebase: a Postgres lesson for anyone using row-level security.
+ * Not about Corabase: a Postgres lesson for anyone using row-level security.
  * A view checks permissions as its owner unless it is `security_invoker`
  * (Postgres 15+), and the owner is usually the table's owner, which RLS
  * skips — so a view granted to users hands them every row. Materialized
@@ -55,7 +55,7 @@ const LINES = lines([
         "Materialized views have the same problem, and no such option. They store whatever their owner could read at refresh time, so keep them away from the roles your users connect as.",
     ],
     ["check", "To find these in your own database, run one query against the catalog. It lists every view and materialized view that reads a protected table without security invoker."],
-    ["close", "We build Rebase, an open-source backend for Postgres."],
+    ["close", "We build Corabase, an open-source backend for Postgres."],
     ["shortClose", "The full version shows how to check your own database."],
 ]);
 

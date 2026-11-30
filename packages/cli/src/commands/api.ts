@@ -1,9 +1,9 @@
 /**
  * CLI command: rebase api [METHOD] <path>
  *
- * Any route a Rebase app serves, with the target and credential every project
+ * Any route a Corabase app serves, with the target and credential every project
  * command resolves (`utils/project-target.ts`): the local `rebase dev`, a
- * server named by `--url` or `REBASE_BASE_URL`, or a Rebase Cloud project
+ * server named by `--url` or `REBASE_BASE_URL`, or a Corabase Cloud project
  * through the console's Studio proxy. Shaped after `gh api`.
  *
  * The answer is printed as it came: JSON pretty-printed, anything else as

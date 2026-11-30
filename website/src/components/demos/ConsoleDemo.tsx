@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 /**
- * The Rebase Cloud project overview, drawn in HTML for the home page (2026-11-23).
+ * The Corabase Cloud project overview, drawn in HTML for the home page (2026-11-23).
  *
  * It follows the real console (saas `frontend/src/views/project`): the
  * Services / Consumers / Infrastructure sidebar, the breadcrumb bar, the stat

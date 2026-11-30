@@ -1,15 +1,15 @@
 ---
-sourceHash: 14f33a0add4e9f92
-title: Déployer Rebase sur AWS
-description: Déployez votre instance Rebase en toute sécurité sur Amazon Web Services à l'aide de RDS et AWS App Runner, avec une forte orientation européenne.
+sourceHash: 00f4b44cebe2f16f
+title: Déployer Corabase sur AWS
+description: Déployez votre instance Corabase en toute sécurité sur Amazon Web Services à l'aide de RDS et AWS App Runner, avec une forte orientation européenne.
 sidebar_label: AWS
 ---
 
-Amazon Web Services (AWS) offre une évolutivité exceptionnelle et une sécurité de niveau entreprise. Pour un déploiement de Rebase en production, nous recommandons de découpler l'architecture en utilisant **Amazon RDS** pour la base de données PostgreSQL et **AWS App Runner** (ou ECS Fargate) pour exécuter le runtime.
+Amazon Web Services (AWS) offre une évolutivité exceptionnelle et une sécurité de niveau entreprise. Pour un déploiement de Corabase en production, nous recommandons de découpler l'architecture en utilisant **Amazon RDS** pour la base de données PostgreSQL et **AWS App Runner** (ou ECS Fargate) pour exécuter le runtime.
 
 Pour maintenir une stricte conformité aux réglementations européennes sur les données, veillez à opérer entièrement au sein d'une région de l'UE, telle que **eu-central-1 (Francfort)**, **eu-west-1 (Irlande)** ou **eu-west-3 (Paris)**.
 
-Rien sur cette page n'est spécifique à AWS concernant votre projet. Un déploiement Rebase se compose de deux éléments distincts — l'image runtime publiée et le **bundle** produit par `rebase build` — et le même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Rebase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) ou ici. Passer de l'un à l'autre est un changement d'infrastructure, pas d'application.
+Rien sur cette page n'est spécifique à AWS concernant votre projet. Un déploiement Corabase se compose de deux éléments distincts — l'image runtime publiée et le **bundle** produit par `rebase build` — et le même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) ou ici. Passer de l'un à l'autre est un changement d'infrastructure, pas d'application.
 
 ## 1. Provisionner Amazon RDS (PostgreSQL)
 
@@ -47,7 +47,7 @@ COPY dist-bundle /bundle
    ```
 4. Taguez-la et poussez-la vers votre dépôt ECR.
 
-Mettre à niveau Rebase ultérieurement consiste simplement à modifier cette ligne `FROM`. Votre bundle reste intact, et rien dans votre projet n'est reconstruit.
+Mettre à niveau Corabase ultérieurement consiste simplement à modifier cette ligne `FROM`. Votre bundle reste intact, et rien dans votre projet n'est reconstruit.
 
 ## 3. Déployer via AWS App Runner
 

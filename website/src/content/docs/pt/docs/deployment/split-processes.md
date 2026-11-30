@@ -1,5 +1,5 @@
 ---
-sourceHash: afeb7a05b191470d
+sourceHash: 080f57a9a0608cd6
 title: Divisão em vários processos
 sidebar_label: Dividir Processos
 description: Execute um bundle como vários processos cooperantes — uma API, uma camada de funções, um worker — a partir da mesma imagem de runtime publicada, para que uma função customizada pesada deixe de competir com a API de dados.
@@ -7,7 +7,7 @@ description: Execute um bundle como vários processos cooperantes — uma API, u
 
 ## Visão geral
 
-Uma implantação do Rebase normalmente consiste em um único processo atendendo a tudo: a API de dados,
+Uma implantação do Corabase normalmente consiste em um único processo atendendo a tudo: a API de dados,
 autenticação, armazenamento, suas funções customizadas, cron e a fila de jobs. Esse é o formato
 ideal para quase todas as implantações e continua sendo o padrão.
 

@@ -1,6 +1,6 @@
 # @rebasepro/client
 
-Typed HTTP SDK for [Rebase](https://rebase.pro), the open-source Postgres BaaS — CRUD, auth, storage, realtime WebSockets, offline / local-first sync, admin, cron, and custom functions.
+Typed HTTP SDK for [Corabase](https://corabase.dev), the open-source Postgres BaaS — CRUD, auth, storage, realtime WebSockets, offline / local-first sync, admin, cron, and custom functions.
 
 ## Installation
 
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/client` is the primary SDK for interacting with a Rebase backend from any JavaScript/TypeScript environment (browser, Node.js, edge). It creates a single client instance that provides:
+`@rebasepro/client` is the primary SDK for interacting with a Corabase backend from any JavaScript/TypeScript environment (browser, Node.js, edge). It creates a single client instance that provides:
 
 - **Table CRUD** with a fluent query builder (`.where()`, `.orderBy()`, `.limit()`, etc.)
 - **Authentication** — email/password, Google, 10+ OAuth providers, session management, password reset
@@ -48,8 +48,8 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 | `websocketUrl` | `string` | derived from `baseUrl` | WebSocket URL for realtime |
 | `realtime` | `boolean` | `true` | Open the WebSocket — `false` lets a one-shot script exit |
 | `tables` | `Record<string, string>` | — | Maps accessor names to table slugs: the generated `tablesDictionary`. With it, an unknown accessor throws `UNKNOWN_TABLE` |
-| `offline` | `boolean \| OfflineConfig` | `false` | Local-first sync — see [the docs](https://rebase.pro/docs/sdk/offline) |
-| `debug` | `boolean` | `false` | Log the realtime connection's progress with `console.debug`. One browser can turn it on with `localStorage.setItem("rebase_debug", "1")` — see [Connection logging](https://rebase.pro/docs/sdk#connection-logging) |
+| `offline` | `boolean \| OfflineConfig` | `false` | Local-first sync — see [the docs](https://corabase.dev/docs/sdk/offline) |
+| `debug` | `boolean` | `false` | Log the realtime connection's progress with `console.debug`. One browser can turn it on with `localStorage.setItem("rebase_debug", "1")` — see [Connection logging](https://corabase.dev/docs/sdk#connection-logging) |
 
 ### Tokens
 

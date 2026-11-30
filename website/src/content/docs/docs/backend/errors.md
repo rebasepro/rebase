@@ -1,10 +1,10 @@
 ---
 title: Error codes
 sidebar_label: Error codes
-description: Every error code a Rebase backend can return, with its HTTP status, what it means and what to do about it — plus the response envelope, X-Request-ID and the details rules.
+description: Every error code a Corabase backend can return, with its HTTP status, what it means and what to do about it — plus the response envelope, X-Request-ID and the details rules.
 ---
 
-Every failure a Rebase backend returns uses one envelope and carries a stable
+Every failure a Corabase backend returns uses one envelope and carries a stable
 `code`. The code is the thing to branch on: the message is written for a person
 and may be reworded, the status is shared by a dozen different problems, and the
 code is neither.
@@ -89,7 +89,7 @@ the ID you got. Read the response header.
 | `ANONYMOUS_AUTH_DISABLED` | 403 | Anonymous sign-in is off on this server. | Enable it, or sign in with a real identity. |
 | `ANONYMOUS_NOT_ALLOWED` | 403 | A guest session tried to approve a device sign-in. A guest has no account to lend a device. | Sign in with an account, then approve it. |
 | `API_KEY_SELF_MANAGEMENT_FORBIDDEN` | 403 | An API key tried to list, create, change or revoke API keys, its own kind or personal ones. | Manage keys as a person holding `keys:write`, or with the service key. |
-| `AUTH_MIDDLEWARE_MISSING` | 500 | A guarded route ran with no Rebase auth middleware before it, so the caller's credential was never looked at. | Mount the app through the functions router rather than onto your own server directly. |
+| `AUTH_MIDDLEWARE_MISSING` | 500 | A guarded route ran with no Corabase auth middleware before it, so the caller's credential was never looked at. | Mount the app through the functions router rather than onto your own server directly. |
 | `BOOTSTRAP_ANONYMOUS` | 403 | First-admin bootstrap was attempted by an anonymous caller. | Sign in first. |
 | `BOOTSTRAP_COMPLETED` | 403 | The first admin already exists. | Have an existing admin grant the role. |
 | `BOOTSTRAP_NOT_FIRST_USER` | 403 | Bootstrap is only for the very first user, and this is not it. | Have an existing admin grant the role. |
@@ -131,7 +131,7 @@ the ID you got. Read the response header.
 | `INVALID_CHALLENGE` | 400 | The MFA challenge is unknown or expired. | Start a new one. |
 | `INVALID_CODE` | 400 / 401 | The OTP or MFA code is wrong: 400 from the email-code sign-in (`/auth/otp/verify`), 401 from an MFA enrolment or challenge. | Retry with the current code. |
 | `INVALID_CREDENTIALS` | 401 | Wrong email or password — deliberately not saying which. | Retry, or reset the password. |
-| `INVALID_PLATFORM_TOKEN` | 401 | An `rpt_` platform token was refused: a bad signature, the wrong audience, expired, or a lifetime over the ceiling. The message says which. | Have the platform mint a fresh one — on Rebase Cloud, run the command again. |
+| `INVALID_PLATFORM_TOKEN` | 401 | An `rpt_` platform token was refused: a bad signature, the wrong audience, expired, or a lifetime over the ceiling. The message says which. | Have the platform mint a fresh one — on Corabase Cloud, run the command again. |
 | `INVALID_SCOPES` | 400 | A key was asked for something that is not a scope: malformed, unknown, or with a target the scope does not take. `details.problems` says which and why; `details.validScopes` lists the scopes a key may hold. It leaves out `keys:read` and `keys:write`, which no key can hold. | Use a name from the list. See [Roles and scopes](/docs/backend/roles-and-scopes/). |
 | `INVALID_TOKEN` | 400 / 401 | A verification, reset, magic-link or address-change token is malformed, unknown, spent or expired (400). An OAuth provider credential or a refresh token that does not verify is a 401. | Request a fresh link, or sign in again. |
 | `INVALID_USER_CODE` | 400 | What was sent as a device sign-in code is not one: eight letters, like `BCDF-GHJK`. | Copy the code the device shows. |
@@ -191,7 +191,7 @@ the ID you got. Read the response header.
 | `BATCH_UNSUPPORTED` | 400 | This backend's driver cannot write across tables atomically, and a loop of single writes would be neither atomic nor one round trip. | Send the writes as separate requests, or as per-table `/bulk` calls. |
 | `BULK_TOO_LARGE` | 400 | The bulk body exceeds the configured item limit. | Split the request. |
 | `BULK_UNSUPPORTED` | 400 | This table or driver does not support bulk writes. | Write the rows one at a time. |
-| `CALLBACK_REJECTED` | 400 / 403 | A table hook refused the write. A `throw` from `beforeSave`/`beforeDelete`/`after*` is a 400 carrying the author's own message; a `beforeDelete` that returns `false` is a 403. `details.stage` names which hook, `details.path` the table. | Read the message — it was written by this project, not by Rebase. |
+| `CALLBACK_REJECTED` | 400 / 403 | A table hook refused the write. A `throw` from `beforeSave`/`beforeDelete`/`after*` is a 400 carrying the author's own message; a `beforeDelete` that returns `false` is a 403. `details.stage` names which hook, `details.path` the table. | Read the message — it was written by this project, not by Corabase. |
 | `CALLBACK_RECURSION` | 500 | Writes started by hooks nested more than 16 deep: a hook's `context.data` write runs that table's hooks again, and nothing in the chain stops it — usually an `afterSave` that updates its own row unconditionally. The whole write was rolled back. The message names the hook and the table; `details.chain` lists each hook → write step. | Make the hook's write conditional: act on `status === "new"` only, or skip it when `values` already hold what it would write. |
 | `COMPOSITE_KEY_ADDRESS` | 400 | The table has a composite key, and the address in the URL names a different number of its parts. | Address the row as `<part1>:::<part2>`, each part URL-encoded, in the key's order; `details.primaryKey` lists the columns. |
 | `TABLE_READ_ONLY` | 405 | A write reached a view (`defineView`). A view is read-only. Was `COLLECTION_READ_ONLY`. | Write to the tables the view reads. See [Views](/docs/collections/views/). |

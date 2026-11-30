@@ -1,5 +1,5 @@
 ---
-sourceHash: f17526b0388b64e3
+sourceHash: 56c7fa4e2a1de122
 title: Globale Backend-Hooks
 sidebar_label: Globale Hooks
 description: "Wenden Sie übergreifende Lifecycle-Hooks auf Serverebene auf jede Tabelle an: Exportieren Sie Hooks aus backend/hooks.ts in derselben TableHooks-Struktur, die auch die tabelleneigenen Hooks verwenden."
@@ -7,7 +7,7 @@ description: "Wenden Sie übergreifende Lifecycle-Hooks auf Serverebene auf jede
 
 ## Übersicht
 
-Rebase führt Tabellen-Hooks auf zwei Ebenen aus, beide vom Typ `TableHooks` aus
+Corabase führt Tabellen-Hooks auf zwei Ebenen aus, beide vom Typ `TableHooks` aus
 `@rebasepro/server/schema`:
 
 - **[Tabellen-Hooks](/docs/collections/callbacks)**: Der `hooks`-Schlüssel eines `defineTable`. Sie werden nur für diese Tabelle ausgeführt.

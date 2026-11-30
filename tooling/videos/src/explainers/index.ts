@@ -5,7 +5,7 @@ import { CHAPTERS as VIEW_SIDE_DOOR_CHAPTERS, SHOWN as VIEW_SIDE_DOOR_SHOWN, VIE
 
 /**
  * THE EXPLAINERS — short lessons about Postgres (and the things around it)
- * that are not about Rebase. Rebase is named once, in the last line, as who
+ * that are not about Corabase. Corabase is named once, in the last line, as who
  * made it. Each film has its own visual device, built for its subject; they
  * share the series' machinery (src/series/kit.tsx: the voice-following
  * timeline, the presenter's places, the ground, the captions, the end card)

@@ -288,7 +288,7 @@ describe("describeFailure", () => {
             code: "NETWORK_ERROR"
         });
         expect(plain(describeFailure("Failed to list API keys", error, "http://rebase.test")))
-            .toContain("Is the Rebase server running at http://rebase.test?");
+            .toContain("Is the Corabase server running at http://rebase.test?");
     });
 
     it("names the port `rebase dev` used, not only the PORT in .env", () => {

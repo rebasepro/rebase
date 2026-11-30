@@ -20,7 +20,7 @@
  * `## [Unreleased]` is the exception, and it is the one that matters most. The
  * split ran on `^## \[\d+\.\d+\.\d+\]`, so the unreleased section was never
  * scanned — and the site publishes from `main`, so its breaking changes are live
- * on rebase.pro for weeks before the version that stamps them exists. The guide
+ * on corabase.dev for weeks before the version that stamps them exists. The guide
  * reported "all 7 covered" while five `### Breaking` entries had no destination
  * at all. So `[Unreleased]` is a version here, its destination is
  * {@link nextPage}, and that one page is held to a stricter rule than the
@@ -159,7 +159,7 @@ export function checkUpgradeCoverage(root = DEFAULT_ROOT) {
             } catch {
                 findings.push({
                     version, entries,
-                    reason: `no ${NEXT_PAGE} — the breaking changes on it are live on rebase.pro now`
+                    reason: `no ${NEXT_PAGE} — the breaking changes on it are live on corabase.dev now`
                 });
                 continue;
             }

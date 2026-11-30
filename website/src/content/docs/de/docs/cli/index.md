@@ -1,13 +1,13 @@
 ---
-sourceHash: 38a7979a6ca8b028
+sourceHash: 946ae0adcd875ea4
 title: CLI-Referenz
 sidebar_label: CLI
-description: Rebase-CLI-Befehle für Projektinitialisierung, Schemagenerierung, Datenbankmigrationen und SDK-Generierung.
+description: Corabase-CLI-Befehle für Projektinitialisierung, Schemagenerierung, Datenbankmigrationen und SDK-Generierung.
 ---
 
 ## Übersicht
 
-Die Rebase CLI (`rebase`) verwaltet Ihr Projekt vom Scaffolding bis zum Deployment.
+Die Corabase CLI (`rebase`) verwaltet Ihr Projekt vom Scaffolding bis zum Deployment.
 
 ## Installation
 
@@ -25,7 +25,7 @@ Oder führen Sie jeden Befehl ohne Installation aus: `pnpm dlx @rebasepro/cli <c
 
 ### `rebase init`
 
-Initialisieren Sie ein neues Rebase-Projekt:
+Initialisieren Sie ein neues Corabase-Projekt:
 
 ```bash
 rebase init [directory]
@@ -43,7 +43,7 @@ Richtet ein `backend/` (die Tabellen in `backend/schema/`) und ein `frontend/` (
 | `-g, --git` | Ein Repository initialisieren und den ersten Commit erstellen. Ohne dieses Flag fragt init nach (Standard: Ja); unter `--yes` wird kein Repository erstellt |
 | `--database-url <url>` | Eine bestehende Datenbank anstelle der verwalteten verwenden. Es muss eine `postgres://`- oder `postgresql://`-URL sein: Alles andere wird abgelehnt, bevor eine Datei geschrieben wird, und die interaktive Abfrage fragt erneut nach |
 | `--introspect` | `backend/schema` aus dieser Datenbank generieren. Impliziert `--template blank` und erfordert `--install` |
-| `--project <slug>` | Das Scaffold mit einem Rebase-Cloud-Projekt verknüpfen |
+| `--project <slug>` | Das Scaffold mit einem Corabase-Cloud-Projekt verknüpfen |
 | `--setup-key <key>` | Der Einmalschlüssel, der diese Verknüpfung authentifiziert |
 | `-a, --agent <name>` | KI-Coding-Agents einrichten: die [Skills](/docs/ai/skills) und den [MCP-Server](/docs/ai/mcp). Wiederholbar oder kommagetrennt — `claude`, `cursor`, `windsurf`, `gemini`, `codex`, `kiro`, `copilot` oder `all`. Ohne dieses Flag fragt `init` nach und wählt die auf dem Rechner installierten Agents vorab aus; unter `--yes` wird keiner eingerichtet |
 
@@ -57,7 +57,7 @@ rebase dev
 
 Startet sowohl Frontend als auch Backend mit Hot-Reloading und generiert das Drizzle-Schema sowie die SDK-Typen (`generated/sdk/`) beim Start und bei jedem Speichern unter `backend/schema/` neu. Das gestartete Backend stellt auch den [Remote-MCP-Endpunkt](/docs/ai/remote-mcp/) unter `/mcp` ohne weiteren Konfigurationsaufwand bereit, es sei denn, eine `REBASE_MCP_ENABLED`-Zeile in der Shell oder in `.env` bestimmt etwas anderes; die `MCP:`-Zeile des Banners gibt die URL aus, und [`rebase mcp connect`](/docs/cli/project/#rebase-mcp) verbindet einen KI-Client damit.
 
-Beide Ports werden aus dem Pfad des Projekts abgeleitet, sodass mehrere Rebase-Projekte parallel laufen können. Verwenden Sie die URLs, die `rebase dev` ausgibt. Fixieren Sie einen Port mit `rebase dev --port 3001`.
+Beide Ports werden aus dem Pfad des Projekts abgeleitet, sodass mehrere Corabase-Projekte parallel laufen können. Verwenden Sie die URLs, die `rebase dev` ausgibt. Fixieren Sie einen Port mit `rebase dev --port 3001`.
 
 Eine statische App in `rebase.json` ohne Build-Schritt (kein `build`, und `output` ist ihr `root`, wie etwa eine reine HTML-Website) wird vom Backend aus diesem Verzeichnis unter ihrem `path` bereitgestellt, so wie `rebase start` sie aus dem Bundle ausliefert, und `FRONTEND_URL` wird darauf gesetzt (auf dem Port des Backends), damit per E-Mail versendete Links dort landen. Ihre [`redirects` und `cleanUrls`](/docs/architecture/redirects-and-clean-urls/) werden ebenfalls bereitgestellt, und eine App, die Weiterleitungen deklariert, benötigt keine `index.html`. Eine App mit einem Build läuft in Vite auf ihrem eigenen Port, und `FRONTEND_URL` ist die von Vite.
 
@@ -208,7 +208,7 @@ rebase status --json        # machine-readable
 ```
 
 ```
-  backend  ·  managed  Rebase's runtime boots your bundle
+  backend  ·  managed  Corabase's runtime boots your bundle
   declared in  backend/resources.ts
   configured by  .env
 
@@ -246,7 +246,7 @@ Ein Backend hat außerdem eine Standarddatenbank und eine Standard-Storage-Quell
 
 Um zu sehen, was die Plattform für ein Projekt im Vergleich zu den Code-Deklarationen bereithält, und um eine bereitgestellte Datenbank zu entfernen, die der Code nicht mehr nennt, siehe [`rebase cloud resources`](/docs/cli/cloud#resources).
 
-`rebase cloud` — alle Befehle für Rebase Cloud: Authentifizierung, Projektverknüpfung, Deployments, Konfiguration, Datenbanken, Ressourcen, Compute und mehr — hat [eine eigene Seite](/docs/cli/cloud).
+`rebase cloud` — alle Befehle für Corabase Cloud: Authentifizierung, Projektverknüpfung, Deployments, Konfiguration, Datenbanken, Ressourcen, Compute und mehr — hat [eine eigene Seite](/docs/cli/cloud).
 
 ### `rebase generate-sdk`
 
@@ -282,7 +282,7 @@ Der Befehl, den man ausführt, wenn etwas nicht stimmt und man noch nicht weiß,
 | --- | --- |
 | Tabellen → generiertes Schema | Ob `schema.generated.ts` veraltet ist. |
 | Tabellen → Datenbank | Fehlende Tabellen, Spalten, Enums, Fremdschlüssel und Zwischentabellen (Junctions). |
-| Erforderliche Extensions | Eine `col.vector()`-Spalte benötigt pgvector, was Rebase nur dort installiert, wo ein Projekt dies deklariert hat. |
+| Erforderliche Extensions | Eine `col.vector()`-Spalte benötigt pgvector, was Corabase nur dort installiert, wo ein Projekt dies deklariert hat. |
 | Schema-Stempel | Ob diese Datenbank aus diesen Tabellen bereitgestellt wurde. Ein Hash, der aussagt, ob die beiden nicht übereinstimmen, aber nie, welches weiter ist. Ein `v1:`-Stempel aus einer Runtime vor 0.31 wird einmal gemeldet, mit dem Re-Stempel-Befehl: `rebase db push`. |
 | Tabellen → SDK-Typen | Ob das generierte typisierte SDK veraltet ist. |
 | RLS-Policies | Ob die Policies der Datenbank mit dem deklarierten `rls` übereinstimmen und ob eine Policy eine Rolle nennt, die dieser Server nicht verwenden kann. |
@@ -293,7 +293,7 @@ Wird mit einem Status ungleich null beendet, wenn eine Prüfung einen Fehler fin
 
 `rebase doctor --policies` führt nur die RLS-Prüfungen aus — kein Schema-Diff, keine SDK-Typen — und verhält sich im Zweifel restriktiv (fails closed), was es zur idealen Form für ein CI-Gate gegen eine deployte Datenbank macht.
 
-`rebase doctor --database` führt nur den Datenbank-Preflight aus: ob die Rolle, unter der Anfragen angemeldeter Benutzer laufen, existiert, eingeschränkt ist und zu ihr gewechselt werden kann, welche anderen Logins zu ihr wechseln können, ob sich jede Rolle verbinden darf und welche Tabellen, Grants und Policies Rebase mit anderen Rollen teilen würde. Jeder Befund nennt das SQL, das als Administrator auszuführen ist, die `rls`-Einstellung, die Rebase stattdessen an die Datenbank anpasst, oder beides. Es liest den Katalog und ändert nichts, und beendet mit 1, wenn ein Befund ein Fehler ist. Dies funktioniert auch bei einem Headless-Projekt. Siehe [Ausführung auf einer bestehenden oder geteilten Datenbank](/docs/deployment/existing-database/).
+`rebase doctor --database` führt nur den Datenbank-Preflight aus: ob die Rolle, unter der Anfragen angemeldeter Benutzer laufen, existiert, eingeschränkt ist und zu ihr gewechselt werden kann, welche anderen Logins zu ihr wechseln können, ob sich jede Rolle verbinden darf und welche Tabellen, Grants und Policies Corabase mit anderen Rollen teilen würde. Jeder Befund nennt das SQL, das als Administrator auszuführen ist, die `rls`-Einstellung, die Corabase stattdessen an die Datenbank anpasst, oder beides. Es liest den Katalog und ändert nichts, und beendet mit 1, wenn ein Befund ein Fehler ist. Dies funktioniert auch bei einem Headless-Projekt. Siehe [Ausführung auf einer bestehenden oder geteilten Datenbank](/docs/deployment/existing-database/).
 
 ### `rebase verify`
 
@@ -320,7 +320,7 @@ Ein über Scaffolding erstelltes Projekt führt diesen Befehl für Claude Code n
 
 ### Befehle für eine laufende Anwendung
 
-`rebase api`, `rebase data`, `rebase users`, `rebase cron`, `rebase logs`, `rebase functions`, `rebase rls simulate`, `rebase auth login` und `rebase storage ls|cp|rm|url|stat` wirken über deren API auf eine laufende Anwendung: das lokale `rebase dev`, einen über `--url` angegebenen Server oder ein Rebase-Cloud-Projekt mit `--project`. Siehe [Eine laufende Anwendung](/docs/cli/project/).
+`rebase api`, `rebase data`, `rebase users`, `rebase cron`, `rebase logs`, `rebase functions`, `rebase rls simulate`, `rebase auth login` und `rebase storage ls|cp|rm|url|stat` wirken über deren API auf eine laufende Anwendung: das lokale `rebase dev`, einen über `--url` angegebenen Server oder ein Corabase-Cloud-Projekt mit `--project`. Siehe [Eine laufende Anwendung](/docs/cli/project/).
 
 ### `rebase auth`
 
@@ -357,13 +357,13 @@ rebase storage move --from "(default)" --to media --prefix avatars --delete-sour
 
 `orphans` liest jede Zeile jeder Tabelle im gespeicherten Zustand (einschließlich als gelöscht markierter („soft-deleted“) Zeilen, vorbei an allen `beforeQuery`- und `afterRead`-Hooks) und jeden [Historien](/docs/backend/history/)-Eintrag, da ein Revert dessen Inhalt wiederherstellt. Es listet die Dateien einer Quelle auf (`--source`, standardmäßig die Standardquelle), die von keiner Zeichenkette darin referenziert werden: weder als Schlüssel, URL noch als `rebase-storage:`-Referenz in einem Text. Dateien, die neuer als `--older-than` Stunden sind (standardmäßig 24), werden ausgelassen, da das Admin-Panel eine Datei hochlädt, bevor die Zeile gespeichert wird, die sie referenziert. Der Scan läuft auf dem Backend im Hintergrund, sodass auch ein zu großes Projekt, dessen Prüfung innerhalb eines einzelnen Requests (hinter einem Ingress mit Timeout) scheitern würde, abgeschlossen werden kann. Die CLI startet den Scan und zeigt den Fortschritt an (gelistete Dateien, gelesene Zeilen, erledigte Tabellen sowie Tabellen, die nicht gelesen werden konnten), bis er abgeschlossen ist. Bei aktivierter [Job-Queue](/docs/backend/jobs/) ist der Scan ein `storage.orphans`-Job, der von den Job-Workern ausgeführt wird. Ohne Job-Queue läuft der Scan innerhalb des angefragten Serverprozesses, worauf die CLI hinweist: Ein Neustart dieses Prozesses stoppt den Scan. Ein Scan entspricht einem Job-Versuch, begrenzt durch `jobs.timeoutMs` (standardmäßig 15 Minuten). Erhöhen Sie diesen Wert oder setzen Sie ihn auf 0 für Quellen, die mehr Zeit benötigen. `--json` gibt denselben Bericht wie zuvor aus, ergänzt um die `scanId`.
 
-`--delete` fragt vor dem Löschen nach (`--yes` überspringt die Abfrage und ist ohne Terminal erforderlich). Es löscht nur Dateien aus dem soeben ausgegebenen Scan und nur innerhalb von 15 Minuten nach dessen Abschluss. Es wird nichts gelöscht, solange eine Tabelle nicht gelesen werden kann: Eine Tabelle mit Read-Hooks auf einer Datenbank, deren Treiber nicht an ihnen vorbeilesen kann, gilt als ungelesen. Vor dem Löschen liest der Server jede Zeile und jeden Historien-Eintrag erneut im Abgleich mit den aufgelisteten Dateien. Anschließend prüft er jede Datei unmittelbar vor dem Löschen noch einmal. Eine Datei, die mittlerweile von einer Zeile referenziert wird, seit dem Scan erneut hochgeladen wurde oder nicht mehr existiert, wird behalten, und die CLI führt sie als behalten auf. Dateien, die nur von Tabellen referenziert werden, die Rebase nicht bedient, sehen ungenutzt aus: Prüfen Sie dies vor dem Löschen. Bei einem Backend von 0.25.1 oder früher scannt die CLI auf die alte Weise innerhalb eines einzelnen Requests.
+`--delete` fragt vor dem Löschen nach (`--yes` überspringt die Abfrage und ist ohne Terminal erforderlich). Es löscht nur Dateien aus dem soeben ausgegebenen Scan und nur innerhalb von 15 Minuten nach dessen Abschluss. Es wird nichts gelöscht, solange eine Tabelle nicht gelesen werden kann: Eine Tabelle mit Read-Hooks auf einer Datenbank, deren Treiber nicht an ihnen vorbeilesen kann, gilt als ungelesen. Vor dem Löschen liest der Server jede Zeile und jeden Historien-Eintrag erneut im Abgleich mit den aufgelisteten Dateien. Anschließend prüft er jede Datei unmittelbar vor dem Löschen noch einmal. Eine Datei, die mittlerweile von einer Zeile referenziert wird, seit dem Scan erneut hochgeladen wurde oder nicht mehr existiert, wird behalten, und die CLI führt sie als behalten auf. Dateien, die nur von Tabellen referenziert werden, die Corabase nicht bedient, sehen ungenutzt aus: Prüfen Sie dies vor dem Löschen. Bei einem Backend von 0.25.1 oder früher scannt die CLI auf die alte Weise innerhalb eines einzelnen Requests.
 
 `move` kopiert die Dateien unter `--prefix` seitenweise unter denselben Schlüsseln zu einer anderen Quelle. Eine Datei, die am Zielort bereits in identischer Größe existiert, wird übersprungen, sodass ein abgebrochener Verschiebevorgang durch erneutes Ausführen fortgesetzt werden kann; `--delete-source` löscht jede Datei aus der Quelle, sobald das Ziel sie enthält, wird jedoch verweigert, wenn beide Quellen denselben Bucket oder dasselbe Verzeichnis verwenden. Sobald der Verschiebevorgang abgeschlossen ist, durchsucht die CLI die Quelle erneut und listet jede Datei auf, die nicht verschoben wurde: mit `--delete-source` jede Datei, die sich noch in der Quelle befindet; ohne dieses Flag jede Datei, für die am Zielort keine Kopie gleicher Größe existiert. Der Befehl beendet mit 1, falls eine solche Datei vorhanden ist, und ein erneutes Ausführen greift diese wieder auf. `--json` gibt diese als `notMoved` aus. Das Lesen des Berichts eines Scans erfordert `database:read`. Das Starten eines Scans, Löschen und Verschieben erfordern `database:write`, worüber der Service-Schlüssel verfügt.
 
 ### `rebase skills install`
 
-Installieren Sie die Rebase-Referenz-Skills für Ihre KI-Coding-Assistenten — für jeden oben genannten `--agent`:
+Installieren Sie die Corabase-Referenz-Skills für Ihre KI-Coding-Assistenten — für jeden oben genannten `--agent`:
 
 ```bash
 rebase skills install

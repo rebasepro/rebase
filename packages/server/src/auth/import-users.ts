@@ -16,7 +16,7 @@
  * - except the hash the other system stored, when the request names its
  *   format (`passwordHashAlgorithm: "bcrypt"`, Supabase's
  *   `encrypted_password`). The account then signs in with the password it
- *   had, and the login route replaces the hash with Rebase's own scrypt the
+ *   had, and the login route replaces the hash with Corabase's own scrypt the
  *   first time it does. A hash with no declared format is refused, never
  *   guessed at, and so is a plain password under any spelling;
  * - never updates an account. A row whose id or email is already taken is

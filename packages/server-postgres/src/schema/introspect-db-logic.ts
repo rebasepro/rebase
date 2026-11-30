@@ -185,7 +185,7 @@ export interface SchemaMetadata {
     uniques: UniqueConstraintRow[];
     /**
      * Every index on the introspected tables, by name — how a foreign key
-     * whose column Rebase would index is told apart from one it already has.
+     * whose column Corabase would index is told apart from one it already has.
      * Absent when the caller did not read them, and then nothing is said
      * about foreign-key indexes either way.
      */
@@ -321,7 +321,7 @@ export function identifyJoinTables(tablesMap: Map<string, TableMeta>): Set<strin
  * Keeps computePropertyPriority free of any TableMeta coupling.
  */
 export interface PropertyOrderingContext {
-    /** The resolved Rebase property type (e.g. "string", "number", "date", "relation"). */
+    /** The resolved Corabase property type (e.g. "string", "number", "date", "relation"). */
     propType: string;
     /** Whether this column is a primary key. */
     isPk: boolean;
@@ -789,7 +789,7 @@ export function generateSchemaModules(input: SchemaGenerationInput): SchemaGener
         ...(input.from ? { from: input.from } : {})
     });
     // A key column a row cannot be addressed by — an instant, a document, a
-    // list, a type Rebase does not create — cannot be declared either; the
+    // list, a type Corabase does not create — cannot be declared either; the
     // table is left out, and described again without it so nothing points at it.
     const unkeyable = new Map<string, string>();
     for (const table of describe(new Set()).tables) {
@@ -974,7 +974,7 @@ export function generateAuthTableModule(metadata: SchemaMetadata, options: { spe
     const owned = new Set(defaults.descriptor.columns.map(column => column.column));
 
     // Only the users table, and nothing that points away from it: the other
-    // tables in `rebase` are auth's and Rebase's own, never a project's.
+    // tables in `rebase` are auth's and Corabase's own, never a project's.
     const mine = <T extends { table_name: string }>(rows: readonly T[] | undefined): T[] => (rows ?? []).filter(row => row.table_name === table);
     const usersOnly: SchemaMetadata = {
         ...metadata,

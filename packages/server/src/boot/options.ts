@@ -52,7 +52,7 @@ export function resolveEmailOptions(env: RebaseBootEnv): EmailConfig | undefined
         if (!hasAbsoluteLinkBase(env.FRONTEND_URL)) return undefined;
 
         return {
-            from: env.SMTP_FROM || `${env.APP_NAME} <noreply@rebase.pro>`,
+            from: env.SMTP_FROM || `${env.APP_NAME} <noreply@corabase.dev>`,
             // Registered, not just constructed: the handle is what lets
             // `GET /api/admin/dev/emails` show the captured message, so a
             // magic link can be opened without a mail server or a terminal.
@@ -65,7 +65,7 @@ export function resolveEmailOptions(env: RebaseBootEnv): EmailConfig | undefined
     }
 
     return {
-        from: env.SMTP_FROM || `${env.APP_NAME} <noreply@rebase.pro>`,
+        from: env.SMTP_FROM || `${env.APP_NAME} <noreply@corabase.dev>`,
         smtp: {
             host: env.SMTP_HOST,
             port: env.SMTP_PORT,
@@ -248,7 +248,7 @@ export function resolveAuthOptions(env: RebaseBootEnv): RebaseAuthConfig {
     return auth;
 }
 
-const LIVE_SCHEMA_DOCS = "See https://rebase.pro/docs/backend/live-schema-editing/ for live schema editing from a bundle.";
+const LIVE_SCHEMA_DOCS = "See https://corabase.dev/docs/backend/live-schema-editing/ for live schema editing from a bundle.";
 
 /** The variables live schema editing is configured by — all `resolveLiveSchemaOptions` reads. */
 export type LiveSchemaEnv = Pick<RebaseBootEnv,

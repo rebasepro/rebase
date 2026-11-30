@@ -1,5 +1,5 @@
 ---
-sourceHash: bd5ca4ed0e47d867
+sourceHash: a76d47a7319790df
 title: Redirecionamentos e URLs limpas
 sidebar_label: Redirecionamentos e URLs Limpas
 description: "Um app estático no rebase.json pode responder a requisições com redirecionamentos (correspondência :param estilo Vercel, condições de host, host negado e query) e servir x.html em /x com cleanUrls."
@@ -62,7 +62,7 @@ Um app cujo único trabalho é um redirecionamento envia o domínio raiz para `w
 "www": { "type": "static", "root": "site", "output": "site", "path": "https://www.example.com", "cleanUrls": true }
 ```
 
-`root` e `output` ainda especificam um diretório, que um deploy precisa que exista: mantenha um arquivo placeholder nele, como um `index.html`, já que o git não mantém diretórios vazios. Nenhuma requisição chega até ele. No Rebase Cloud, o deploy registra `example.com` como o hostname de qualquer app e exibe o registro A de que o apex do domínio precisa. Ao contrário de [`rebase cloud domains redirect`](/docs/cli/cloud/), que envia um domínio para o domínio principal do projeto, um redirecionamento pode enviá-lo para qualquer lugar, e um domínio no qual um app é servido nunca é redirecionado para o principal.
+`root` e `output` ainda especificam um diretório, que um deploy precisa que exista: mantenha um arquivo placeholder nele, como um `index.html`, já que o git não mantém diretórios vazios. Nenhuma requisição chega até ele. No Corabase Cloud, o deploy registra `example.com` como o hostname de qualquer app e exibe o registro A de que o apex do domínio precisa. Ao contrário de [`rebase cloud domains redirect`](/docs/cli/cloud/), que envia um domínio para o domínio principal do projeto, um redirecionamento pode enviá-lo para qualquer lugar, e um domínio no qual um app é servido nunca é redirecionado para o principal.
 
 ## `cleanUrls`
 
@@ -114,7 +114,7 @@ Um projeto da Vercel por domínio se torna um app estático por hostname, como e
 
 ## Onde eles se aplicam
 
-Ambos são servidos pelo runtime, a partir do bundle gerado, onde quer que ele seja executado: `rebase start`, um servidor auto-hospedado e, no Rebase Cloud, todo app estático que o `rebase cloud deploy` incorpora ao bundle do backend. Sob o `rebase dev`, um app sem etapa de build é servido pelo backend de desenvolvimento com ambos. Um app com build é executado no servidor de desenvolvimento do Vite, que não aplica nenhum dos dois; teste-os contra um build com `rebase start`. Um app estático implantado no Rebase Cloud isoladamente (`rebase cloud deploy <app>`) é servido por hospedagem estática, que ainda não os aplica, portanto esse deploy é recusado; faça o deploy do backend, que incorpora o app.
+Ambos são servidos pelo runtime, a partir do bundle gerado, onde quer que ele seja executado: `rebase start`, um servidor auto-hospedado e, no Corabase Cloud, todo app estático que o `rebase cloud deploy` incorpora ao bundle do backend. Sob o `rebase dev`, um app sem etapa de build é servido pelo backend de desenvolvimento com ambos. Um app com build é executado no servidor de desenvolvimento do Vite, que não aplica nenhum dos dois; teste-os contra um build com `rebase start`. Um app estático implantado no Corabase Cloud isoladamente (`rebase cloud deploy <app>`) é servido por hospedagem estática, que ainda não os aplica, portanto esse deploy é recusado; faça o deploy do backend, que incorpora o app.
 
 ## Relacionados
 

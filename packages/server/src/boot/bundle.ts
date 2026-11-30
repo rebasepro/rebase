@@ -144,7 +144,7 @@ export function compareStaticApps(
  *
  * Exported because `fetch-bundle.ts` has to recognise the same thing after
  * unpacking, and when it had its own idea of the name — `rebase-bundle.json`,
- * which nothing has ever written — every download was rejected as "not a Rebase
+ * which nothing has ever written — every download was rejected as "not a Corabase
  * bundle". A marker with two spellings is a marker with none.
  */
 export const MANIFEST_FILENAME = "manifest.json";

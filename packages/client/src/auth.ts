@@ -75,7 +75,7 @@ export type DeviceLoginPoll =
 /** A device sign-in as the approval page shows it. See `describeDeviceLogin`. */
 export interface DeviceLoginRequest {
     userCode: string;
-    /** What the device calls itself, e.g. `Rebase CLI on francesco-mbp`. */
+    /** What the device calls itself, e.g. `Corabase CLI on francesco-mbp`. */
     clientName: string;
     /** The address the device asked from. */
     requestIp: string;
@@ -150,7 +150,7 @@ export interface CreateAuthOptions {
 /**
  * The flow mode a client uses when `authFlowMode` is not set.
  *
- * Cookie in a browser. A Rebase backend keeps the refresh token in a cookie
+ * Cookie in a browser. A Corabase backend keeps the refresh token in a cookie
  * and answers the body's with `""` (the runtime always; one booted with
  * `initializeRebaseBackend` unless it sets `cookieAuth: false`), so a browser
  * client defaulting to json held nothing to renew with, and was signed out
@@ -1840,11 +1840,11 @@ refreshToken: session.refreshToken };
 
     /**
      * The access token to put on a request of your own — a route outside
-     * Rebase, a header for an upload — renewed first when it has expired or
+     * Corabase, a header for an upload — renewed first when it has expired or
      * is about to. `null` when no one is signed in.
      *
      * Ask for it for each request rather than keeping it: every renewal
-     * replaces it. A Rebase function needs none of this, since
+     * replaces it. A Corabase function needs none of this, since
      * `functions.invoke` renews before sending and retries once on a 401.
      *
      * Waits for the session restored on load, and calls made together share

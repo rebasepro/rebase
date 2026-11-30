@@ -2,7 +2,7 @@
  * Where `rebase dev` serves a project, for the commands that have to say so.
  *
  * With the backend stopped, `rebase api-keys list` and `rebase storage orphans`
- * said `Is the Rebase server running at http://localhost:3001?` — the PORT in
+ * said `Is the Corabase server running at http://localhost:3001?` — the PORT in
  * `.env`, which `rebase dev` overrides with a port of its own. The tester's dev
  * had used 3732, and `.rebase/state.json` still said so.
  */
@@ -72,7 +72,7 @@ describe("serverUnreachableHint", () => {
 
         const text = serverUnreachableHint("http://localhost:3001", root).join("\n");
 
-        expect(text).toContain("Is the Rebase server running at http://localhost:3001?");
+        expect(text).toContain("Is the Corabase server running at http://localhost:3001?");
         expect(text).toContain("`rebase dev` serves this project at http://localhost:3732");
         expect(text).toContain("the port it last used");
     });
@@ -90,7 +90,7 @@ describe("serverUnreachableHint", () => {
 
     it("keeps to the one line outside a project", () => {
         expect(serverUnreachableHint("http://rebase.test", null)).toEqual([
-            "  Is the Rebase server running at http://rebase.test? Start it with `rebase dev`, or set REBASE_BASE_URL in .env."
+            "  Is the Corabase server running at http://rebase.test? Start it with `rebase dev`, or set REBASE_BASE_URL in .env."
         ]);
     });
 });

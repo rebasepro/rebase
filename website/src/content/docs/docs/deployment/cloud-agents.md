@@ -1,10 +1,10 @@
 ---
 title: CI, Agents and Claimable Backends
 sidebar_label: CI and Agents
-description: Deploy to Rebase Cloud from CI or an agent with a scoped token instead of a password, and let an agent provision a live backend with no account that a person claims later.
+description: Deploy to Corabase Cloud from CI or an agent with a scoped token instead of a password, and let an agent provision a live backend with no account that a person claims later.
 ---
 
-A [Rebase Cloud](/docs/deployment/cloud/) project does not need a person at a
+A [Corabase Cloud](/docs/deployment/cloud/) project does not need a person at a
 terminal to deploy. A CI job or an agent acts with a token narrowed to a few
 actions on one project, and an agent can create a project before anyone has an
 account, then hand over a link to claim it.
@@ -110,7 +110,7 @@ signed up, and hand the person it works for a link to keep it:
 rebase cloud init --claim
 ```
 
-That provisions a project on Rebase Cloud, sets `REBASE_BASE_URL` in `.env` to
+That provisions a project on Corabase Cloud, sets `REBASE_BASE_URL` in `.env` to
 its live address, links the directory, and deploys the local tables with
 `rebase cloud deploy --bundle`. It prints the live URL, the admin panel URL and a
 **claim URL**. Whoever opens the claim URL and signs in can move the project into
@@ -119,7 +119,7 @@ one of their organizations. The link works once. A project nobody claims within
 URL again with the time left, and `--open` opens it. The MCP server's
 `rebase_cloud_provision` tool runs the same command and returns the same URLs;
 its other cloud tools then check, deploy, read logs, set variables and roll back
-the project without a login (see [MCP server](/docs/ai/mcp#rebase-cloud)).
+the project without a login (see [MCP server](/docs/ai/mcp#corabase-cloud)).
 
 `REBASE_BASE_URL` in `.env` is also where `rebase api-keys`, `rebase storage`
 and `rebase auth reset-password` send the local service key, so after `init

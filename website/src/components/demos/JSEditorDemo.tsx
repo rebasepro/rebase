@@ -36,7 +36,7 @@ const MOCK_RESULTS: Record<string, ExecutionResult> = {
         value: {
             data: [
                 { id: "a1b2c3",
-values: { title: "Getting Started with Rebase",
+values: { title: "Getting Started with Corabase",
 status: "published",
 author_id: "usr_1" } },
                 { id: "d4e5f6",

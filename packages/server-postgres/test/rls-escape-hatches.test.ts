@@ -1,7 +1,7 @@
 /**
  * The `rls` escape hatches (docs/design/rebase-user-on-existing-databases.md):
  * every choice about the request role is a setting whose default is what
- * Rebase did before, and each non-default does what it says on a real
+ * Corabase did before, and each non-default does what it says on a real
  * Postgres (PGlite).
  */
 import { PGlite } from "@electric-sql/pglite";
@@ -158,7 +158,7 @@ describe("the admin-request companions (rebase_admin_request)", () => {
 });
 
 describe("resolveRlsSettings", () => {
-    it("defaults to exactly what Rebase did before", () => {
+    it("defaults to exactly what Corabase did before", () => {
         const settings = resolveRlsSettings(undefined);
         expect(settings.roles).toEqual(["rebase_user"]);
         expect(settings).toMatchObject({
@@ -245,7 +245,7 @@ describe("provisioning a role of the project's own", () => {
         expect(await privileged(pg, "acme_user", "public.notes")).toBe(true);
     });
 
-    it("grants only the tables Rebase serves with grants: \"managed\"", async () => {
+    it("grants only the tables Corabase serves with grants: \"managed\"", async () => {
         await ensureAppRole(run(pg), ["public"], {
             role: "acme_user", grants: "managed", managedTables: [{ schema: "public", table: "posts" }]
         });
@@ -555,7 +555,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
 
     it("stay TO public, and keep admins on the request role, where rebase_admin cannot be made", async () => {
         // The platform pre-created the request role; the connection owns the
-        // tables but may create no role — a Rebase Cloud tenant's shape.
+        // tables but may create no role — a Corabase Cloud tenant's shape.
         const pg = new PGlite();
         try {
             await pg.exec(`
@@ -594,7 +594,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
     });
 
     /**
-     * What the boot says on a Rebase Cloud tenant, and that it is true. The
+     * What the boot says on a Corabase Cloud tenant, and that it is true. The
      * driver's runner is Drizzle, which throws `Failed query: <sql>` and keeps
      * Postgres's sentence in `.cause`; the logger redacts the former, so the
      * line read `because "rebase_user_admin": Failed query: [redacted …]` and
@@ -797,7 +797,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
 });
 
 describe("rebase doctor --database", () => {
-    it("names what a shared database needs, with the setting that fits Rebase to it", async () => {
+    it("names what a shared database needs, with the setting that fits Corabase to it", async () => {
         const pg = await appDatabase();
         try {
             await ensureAppRole(run(pg), ["public"]);
@@ -808,9 +808,9 @@ describe("rebase doctor --database", () => {
             const byCheck = new Map(findings.map((f) => [f.check, f]));
             expect(byCheck.get("Request role \"rebase_user\"")?.level).toBe("ok");
             expect(byCheck.get("Who can connect")?.sql).toMatch(/REVOKE CONNECT ON DATABASE/);
-            expect(byCheck.get("Tables Rebase does not serve")?.setting).toBe("rls.grants = \"managed\"");
-            expect(byCheck.get("Other roles on Rebase's tables")?.detail).toContain("analytics");
-            expect(byCheck.get("Other roles on Rebase's tables")?.setting).toBe("rls.policyTarget = \"requestRole\"");
+            expect(byCheck.get("Tables Corabase does not serve")?.setting).toBe("rls.grants = \"managed\"");
+            expect(byCheck.get("Other roles on Corabase's tables")?.detail).toContain("analytics");
+            expect(byCheck.get("Other roles on Corabase's tables")?.setting).toBe("rls.policyTarget = \"requestRole\"");
         } finally {
             await pg.close();
         }

@@ -14,7 +14,7 @@ export type TableDescriptorsStatus = "loading" | "ready" | "error";
 /**
  * Why a backend serves no tables at all (see {@link TableDescriptorsState.unavailable}).
  *
- * - `"no-schema-api"`: the client has no `schema` — it is not a Rebase client,
+ * - `"no-schema-api"`: the client has no `schema` — it is not a Corabase client,
  *   or one built before `client.schema` existed.
  * - `"no-auth"`: the backend answered `404 SCHEMA_UNAVAILABLE` because no
  *   authentication is configured there, so there is nobody to describe the

@@ -1,16 +1,16 @@
 ---
-sourceHash: c8d1a268c4ddeb63
-title: Deploy di Rebase su Hostman
+sourceHash: ae507e4cb0c18fd7
+title: Deploy di Corabase su Hostman
 description: Distribuisci un progetto rebase init su Hostman — App Platform con Managed PostgreSQL e storage S3, oppure un singolo server cloud con il file Compose del tuo progetto.
 sidebar_label: Hostman
 ---
 
-[Hostman](https://hostman.com) offre due configurazioni adatte a un backend Rebase, con data center in Europa e negli Stati Uniti:
+[Hostman](https://hostman.com) offre due configurazioni adatte a un backend Corabase, con data center in Europa e negli Stati Uniti:
 
 - **App Platform con Managed PostgreSQL.** Hostman compila ed esegue la tua app da un repository GitHub e gestisce il database. I suoi container si avviano puliti a ogni deploy, quindi **i caricamenti di file necessitano di un bucket compatibile con S3 fin dal primo giorno**.
 - **Un singolo server cloud.** Postgres e il runtime su una VPS, gestiti dal file `docker-compose.yml` già presente nel tuo progetto. **I caricamenti possono rimanere sul disco del server.**
 
-Nulla in questa pagina è specifico di Hostman per quanto riguarda il tuo progetto. Un deploy di Rebase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** generato da `rebase build` — e lo stesso bundle può essere eseguito su un laptop, su Rebase Cloud e qui.
+Nulla in questa pagina è specifico di Hostman per quanto riguarda il tuo progetto. Un deploy di Corabase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** generato da `rebase build` — e lo stesso bundle può essere eseguito su un laptop, su Corabase Cloud e qui.
 
 ## App Platform
 
@@ -28,11 +28,11 @@ Il cluster include un utente, `gen_user`, e un database, `default_db`. Dalla sch
 postgresql://gen_user:<password>@<private-ip>:5432/default_db
 ```
 
-Se il cluster richiede TLS, aggiungi `?sslmode=no-verify` alla fine: crittografato, senza verificare il certificato tramite una public authority. Un semplice `sslmode=require` viene interpretato come "verifica" dal driver Node su cui gira Rebase, e fallisce in presenza di un certificato non firmato da una public authority. Consulta [Configurazione](/docs/getting-started/configuration/#required).
+Se il cluster richiede TLS, aggiungi `?sslmode=no-verify` alla fine: crittografato, senza verificare il certificato tramite una public authority. Un semplice `sslmode=require` viene interpretato come "verifica" dal driver Node su cui gira Corabase, e fallisce in presenza di un certificato non firmato da una public authority. Consulta [Configurazione](/docs/getting-started/configuration/#required).
 
-#### Crea il ruolo a cui passa Rebase
+#### Crea il ruolo a cui passa Corabase
 
-Rebase applica la row-level security passando ogni richiesta autenticata a un ruolo con permessi limitati, `rebase_user`. `gen_user` deve avere il permesso di creare quel ruolo e di assumerlo.
+Corabase applica la row-level security passando ogni richiesta autenticata a un ruolo con permessi limitati, `rebase_user`. `gen_user` deve avere il permesso di creare quel ruolo e di assumerlo.
 
 1. Nella scheda **Users** del cluster, assegna a `gen_user` il privilegio **CREATE ROLE**. La configurazione più piccola di Hostman (1 CPU, 1 GB RAM, 20 GB) non consente di aggiungere utenti o database. Se non ti permette di concedere il privilegio, scegli la configurazione immediatamente successiva.
 2. Connettiti una volta come `gen_user` con `psql`, prima del primo deploy, ed esegui:
@@ -50,7 +50,7 @@ Se le tue tabelle dichiarano una colonna `col.vector()`, abilita **pgvector** in
 
 ### 2. Crea un bucket
 
-Crea un bucket compatibile con S3 — lo storage S3 proprietario di Hostman o qualsiasi altro provider. Nelle impostazioni del bucket, annota l'endpoint, la regione, l'access key e la secret key. Mantieni il bucket **privato**: Rebase firma ogni download e `storageAuthorize` in `backend/storage.ts` determina chi può leggere, scrivere ed elencare i file.
+Crea un bucket compatibile con S3 — lo storage S3 proprietario di Hostman o qualsiasi altro provider. Nelle impostazioni del bucket, annota l'endpoint, la regione, l'access key e la secret key. Mantieni il bucket **privato**: Corabase firma ogni download e `storageAuthorize` in `backend/storage.ts` determina chi può leggere, scrivere ed elencare i file.
 
 ### 3. Aggiungi un Dockerfile
 
@@ -72,7 +72,7 @@ Tre dettagli sono importanti qui:
 
 - **`node:22`, non `node:22-slim`.** L'installazione della CLI scarica il motore di schema Atlas, che richiede `curl` e certificati CA. L'immagine slim non dispone di nessuno dei due e l'installazione fallisce.
 - **`--chown=node:node`.** Il runtime viene eseguito come utente `node` e collega i propri pacchetti nel bundle all'avvio. Un bundle di proprietà di root funziona comunque, ma registra un avviso per ogni pacchetto che non è stato in grado di collegare.
-- **Nessun codice sorgente nell'immagine finale.** Contiene solo il runtime e il tuo bundle compilato. L'aggiornamento futuro di Rebase richiede solo la modifica della seconda riga `FROM`.
+- **Nessun codice sorgente nell'immagine finale.** Contiene solo il runtime e il tuo bundle compilato. L'aggiornamento futuro di Corabase richiede solo la modifica della seconda riga `FROM`.
 
 L'immagine del runtime ascolta sulla porta 8080 e la dichiara con `EXPOSE`, che è la porta verso cui App Platform instrada il traffico.
 

@@ -1,5 +1,5 @@
 ---
-title: Rebase doesn't do X
+title: Corabase doesn't do X
 sidebar_label: Extending the server
 description: The server-side extension ladder — declaration, table hook, custom function, your own routes, your own server, eject — with what each one can and cannot reach.
 ---
@@ -11,7 +11,7 @@ try things in, and — more useful — what each rung *cannot* reach, so you sto
 climbing at the first one that can do the job.
 
 There is a matching page for the admin panel:
-[Extending Rebase](/docs/frontend/extending) covers plugins, slots, component
+[Extending Corabase](/docs/frontend/extending) covers plugins, slots, component
 overrides and custom views. This one is the server.
 
 The rule the ladder encodes: **each rung costs you something the one below it
@@ -27,7 +27,7 @@ longer reach your project. So climb only as far as you have to.
 | 1 | **Declaration** — a column, a relation, an index, a `search` block, an `rls` rule | The schema, the generated SDK, the admin panel, the migration planner | Anything that has to run code | None. This is the supported path |
 | 2 | **Table hook** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Every read and write of one table, on every transport, inside the request's own transaction | Requests that touch no table; the response envelope; anything asynchronous to the write | Runs on the hot path, holding the transaction open |
 | 3 | **Custom function** — a Hono app in `functions/` | Its own URL, with auth resolved, the driver scoped to the caller and `rebase` in hand | The built-in `/api/data` routes. It sits *beside* them, not in front | One more surface to authorize; no SDK method is generated for it |
-| 4 | **Your own routes and middleware** on the Hono app | Anything HTTP, including paths that run *before* Rebase's routers | The driver and the caller's identity, unless you guard the route yourself | Outside every Rebase router: no auth middleware has run |
+| 4 | **Your own routes and middleware** on the Hono app | Anything HTTP, including paths that run *before* Corabase's routers | The driver and the caller's identity, unless you guard the route yourself | Outside every Corabase router: no auth middleware has run |
 | 5 | **Your own server** — build the backend with `createRebaseBackend` and mount the route groups you want, or embed the driver alone in Express, Fastify or plain `http` | Each route group, at the path you choose, and which process starts the timers; at the bottom, the data adapter and realtime alone | With the driver alone: everything else, from auth routes and storage to cron and the admin API | You call each step `initializeRebaseBackend` made for you |
 | 6 | **`rebase eject`** | The entrypoint and the `Dockerfile`, in your repository | — | **Platform runtime upgrades stop reaching this project.** CORS, auth wiring, storage and shutdown become yours |
 
@@ -181,21 +181,21 @@ method; callers reach it with `client.functions.invoke(...)` or plain `fetch`.
 
 ## 4. Your own routes and middleware
 
-**Scope:** the Hono app, before Rebase touches it.
+**Scope:** the Hono app, before Corabase touches it.
 
 `initializeRebaseBackend` takes the app you pass it, so anything you register on
-that app *before* calling it runs before every Rebase router — see
+that app *before* calling it runs before every Corabase router — see
 [Route Registration Order](/docs/backend/custom-functions#route-registration-order)
 for the shape. A route group you mount yourself from `backend.routes` (rung 5)
 is not one of these routes: it carries its own auth middleware.
 
 :::caution[No auth middleware has run there]
-A route registered this way is **outside** every Rebase router, so
+A route registered this way is **outside** every Corabase router, so
 `getDriver(c)` is unset and nothing has verified a token. Guard it with
 `requireAuth` imported from **`@rebasepro/server`** — the package root — which
 verifies the token itself, then `requireAdmin` or `requireScope` from the same
 import to decide what the caller may do. The guards exported from
-`@rebasepro/server/functions` read an identity a Rebase router has already
+`@rebasepro/server/functions` read an identity a Corabase router has already
 resolved, and answer 500 rather than pretend one exists.
 :::
 
@@ -205,8 +205,8 @@ the file, months from now — is unprotected. Put guards in the route's own
 middleware slot.
 
 **What it cannot reach:** the identity, the scoped driver, and the error envelope
-— unless you wire each up yourself. Everything a Rebase router gives a handler is
-a thing a Rebase router did.
+— unless you wire each up yourself. Everything a Corabase router gives a handler is
+a thing a Corabase router did.
 
 ## 5. Your own server
 
@@ -236,7 +236,7 @@ the error envelope are yours to add when you mount groups one by one.
 One step further down, `@rebasepro/server-postgres` is framework-agnostic: it
 depends on Drizzle and Node's `http.Server` and nothing else, so you can embed
 the data driver and realtime in Express, Fastify or plain Node and leave the
-Rebase server out entirely.
+Corabase server out entirely.
 
 → [Custom Server Integration](/docs/backend/custom-server)
 
@@ -314,7 +314,7 @@ was the only alternative.
 
 ## Related
 
-- [Extending Rebase (frontend)](/docs/frontend/extending) — the same ladder for the admin panel
+- [Extending Corabase (frontend)](/docs/frontend/extending) — the same ladder for the admin panel
 - [Table hooks](/docs/collections/callbacks)
 - [Global hooks](/docs/backend/hooks)
 - [Custom Functions](/docs/backend/custom-functions)

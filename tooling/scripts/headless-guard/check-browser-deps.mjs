@@ -36,7 +36,7 @@ const repoRoot = path.resolve(here, "..", "..", "..");
 const packagesDir = path.join(repoRoot, "packages");
 
 /**
- * The packages an app installs to talk to a Rebase backend from a browser or an
+ * The packages an app installs to talk to a Corabase backend from a browser or an
  * isomorphic runtime. Everything they pull in transitively is in scope.
  */
 const BROWSER_ENTRY_POINTS = ["@rebasepro/client"];

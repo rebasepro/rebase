@@ -3,7 +3,7 @@
  *
  * The server keeps a machine-wide registry (`~/.rebase/projects.json`) with a
  * sticky `activeProject`. That stickiness is what let a session working in a
- * directory linked to one Rebase Cloud project read the status of another
+ * directory linked to one Corabase Cloud project read the status of another
  * customer's project: a server installed once for the whole machine (with
  * `REBASE_PROJECT_DIR` pointing at its own install directory) had been
  * switched to that other project in an earlier session, and every tool kept
@@ -27,7 +27,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 
-/** A directory's Rebase Cloud link, as the CLI writes it. */
+/** A directory's Corabase Cloud link, as the CLI writes it. */
 export interface CloudLink {
     projectId: string;
     /** The project's subdomain, which people type into `--project`. */
@@ -139,7 +139,7 @@ export function matchEntry(requested: string, entries: Record<string, ScopeEntry
 /** The refusal for a named project that is not the one the directory is linked to. */
 export function mismatchRefusal(tool: string, named: string, link: CloudLink): string {
     return `Refusing to run "${tool}": it names the project "${named}", but this session works in ${link.root}, ` +
-        `which is linked to the Rebase Cloud project ${label(link)}. Nothing was done. If the user really means ` +
+        `which is linked to the Corabase Cloud project ${label(link)}. Nothing was done. If the user really means ` +
         `"${named}", they have to say so from a directory linked to it; otherwise call again with project: ` +
         `"${link.slug ?? link.projectId}".`;
 }
@@ -176,7 +176,7 @@ export function decideProjectScope(input: ScopeInput): ScopeDecision {
         if (activeId && activeId !== callerLink.projectId) {
             return {
                 kind: "refuse",
-                message: `Refusing to run "${tool}": this session works in ${callerLink.root}, which is linked to the Rebase ` +
+                message: `Refusing to run "${tool}": this session works in ${callerLink.root}, which is linked to the Corabase ` +
                     `Cloud project ${label(callerLink)}, but the tools are pointed at "${activeName}"` +
                     `${active.cloud ? ` (Cloud project ${active.cloud.projectId})` : ""}. Nothing was done. Call again ` +
                     `with project: "${callerLink.slug ?? callerLink.projectId}" to act on the linked project, or with ` +
@@ -199,7 +199,7 @@ export function decideProjectScope(input: ScopeInput): ScopeDecision {
         return {
             kind: "refuse",
             message: `Refusing to run "${tool}": the tools point at "${activeName}" only because an earlier session ` +
-                `selected it, and this session's directory is not linked to any Rebase Cloud project. Nothing was ` +
+                `selected it, and this session's directory is not linked to any Corabase Cloud project. Nothing was ` +
                 `done. Call again with project: "${activeName}" if the user asked for that project by name.`
         };
     }

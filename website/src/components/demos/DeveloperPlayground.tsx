@@ -56,7 +56,7 @@ export function DeveloperPlayground() {
         {
             id: "security",
             title: "Visual Security",
-            description: "Write row-level security (RLS) policies visually in Rebase Studio. Presets generate clean, indexable SQL conditions.",
+            description: "Write row-level security (RLS) policies visually in Corabase Studio. Presets generate clean, indexable SQL conditions.",
             badge: "Postgres RLS",
             icon: (
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -257,7 +257,7 @@ export function DeveloperPlayground() {
                                     </pre>
                                 </div>
                                 <div className="text-[10px] text-tone-500 leading-normal border-t border-hairline pt-4">
-                                    Register any standard React component as a widget. Rebase automatically handles the form lifecycle state, validation constraints, and serialization.
+                                    Register any standard React component as a widget. Corabase automatically handles the form lifecycle state, validation constraints, and serialization.
                                 </div>
                             </div>
                             {/* Live custom widgets render side */}

@@ -24,7 +24,7 @@ const require = createRequire(import.meta.url);
  * `flatLayout` marks the agents whose rules directory is loaded *whole*, into
  * every request. Writing 21 skills there put ~84,000 characters of always-on
  * context in front of every question a person asked Cursor — more than the task
- * itself, on every turn, most of it about parts of Rebase they were not
+ * itself, on every turn, most of it about parts of Corabase they were not
  * touching. Those agents get one short index rule instead, and the skill bodies
  * go in per-skill subdirectories the index names, which the agent reads when it
  * needs one. `indexFile` is the name of that rule.
@@ -294,8 +294,8 @@ export function loadBundledSkills(): LoadedSkill[] {
  * The one always-on rule a flat-layout agent gets, in place of every skill.
  *
  * Cursor and Windsurf load their whole rules directory into each request. With
- * a rule file per skill that was ~84,000 characters of Rebase reference in
- * front of every question, whether or not the question was about Rebase — and
+ * a rule file per skill that was ~84,000 characters of Corabase reference in
+ * front of every question, whether or not the question was about Corabase — and
  * an instruction an assistant skims is an instruction it does not follow.
  *
  * So the always-on part is this: a table of what exists and where to read it.
@@ -312,13 +312,13 @@ export function renderSkillIndex(skills: LoadedSkill[], agentKey: AgentKey): str
 
     return [
         "---",
-        "description: Rebase — the skills index. Read the file named for the task before writing Rebase code.",
+        "description: Corabase — the skills index. Read the file named for the task before writing Corabase code.",
         "alwaysApply: true",
         "---",
         "",
-        "# Rebase skills",
+        "# Corabase skills",
         "",
-        `This project uses [Rebase](https://rebase.pro). ${skills.length} reference skills are`,
+        `This project uses [Corabase](https://corabase.dev). ${skills.length} reference skills are`,
         "installed beside this file. **Read the one that covers the task before writing",
         "code** — they are the difference between a table the server accepts and one it",
         "refuses.",
@@ -393,7 +393,7 @@ export function detectAgents(projectDir: string): AgentKey[] {
 }
 
 /**
- * The assistants this project already has Rebase skills installed for: one
+ * The assistants this project already has Corabase skills installed for: one
  * per target directory that holds an install manifest ({@link SKILLS_MANIFEST}).
  *
  * Stricter than {@link detectAgents} on purpose. That answers "which
@@ -608,7 +608,7 @@ export function installForAgent(
 
     // Retired skills an install from before manifests left behind: nothing
     // records them, so the sweep above cannot see them. A body is removed only
-    // when its front matter still names the retired skill — the file Rebase
+    // when its front matter still names the retired skill — the file Corabase
     // wrote, not a directory of the same name someone made — and, as for any
     // unrecorded file, an earlier install would have overwritten it anyway.
     const shipped = new Set(skills.map((skill) => skill.name));
@@ -808,7 +808,7 @@ async function skillsInstall(rawArgs: string[] = []) {
     // `backend/.claude/skills` when run from `backend/`, detected no agent
     // there, and left the skills somewhere nothing would look. Outside a project
     // the cwd is still the honest answer: this command is useful in a repository
-    // that is not a Rebase one.
+    // that is not a Corabase one.
     const projectDir = findProjectRoot() ?? process.cwd();
 
     // 1. Load skills from @rebasepro/agent-skills
@@ -864,7 +864,7 @@ async function skillsInstall(rawArgs: string[] = []) {
 
     // 4. Install skills for each agent
     console.log("");
-    console.log(chalk.gray(`  Found ${chalk.white(skills.length)} Rebase skills`));
+    console.log(chalk.gray(`  Found ${chalk.white(skills.length)} Corabase skills`));
     console.log("");
 
     let anyKept = false;
@@ -930,7 +930,7 @@ async function skillsInstall(rawArgs: string[] = []) {
 
     // A project below its repository's root: an assistant started at that root
     // loads none of the project's own files, so the rules go there too.
-    // Only for a Rebase project: this command also runs in repositories that are not one.
+    // Only for a Corabase project: this command also runs in repositories that are not one.
     if (findProjectRoot(projectDir) === projectDir) {
         reportRootPointers(writeRootPointers(projectDir, path.join(cliPackageRoot(), "templates", "template")));
     }
@@ -946,7 +946,7 @@ async function skillsInstall(rawArgs: string[] = []) {
         // project `init --agent` set up, a refresh says nothing about it.
         const missing = agents.filter(agentKey => mcpServerRegistered(agentKey, projectDir) === false);
         if (missing.length > 0) {
-            console.log(chalk.gray("  To register the Rebase MCP server for them too, as `rebase init --agent` does:"));
+            console.log(chalk.gray("  To register the Corabase MCP server for them too, as `rebase init --agent` does:"));
             console.log(`    ${chalk.cyan(`rebase skills install --agent ${missing.join(",")} --mcp`)}`);
         }
     }
@@ -961,13 +961,13 @@ ${chalk.green.bold("Usage")}
   rebase skills ${chalk.blue("<subcommand>")}
 
 ${chalk.green.bold("Subcommands")}
-  ${chalk.blue.bold("install")}    Install Rebase agent skills for your AI coding assistant
+  ${chalk.blue.bold("install")}    Install Corabase agent skills for your AI coding assistant
                Supports: ${Object.values(AGENTS).map(a => a.label).join(", ")}
 
 ${chalk.green.bold("Options")}
   ${chalk.blue("--force")}       Replace installed skill files you edited, and remove edited files of
                 skills the bundle no longer ships. Without it, edits are kept.
-  ${chalk.blue("--mcp")}         Also register the Rebase MCP server in each agent's project config
+  ${chalk.blue("--mcp")}         Also register the Corabase MCP server in each agent's project config
                 (.mcp.json, .cursor/mcp.json, …), as ${chalk.cyan("rebase init --agent")} does.
                 Servers already in the file are kept.
   ${chalk.blue("--hooks")}       Also install the Claude Code guardrail: a PostToolUse hook in
@@ -996,12 +996,12 @@ ${chalk.green.bold("Examples")}
 export function reportRootPointers(result: RootPointerResult): void {
     const shown = (file: string) => path.relative(process.cwd(), file) || file;
     for (const file of result.changed) {
-        console.log(`  ${chalk.green("✓")} Rebase rules in ${chalk.gray(shown(file))}, outside the project, for an assistant started at the repository root ${chalk.gray("(REBASE_ROOT_RULES=0 skips this)")}`);
+        console.log(`  ${chalk.green("✓")} Corabase rules in ${chalk.gray(shown(file))}, outside the project, for an assistant started at the repository root ${chalk.gray("(REBASE_ROOT_RULES=0 skips this)")}`);
     }
     for (const { file, reason } of result.untouched) {
         console.warn(`  ${chalk.yellow("!")} Left ${chalk.gray(shown(file))} as it is: ${reason}. Fix or remove them and run ${chalk.cyan("rebase skills install")} again.`);
     }
     if (result.refused !== null) {
-        console.log(chalk.gray(`  No Rebase rules at the repository root: ${result.refused}.`));
+        console.log(chalk.gray(`  No Corabase rules at the repository root: ${result.refused}.`));
     }
 }

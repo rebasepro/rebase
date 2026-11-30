@@ -1,7 +1,7 @@
 ---
 /*
  * /brand: the public face of docs/design/BRAND.md, for press, partners and
- * anyone drawing Rebase. English only, like the policies (the footer links it
+ * anyone drawing Corabase. English only, like the policies (the footer links it
  * `plain`). Every value on it is read from, or written to match, the source
  * the brand book names: the palettes come straight from RIBBON_PALETTES, so
  * this page cannot show a palette the site does not draw.
@@ -14,12 +14,12 @@ import Layout from "../layouts/Layout.astro";
 import HeroBackdrop from "../components/HeroBackdrop.astro";
 import { RIBBON_PALETTES, RIBBON_PALETTES_LIGHT } from "../components/NeatBackground";
 
-const title = "Brand — Rebase";
+const title = "Brand — Corabase";
 const description =
-    "How Rebase looks: the logo, the colours, the type and the ribbon, with the rules for using them.";
+    "How Corabase looks: the logo, the colours, the type and the ribbon, with the rules for using them.";
 const breadcrumbs = [
-    { name: "Home", url: "https://rebase.pro" },
-    { name: "Brand", url: "https://rebase.pro/brand" },
+    { name: "Home", url: "https://corabase.dev" },
+    { name: "Brand", url: "https://corabase.dev/brand" },
 ];
 
 const BOOK = "https://github.com/rebasepro/rebase/blob/main/docs/design/BRAND.md";
@@ -77,7 +77,7 @@ const isLightInk = (hex: string) => {
             <HeroBackdrop />
             <div class="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
                 <div class="hero-badge"><span class="dot text-cyan-300" aria-hidden="true"></span><span>Brand</span></div>
-                <h1 class="mt-lead font-headers text-display-2 text-tone-max text-balance max-w-[42rem]">How Rebase looks</h1>
+                <h1 class="mt-lead font-headers text-display-2 text-tone-max text-balance max-w-[42rem]">How Corabase looks</h1>
                 <p class="mt-lead max-w-[34rem] text-lg leading-8 text-tone-300">
                     A crystal of blue light on graphite. The logo, the colours, the type and the ribbon, and the rules that keep them recognisable.
                 </p>
@@ -138,16 +138,16 @@ const isLightInk = (hex: string) => {
                 </div>
                 <div class="mt-lead max-w-[42rem]">
                     <h2 class="font-headers text-display-2 text-balance">One mark, in full colour, on every ground</h2>
-                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">An isometric cube of flat facets, and the word Rebase set live in Instrument Sans 600. There is no one-colour, white or inverted version.</p>
+                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">An isometric cube of flat facets, and the word Corabase set live in Instrument Sans 600. There is no one-colour, white or inverted version.</p>
                 </div>
                 <div class="mt-content grid gap-4 md:grid-cols-2">
                     <div class="logo-tile" style="background:#090A0C">
                         <img src="/logo.svg" width="48" height="48" alt="" />
-                        <span class="wordmark" style="color:#FFFFFF">Rebase</span>
+                        <span class="wordmark" style="color:#FFFFFF">Corabase</span>
                     </div>
                     <div class="logo-tile" style="background:#F1F3F6">
                         <img src="/logo.svg" width="48" height="48" alt="" />
-                        <span class="wordmark" style="color:#090A0C">Rebase</span>
+                        <span class="wordmark" style="color:#090A0C">Corabase</span>
                     </div>
                 </div>
                 <dl class="mt-content grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -168,7 +168,7 @@ const isLightInk = (hex: string) => {
                 </div>
                 <div class="mt-lead max-w-[42rem]">
                     <h2 class="font-headers text-display-2 text-balance">Mostly graphite, one blue, one accent</h2>
-                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">By area a Rebase page is about 90% graphite and type, under 8% blue, and one accent. Every neutral sits on one cool hue; the ground is never pure black or pure white.</p>
+                    <p class="mt-lead max-w-[38rem] text-page-copy leading-relaxed">By area a Corabase page is about 90% graphite and type, under 8% blue, and one accent. Every neutral sits on one cool hue; the ground is never pure black or pure white.</p>
                 </div>
 
                 <p class="mt-content font-mono text-2xs uppercase tracking-[0.22em] text-tone-400">The blue</p>
@@ -284,7 +284,7 @@ const isLightInk = (hex: string) => {
                     <span class="chapter-index">06 / 06</span>
                 </div>
                 <div class="mt-lead max-w-[42rem]">
-                    <h2 class="font-headers text-display-2 text-balance">What Rebase never looks like</h2>
+                    <h2 class="font-headers text-display-2 text-balance">What Corabase never looks like</h2>
                 </div>
                 <ul class="mt-content grid gap-x-10 gap-y-4 md:grid-cols-2">
                     {never.map((n) => (

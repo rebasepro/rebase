@@ -1,5 +1,5 @@
 ---
-sourceHash: d482e63c42ac3a1a
+sourceHash: caf07251f2cb579f
 title: Acceso a campos
 sidebar_label: Acceso a campos
 description: "Permisos de lectura y escritura por columna según el rol con .access(), columnas que nunca salen del servidor con .private() y columnas que los clientes no pueden escribir con .readOnly(). Un emisor de llamada al que las políticas de fila le permiten el paso sigue sin recibir una columna que sus roles no pueden leer."
@@ -47,13 +47,13 @@ esa diferencia es la base de toda la funcionalidad.
 | `[]` | Nadie, a través de la API, con ningún privilegio — ni `admin`, ni la clave de servicio, ni una lectura en proceso. |
 | `["hr"]` | Un emisor de llamada que tenga `hr`, **o** `admin`, **o** código de servidor de confianza sin una solicitud detrás. |
 
-Los roles son roles de aplicación de Rebase: los mismos que devuelve `rebase.roles()`
+Los roles son roles de aplicación de Corabase: los mismos que devuelve `rebase.roles()`
 dentro de una política y contra los cuales compila `policy.rolesOverlap`. Provienen del
 contexto de la llamada: `user.roles` en la solicitud autenticada.
 
 ### Por qué `admin` siempre pasa
 
-Cada política base que Rebase inyecta incluye una rama `rolesOverlap(['admin'])`, y
+Cada política base que Corabase inyecta incluye una rama `rolesOverlap(['admin'])`, y
 `rebase.dataAsAdmin` se ejecuta como `{ uid: "service", roles: ["admin"] }`. Una regla de campo
 que pudiera bloquear a un administrador el acceso a una columna de su propia base de datos
 también bloquearía a Studio para renderizarla y a la CLI para exportarla. Si necesita
@@ -212,7 +212,7 @@ una columna de enlace `.readOnly()`, `.private()` o bloqueada por `access.write`
 es rechazada (`VALIDATION_EXCLUDED_FIELDS` / `FIELD_NOT_WRITABLE`), al igual que un campo
 `_pivot` que la tabla intermedia bloquee. Lo mismo ocurre en las rutas anidadas
 (`POST`, `PATCH` y `DELETE /:table/:id/:relation/:targetId`, y en una edición de `_pivot`)
-y a través del WebSocket. Una tabla intermedia creada automáticamente por Rebase no tiene reglas propias.
+y a través del WebSocket. Una tabla intermedia creada automáticamente por Corabase no tiene reglas propias.
 
 `strictWrites: false` en una tabla solo permite que una clave no declarada por la tabla
 llegue al driver. Nunca relaja una regla sobre una columna declarada, un sello,

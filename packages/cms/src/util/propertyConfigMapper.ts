@@ -1,5 +1,5 @@
 /**
- * Maps a Rebase `Property` (from @rebasepro/types) to a `CollectionPropertyConfig`
+ * Maps a Corabase `Property` (from @rebasepro/types) to a `CollectionPropertyConfig`
  * (from @rebasepro/ui), stripping all entity-specific fields and keeping only
  * the UI-relevant subset.
  *
@@ -12,7 +12,7 @@ import { prettifyIdentifier } from "@rebasepro/utils";
 import { warnDeprecated } from "@rebasepro/common";
 
 /**
- * Map Rebase property types to headless-supported types.
+ * Map Corabase property types to headless-supported types.
  * `vector` and `binary` are not directly renderable, so we fall back to `string`.
  */
 const TYPE_MAP: Record<string, CollectionPropertyConfig["type"]> = {
@@ -125,7 +125,7 @@ export function mapPropertiesToConfigs(
 }
 
 /**
- * Convert Rebase EnumValues to CollectionEnumValueConfig format.
+ * Convert Corabase EnumValues to CollectionEnumValueConfig format.
  * Handles both array form (EnumValueConfig[]) and record form.
  */
 function mapEnumValues(

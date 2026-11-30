@@ -15,7 +15,7 @@ const LANGUAGE_NAMES: Record<string, string> = {
 };
 
 /**
- * A language's name in that language. One Rebase does not ship is named by
+ * A language's name in that language. One Corabase does not ship is named by
  * the browser (`nl` → "Nederlands"), and by its code when the browser cannot.
  */
 export function languageName(locale: string): string {

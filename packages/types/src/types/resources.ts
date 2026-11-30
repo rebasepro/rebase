@@ -294,7 +294,7 @@ function registry(): Registry {
  * Every kind visible to this copy: the versioned map, plus anything only a
  * legacy copy registered.
  *
- * The fallback is not for Rebase's own kinds — this copy defines all of those —
+ * The fallback is not for Corabase's own kinds — this copy defines all of those —
  * but for a third-party driver built against an older `@rebasepro/types` that
  * registers a kind of its own. Dropping it would make that kind invisible and
  * turn `declareResource` into "unknown resource kind" for something genuinely

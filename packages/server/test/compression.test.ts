@@ -7,7 +7,7 @@ import { HonoEnv } from "../src/api/types";
 // representative and compressible enough for the ratio to be meaningful.
 const payload = Array.from({ length: 200 }, (_, i) => ({
     id: i,
-    name: "Rebase",
+    name: "Corabase",
     description: "a".repeat(200)
 }));
 

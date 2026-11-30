@@ -311,7 +311,7 @@ function isUnderPath(candidate: string, parent: string): boolean {
 }
 
 /**
- * Validate where an app says it mounts the Rebase CMS.
+ * Validate where an app says it mounts the Corabase CMS.
  *
  * The same shape as {@link checkAppPath} — it is a URL path and ends up in the
  * same places — plus one rule of its own: it has to be inside the app declaring
@@ -576,10 +576,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * writing outside the project.
  *
  * `mayEscape` is for `context`, and only for `context`. Every other path here
- * names something Rebase *reads* — tables, functions, the generated
+ * names something Corabase *reads* — tables, functions, the generated
  * schema, the built assets to serve — and those have to be inside the project
  * or the bundle cannot carry them. A Docker build context is the one field that
- * names something Rebase never opens: it is handed to `docker build`, and in
+ * names something Corabase never opens: it is handed to `docker build`, and in
  * any workspace repository the thing it has to name is the workspace root,
  * above the app. That is not exotic. It is what pnpm, turbo and nx layouts all
  * look like, and it is what this repository's own reference project needs — its
@@ -1037,7 +1037,7 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
  * way `rebase init` spells it, so a pnpm project is never built with npm.
  *
  * The static app is named `web`, where the scaffold says `admin`. The name is an
- * app's identity on a deployed project: Rebase Cloud registered `web` for every
+ * app's identity on a deployed project: Corabase Cloud registered `web` for every
  * project that deployed without a manifest, and its next deploy has to name the
  * same app. Nor can an inference know where an app mounts the CMS (`cms`), which
  * is a client-side route. `rebase apps init --force` therefore keeps the name,
@@ -1217,7 +1217,7 @@ export function writeManifest(projectRoot: string, manifest: RebaseProjectManife
 
     const schema = manifest.$schema
         ?? (typeof existing.$schema === "string" ? existing.$schema : undefined)
-        ?? "https://rebase.pro/schemas/rebase.json";
+        ?? "https://corabase.dev/schemas/rebase.json";
     const telemetry = manifest.telemetry ?? (typeof existing.telemetry === "boolean" ? existing.telemetry : undefined);
 
     const ordered = {
@@ -1247,7 +1247,7 @@ app: app as RebaseBackendAppConfig };
 }
 
 /**
- * Where this project mounts the Rebase CMS, if it says.
+ * Where this project mounts the Corabase CMS, if it says.
  *
  * The CMS is a component inside a developer's own app, so its address is a
  * client-side route: no build artifact, no running server and no control plane

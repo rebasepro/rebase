@@ -345,7 +345,7 @@ export function warnOnGeneratedSchemaDrift(differences: SchemaDifference[]): voi
         `${differences.length === 1 ? "" : "s"}). Boot applies only additive changes; these are the ones it ` +
         "left for you. Run `rebase db push` to apply them (it shows the plan and asks before anything " +
         "destructive), or `rebase db generate` for a migration. A NOT NULL to relax or a column to drop " +
-        "can also be applied through the running backend, Rebase Cloud included: `rebase schema reconcile`. " +
+        "can also be applied through the running backend, Corabase Cloud included: `rebase schema reconcile`. " +
         "If backend/schema changed since schema.generated.ts was written, run `rebase schema generate` first.",
         { component: "schema", differences: differences.length, fix: "rebase db push" }
     );

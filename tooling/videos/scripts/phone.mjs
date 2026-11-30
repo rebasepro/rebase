@@ -53,7 +53,7 @@ async function credentials(dir, address) {
     const tokenFile = path.join(dir, "pairing-key");
     if (!existsSync(key) || !existsSync(cert)) {
         const san = ["DNS:localhost", "IP:127.0.0.1", ...(address ? [`IP:${address}`] : [])].join(",");
-        execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "825", "-subj", "/CN=Rebase recording page", "-addext", `subjectAltName=${san}`], { stdio: "ignore" });
+        execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "825", "-subj", "/CN=Corabase recording page", "-addext", `subjectAltName=${san}`], { stdio: "ignore" });
     }
     if (!existsSync(tokenFile)) await writeFile(tokenFile, randomBytes(12).toString("base64url"));
     return { key: await readFile(key), cert: await readFile(cert), token: (await readFile(tokenFile, "utf8")).trim() };
@@ -65,7 +65,7 @@ const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090A0C">
-<title>Rebase — phone camera</title>
+<title>Corabase — phone camera</title>
 <link rel="icon" href="data:,">
 <style>html,body{margin:0;height:100%;background:#090A0C;color:#fff;font:15px/1.4 system-ui,sans-serif;overflow:hidden}</style>
 </head>

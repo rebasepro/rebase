@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The documented path from nothing to a live Rebase Cloud project, timed step by
+# The documented path from nothing to a live Corabase Cloud project, timed step by
 # step: create → scaffold → link → deploy → verify what is actually serving →
 # delete the project again.
 #
@@ -10,14 +10,14 @@
 #     --keep             leave the scaffold on disk (default: only logs/ is kept)
 #
 # It leaves nothing behind in the cloud. Each run creates its own project,
-# `loop-canary-<UTC date>`, in the Rebase Team organization, and deletes it when
+# `loop-canary-<UTC date>`, in the Corabase Team organization, and deletes it when
 # the script exits, however it exits (an EXIT trap: a failed step, Ctrl-C, a
 # kill). A new slug per run because a deleted project's subdomain cannot be
 # used again. On the way out it also deletes any other `loop-canary` /
 # `loop-canary-<8 digits>` project a crashed run left, and fails if one is
 # still listed afterwards. The slug is not an option: this script cannot name,
 # deploy to or delete a project outside that pattern. It never sets env or
-# cron. It refuses when nobody is signed in, when there is no Rebase Team
+# cron. It refuses when nobody is signed in, when there is no Corabase Team
 # organization, or when the link that `cloud link` wrote names another project.
 #
 # "Live" is checked from outside, because the platform's own status can say
@@ -32,7 +32,7 @@ set -uo pipefail
 
 SLUG="loop-canary-$(date -u +%Y%m%d)"   # this run's project; created and deleted here
 CANARY_SLUG_RE='^loop-canary(-[0-9]{8})?$'   # the only slugs this script may touch
-ORG_NAME="Rebase Team"                      # test projects go here, never in a client's org
+ORG_NAME="Corabase Team"                      # test projects go here, never in a client's org
 HOST="https://$SLUG.rebase.website"
 
 DIR="${1:-}"
@@ -147,7 +147,7 @@ try:
     for o in json.load(sys.stdin).get("organizations", []):
         if o.get("name") == sys.argv[1]: print(o["id"]); break
 except Exception: pass' "$ORG_NAME")"
-# Every organization: the canary lives in Rebase Team whatever org is selected.
+# Every organization: the canary lives in Corabase Team whatever org is selected.
 project_id() { "$CLI" cloud projects list --all-orgs --json 2>/dev/null | python3 -c '
 import json, sys
 def walk(x):

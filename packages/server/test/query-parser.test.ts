@@ -36,7 +36,7 @@ function expectBadRequest(query: Record<string, unknown>, code: string): void {
 // mapOperator
 // ─────────────────────────────────────────────────────────────
 describe("mapOperator", () => {
-    it("maps PostgREST operators to Rebase operators", () => {
+    it("maps PostgREST operators to Corabase operators", () => {
         expect(mapOperator("eq")).toBe("==");
         expect(mapOperator("neq")).toBe("!=");
         expect(mapOperator("gt")).toBe(">");

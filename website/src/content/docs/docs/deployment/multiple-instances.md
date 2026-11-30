@@ -1,12 +1,12 @@
 ---
 title: Running more than one instance
 sidebar_label: More than one instance
-description: Every piece of state a Rebase process keeps to itself, and the setting that shares it — what to set before a second replica, a rolling deploy or a split deployment takes traffic.
+description: Every piece of state a Corabase process keeps to itself, and the setting that shares it — what to set before a second replica, a rolling deploy or a split deployment takes traffic.
 ---
 
 ## Overview
 
-Most of a Rebase deployment already lives in the database: rows, users and
+Most of a Corabase deployment already lives in the database: rows, users and
 sessions, API keys, the job queue, cron claims, idempotency keys, record
 history, the MCP OAuth server's tokens. A second process pointed at the same
 database sees all of it.

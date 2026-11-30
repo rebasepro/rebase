@@ -1,13 +1,13 @@
 ---
-sourceHash: 315afbb57bc87ff8
+sourceHash: c7041e851067e9d3
 title: Runtime e bundle
 sidebar_label: Runtime & Bundle
-description: Come un progetto Rebase si suddivide in un bundle di progetto e un runtime con versione, e perché questa separazione rende possibili aggiornamenti, app multi-repo e hosting gestito.
+description: Come un progetto Corabase si suddivide in un bundle di progetto e un runtime con versione, e perché questa separazione rende possibili aggiornamenti, app multi-repo e hosting gestito.
 ---
 
 ## Le due metà di un deployment
 
-Un deployment di Rebase è composto da due elementi distinti:
+Un deployment di Corabase è composto da due elementi distinti:
 
 - **Il bundle** — il tuo progetto. Tabelle compilate, hook, funzioni e cron
   job, oltre a un manifest generato che descrive ciò di cui hanno bisogno.
@@ -29,7 +29,7 @@ hai scritto.
   rebase.json                     dist-bundle/manifest.json
 ```
 
-Il runtime eseguito in self-hosting è lo stesso runtime eseguito da Rebase
+Il runtime eseguito in self-hosting è lo stesso runtime eseguito da Corabase
 Cloud. Non esiste una build "platform" separata e nulla del livello gestito è
 precluso a chi esegue `docker compose up`.
 
@@ -125,7 +125,7 @@ minor sono intercambiabili senza modifiche; una major no, e un runtime rifiuter�
 un bundle appartenente a una major diversa piuttosto che avviarsi e comportarsi in
 modo anomalo successivamente.
 
-Ecco perché aggiornare Rebase in un deployment self-hosted richiede solo una
+Ecco perché aggiornare Corabase in un deployment self-hosted richiede solo una
 modifica del tag:
 
 ```yaml

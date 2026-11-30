@@ -2,7 +2,7 @@
  * Every preset `rebase init` writes passes its own `rebase verify --live`.
  *
  * The blog scaffold's `defaultRls` reads `access: "public"`, which
- * Rebase compiles to `USING (true)` select policies. rls-check reads those as
+ * Corabase compiles to `USING (true)` select policies. rls-check reads those as
  * critical — for the role signed-in requests run as, every row — and the live
  * step mapped critical onto errors, so a fresh scaffold failed `verify --live`
  * with three errors that step 2 of the same command deliberately passes. The

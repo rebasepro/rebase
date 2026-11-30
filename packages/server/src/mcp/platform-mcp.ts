@@ -1,7 +1,7 @@
 /**
  * The platform's MCP endpoint: `POST /api/admin/mcp`, for platform tokens only.
  *
- * The hosted Rebase connector (docs/hosted-mcp-connector.md) lets a developer
+ * The hosted Corabase connector (docs/hosted-mcp-connector.md) lets a developer
  * reach their Cloud projects' data from one MCP connection. The control plane
  * does not run the data tools itself: it signs a platform token for the
  * person and the project (`auth/platform-token.ts`) and forwards the call

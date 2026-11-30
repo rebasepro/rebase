@@ -6,7 +6,7 @@ import type { PolicyTable } from "./policy/policy-table";
 /**
  * Default RLS policies injected by the schema generator.
  *
- * Rebase's enforcement model is unified: authenticated (user-context) requests
+ * Corabase's enforcement model is unified: authenticated (user-context) requests
  * run under the restricted `rebase_user` role, so Postgres RLS binds *every*
  * statement — reads and writes. A collection's `securityRules` are the whole
  * authorization model. The server context (auth flows, migrations, raw
@@ -235,7 +235,7 @@ export function tableInjectedRules(table: PolicyTable): SecurityRule[] {
  *    (`<table>_default_admin_*`), which is in no collection's `securityRules`.
  *
  * Every UI that flags drift has to get both right, and each one that derived it
- * by hand got a different subset — which is how four policies *Rebase itself
+ * by hand got a different subset — which is how four policies *Corabase itself
  * wrote* came to be badged as hand-written drift on every table in a project,
  * with a button offering to import them back into the codebase that produced
  * them. There is one derivation now, and this is it.

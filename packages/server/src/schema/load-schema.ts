@@ -266,7 +266,7 @@ export async function loadBackendSchema(dir: string, options: LoadBackendSchemaO
             if (INDEX_FILES.some(name => fs.existsSync(path.join(resolved, name)))) {
                 throw new SchemaLoadError(
                     `The project has ${resolved} and still has ${legacyDir}, which the migration leaves in place ` +
-                    "for `rebase migrate collections-to-tables --check`. Remove what Rebase used to read from config/ " +
+                    "for `rebase migrate collections-to-tables --check`. Remove what Corabase used to read from config/ " +
                     "once you no longer need that check — `git rm -r config/collections`, and config/index.ts, " +
                     "config/resources.ts and config/storage.ts if the migration moved them — then run this again.",
                     legacyDir

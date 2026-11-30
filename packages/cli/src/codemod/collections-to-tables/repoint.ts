@@ -3,7 +3,7 @@
  *
  * 0.31 stops reading `config/collections`; the project's other modules of
  * `config/` stay where they are, so an import of one of those is left alone.
- * What changes is an import of something Rebase read:
+ * What changes is an import of something Corabase read:
  *
  * - a collection file, in backend code: repointed to the table module
  *   (`import posts from "…/config/collections/posts"` →
@@ -46,7 +46,7 @@ export interface RepointContext {
     collectionsDir: string;
     /** Collection files (absolute) → the table each became. */
     tables: ReadonlyMap<string, TableHome>;
-    /** Rebase's own modules the run moved (absolute legacy path → new path). */
+    /** Corabase's own modules the run moved (absolute legacy path → new path). */
     movedWiring: ReadonlyMap<string, string>;
     /** Whether `config/index.ts` is removed (it re-exported nothing but what moved). */
     indexRemoved: boolean;
@@ -151,7 +151,7 @@ export function repointConfigImports(plan: PlanContext, ctx: RepointContext, imp
                     continue;
                 }
                 if (isIndex(target, ctx.configDir) || target === ctx.configDir) {
-                    if (ctx.indexRemoved) left.push(`line ${line}: "${written}" — config/index.ts re-exported only what Rebase read (\`collections\`, \`storageAuthorize\`) and is removed: import the table from backend/schema, storageAuthorize from backend/storage`);
+                    if (ctx.indexRemoved) left.push(`line ${line}: "${written}" — config/index.ts re-exported only what Corabase read (\`collections\`, \`storageAuthorize\`) and is removed: import the table from backend/schema, storageAuthorize from backend/storage`);
                     continue;
                 }
                 if (!isUnder(ctx.collectionsDir, target)) continue; // the project's own module: it stays

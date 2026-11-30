@@ -29,12 +29,12 @@ import { decideProjectScope, readCloudLink, type CloudLink, type ScopeEntry, typ
 const TRIP = "35e08cdc-0000-4000-8000-000000000001";
 const SONG = "3e2b3b47-0000-4000-8000-000000000002";
 
-const tripLink: CloudLink = { projectId: TRIP, slug: "triptelier", url: "https://app.rebase.pro", root: "/work/triptelier" };
+const tripLink: CloudLink = { projectId: TRIP, slug: "triptelier", url: "https://app.corabase.dev", root: "/work/triptelier" };
 
 const entries: Record<string, ScopeEntry> = {
     default: { name: "default", projectDir: "/home/me/.rebase/agent" },
-    "cloud:songbuzz": { name: "cloud:songbuzz", projectDir: "/home/me/.rebase/agent", cloud: { host: "https://app.rebase.pro", projectId: SONG } },
-    "cloud:triptelier": { name: "cloud:triptelier", projectDir: "/home/me/.rebase/agent", cloud: { host: "https://app.rebase.pro", projectId: TRIP } },
+    "cloud:songbuzz": { name: "cloud:songbuzz", projectDir: "/home/me/.rebase/agent", cloud: { host: "https://app.corabase.dev", projectId: SONG } },
+    "cloud:triptelier": { name: "cloud:triptelier", projectDir: "/home/me/.rebase/agent", cloud: { host: "https://app.corabase.dev", projectId: TRIP } },
     local: { name: "local", projectDir: "/work/triptelier" }
 };
 
@@ -113,7 +113,7 @@ describe("readCloudLink", () => {
             writeFileSync(join(root, "rebase.json"), "{}");
             mkdirSync(join(root, ".rebase"));
             mkdirSync(join(root, "backend", "functions"), { recursive: true });
-            writeFileSync(join(root, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.rebase.pro", projectId: TRIP, slug: "triptelier" }));
+            writeFileSync(join(root, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
             expect(readCloudLink(join(root, "backend", "functions"))).toMatchObject({ projectId: TRIP, slug: "triptelier" });
             writeFileSync(join(root, ".rebase", "cloud.json"), JSON.stringify({ mode: "direct", projectId: "", apiUrl: "https://api.example.com" }));
             expect(readCloudLink(root)).toBeNull();
@@ -138,16 +138,16 @@ describe("the server, booted the way a machine-wide install runs", () => {
         tripDir = realpathSync(mkdtempSync(join(tmpdir(), "rebase-scope-trip-")));
         writeFileSync(join(tripDir, "rebase.json"), "{}");
         mkdirSync(join(tripDir, ".rebase"));
-        writeFileSync(join(tripDir, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.rebase.pro", projectId: TRIP, slug: "triptelier" }));
+        writeFileSync(join(tripDir, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
         writeFileSync(registryPath, JSON.stringify({
             activeProject: "cloud:songbuzz",
             projects: {
                 "cloud:songbuzz": {
                     name: "cloud:songbuzz",
                     projectDir: agentDir,
-                    baseUrl: `https://app.rebase.pro/api/functions/studio/${SONG}/proxy`,
+                    baseUrl: `https://app.corabase.dev/api/functions/studio/${SONG}/proxy`,
                     token: "",
-                    cloud: { host: "https://app.rebase.pro", projectId: SONG },
+                    cloud: { host: "https://app.corabase.dev", projectId: SONG },
                     addedAt: "2026-11-18T08:57:41.806Z"
                 }
             }
@@ -177,7 +177,7 @@ describe("the server, booted the way a machine-wide install runs", () => {
         const mod = await boot();
         const result = await toolCallHandler(mod.server)({ method: "tools/call", params: { name: "rebase_cloud_status", arguments: {} } });
         expect(result.isError).toBe(true);
-        expect(result.content[0].text).toMatch(/linked to the Rebase Cloud project "triptelier"/);
+        expect(result.content[0].text).toMatch(/linked to the Corabase Cloud project "triptelier"/);
         expect(spawn).not.toHaveBeenCalled();
     });
 

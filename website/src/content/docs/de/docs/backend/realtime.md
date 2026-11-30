@@ -1,11 +1,11 @@
 ---
-sourceHash: 512b1a9970d23a5b
+sourceHash: db41989b813b4ed5
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Echtzeit-Datensynchronisierung, Broadcast-Kanäle und Presence-Tracking über WebSocket.
 ---
 
-Rebase enthält eine integrierte Realtime-Engine, die Datenänderungen über WebSocket an verbundene Clients per Push überträgt.
+Corabase enthält eine integrierte Realtime-Engine, die Datenänderungen über WebSocket an verbundene Clients per Push überträgt.
 Sobald ein Datensatz erstellt, aktualisiert oder gelöscht wird, erhält jeder Abonnent, der diese Tabelle oder Entität beobachtet, das Update sofort – kein Polling erforderlich.
 
 ## Funktionsweise
@@ -13,21 +13,21 @@ Sobald ein Datensatz erstellt, aktualisiert oder gelöscht wird, erhält jeder A
 Die Realtime-Pipeline besteht aus drei Phasen:
 
 1. **Datenbank-Trigger** – Eine Mutation erreicht die PostgreSQL-Datenbank (über REST-API, SDK oder Studio).
-2. **Server-Fan-out** – Der Rebase-Server erkennt die Änderung und verteilt sie (Fan-out) an jedes aktive WebSocket-Abonnement, das zur betroffenen Tabelle oder Entität passt.
+2. **Server-Fan-out** – Der Corabase-Server erkennt die Änderung und verteilt sie (Fan-out) an jedes aktive WebSocket-Abonnement, das zur betroffenen Tabelle oder Entität passt.
 3. **Client-Callback** – Das typisierte SDK löst Ihren `onUpdate`-Callback mit den aktuellen Daten aus.
 
 ```
 ┌──────────────┐      ┌────────────────────┐      ┌──────────────┐
-│  PostgreSQL   │─────▶│  Rebase Server     │─────▶│  Client SDK  │
+│  PostgreSQL   │─────▶│  Corabase Server     │─────▶│  Client SDK  │
 │  LISTEN/NOTIFY│      │  RealtimeService   │      │  WebSocket   │
 └──────────────┘      └────────────────────┘      └──────────────┘
 ```
 
-Für Multi-Instanz-Deployments verwendet Rebase das `LISTEN/NOTIFY` von PostgreSQL, um Änderungen über Server-Instanzen hinweg zu übertragen. Dies geschieht automatisch. Bei aktivierter [Änderungserfassung auf Datenbankebene (CDC)](/docs/backend/realtime-cdc/) (Standard, sofern die Datenbankrolle Trigger erstellen darf) lauscht jede Instanz auf dem Kanal `rebase_cdc`, auf dem die Erfassungs-Trigger veröffentlichen. So wird jeder Schreibvorgang erfasst, unabhängig davon, welcher Prozess oder welches Tool ihn vorgenommen hat. Ohne Erfassung kündigt jede Instanz ihre eigenen Schreibvorgänge auf dem Kanal `rebase_entity_changes` an, und eine dedizierte Verbindung auf jeder anderen Instanz leitet sie an ihre lokalen Abonnenten weiter.
+Für Multi-Instanz-Deployments verwendet Corabase das `LISTEN/NOTIFY` von PostgreSQL, um Änderungen über Server-Instanzen hinweg zu übertragen. Dies geschieht automatisch. Bei aktivierter [Änderungserfassung auf Datenbankebene (CDC)](/docs/backend/realtime-cdc/) (Standard, sofern die Datenbankrolle Trigger erstellen darf) lauscht jede Instanz auf dem Kanal `rebase_cdc`, auf dem die Erfassungs-Trigger veröffentlichen. So wird jeder Schreibvorgang erfasst, unabhängig davon, welcher Prozess oder welches Tool ihn vorgenommen hat. Ohne Erfassung kündigt jede Instanz ihre eigenen Schreibvorgänge auf dem Kanal `rebase_entity_changes` an, und eine dedizierte Verbindung auf jeder anderen Instanz leitet sie an ihre lokalen Abonnenten weiter.
 
 ### Zero Configuration
 
-Realtime ist standardmäßig aktiviert. Es muss kein Flag gesetzt oder ein Dienst gestartet werden – wenn Ihr Rebase-Server läuft, ist der WebSocket-Endpunkt verfügbar.
+Realtime ist standardmäßig aktiviert. Es muss kein Flag gesetzt oder ein Dienst gestartet werden – wenn Ihr Corabase-Server läuft, ist der WebSocket-Endpunkt verfügbar.
 
 ### Auf welchem Pfad der Socket antwortet
 
@@ -35,11 +35,11 @@ Der Socket nimmt Upgrades auf einem Pfad entgegen: dem Basispfad der API ohne da
 
 In einem [benutzerdefinierten Server](/docs/backend/custom-server/) legt `backend.attachRealtime(server, { path })` den Pfad fest, und `realtime.path` des Postgres-Adapters überschreibt den vom Server abgeleiteten Pfad.
 
-> Standardmäßig gibt Rebase auch Echtzeit-Events für Schreibvorgänge aus, die **außerhalb** der API vorgenommen wurden (über `psql`, einen anderen Dienst oder den SQL-Editor von Studio), sofern die Datenbankverbindung dies unterstützt – siehe [Änderungserfassung auf Datenbankebene (CDC)](/docs/backend/realtime-cdc/).
+> Standardmäßig gibt Corabase auch Echtzeit-Events für Schreibvorgänge aus, die **außerhalb** der API vorgenommen wurden (über `psql`, einen anderen Dienst oder den SQL-Editor von Studio), sofern die Datenbankverbindung dies unterstützt – siehe [Änderungserfassung auf Datenbankebene (CDC)](/docs/backend/realtime-cdc/).
 
 ## Typisierte SDK-Abonnements
 
-Das typisierte Rebase-SDK stellt auf jedem Tabellenzugriff zwei Abonnement-Methoden bereit:
+Das typisierte Corabase-SDK stellt auf jedem Tabellenzugriff zwei Abonnement-Methoden bereit:
 
 - **`listen()`** – Eine gesamte Tabelle abonnieren (mit optionalen Filtern).
 - **`listenById()`** – Eine einzelne Entität über ihre ID abonnieren.
@@ -512,7 +512,7 @@ if (ws) {
 }
 ```
 
-Das Rebase-Admin-Interface blendet ein eigenes Banner ein, während der Zustand `disconnected` ist, und behält die bereits angezeigten Zeilen und Datensätze auf dem Bildschirm bei, anstatt sie durch eine Fehlermeldung zu ersetzen.
+Das Corabase-Admin-Interface blendet ein eigenes Banner ein, während der Zustand `disconnected` ist, und behält die bereits angezeigten Zeilen und Datensätze auf dem Bildschirm bei, anstatt sie durch eine Fehlermeldung zu ersetzen.
 
 ## Authentifizierung & RLS
 
@@ -585,4 +585,4 @@ war ein unzulässiger Broadcast nicht von einem erfolgreich zugestellten zu unte
 
 - [Typisiertes SDK](/docs/sdk) – Vollständige SDK-Referenz inklusive typisierter Tabellenzugriffe.
 - [Authentifizierung](/docs/backend/authentication) – JWT-Authentifizierung und RLS-Policies einrichten.
-- [Backend-Architektur](/docs/backend) – Übersicht über die Architektur des Rebase-Servers.
+- [Backend-Architektur](/docs/backend) – Übersicht über die Architektur des Corabase-Servers.

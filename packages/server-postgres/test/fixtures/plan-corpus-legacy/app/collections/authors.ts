@@ -79,7 +79,7 @@ const authorsCollection: PostgresCollectionConfig = {
             name: "Linked User",
             type: "string",
             userSelect: true,
-            description: "Link to a Rebase user"
+            description: "Link to a Corabase user"
         }
     },
     // Headless relation: no property for "posts", only used for subcollection tab

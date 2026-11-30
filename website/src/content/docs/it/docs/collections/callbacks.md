@@ -1,5 +1,5 @@
 ---
-sourceHash: 1487ed768dd198b7
+sourceHash: bb446e0096fe665a
 title: Hook di tabella
 sidebar_label: Hook di tabella
 description: "Esegui codice lato server in ogni fase del ciclo di vita di una tabella con gli hook: restringi le letture, maschera campi, convalida e completa le scritture, reagisci a salvataggi ed eliminazioni e trasforma singole colonne."
@@ -78,7 +78,7 @@ C'è un writer che non li esegue: **il sistema di autenticazione**. La registraz
 e la gestione utenti da parte di un amministratore scrivono direttamente sulla tabella degli utenti. Consulta
 [La tabella users](/docs/schema/auth-table/#what-does-not-run-for-auth-writes).
 
-Una tabella scritta dal CMS direttamente nel browser, senza alcun server Rebase nel
+Una tabella scritta dal CMS direttamente nel browser, senza alcun server Corabase nel
 percorso della richiesta, non raggiunge mai questi hook. Il CMS dispone di hook lato browser
 dedicati per questo caso, descritti insieme alle personalizzazioni del CMS.
 

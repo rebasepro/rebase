@@ -7,7 +7,7 @@
  * required. This asks the running backend for the plan that fixes both, prints
  * it, and applies it only once confirmed.
  *
- * Through the backend rather than a database URL, because on Rebase Cloud the
+ * Through the backend rather than a database URL, because on Corabase Cloud the
  * backend is the one thing that can reach the database — and because it plans
  * against the tables it actually runs, not the ones in this checkout.
  * Columns are dropped only when named with `--drop`; the confirmation sends

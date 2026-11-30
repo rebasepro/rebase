@@ -17,7 +17,7 @@
  *   6. the managed PGlite database
  *
  * An explicit connection string always wins. That is the whole point of the
- * override: someone pointing Rebase at their own Postgres — a colleague's
+ * override: someone pointing Corabase at their own Postgres — a colleague's
  * staging box, a Neon branch, a container they manage — must get exactly that,
  * with no cleverness in between. The managed database is what fills the vacuum
  * when nobody has said anything, and it is the only case where the CLI picks.

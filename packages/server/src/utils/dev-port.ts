@@ -106,7 +106,7 @@ export function listenWithPortRetry(
          * 3140 announced `↳ PORT = 3140`, walked to 3142, and left a `curl
          * localhost:3140` answering 200 from the *other* project — because dev
          * ports are derived per project, the number you type is very often
-         * another Rebase backend, and the wrong-app answer looks exactly like
+         * another Corabase backend, and the wrong-app answer looks exactly like
          * the right one.
          *
          * Defaults from `REBASE_DEV_PORT_EXPLICIT`, which `rebase dev` sets on
@@ -188,7 +188,7 @@ export function listenWithPortRetry(
             if (index >= portsToTry.length) {
                 reject(new Error(
                     "All attempted ports are in use. " +
-                    "Stop other Rebase instances or specify a different port with --port."
+                    "Stop other Corabase instances or specify a different port with --port."
                 ));
                 return;
             }

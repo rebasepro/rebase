@@ -66,7 +66,7 @@ const DEV: Step = {
     command: "rebase dev",
     output: [
         blank(2),
-        { text: "✦ Rebase is ready!", tone: "plain", at: 18 },
+        { text: "✦ Corabase is ready!", tone: "plain", at: 18 },
         { text: "➜ Admin: http://localhost:5255", tone: "plain", at: 22 },
         { text: "➜ API:   http://localhost:3297", tone: "plain", at: 26 },
     ],

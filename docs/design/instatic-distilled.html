@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Sans:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-  /* ---------- document chrome (Rebase's voice) ---------- */
+  /* ---------- document chrome (Corabase's voice) ---------- */
   :root {
     --bg: #f4f5f7;
     --bg-raised: #ffffff;
@@ -415,8 +415,8 @@
   <p class="lede">What makes Instatic's admin look considered, reconstructed from four screenshots into tokens, type, shape, and components you can point at. Values are sampled from compressed captures, so treat every hex and pixel as a close estimate rather than a measurement.</p>
   <div class="meta">
     <span><b>Subject</b> Instatic CMS admin (media library, dashboard, importer, site editor)</span>
-    <span><b>For</b> the Rebase design conversation, September 2026</span>
-    <span><b>Rebase baseline</b> <code>packages/ui/src/theme.css</code> at 0.13.x, plus computed styles read off demo.rebase.pro in dark mode on 2026-09-08</span>
+    <span><b>For</b> the Corabase design conversation, September 2026</span>
+    <span><b>Corabase baseline</b> <code>packages/ui/src/theme.css</code> at 0.13.x, plus computed styles read off demo.corabase.dev in dark mode on 2026-09-08</span>
   </div>
 </header>
 
@@ -433,7 +433,7 @@
       <li><a href="#data">Cards and data</a></li>
       <li><a href="#flows">Flows and editor</a></li>
       <li><a href="#motifs">Motifs</a></li>
-      <li><a href="#rebase">Against Rebase</a></li>
+      <li><a href="#rebase">Against Corabase</a></li>
       <li><a href="#surfaces">Surfaces, measured</a></li>
     </ol>
   </nav>
@@ -1075,22 +1075,22 @@
 
     <section id="rebase">
       <div class="sec-head">
-        <h2>Against Rebase</h2>
-        <p>Rebase's token file has already moved most of the way here since July: near-black surfaces, Inter, a mono tier, a micro-label tier, a stat tier, lucide outlines, a 600 weight ceiling. The gap is not in the tokens. It is in how much color and weight the panel spends per screen.</p>
+        <h2>Against Corabase</h2>
+        <p>Corabase's token file has already moved most of the way here since July: near-black surfaces, Inter, a mono tier, a micro-label tier, a stat tier, lucide outlines, a 600 weight ceiling. The gap is not in the tokens. It is in how much color and weight the panel spends per screen.</p>
       </div>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>Axis</th><th>Instatic</th><th>Rebase today</th><th>Gap</th></tr></thead>
+        <thead><tr><th>Axis</th><th>Instatic</th><th>Corabase today</th><th>Gap</th></tr></thead>
         <tbody>
           <tr><td>Surface ladder</td><td class="mono">#0a0a0a → #1f1f1f, six steps</td><td class="mono">surface-900 #0a0a0a, 800 #111111, 700 #262626</td><td class="keep">Already aligned. The dark ladder is nearly identical; only the #151515 to #1a1a1a middle steps are missing.</td></tr>
-          <tr><td>Hairlines</td><td>White 8% on cards on the ground and on fields; none between panels or on nested fills</td><td class="mono">surface-700/60 ≈ white 9%, drawn on the sheet edge, cards, and tiles alike</td><td class="change">Same weight, but Rebase draws it between surfaces and on nested fills, where Instatic uses a lightness step instead.</td></tr>
+          <tr><td>Hairlines</td><td>White 8% on cards on the ground and on fields; none between panels or on nested fills</td><td class="mono">surface-700/60 ≈ white 9%, drawn on the sheet edge, cards, and tiles alike</td><td class="change">Same weight, but Corabase draws it between surfaces and on nested fills, where Instatic uses a lightness step instead.</td></tr>
           <tr><td>Body face</td><td>Inter-class grotesque, 13px</td><td>Inter, body1 at 14px</td><td class="keep">Same family. One size step denser.</td></tr>
-          <tr><td>Heading face</td><td>Same grotesque, heavier</td><td>Instrument Sans</td><td class="keep">A deliberate Rebase distinction; keep it.</td></tr>
+          <tr><td>Heading face</td><td>Same grotesque, heavier</td><td>Instrument Sans</td><td class="keep">A deliberate Corabase distinction; keep it.</td></tr>
           <tr><td>Mono for measurements</td><td>All counts, sizes, times, ids, labels</td><td><code>typography-mono</code> exists; used selectively</td><td class="change">Token exists, discipline does not. Counts, timestamps, ids, and table headers in the panel are still in the sans.</td></tr>
-          <tr><td>Micro labels</td><td>10.5px mono uppercase +0.08em</td><td><code>typography-micro</code>: 11px sans uppercase +0.08em</td><td class="change">Rebase's is sans, and rare. Instatic's is mono, and heads every group and card.</td></tr>
+          <tr><td>Micro labels</td><td>10.5px mono uppercase +0.08em</td><td><code>typography-micro</code>: 11px sans uppercase +0.08em</td><td class="change">Corabase's is sans, and rare. Instatic's is mono, and heads every group and card.</td></tr>
           <tr><td>Display and stat</td><td>44px greeting, 34-36px stat</td><td><code>text-display-2</code>, <code>typography-stat</code> at 30px</td><td class="keep">Tokens exist. The panel has no greeting surface that uses them yet.</td></tr>
-          <tr><td>Button weight</td><td>12.5px, 500, sentence case</td><td>14px, 600, +0.35px tracking, sentence case (measured: "Cards", "Filters", "Add Product")</td><td class="change">Same height, one size larger and one weight heavier. Rebase buttons shout.</td></tr>
-          <tr><td>Primary action color</td><td>Gray fill, or inverse white for the single current toggle</td><td><code>bg-primary</code> #0070F4 filled "Add Product"</td><td class="change">Instatic has no hue-filled control. Rebase spends its brand blue on every primary button.</td></tr>
-          <tr><td>Data chips</td><td>Mono, raised fill, tint only for class chips</td><td>Enum chips in solid fills with white text: green #338a17, blue #2750ae, pink #b2158b, purple #6b1cb0 (the <code>deep</code> tier in <code>chip_colors.ts</code>)</td><td class="change">Rebase encodes enum values as hue fills. Instatic would use a dot plus text, or a 14% tint.</td></tr>
+          <tr><td>Button weight</td><td>12.5px, 500, sentence case</td><td>14px, 600, +0.35px tracking, sentence case (measured: "Cards", "Filters", "Add Product")</td><td class="change">Same height, one size larger and one weight heavier. Corabase buttons shout.</td></tr>
+          <tr><td>Primary action color</td><td>Gray fill, or inverse white for the single current toggle</td><td><code>bg-primary</code> #0070F4 filled "Add Product"</td><td class="change">Instatic has no hue-filled control. Corabase spends its brand blue on every primary button.</td></tr>
+          <tr><td>Data chips</td><td>Mono, raised fill, tint only for class chips</td><td>Enum chips in solid fills with white text: green #338a17, blue #2750ae, pink #b2158b, purple #6b1cb0 (the <code>deep</code> tier in <code>chip_colors.ts</code>)</td><td class="change">Corabase encodes enum values as hue fills. Instatic would use a dot plus text, or a 14% tint.</td></tr>
           <tr><td>Filter chips, avatar</td><td>Raised neutral</td><td><code>surface-accent-800</code> #1e293b, a slate blue-gray</td><td class="change">A tinted surface on a neutral ladder. It makes the neutrals next to it read colder and blacker.</td></tr>
           <tr><td>Toggles</td><td>Not captured</td><td>Rose #E11D48 track when on (earlier capture, not verified on the demo)</td><td class="change">The secondary color is spent on a boolean. Instatic would use white or green.</td></tr>
           <tr><td>Section labels</td><td>Neutral mono uppercase</td><td>Primary blue uppercase: "E-COMMERCE", "CONTENT", "SUPPORT"</td><td class="change">Blue eyebrows spend the brand color on structure. Instatic keeps labels in the muted tier.</td></tr>
@@ -1115,7 +1115,7 @@
 
       <h3>Two ladders</h3>
       <div class="stage">
-        <span class="label">Rebase, measured on the demo</span>
+        <span class="label">Corabase, measured on the demo</span>
         <div class="ladder" style="grid-template-columns:repeat(6,1fr)">
           <div style="background:#0a0a0a"><b>surface-900</b>#0a0a0a<br>drawer, rail, page, and every card, tile and dialog</div>
           <div style="background:#111111"><b>surface-800</b>#111111<br>the content sheet</div>
@@ -1135,7 +1135,7 @@
           <div style="background:#1f1f1f"><b>raised</b>#1f1f1f</div>
         </div>
       </div>
-      <p class="stage-cap">Both start at #0a0a0a. Instatic then climbs in four-unit steps and puts most of its pixels at #13 to #1a. Rebase climbs once, to #11, and then drops every card back to #0a.</p>
+      <p class="stage-cap">Both start at #0a0a0a. Instatic then climbs in four-unit steps and puts most of its pixels at #13 to #1a. Corabase climbs once, to #11, and then drops every card back to #0a.</p>
 
       <h3>What the measurement says</h3>
       <ul>
@@ -1151,7 +1151,7 @@
       <div class="stage" style="padding:16px">
         <div class="cmp">
           <div class="frame" style="--s-sheet:#111111;--s-card:#0a0a0a;--s-hair:rgba(38,38,38,0.6);--s-tile:transparent;--s-tile-hair:rgba(38,38,38,0.6);--s-field:rgba(255,255,255,0.055);--s-btn:#262626;--s-hover:rgba(0,112,244,0.05);--s-chip:#1e293b">
-            <div class="label">Rebase today · measured values</div>
+            <div class="label">Corabase today · measured values</div>
             <div class="sheet">
               <div class="bar"><span class="btn">Cards</span><span class="btn ghost">Filters</span><span class="chip">Active products</span><span class="field">Search</span></div>
               <div class="cards">

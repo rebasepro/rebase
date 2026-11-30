@@ -1,8 +1,8 @@
 ---
-sourceHash: 6cf201fcae853f37
+sourceHash: debf925b131ec9a1
 title: Runtime backend managé
 sidebar_label: Runtime managé
-description: Ce qu'un backend avec le runtime "managed" peut et ne peut pas faire sur Rebase Cloud — paquets et binaires, mémoire et CPU, timeouts et tailles de corps, système de fichiers, état en mémoire, secrets, stockage pour les fichiers générés et réseau sortant.
+description: Ce qu'un backend avec le runtime "managed" peut et ne peut pas faire sur Corabase Cloud — paquets et binaires, mémoire et CPU, timeouts et tailles de corps, système de fichiers, état en mémoire, secrets, stockage pour les fichiers générés et réseau sortant.
 ---
 
 Une application backend déclarée ainsi dans `rebase.json` s'exécute sur le **runtime
@@ -18,7 +18,7 @@ managé** :
 
 Managé signifie que vous livrez un bundle, pas une image. `rebase cloud deploy` compile vos
 tables, `backend/functions/` et crons dans `dist-bundle`, le téléverse, et
-Rebase Cloud le démarre sur l'image publiée `rebasepro/server`. Vous n'écrivez jamais
+Corabase Cloud le démarre sur l'image publiée `rebasepro/server`. Vous n'écrivez jamais
 de Dockerfile, et vous ne pouvez pas non plus modifier ce qui se trouve dans l'image. Cette page liste
 ce que cela permet, afin que vous puissiez planifier une fonctionnalité avant de la développer.
 
@@ -176,7 +176,7 @@ utilisation à partir de l'environnement de la requête. Voir
 [Configuration et Secrets](/docs/backend/custom-functions/#configuration-and-secrets).
 
 [Exécuter plusieurs instances](/docs/deployment/multiple-instances/) liste
-l'état que Rebase conserve lui-même par processus, comme les compteurs de rate-limit et
+l'état que Corabase conserve lui-même par processus, comme les compteurs de rate-limit et
 les canaux en temps réel.
 
 ## Le système de fichiers
@@ -381,7 +381,7 @@ sont autorisées vers n'importe quelle adresse Internet uniquement sur ces ports
 | 993 | IMAP avec TLS |
 
 Tout le reste est bloqué. Cela inclut le port 25, l'IMAP non chiffré, ainsi que les bases de données ou
-caches sur leurs propres ports : Redis sur 6379 ou MongoDB sur 27017 en dehors de Rebase
+caches sur leurs propres ports : Redis sur 6379 ou MongoDB sur 27017 en dehors de Corabase
 Cloud ne peuvent pas être joints. L'adresse de métadonnées cloud (`169.254.169.254`) est
 également bloquée.
 
@@ -400,8 +400,8 @@ expire.
 
 Tout le trafic sortant provient d'**une adresse IP fixe unique, `207.175.138.15`**.
 Ajoutez-la à la liste d'autorisation (allowlist) d'un tiers lorsqu'un service en requiert une. L'adresse est
-partagée par tous les projets sur Rebase Cloud, donc une liste d'autorisation prouve uniquement que l'appelant s'exécute
-sur Rebase Cloud, et non qu'il s'agit de votre projet : continuez à vous authentifier auprès du
+partagée par tous les projets sur Corabase Cloud, donc une liste d'autorisation prouve uniquement que l'appelant s'exécute
+sur Corabase Cloud, et non qu'il s'agit de votre projet : continuez à vous authentifier auprès du
 service avec une clé également.
 
 ## Démarrage et arrêt
@@ -430,7 +430,7 @@ Basculez le backend sur `"runtime": "custom"` lorsqu'il nécessite :
 
 Un runtime personnalisé compile votre propre Dockerfile, et vous gérez l'image à partir de
 ce moment. `rebase cloud deploy --eject` permet d'effectuer la transition. Voir
-[Rebase Cloud](/docs/deployment/cloud/#deploy).
+[Corabase Cloud](/docs/deployment/cloud/#deploy).
 
 ## Pas encore garanti
 
@@ -443,7 +443,7 @@ ce moment. `rebase cloud deploy --eject` permet d'effectuer la transition. Voir
 
 ## Pages associées
 
-- [Rebase Cloud](/docs/deployment/cloud/) : liaison, déploiement, paramètres de calcul
+- [Corabase Cloud](/docs/deployment/cloud/) : liaison, déploiement, paramètres de calcul
   et ce que la bêta n'inclut pas
 - [Fonctions personnalisées](/docs/backend/custom-functions/) : écriture des routes dans
   `backend/functions/`
@@ -452,4 +452,4 @@ ce moment. `rebase cloud deploy --eject` permet d'effectuer la transition. Voir
 - [Stockage](/docs/backend/storage/) : buckets, points de terminaison, limites de taille et règles
   d'accès
 - [Exécuter plusieurs instances](/docs/deployment/multiple-instances/) : l'état
-  conservé par Rebase par processus
+  conservé par Corabase par processus

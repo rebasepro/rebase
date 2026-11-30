@@ -1,6 +1,6 @@
 /**
- * `rebase cloud connect <url>` — add a self-hosted Rebase instance to your
- * Rebase account, so the Rebase connector in Claude reaches it as it reaches
+ * `rebase cloud connect <url>` — add a self-hosted Corabase instance to your
+ * Corabase account, so the Corabase connector in Claude reaches it as it reaches
  * every Cloud project.
  *
  * ## What it does
@@ -49,7 +49,7 @@ import { upsertDotenv } from "./init";
 export const LINKED_INSTANCES_FUNCTION = "linked-instances";
 
 /** Where the hosted connector lives, for the line that says what to do next. */
-export const CONNECTOR_URL = "https://app.rebase.pro/mcp";
+export const CONNECTOR_URL = "https://app.corabase.dev/mcp";
 
 /** The two variables the instance reads to accept the connector's tokens. */
 export const PLATFORM_TOKEN_KEY_ENV = "REBASE_PLATFORM_TOKEN_KEY";
@@ -340,7 +340,7 @@ export async function waitForInstance(
    ═══════════════════════════════════════════════════════════════ */
 
 function connectedLine(name: string): string {
-    return `Connected. Ask Claude about ${name} through the Rebase connector (${CONNECTOR_URL}).`;
+    return `Connected. Ask Claude about ${name} through the Corabase connector (${CONNECTOR_URL}).`;
 }
 
 /** Offer to write the two variables into `./.env`, when there is one and somebody to ask. */
@@ -394,8 +394,8 @@ async function connectInstance(
     if (check?.ok) {
         success(
             instance.verifiedAt
-                ? `${instance.url} is already connected to your Rebase account.`
-                : `${instance.url} is in your Rebase account and accepts the connector.`
+                ? `${instance.url} is already connected to your Corabase account.`
+                : `${instance.url} is in your Corabase account and accepts the connector.`
         );
         console.log(`  ${connectedLine(shownName)}`);
         console.log("");
@@ -407,8 +407,8 @@ async function connectInstance(
     console.log("");
     console.log(chalk.bold.green(
         linked.created
-            ? `  ✓ Added ${instance.url} to your Rebase account as "${shownName}".`
-            : `  ✓ ${instance.url} is already in your Rebase account as "${shownName}".`
+            ? `  ✓ Added ${instance.url} to your Corabase account as "${shownName}".`
+            : `  ✓ ${instance.url} is already in your Corabase account as "${shownName}".`
     ));
     console.log("");
     console.log("  Set these two variables on that server:");
@@ -475,7 +475,7 @@ async function listCommand(client: CloudClient): Promise<void> {
         () => {
             console.log("");
             if (instances.length === 0) {
-                console.log(chalk.gray("  No self-hosted instances in your Rebase account."));
+                console.log(chalk.gray("  No self-hosted instances in your Corabase account."));
                 console.log(chalk.gray("  Add one with ") + chalk.bold("rebase cloud connect <url>"));
                 console.log("");
                 return;
@@ -510,7 +510,7 @@ async function removeCommand(client: CloudClient, ref: string, yes: boolean): Pr
     }
     await confirmDestructive({
         yes,
-        prompt: `Remove ${target.name || target.url} (${target.url}) from your Rebase account? The connector stops reaching it.`
+        prompt: `Remove ${target.name || target.url} (${target.url}) from your Corabase account? The connector stops reaching it.`
     });
     try {
         await client.functions.invoke<unknown>(LINKED_INSTANCES_FUNCTION, undefined, {
@@ -520,7 +520,7 @@ async function removeCommand(client: CloudClient, ref: string, yes: boolean): Pr
     } catch (e) {
         reportLinkError(e, "Failed to remove the instance");
     }
-    success(`Removed ${target.url} from your Rebase account.`);
+    success(`Removed ${target.url} from your Corabase account.`);
     emit(() => {}, { deleted: true, instance: target });
 }
 

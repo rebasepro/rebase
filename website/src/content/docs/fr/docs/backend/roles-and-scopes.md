@@ -5,7 +5,7 @@ sidebar_label: Rôles et scopes
 description: "Ce qu'un appelant peut faire : le plan de données dont chaque personne dispose, le plan d'administration octroyé par les rôles, les scopes qu'une application déclare pour elle-même et comment chaque identifiant les transporte."
 ---
 
-Chaque requête adressée à un backend Rebase pose une question : cet appelant peut-il faire cela ?
+Chaque requête adressée à un backend Corabase pose une question : cet appelant peut-il faire cela ?
 La réponse est un **scope**, une chaîne au format `resource:action` : `data:read`,
 `users:write`, `cron:read`. La session d'une personne, une clé d'API, un jeton MCP et un
 rôle détiennent tous des scopes, et ils utilisent tous les mêmes chaînes. Une attribution se lit de la même
@@ -237,7 +237,7 @@ administrateur, `500 SCOPE_NOT_DECLARED`.
 `admin` est le seul rôle intégré, et il représente bien plus qu'une simple liste de scopes :
 
 - Il détient chaque scope du plan d'administration, `keys:*` inclus.
-- C'est un rôle visible par la base de données. Les politiques par défaut ajoutées par Rebase à chaque
+- C'est un rôle visible par la base de données. Les politiques par défaut ajoutées par Corabase à chaque
   table l'autorisent, de sorte qu'un administrateur lit et écrit chaque ligne d'une table qui les
   conserve. Une table avec `defaultPolicies: false` les supprime.
 - Seul un administrateur peut accorder le rôle `admin`. Un rôle qui listerait tous les scopes du plan d'administration n'est

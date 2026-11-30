@@ -1,7 +1,7 @@
 {
     "name": "{{PROJECT_NAME}}-backend",
     "version": "1.0.0",
-    "description": "Rebase backend with PostgreSQL",
+    "description": "Corabase backend with PostgreSQL",
     "type": "module",
     "scripts": {
         "build": "rebase schema generate && tsc && rebase normalize-imports dist"

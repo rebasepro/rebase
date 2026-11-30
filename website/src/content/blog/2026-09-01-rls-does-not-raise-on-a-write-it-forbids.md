@@ -38,7 +38,7 @@ If, after a zero-row write, the target row is still visible, then a policy refus
 
 The re-read has to run on the **same RLS-scoped connection as the write**. Doing it on a privileged handle instead would be answering the question for a different caller, and it would leak the row's existence to someone whose policies say they cannot see it. "This row exists but you may not touch it" is a fact, and it belongs only to callers who can already read the row.
 
-In Rebase that rule lives in exactly one place — `explainZeroRowWrite`, in `packages/server-postgres/src/services/write-denial.ts` — because a rule about disclosure that exists in two implementations is a rule with two futures.
+In Corabase that rule lives in exactly one place — `explainZeroRowWrite`, in `packages/server-postgres/src/services/write-denial.ts` — because a rule about disclosure that exists in two implementations is a rule with two futures.
 
 ## The sweep is where the value is
 
@@ -82,4 +82,4 @@ You would rather know today.
 
 ---
 
-Rebase generates Postgres row-level security from the same definition that generates your API, so the policies and the routes cannot drift apart. It is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and RLS over a database you own — [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and in public beta. If you want to know whether your own database leaks today, `npx @rebasepro/rls-check "<connection string>"` is free, read-only and knows nothing about Rebase.
+Corabase generates Postgres row-level security from the same definition that generates your API, so the policies and the routes cannot drift apart. It is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and RLS over a database you own — [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and in public beta. If you want to know whether your own database leaks today, `npx @rebasepro/rls-check "<connection string>"` is free, read-only and knows nothing about Corabase.

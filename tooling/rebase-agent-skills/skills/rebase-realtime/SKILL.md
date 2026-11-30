@@ -1,11 +1,11 @@
 ---
 name: rebase-realtime
-description: Guide for the Rebase WebSocket realtime engine. Use this skill when the user needs real-time data synchronization, broadcast channels, presence tracking, channel message history and reconnect catch-up (collaborative/op-based editing), table change broadcasts, or live updates in their application.
+description: Guide for the Corabase WebSocket realtime engine. Use this skill when the user needs real-time data synchronization, broadcast channels, presence tracking, channel message history and reconnect catch-up (collaborative/op-based editing), table change broadcasts, or live updates in their application.
 ---
 
-# Rebase Realtime Engine
+# Corabase Realtime Engine
 
-Rebase includes a built-in WebSocket-based realtime engine that broadcasts database changes, supports broadcast channels for arbitrary client-to-client messaging (optionally with replayable message history), and provides presence tracking for online status.
+Corabase includes a built-in WebSocket-based realtime engine that broadcasts database changes, supports broadcast channels for arbitrary client-to-client messaging (optionally with replayable message history), and provides presence tracking for online status.
 
 > **IMPORTANT FOR AGENTS:** The WebSocket protocol uses specific message types that differ from typical pub/sub patterns. Read the **Message Types** section carefully before generating any WebSocket code. Do NOT invent message type names — use only the types documented here.
 
@@ -13,7 +13,7 @@ Rebase includes a built-in WebSocket-based realtime engine that broadcasts datab
 
 ```
 ┌──────────────┐      ┌────────────────────┐      ┌──────────────┐
-│  PostgreSQL   │─────▶│  Rebase Server     │─────▶│  Client SDK  │
+│  PostgreSQL   │─────▶│  Corabase Server     │─────▶│  Client SDK  │
 │  LISTEN/NOTIFY│      │  RealtimeService   │      │  WebSocket   │
 └──────────────┘      └────────────────────┘      └──────────────┘
 ```
@@ -30,7 +30,7 @@ For multi-instance deployments, PostgreSQL `LISTEN/NOTIFY` broadcasts **row chan
 
 ### Zero Configuration
 
-Realtime is enabled out of the box. There is no flag to flip or service to start. If the Rebase server is running, the WebSocket endpoint is available on the same HTTP port — at the server's root (`/`) for an API at `/api`, which is where the SDK dials. See [The socket's path](#the-sockets-path).
+Realtime is enabled out of the box. There is no flag to flip or service to start. If the Corabase server is running, the WebSocket endpoint is available on the same HTTP port — at the server's root (`/`) for an API at `/api`, which is where the SDK dials. See [The socket's path](#the-sockets-path).
 
 ## Client SDK Subscriptions (Recommended)
 
@@ -231,7 +231,7 @@ Deduplication keys are computed deterministically:
 
 ## WebSocket Protocol (Raw / Low-Level)
 
-For environments where the SDK is not available, you can use the raw WebSocket protocol. Connect to the same host and port as the HTTP API, at the socket's path — `/` for an API at `/api` (`ws://localhost:3001`, not `ws://localhost:3001/api`). From 0.25 an upgrade to any other path is not answered by Rebase.
+For environments where the SDK is not available, you can use the raw WebSocket protocol. Connect to the same host and port as the HTTP API, at the socket's path — `/` for an API at `/api` (`ws://localhost:3001`, not `ws://localhost:3001/api`). From 0.25 an upgrade to any other path is not answered by Corabase.
 
 ### Connection Lifecycle
 
@@ -550,7 +550,7 @@ Outgoing frames are batched into one `pg_notify` per ~10ms window, leading-edge 
 
 ### Two things agents get wrong here
 
-1. **The Postgres bus needs a direct connection.** `LISTEN` is session state, so it must not go through pgBouncer or any transaction-mode pooler. Rebase uses `DATABASE_DIRECT_URL` when set.
+1. **The Postgres bus needs a direct connection.** `LISTEN` is session state, so it must not go through pgBouncer or any transaction-mode pooler. Corabase uses `DATABASE_DIRECT_URL` when set.
 
 2. **`pg_notify` caps payloads at 8000 bytes.** On a **retained** channel a large message travels as a `(channel, seq)` pointer and each instance reads the body back — no size limit. On an **ephemeral** channel it cannot: the message is delivered locally, the sender gets a `CHANNEL_BUS_PAYLOAD_TOO_LARGE` error, and a warning names the channel. The fix is always the same — add a retention rule for that channel.
 
@@ -904,7 +904,7 @@ With more than one Postgres database in a single instance (`database("warehouse"
 
 ### Cross-Instance Broadcasting
 
-For multi-instance deployments (behind a load balancer), Rebase uses PostgreSQL `LISTEN/NOTIFY` to synchronize changes.
+For multi-instance deployments (behind a load balancer), Corabase uses PostgreSQL `LISTEN/NOTIFY` to synchronize changes.
 
 With database-level change capture active, a write is heard whichever process or tool made it, and the path below is not used. `REALTIME_CDC=auto`, the default, reads changes from the write-ahead log where the database allows it (`wal_level=logical`, a role that may replicate, a free replication slot and a direct connection): a write then runs no trigger and sends no `NOTIFY`. Elsewhere it falls back to capture triggers, which publish on `rebase_cdc` that every instance listens on, and logs the fallback as info. Trigger capture's `NOTIFY` takes a server-wide commit lock, so under heavy concurrent writes WAL capture is the one to enable. A WAL instance keeps the capture triggers while any other realtime instance may still listen on them (a replica that fell back, an older version mid-rollout); realtime connections name their role in `application_name` (`rebase-realtime:<instance>:cdc` / `:wal` / `:entity`). `REALTIME_CDC=trigger` forces triggers. Without capture:
 
@@ -1028,7 +1028,7 @@ In production (`NODE_ENV=production`):
 
 ## References
 
-- **Backend Realtime Docs:** [rebase.pro/docs/backend/realtime](https://rebase.pro/docs/backend/realtime)
-- **SDK Realtime Docs:** [rebase.pro/docs/sdk/realtime](https://rebase.pro/docs/sdk/realtime)
-- **Offline & Live Queries:** [rebase.pro/docs/sdk/offline](https://rebase.pro/docs/sdk/offline)
+- **Backend Realtime Docs:** [corabase.dev/docs/backend/realtime](https://corabase.dev/docs/backend/realtime)
+- **SDK Realtime Docs:** [corabase.dev/docs/sdk/realtime](https://corabase.dev/docs/sdk/realtime)
+- **Offline & Live Queries:** [corabase.dev/docs/sdk/offline](https://corabase.dev/docs/sdk/offline)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)

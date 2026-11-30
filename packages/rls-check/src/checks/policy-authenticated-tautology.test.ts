@@ -66,9 +66,9 @@ describe("policy-authenticated-tautology", () => {
      * `pg_policies`): the compiler's `NOT IN ('anonymous', 'anon')` comes back
      * as `<> ALL (ARRAY['anonymous'::text, …])`, with no space after `ARRAY`.
      * The parser wanted `array [`, so this check never fired on the most common
-     * policy Rebase writes.
+     * policy Corabase writes.
      */
-    it("flags Rebase's own authenticated(), as the database stores it", () => {
+    it("flags Corabase's own authenticated(), as the database stores it", () => {
         for (const using of [
             "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])))",
             "((( SELECT rebase.uid() AS uid) IS NOT NULL) AND (( SELECT rebase.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])))"
@@ -85,7 +85,7 @@ describe("policy-authenticated-tautology", () => {
      * both checks did — though every account that is not a guest reads every
      * row: exactly this finding, one notch narrower.
      */
-    it("flags Rebase's own registered(), as the database stores it and as the compiler writes it", () => {
+    it("flags Corabase's own registered(), as the database stores it and as the compiler writes it", () => {
         for (const using of [
             "((( SELECT rebase.uid() AS uid) IS NOT NULL) AND (( SELECT rebase.uid() AS uid) <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT ( SELECT rebase.is_anonymous() AS is_anonymous)))",
             "((rebase.uid() IS NOT NULL) AND (rebase.uid() <> ALL (ARRAY['anonymous'::text, 'anon'::text])) AND (NOT rebase.is_anonymous()))",

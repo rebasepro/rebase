@@ -274,7 +274,7 @@ export async function commitAuthor(
         name: displayName || email || uid,
         // A real address when there is one; otherwise a routable-looking local
         // identity, because git requires the field and a blank one is rejected.
-        email: email || `${uid}@users.noreply.rebase.pro`
+        email: email || `${uid}@users.noreply.corabase.dev`
     };
 }
 

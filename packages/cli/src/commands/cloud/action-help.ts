@@ -52,7 +52,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud init",
         usage: "cloud init --claim [--name <name>] [--no-deploy]",
         summary:
-            "Provision a project on Rebase Cloud with no account, push this project's tables to it, and print "
+            "Provision a project on Corabase Cloud with no account, push this project's tables to it, and print "
             + "its live URL and a claim link. Whoever opens the link and signs in owns the project; unclaimed, it is "
             + "deleted after 72 hours. Sets REBASE_BASE_URL in .env and links this directory to the project; after "
             + "the deploy, also REBASE_API_TOKEN, a key the app accepts for reading and writing data.",
@@ -317,7 +317,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "A backend preview is billed while it exists; the deploy prints what it costs per month, as the control "
                 + "plane quotes it (`cost` under --json).",
             "A static app previewed on its own (`cloud deploy <app> --preview`) needs a control plane that serves "
-                + "static sites by themselves. Rebase Cloud does not yet, and refuses it with PREVIEW_STATIC_UNSERVED; "
+                + "static sites by themselves. Corabase Cloud does not yet, and refuses it with PREVIEW_STATIC_UNSERVED; "
                 + "nothing is published.",
             "A control plane without previews refuses --preview with previews_unavailable, and nothing is deployed.",
             "--git uploads nothing: the control plane clones the repository connected in `rebase cloud settings`, at the branch "
@@ -426,7 +426,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--kubeconfig <path>", "A kubeconfig for the control plane's identity on it"],
             ["--base-domain <d>", "Tenants on it are served at <subdomain>.<d>. Empty = the platform's base domain"],
             ["--ingress-address <ip>", "Its pinned ingress address — what this cluster's DNS records point at"],
-            ["--platform-capacity", "This is capacity Rebase operates: projects placed in its region deploy here. Leave off for a customer's own cluster"],
+            ["--platform-capacity", "This is capacity Corabase operates: projects placed in its region deploy here. Leave off for a customer's own cluster"],
             ["--open-to-customers", "Offer this region to customers for new projects. Leave off while its hostnames are reachable only through explicit DNS records (a base domain shared with another cluster); operators can deploy there either way"],
             ["--backup-bucket <b>", "Its own object-storage bucket for database backups (with the three below)"],
             ["--backup-endpoint <url>", "S3 endpoint of that bucket, e.g. https://fsn1.your-objectstorage.com"],
@@ -780,7 +780,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud storage create",
         usage: "cloud storage create [<bucket>]",
         summary:
-            "Create a Rebase Storage bucket: S3-compatible object storage on the platform, billed per GB-month over "
+            "Create a Corabase Storage bucket: S3-compatible object storage on the platform, billed per GB-month over "
             + "the included allowance. Prints the endpoint and the next step, a key to reach the bucket. "
             + "Without a bucket name, the older platform-managed provisioning for the app runs instead, with a "
             + "deprecation notice.",
@@ -790,7 +790,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "rebase cloud storage create shop-assets --json"
         ],
         notes: [
-            "Bucket names are global across Rebase Storage, like S3's: a name somebody else has answers `conflict`.",
+            "Bucket names are global across Corabase Storage, like S3's: a name somebody else has answers `conflict`.",
             "Then: `rebase cloud storage keys create --bucket <bucket>` for credentials.",
             "Deprecated form: with no name it provisions platform-managed storage, writes its credentials onto the "
                 + "project and needs a redeploy. Create a bucket and a key instead."
@@ -801,7 +801,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud storage delete",
         usage: "cloud storage delete <bucket> [--yes]",
         summary:
-            "Delete a Rebase Storage bucket and every file in it. Confirms first; off a terminal it needs --yes.",
+            "Delete a Corabase Storage bucket and every file in it. Confirms first; off a terminal it needs --yes.",
         flags: [],
         examples: ["rebase cloud storage delete old-assets --yes"],
         notes: ["Its files are deleted within the hour; support can restore them for 30 days."]
@@ -811,7 +811,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud storage keys",
         usage: "cloud storage keys [list|create|rotate|revoke]",
         summary:
-            "The project's Rebase Storage access keys: their access key id, permission, the bucket each is "
+            "The project's Corabase Storage access keys: their access key id, permission, the bucket each is "
             + "scoped to and when it was last used. Never the secrets, which are shown once, on create and rotate.",
         flags: [],
         examples: [
@@ -826,7 +826,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud storage keys create",
         usage: "cloud storage keys create [--name <name>] [--read-only] [--bucket <bucket>] [--source <key>]",
         summary:
-            "Issue an S3 access key for Rebase Storage. The secret is printed ONCE, with the lines to paste into "
+            "Issue an S3 access key for Corabase Storage. The secret is printed ONCE, with the lines to paste into "
             + "a .env (STORAGE_TYPE, S3_ENDPOINT, S3_REGION, S3_BUCKET when scoped, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, "
             + "S3_FORCE_PATH_STYLE) and an aws-cli line to try it.",
         flags: [
@@ -923,12 +923,12 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "cloud storage import --from s3://<bucket>[/<prefix>] --region <region> --access-key-id <id> --to <bucket> "
             + "[--endpoint <url>] [--secret-access-key <secret|->] [--switch-app] [--wait]",
         summary:
-            "Copy a bucket from another S3-compatible provider into a Rebase Storage bucket. The platform runs "
+            "Copy a bucket from another S3-compatible provider into a Corabase Storage bucket. The platform runs "
             + "the copy, so the terminal can close; --wait follows it, and --status reads one already started. "
             + "With --switch-app the app is pointed at the copy once it is verified.",
         flags: [
             ["--from s3://<bucket>[/<prefix>]", "The source bucket, and optionally a prefix in it"],
-            ["--to <bucket>", "The Rebase Storage bucket to copy into"],
+            ["--to <bucket>", "The Corabase Storage bucket to copy into"],
             ["--region <region>", "The source's region (`auto` for R2)"],
             ["--endpoint <url>", "The source's S3 endpoint. Omit for AWS S3"],
             ["--access-key-id <id>", "A key that can list and read the source"],
@@ -1508,7 +1508,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         examples: ["rebase cloud access-token", "rebase cloud access-token --json"],
         notes: [
             "It is a credential: whoever holds it acts as you until it expires (about an hour for a login).",
-            "The Rebase MCP server uses it to read any of your projects' data through the console's Studio proxy."
+            "The Corabase MCP server uses it to read any of your projects' data through the console's Studio proxy."
         ]
     },
 
@@ -1579,7 +1579,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary:
             "Bind this directory to a backend, by writing .rebase/cloud.json. With a cloud project "
             + "(picked interactively, or named as the argument or with --project) the rest of the family needs no flags. "
-            + "With a positional URL it links straight at a running Rebase API — no control plane, no "
+            + "With a positional URL it links straight at a running Corabase API — no control plane, no "
             + "login — which is what makes the multi-repo workflow available to self-hosters.",
         flags: [],
         examples: [
@@ -1630,8 +1630,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud connect",
         usage: "cloud connect <url> [--name <name>] [--org <id>] [--no-wait] | --list | --remove <url-or-id>",
         summary:
-            "Add a self-hosted Rebase instance to your Rebase account, so the Rebase connector in Claude "
-            + "(https://app.rebase.pro/mcp) reaches it as it reaches your Cloud projects. Prints the two variables "
+            "Add a self-hosted Corabase instance to your Corabase account, so the Corabase connector in Claude "
+            + "(https://app.corabase.dev/mcp) reaches it as it reaches your Cloud projects. Prints the two variables "
             + "the instance needs, offers to write them into ./.env, then waits for the instance to accept the "
             + "connector once you restart it. Run it once per instance; rerunning it is safe and checks the connection.",
         flags: [

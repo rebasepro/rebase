@@ -1,7 +1,7 @@
 ---
-sourceHash: f531f9be7d80d728
-title: Déployer Rebase sur Google Cloud Platform
-description: Déployez votre instance Rebase en toute sécurité sur GCP à l'aide de Cloud SQL et Cloud Run, en ciblant les régions de centres de données de l'UE.
+sourceHash: f84724c830102745
+title: Déployer Corabase sur Google Cloud Platform
+description: Déployez votre instance Corabase en toute sécurité sur GCP à l'aide de Cloud SQL et Cloud Run, en ciblant les régions de centres de données de l'UE.
 sidebar_label: Google Cloud
 ---
 
@@ -9,7 +9,7 @@ Google Cloud Platform (GCP) offre une expérience de développement fluide pour 
 
 Pour respecter une stricte conformité des données européennes, opérez entièrement au sein d'une région de l'UE telle que **europe-west3 (Francfort)**, **europe-west9 (Paris)** ou **europe-west1 (Belgique)**.
 
-Rien sur cette page n'est spécifique à GCP concernant votre projet. Un déploiement Rebase se compose de deux éléments distincts — l'image de runtime publiée et le **bundle** produit par `rebase build` — et le même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Rebase Cloud, sous le [chart Helm](/docs/deployment/kubernetes) et ici.
+Rien sur cette page n'est spécifique à GCP concernant votre projet. Un déploiement Corabase se compose de deux éléments distincts — l'image de runtime publiée et le **bundle** produit par `rebase build` — et le même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, sous le [chart Helm](/docs/deployment/kubernetes) et ici.
 
 ## 1. Provisionner Cloud SQL (PostgreSQL)
 
@@ -53,7 +53,7 @@ docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:lates
 docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest
 ```
 
-Mettre à niveau Rebase ultérieurement revient simplement à modifier cette ligne `FROM`. Votre bundle reste intact.
+Mettre à niveau Corabase ultérieurement revient simplement à modifier cette ligne `FROM`. Votre bundle reste intact.
 
 ## 3. Déployer sur Cloud Run
 

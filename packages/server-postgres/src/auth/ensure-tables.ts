@@ -459,7 +459,7 @@ export async function ensureAuthTablesExist(db: PgSqlDatabase, table?: TableDesc
         `);
 
         // The RLS helper functions every generated policy calls. They live in
-        // `rebase`, alongside the tables above — Rebase creates exactly one
+        // `rebase`, alongside the tables above — Corabase creates exactly one
         // schema in a user's database. Advisory-locked so concurrent HMR
         // reloads cannot race on `CREATE OR REPLACE`.
         //

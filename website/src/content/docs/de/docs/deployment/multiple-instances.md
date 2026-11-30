@@ -1,13 +1,13 @@
 ---
-sourceHash: 469c61a13898157e
+sourceHash: 1f366d80a819f849
 title: Mehrere Instanzen betreiben
 sidebar_label: Mehrere Instanzen
-description: Jeder Zustand, den ein Rebase-Prozess für sich behält, und die Einstellung, die ihn teilt – was konfiguriert werden muss, bevor ein zweites Replikat, ein Rolling Deployment oder ein Split Deployment Traffic empfängt.
+description: Jeder Zustand, den ein Corabase-Prozess für sich behält, und die Einstellung, die ihn teilt – was konfiguriert werden muss, bevor ein zweites Replikat, ein Rolling Deployment oder ein Split Deployment Traffic empfängt.
 ---
 
 ## Übersicht
 
-Der Großteil eines Rebase-Deployments befindet sich bereits in der Datenbank: Zeilen, Benutzer und Sitzungen, API-Schlüssel, die Job-Queue, Cron-Claims, Idempotenzschlüssel, die Datensatzhistorie sowie die Tokens des MCP-OAuth-Servers. Ein zweiter Prozess, der auf dieselbe Datenbank verweist, sieht all dies.
+Der Großteil eines Corabase-Deployments befindet sich bereits in der Datenbank: Zeilen, Benutzer und Sitzungen, API-Schlüssel, die Job-Queue, Cron-Claims, Idempotenzschlüssel, die Datensatzhistorie sowie die Tokens des MCP-OAuth-Servers. Ein zweiter Prozess, der auf dieselbe Datenbank verweist, sieht all dies.
 
 Einige wenige Dinge tun dies nicht. Sie sind standardmäßig pro Prozess isoliert, da ein einzelner Prozess das Standard-Deployment darstellt und das Teilen Ressourcen kostet – eine Tabelle, einen Bucket-Schreibvorgang, eine Datenbankverbindung. Wenn Sie zwei Prozesse hinter einem Load Balancer betreiben, über eine Instanz hinaus skalieren (Autoscaling) oder ein Rolling Deployment durchführen, bei dem alte und neue Versionen kurzzeitig nebeneinander laufen, führt Sie das auf diese Seite. Dasselbe gilt für ein [Split Deployment](/docs/deployment/split-processes/), das per Definition aus mehreren Prozessen besteht.
 
@@ -35,7 +35,7 @@ Die folgenden Abschnitte beschreiben, was die einzelnen Punkte bewirken, wenn si
 
 ## Signaturgeheimnisse
 
-`JWT_SECRET` signiert jede Sitzung und `REBASE_SERVICE_KEY` authentifiziert Server-zu-Server-Aufrufe. In der Entwicklung generiert jeder Prozess eigene Werte, falls diese nicht gesetzt sind. Ein Token, das von einem Prozess ausgestellt wurde, wird folglich vom nächsten abgelehnt. In Produktionsumgebungen verweigert Rebase den Start ohne `JWT_SECRET` bereits standardmäßig (ohne `REBASE_SERVICE_KEY` startet es gänzlich ohne Service-Key); bei mehreren Prozessen ist entscheidend, dass alle die **gleichen** Werte erhalten – aus einem einzigen Secret, nicht einem pro Replikat.
+`JWT_SECRET` signiert jede Sitzung und `REBASE_SERVICE_KEY` authentifiziert Server-zu-Server-Aufrufe. In der Entwicklung generiert jeder Prozess eigene Werte, falls diese nicht gesetzt sind. Ein Token, das von einem Prozess ausgestellt wurde, wird folglich vom nächsten abgelehnt. In Produktionsumgebungen verweigert Corabase den Start ohne `JWT_SECRET` bereits standardmäßig (ohne `REBASE_SERVICE_KEY` startet es gänzlich ohne Service-Key); bei mehreren Prozessen ist entscheidend, dass alle die **gleichen** Werte erhalten – aus einem einzigen Secret, nicht einem pro Replikat.
 
 ## Rate-Limits und die Client-Adresse
 

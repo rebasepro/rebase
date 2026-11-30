@@ -1,5 +1,5 @@
 ---
-sourceHash: bad5fe6e295033b6
+sourceHash: a421719008cc9d4a
 title: Override dei componenti (Swizzling)
 sidebar_label: Override dei componenti
 description: Esegui l'override dei componenti UI predefiniti con implementazioni personalizzate a livello di applicazione o di collection.
@@ -7,7 +7,7 @@ description: Esegui l'override dei componenti UI predefiniti con implementazioni
 
 ## Panoramica
 
-Rebase ti consente di eseguire l'override dei componenti UI predefiniti con le tue implementazioni personalizzate. Questo implementa un modello di component swizzling in stile Docusaurus che supporta due pattern di personalizzazione:
+Corabase ti consente di eseguire l'override dei componenti UI predefiniti con le tue implementazioni personalizzate. Questo implementa un modello di component swizzling in stile Docusaurus che supporta due pattern di personalizzazione:
 - **Modalità Eject** (predefinita): il tuo componente sostituisce completamente quello predefinito (built-in).
 - **Modalità Wrap** (`wrap: true`): il tuo componente avvolge (wrap) l'originale. Ciò che avvolge (solitamente il componente predefinito) viene passato come prop `OriginalComponent` in modo da poterlo renderizzare all'interno del tuo layout/logica personalizzati.
 
@@ -202,6 +202,6 @@ Consulta [Copia di una parte predefinita](/docs/frontend/customizing#copying-a-b
 ## Correlati
 
 - [Temi e personalizzazione del brand](/docs/frontend/theming/) — ridefinire lo stile dell'admin tramite token anziché componenti
-- [Estendere Rebase](/docs/frontend/extending/) — i punti di estensione che non richiedono un override
+- [Estendere Corabase](/docs/frontend/extending/) — i punti di estensione che non richiedono un override
 - [Campi personalizzati](/docs/frontend/custom-fields/) — sostituire l'editor di una singola proprietà anziché un intero componente
 - [Slot](/docs/frontend/slots/) — aggiungere elementi a un componente anziché sostituirlo

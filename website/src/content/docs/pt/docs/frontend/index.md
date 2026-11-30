@@ -1,13 +1,13 @@
 ---
-sourceHash: 3d9958fb7e16f02e
+sourceHash: 3b4ee9f71fd7f45d
 title: Visão Geral do Frontend
 sidebar_label: Frontend
-description: "Construa e personalize o painel — Rebase CMS e Rebase Studio — com React: controllers, scaffold, roteamento e visualizações."
+description: "Construa e personalize o painel — Corabase CMS e Corabase Studio — com React: controllers, scaffold, roteamento e visualizações."
 ---
 
 ## Visão Geral
 
-O frontend do Rebase é um **framework React** que renderiza seu painel administrativo. Ele
+O frontend do Corabase é um **framework React** que renderiza seu painel administrativo. Ele
 lê as tabelas que o backend disponibiliza e gera a navegação, tabelas,
 formulários e rotas a partir delas, sem necessidade de configuração (consulte
 [Tables in the CMS](/docs/collections/)). O que você adiciona é o que difere.
@@ -117,9 +117,9 @@ nomeia apenas uma coleção:
 Como o painel aguarda pelas tabelas e o que ele exibe quando elas não podem ser
 carregadas está em [Tables in the CMS](/docs/collections/#loading-and-errors).
 
-## O Provider Rebase
+## O Provider Corabase
 
-`<Rebase>` é o provider raiz que disponibiliza todas as funcionalidades do Rebase para os componentes filhos via contexto. Ele aceita:
+`<Rebase>` é o provider raiz que disponibiliza todas as funcionalidades do Corabase para os componentes filhos via contexto. Ele aceita:
 
 Todas as vinte e três, na íntegra — a tabela costumava listar dez, e duas delas
 eram props que o componente nunca lia:
@@ -148,7 +148,7 @@ eram props que o componente nunca lia:
 | `entityActions` | Ações de entidade, disponíveis para qualquer tabela que declare sua `key` em `entityActions` |
 | `effectiveRoleController` | Simula um papel diferente enquanto o modo dev estiver ativo |
 | `simulateAccess` | Exibe "Simular acesso", o controle do administrador que executa cada visualização de dados como um papel, usuário ou chave de serviço, em modo somente leitura, contra as políticas reais de row-level security. Desativado a menos que seja `true` |
-| `modeController` | Entrega ao Rebase o modo claro/escuro da aplicação hospedeira; o Rebase então nunca toca em `<html>`, `prefers-color-scheme` ou localStorage — consulte [Styling](#styling) |
+| `modeController` | Entrega ao Corabase o modo claro/escuro da aplicação hospedeira; o Corabase então nunca toca em `<html>`, `prefers-color-scheme` ou localStorage — consulte [Styling](#styling) |
 | `translations` | Sobrescreve ou estende qualquer string de interface, indexada por locale — consulte [Translations](/docs/frontend/i18n) |
 | `components` | Substitui componentes internos — consulte [Component Overrides](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->
@@ -241,7 +241,7 @@ em vez disso — consulte
 [Panels in a page of your own](/docs/frontend/panels).
 
 Cada camada pode ser usada individualmente. `<RebaseAuthGate>` sozinho protege seu próprio aplicativo
-atrás do login do Rebase. Troque `<RebaseLayout>` pelo seu próprio componente para manter o
+atrás do login do Corabase. Troque `<RebaseLayout>` pelo seu próprio componente para manter o
 roteamento e remover a moldura padrão; remova `<RebaseRouteDefs>` também e você mesmo construirá
 as rotas a partir dos componentes em
 [Scaffold Components](#scaffold-components).
@@ -419,10 +419,10 @@ Para colocar uma visualização sob o **Studio** em vez do CMS, passe-a para
 
 ## Styling
 
-O Rebase utiliza o **Tailwind CSS v4** e suporta modos claro/escuro. Personalize via:
+O Corabase utiliza o **Tailwind CSS v4** e suporta modos claro/escuro. Personalize via:
 
 - **Propriedades personalizadas de CSS** — Sobrescreva tokens de design
-- **`<Rebase modeController>`** — Entregue ao Rebase o modo claro/escuro do seu aplicativo
+- **`<Rebase modeController>`** — Entregue ao Corabase o modo claro/escuro do seu aplicativo
 - **Tailwind config** — Personalização padrão do Tailwind
 
 ```css
@@ -445,7 +445,7 @@ Quando o `<Rebase>`
 permanece.
 
 Quando seu aplicativo
-já possuir um tema, passe-o como `modeController`. O Rebase lê `mode` a partir dele,
+já possuir um tema, passe-o como `modeController`. O Corabase lê `mode` a partir dele,
 chama seu `setMode` a partir do seu próprio seletor de tema e nunca toca em `<html>`,
 `prefers-color-scheme` ou localStorage:
 

@@ -540,7 +540,7 @@ describe("deploying a static app on its own", () => {
             cleanUrls: true
         });
         expect(refusal?.message).toBe(
-            '"site" declares redirects and cleanUrls, which Rebase Cloud\'s static hosting does not apply to a static app deployed on its own.'
+            '"site" declares redirects and cleanUrls, which Corabase Cloud\'s static hosting does not apply to a static app deployed on its own.'
         );
         expect(refusal?.hint).toMatch(/Deploy the project's backend instead.*applies redirects and cleanUrls/);
         expect(standaloneStaticRefusal("site", { ...site, cleanUrls: true })?.message).toMatch(/declares cleanUrls,/);

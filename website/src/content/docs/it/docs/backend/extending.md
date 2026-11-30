@@ -1,6 +1,6 @@
 ---
-sourceHash: 0783ce9f040f4c00
-title: Rebase non supporta X
+sourceHash: 68751547fe65a049
+title: Corabase non supporta X
 sidebar_label: Estendere il server
 description: La scala di estensione lato server — dichiarazione, hook di tabella, funzione personalizzata, rotte personalizzate, server personalizzato, eject — con ciò che ciascun livello può e non può raggiungere.
 ---
@@ -12,7 +12,7 @@ provare le diverse soluzioni e — cosa ancora più utile — ciò che ciascun l
 raggiungere, in modo da fermarsi a salire la scala non appena trovi quello adatto al tuo scopo.
 
 Esiste una pagina corrispondente per il pannello di amministrazione:
-[Estendere Rebase](/docs/frontend/extending) tratta plugin, slot, override dei componenti
+[Estendere Corabase](/docs/frontend/extending) tratta plugin, slot, override dei componenti
 e viste personalizzate. Questa pagina è dedicata al server.
 
 La regola codificata dalla scala: **ogni gradino costa qualcosa che quello inferiore
@@ -28,7 +28,7 @@ della piattaforma non raggiungeranno più il tuo progetto. Quindi sali solo fino
 | 1 | **Dichiarazione** — una colonna, una relazione, un indice, un blocco `search`, una regola `rls` | Lo schema, l'SDK generato, il pannello di amministrazione, il migration planner | Qualsiasi cosa debba eseguire codice | Nessuno. Questo è il percorso supportato |
 | 2 | **Hook di tabella** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Ogni lettura e scrittura di una tabella, su qualsiasi trasporto, all'interno della transazione della richiesta | Richieste che non toccano alcuna tabella; l'envelope della risposta; qualsiasi operazione asincrona rispetto alla scrittura | Viene eseguito sull'hot path, mantenendo aperta la transazione |
 | 3 | **Funzione personalizzata** — un'app Hono in `functions/` | Il proprio URL, con l'autenticazione risolta, il driver limitato al chiamante e l'oggetto `rebase` a disposizione | Le rotte integrate `/api/data`. Si posiziona *accanto* ad esse, non davanti | Una superficie in più da autorizzare; nessun metodo SDK viene generato per essa |
-| 4 | **Rotte e middleware personalizzati** sull'app Hono | Qualsiasi elemento HTTP, inclusi i percorsi eseguiti *prima* dei router di Rebase | Il driver e l'identità del chiamante, a meno che non protegga tu stesso la rotta | Fuori da ogni router di Rebase: nessun middleware di autenticazione è stato eseguito |
+| 4 | **Rotte e middleware personalizzati** sull'app Hono | Qualsiasi elemento HTTP, inclusi i percorsi eseguiti *prima* dei router di Corabase | Il driver e l'identità del chiamante, a meno che non protegga tu stesso la rotta | Fuori da ogni router di Corabase: nessun middleware di autenticazione è stato eseguito |
 | 5 | **Server personalizzato** — compila il backend con `createRebaseBackend` e monta i gruppi di rotte desiderati, oppure integra solo il driver in Express, Fastify o semplice `http` | Ciascun gruppo di rotte, nel percorso scelto, e il controllo su quale processo avvia i timer; al livello minimo, solo l'adattatore dati e realtime | Con il solo driver: tutto il resto, dalle rotte di autenticazione e lo storage fino a cron e all'API admin | Chiami manualmente ogni passaggio che `initializeRebaseBackend` eseguiva per te |
 | 6 | **`rebase eject`** | L'entrypoint e il `Dockerfile`, nel tuo repository | — | **Gli aggiornamenti del runtime della piattaforma smettono di raggiungere questo progetto.** CORS, configurazione dell'autenticazione, storage e arresto diventano tua responsabilità |
 
@@ -182,21 +182,21 @@ generato; i chiamanti vi accedono tramite `client.functions.invoke(...)` o una s
 
 ## 4. Rotte e middleware personalizzati
 
-**Ambito:** l'app Hono, prima che Rebase la modifichi.
+**Ambito:** l'app Hono, prima che Corabase la modifichi.
 
 `initializeRebaseBackend` accetta l'app che gli passi, quindi qualsiasi elemento registrato su
-quell'app *prima* di invocarlo viene eseguito prima di ogni router di Rebase — consulta
+quell'app *prima* di invocarlo viene eseguito prima di ogni router di Corabase — consulta
 [Ordine di registrazione delle rotte](/docs/backend/custom-functions#route-registration-order)
 per i dettagli. Un gruppo di rotte montato autonomamente da `backend.routes` (gradino 5)
 non fa parte di queste rotte: include già il proprio middleware di autenticazione.
 
 :::caution[Nessun middleware di autenticazione è stato eseguito qui]
-Una rotta registrata in questo modo si trova **all'esterno** di ogni router di Rebase, quindi
+Una rotta registrata in questo modo si trova **all'esterno** di ogni router di Corabase, quindi
 `getDriver(c)` non è impostato e nessun componente ha verificato il token. Proteggila con
 `requireAuth` importato da **`@rebasepro/server`** — la radice del pacchetto — che
 verifica il token autonomamente, poi usa `requireAdmin` o `requireScope` dallo stesso
 import per stabilire cosa il chiamante può fare. I guard esportati da
-`@rebasepro/server/functions` leggono un'identità già risolta da un router di Rebase,
+`@rebasepro/server/functions` leggono un'identità già risolta da un router di Corabase,
 e restituiranno un errore 500 anziché fingere che ne esista una.
 :::
 
@@ -206,7 +206,7 @@ al file, mesi dopo — rimarrà non protetta. Inserisci i guard direttamente nel
 middleware della rotta stessa.
 
 **Cosa non può raggiungere:** l'identità, il driver vincolato all'ambito e l'envelope degli errori
-— a meno che tu non configuri ciascuno di essi manualmente. Tutto ciò che un router di Rebase fornisce a un handler è
+— a meno che tu non configuri ciascuno di essi manualmente. Tutto ciò che un router di Corabase fornisce a un handler è
 frutto delle operazioni svolte dal router stesso.
 
 ## 5. Server personalizzato
@@ -237,7 +237,7 @@ l'envelope degli errori devono essere aggiunti da te quando monti i gruppi singo
 Facendo un ulteriore passo in profondità, `@rebasepro/server-postgres` è indipendente dal framework:
 dipende solo da Drizzle e da `http.Server` di Node, consentendoti di integrare
 il data driver e il realtime in Express, Fastify o Node standard escludendo
-completamente il server Rebase.
+completamente il server Corabase.
 
 → [Integrazione server personalizzato](/docs/backend/custom-server)
 
@@ -314,7 +314,7 @@ Sia `beforeQuery` che `search.mode: "hybrid"` esistono perché un driver con pat
 
 ## Risorse correlate
 
-- [Estendere Rebase (frontend)](/docs/frontend/extending) — la stessa scala per il pannello di amministrazione
+- [Estendere Corabase (frontend)](/docs/frontend/extending) — la stessa scala per il pannello di amministrazione
 - [Hook di tabella](/docs/collections/callbacks)
 - [Hook globali](/docs/backend/hooks)
 - [Funzioni personalizzate](/docs/backend/custom-functions)

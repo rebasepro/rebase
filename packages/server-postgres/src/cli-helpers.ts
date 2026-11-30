@@ -242,7 +242,7 @@ export function describeAtlasWindowsInstall(version: string = ATLAS_WINDOWS_VERS
         "",
         "  Then open a new terminal, check it with `atlas version`, and run the command again.",
         "  Only `db push`, `db generate` and `db migrate` need Atlas; `rebase dev` does not.",
-        "  Guide: https://rebase.pro/docs/getting-started/windows/"
+        "  Guide: https://corabase.dev/docs/getting-started/windows/"
     ];
 }
 
@@ -355,7 +355,7 @@ export function resolveLocalBin(binName: string): string | null {
 }
 
 /**
- * The tables Atlas may manage: every declared table (a view is Rebase's to
+ * The tables Atlas may manage: every declared table (a view is Corabase's to
  * create and drop, `views.sql`, never Atlas's) and every junction, as
  * `schema.table`.
  */
@@ -1004,7 +1004,7 @@ export async function queryExistingIndexes(databaseUrl: string): Promise<Existin
 }
 
 /**
- * Glob patterns keeping Atlas away from indexes that are not Rebase's.
+ * Glob patterns keeping Atlas away from indexes that are not Corabase's.
  *
  * The problem this solves is live and predates the `indexes:` block. `db push`
  * is declarative, so an index on a managed table that is absent from
@@ -1016,7 +1016,7 @@ export async function queryExistingIndexes(databaseUrl: string): Promise<Existin
  *
  * Ownership rather than a prompt, because once indexes are declarable a drop
  * is usually correct: removing one from the config should remove it from the
- * database, quietly. What must never be dropped is an index Rebase never
+ * database, quietly. What must never be dropped is an index Corabase never
  * created — a hand-written one, or one an introspected database arrived with.
  * {@link isRebaseIndexName} is the test, the same arrangement
  * `isGeneratedPolicyName` uses to let policy reconciliation drop only what it
@@ -1197,7 +1197,7 @@ export class ExcludeIntrospectionError extends Error {
 }
 
 /**
- * Build the `--exclude` list that protects tables Rebase doesn't manage from
+ * Build the `--exclude` list that protects tables Corabase doesn't manage from
  * the declarative apply. Anything not backing a collection (or its M2M
  * junctions) is excluded so Atlas never drops it.
  *
@@ -1247,7 +1247,7 @@ export async function getTableExcludes(
     // `rebase` schema — an externally managed Atlas setup — which the apply
     // must not plan changes against either.
     //
-    // `auth` stays on this list even though Rebase no longer creates it, and
+    // `auth` stays on this list even though Corabase no longer creates it, and
     // that is the point: on a database still holding the pre-1.0 schema it must
     // survive until the guarded cleanup retires it, and on a Supabase database
     // it is somebody else's and must never be in scope at all. Removing it here

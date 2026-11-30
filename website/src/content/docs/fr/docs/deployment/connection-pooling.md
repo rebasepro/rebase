@@ -1,5 +1,5 @@
 ---
-sourceHash: 4561f107537e7ada
+sourceHash: 7440f5ca0c4bbcdc
 title: Pooling de connexions
 sidebar_label: Pooling de connexions
 description: Le service pgbouncer fourni par le fichier compose auto-hébergé pour les appelants ne pouvant pas maintenir de connexion, et ce qui cesse de fonctionner via son port avec le pooling de transactions.
@@ -29,7 +29,7 @@ Maintenez la somme des `PGBOUNCER_POOL_SIZE` sur l'ensemble des poolers largemen
 
 ## Ce que le pooling de transactions change
 
-Un client mutualisé conserve une connexion serveur pendant la durée d'une transaction puis la libère, ce qui permet à 500 clients de partager 20 connexions. Trois fonctionnalités cessent de fonctionner via ce port, et chacune d'entre elles est utilisée par Rebase lui-même — c'est précisément pourquoi le runtime se connecte directement et que ce port est réservé aux autres appelants :
+Un client mutualisé conserve une connexion serveur pendant la durée d'une transaction puis la libère, ce qui permet à 500 clients de partager 20 connexions. Trois fonctionnalités cessent de fonctionner via ce port, et chacune d'entre elles est utilisée par Corabase lui-même — c'est précisément pourquoi le runtime se connecte directement et que ce port est réservé aux autres appelants :
 
 - **`LISTEN`/`NOTIFY`.** [Realtime](/docs/backend/realtime/) repose dessus, et un écouteur nécessite une connexion qui survit à une transaction. `LISTEN` est *accepté* par le pooler — il répond `LISTEN`, puis aucune notification n'arrive jamais.
 - **L'état de session** : `SET` (par opposition à `SET LOCAL`), les verrous consultatifs (advisory locks) conservés entre plusieurs instructions, les curseurs `WITH HOLD`, les tables temporaires. La transaction suivante peut atterrir sur une connexion serveur différente, qui ne verra rien de tout cela. Ces cas échouent tous de la même façon trompeuse : avec un seul client inactif, l'état persiste généralement, de sorte que cela fonctionne pendant vos tests et cesse de fonctionner sous la concurrence pour laquelle vous avez précisément introduit le pooler.

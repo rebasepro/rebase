@@ -32,7 +32,7 @@ export type SqlExec = (sqlText: string, options?: { params?: unknown[] }) => Pro
  * its tables, columns, indexes, types, functions, triggers, policies, roles and
  * privileges — as opposed to the rows in it.
  *
- * `DO` is here because every anonymous block Rebase runs exists to make a
+ * `DO` is here because every anonymous block Corabase runs exists to make a
  * guarded `GRANT`, `REVOKE` or `CREATE`; there is no row write anywhere in the
  * framework that needs one. `TRUNCATE`, `VACUUM` and `ANALYZE` are not: they
  * act on data and statistics, and none of them is something a change process

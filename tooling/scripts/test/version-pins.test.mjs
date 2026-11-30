@@ -150,7 +150,7 @@ test("the /cli page's quoted `rebase init` pin line moves with the release", (t)
     assert.equal(d.read(rel), "  Pinning 11 @rebasepro package(s) to 0.21.0...\n");
 });
 
-test("a git tag of the Rebase repository moves with the release, in every form a reader copies", (t) => {
+test("a git tag of the Corabase repository moves with the release, in every form a reader copies", (t) => {
     // The Terraform module is consumed from the repository, pinned to a tag:
     // `?ref=v0.28.2` sat a release behind on the Hetzner page and in the
     // module's own README, because the `v` in front of it hid it from the

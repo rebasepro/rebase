@@ -366,7 +366,7 @@ describe("ensureProjectId", () => {
 
     it("creates .rebase/ in a project that has none yet", async () => {
         // `rebase init` does not create it — that only happens when a scaffold
-        // is linked to Rebase Cloud. Requiring it meant every self-hosted
+        // is linked to Corabase Cloud. Requiring it meant every self-hosted
         // project reported no projectId for ever, which broke the funnel this
         // id exists for.
         const telemetry = await load();

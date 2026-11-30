@@ -1,14 +1,14 @@
 ---
 title: Kubernetes
 sidebar_label: Kubernetes
-description: Deploy Rebase to a Kubernetes cluster with the official Helm chart — one Deployment or several, a migration Job that owns the schema, and static apps on the same host.
+description: Deploy Corabase to a Kubernetes cluster with the official Helm chart — one Deployment or several, a migration Job that owns the schema, and static apps on the same host.
 ---
 
 ## Overview
 
 The official chart is the Kubernetes peer of the Docker Compose self-hosting
 setup. Same idea, same image, same bundle: **the runtime is the image, your
-project is the bundle, and upgrading Rebase is a tag change.**
+project is the bundle, and upgrading Corabase is a tag change.**
 
 It is published as an OCI artifact beside the runtime image, and the two carry
 the same version — the chart that deploys runtime `0.17.3` *is* chart `0.17.3`,

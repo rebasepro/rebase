@@ -14,7 +14,7 @@ import { readyTables } from "./helpers/tableDescriptors";
 /**
  * The RLS editor lists what the database enforces.
  *
- * A policy the code also declares — every policy Rebase injects
+ * A policy the code also declares — every policy Corabase injects
  * (`<table>_default_admin_read`, the tenancy gate, the auth write gate) and every
  * declared rule that has been applied — was listed with the *code's* fields in
  * place of the database's. So a policy edited in SQL looked exactly like its

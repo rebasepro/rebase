@@ -138,7 +138,7 @@ describe("fixture projects", () => {
         expectMatchesFixture(fixture, dir, report);
         // config/ is never deleted: deleting the user's files is their step.
         expect(fs.existsSync(path.join(dir, "config", "collections"))).toBe(true);
-        // Only what Rebase read is removed; the project's own modules of config/ stay.
+        // Only what Corabase read is removed; the project's own modules of config/ stay.
         expect(report.removeCommand).toMatch(/^git rm -r config(\/collections)?( |$)/);
     }, 120_000);
 
@@ -211,7 +211,7 @@ describe("what the blog fixture says about routing", () => {
 
     it("with nothing of its own left in config/, drops the config package and compiles the backend from its own directory", async () => {
         const dir = materialize("blog");
-        // The blog's helpers moved beside the collections: config/ holds nothing but what Rebase read.
+        // The blog's helpers moved beside the collections: config/ holds nothing but what Corabase read.
         const collections = path.join(dir, "config", "collections");
         for (const helper of ["slugify.ts", "actions.ts", "form-rules.ts", "tag-callbacks.ts"]) fs.renameSync(path.join(dir, "config", helper), path.join(collections, `_${helper}`));
         const posts = path.join(collections, "posts.ts");

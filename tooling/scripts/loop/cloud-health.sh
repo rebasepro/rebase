@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only health facts for Rebase Cloud on Hetzner (fsn1). Changes nothing.
+# Read-only health facts for Corabase Cloud on Hetzner (fsn1). Changes nothing.
 # Usage: tooling/scripts/loop/cloud-health.sh [cp-ip]
 # Reaches the cluster with the local kubeconfig first, else ssh root@<cp-ip> +
 # kubectl there (read verbs only). Both are allowed only from the addresses on

@@ -428,7 +428,7 @@ export default function RebaseMosaicDemo() {
                                     <span className="text-neutral-700">/</span>
                                     <span className="text-neutral-400">spec</span>
                                 </div>
-                                <div className="text-lg font-semibold text-tone-max font-sans">Rebase Setup Spec</div>
+                                <div className="text-lg font-semibold text-tone-max font-sans">Corabase Setup Spec</div>
                             </div>
 
                             {/* Block elements list */}
@@ -445,7 +445,7 @@ export default function RebaseMosaicDemo() {
                                         <GripVertical size={9} className="text-neutral-600 cursor-grab"/>
                                     </div>
                                     <p className="text-neutral-400">
-                                        Rebase connects directly to Postgres, autogenerating a Notion-style block editor
+                                        Corabase connects directly to Postgres, autogenerating a Notion-style block editor
                                         and typed SDK methods.
                                     </p>
                                 </div>
@@ -500,7 +500,7 @@ export default function RebaseMosaicDemo() {
                                             <span className="text-base select-none">💡</span>
                                             <div>
                                                 <span
-                                                    className="font-semibold text-neutral-200">Rebase Tip:</span> Every
+                                                    className="font-semibold text-neutral-200">Corabase Tip:</span> Every
                                                 block in this editor is stored as structured JSON.
                                             </div>
                                         </div>

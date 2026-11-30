@@ -1,14 +1,14 @@
 <h1 align="center">
-  Rebase Agent Skills
+  Corabase Agent Skills
 </h1>
 
-A collection of skills for AI coding agents, to help them understand and work with [Rebase](https://rebase.pro) more effectively.
+A collection of skills for AI coding agents, to help them understand and work with [Corabase](https://corabase.dev) more effectively.
 
 Skills are packaged instructions and scripts that extend agent capabilities, following the [Agent Skills](https://agentskills.io/home) format.
 
 ## Installation
 
-### Option 1: The Rebase CLI (recommended)
+### Option 1: The Corabase CLI (recommended)
 
 `@rebasepro/cli` ships its own installer. It writes the skills — and the
 `references/` files they link to — into the layout each agent expects, and
@@ -79,7 +79,7 @@ npx skills experimental_install
 
 <!-- docs-verify: ignore -->
 > **There is no standalone `rebaseco/agent-skills` repository.** These skills
-> live in the Rebase monorepo, at `tooling/rebase-agent-skills/`, and ship as an npm
+> live in the Corabase monorepo, at `tooling/rebase-agent-skills/`, and ship as an npm
 > package. Commands that name a standalone repo — `npx skills add
 > rebaseco/agent-skills`, `gemini extensions install
 > https://github.com/rebaseco/agent-skills`, `claude plugin marketplace add
@@ -108,4 +108,4 @@ ln -s /path/to/rebase/tooling/rebase-agent-skills/skills /path/to/your/test-proj
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-**Made with ❤️ from Rebase for the AI community**
+**Made with ❤️ from Corabase for the AI community**

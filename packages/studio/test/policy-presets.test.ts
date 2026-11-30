@@ -14,7 +14,7 @@ import { compilePolicyExpression, REBASE_USER_ROLE } from "@rebasepro/common";
  * against the live database, so a wrong name here is not a cosmetic slip.
  *
  * The list used to be `["public", "authenticated", "anon", "admin"]` — the
- * first is Rebase's, the next two are Supabase's, and the last is an
+ * first is Corabase's, the next two are Supabase's, and the last is an
  * *application* role that has no business in a `TO` list at all. Five presets
  * targeted `authenticated`, which fails outright; the danger is the shape that
  * does not, where a `TO` list naming a real role the request never assumes
@@ -22,7 +22,7 @@ import { compilePolicyExpression, REBASE_USER_ROLE } from "@rebasepro/common";
  */
 describe("the RLS editor's preset policies", () => {
 
-    it("offers only roles a Rebase database actually has", () => {
+    it("offers only roles a Corabase database actually has", () => {
         expect(FALLBACK_ROLE_OPTIONS).toEqual(["public", REBASE_USER_ROLE]);
         // Named individually rather than by a filter, so adding one back to the
         // list is a failing test rather than a passing one.

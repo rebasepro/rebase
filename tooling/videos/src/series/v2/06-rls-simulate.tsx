@@ -34,7 +34,7 @@ const AMBER = "#F59E0B";
 const SCRIPT = lines([
     ["hook", "Almost nobody tests row-level security across five roles and fifteen tables, because doing it by hand takes days."],
     ["guess", "So teams eyeball the SQL, push to production, and hope one buyer can't read someone else's invoices."],
-    ["sim", "With Rebase, run the simulator from the terminal, or turn on Simulate Access inside Studio."],
+    ["sim", "With Corabase, run the simulator from the terminal, or turn on Simulate Access inside Studio."],
     ["matrix", "Pick any person, role, or scoped agent key, and see, across every table, what Postgres serves and what comes back forbidden."],
     ["loop", "Before you deploy, the verifier also catches policies that reference each other in a loop, which would otherwise crash with infinite recursion."],
     ["close", "Stop guessing what your rules allow. Prove it before launch."],
@@ -251,7 +251,7 @@ const Sim: React.FC = () => {
                             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                 <span style={{ width: 6, height: 6, borderRadius: 99, background: ACCENT, flexShrink: 0 }} />
                                 <span style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 14, letterSpacing: "0.08em", color: INK.copy }}>
-                                    Rebase Studio
+                                    Corabase Studio
                                 </span>
                             </div>
 

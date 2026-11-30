@@ -45,8 +45,8 @@ export function AlignedCells() {
 }
 
 const USERS = [
-  { uid: "1", email: "maria.chen@rebase.pro", displayName: "Maria Chen", roles: [{ id: "admin", name: "Admin", isAdmin: true }] },
-  { uid: "2", email: "diego.alvarez@rebase.pro", displayName: "Diego Alvarez", roles: [{ id: "editor", name: "Editor", isAdmin: false }] }
+  { uid: "1", email: "maria.chen@corabase.dev", displayName: "Maria Chen", roles: [{ id: "admin", name: "Admin", isAdmin: true }] },
+  { uid: "2", email: "diego.alvarez@corabase.dev", displayName: "Diego Alvarez", roles: [{ id: "editor", name: "Editor", isAdmin: false }] }
 ];
 
 export function RichContentCell() {

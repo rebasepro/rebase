@@ -10,8 +10,8 @@ import { Body, checkFilm, Headline, lines, Prompt, useBodyFor, useCue, type Film
  * Moving off Supabase by hand fails on the first statement because schema
  * dumps depend on `auth.uid()`, `auth.users`, and proprietary roles. One
  * `rebase schema introspect --from supabase` command translates every table
- * and policy into clean Rebase TypeScript, and writes everything outside
- * tables into a SQL file you can execute directly on Rebase Cloud.
+ * and policy into clean Corabase TypeScript, and writes everything outside
+ * tables into a SQL file you can execute directly on Corabase Cloud.
  *
  * Real: every command, conversion rule, and filename matches
  * website/src/content/docs/docs/recipes/migrate-from-supabase.md.
@@ -25,9 +25,9 @@ const AMBER = "#F59E0B";
 const SCRIPT = lines([
     ["hook", "Move off Supabase by hand, and the first migration fails on proprietary auth functions before a single table loads."],
     ["why", "Your schema is tangled up with custom Postgres roles, UUID user links, and service-role shortcuts."],
-    ["cmd", "Point the Rebase schema introspector at your live Supabase connection string. It takes one flag."],
+    ["cmd", "Point the Corabase schema introspector at your live Supabase connection string. It takes one flag."],
     ["translate", "It rewrites user defaults into server hooks, turns authenticated and anon rules into clean policies, and drops the service-role backdoors."],
-    ["honest", "Here's the catch: triggers, custom SQL functions, and check constraints aren't translated. They're saved to a file you can run directly on Rebase Cloud."],
+    ["honest", "Here's the catch: triggers, custom SQL functions, and check constraints aren't translated. They're saved to a file you can run directly on Corabase Cloud."],
     ["close", "Every user ID carries over, the stack is yours, and lock-in stays behind."],
 ]);
 
@@ -393,7 +393,7 @@ const Translate: React.FC = () => {
                     >
                         <span style={{ color: INK.muted }}>IN SUPABASE</span>
                         <span style={{ textAlign: "center", color: ACCENT }}>→</span>
-                        <span style={{ color: ACCENT }}>WRITTEN AS REBASE</span>
+                        <span style={{ color: ACCENT }}>WRITTEN AS CORABASE</span>
                     </div>
 
                     {/* Four translation rows */}

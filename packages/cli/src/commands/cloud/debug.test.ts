@@ -204,7 +204,7 @@ describe("auth probe", () => {
 describe("health probe", () => {
     it("distinguishes 'nothing answered' from a served 404", () => {
         expect(probe("health").interpret(null).meaning).toMatch(/nothing answered/i);
-        expect(probe("health").interpret(404).meaning).toMatch(/not a Rebase backend/i);
+        expect(probe("health").interpret(404).meaning).toMatch(/not a Corabase backend/i);
         expect(verdictFor("health", 404)).toBe("fail");
     });
 });

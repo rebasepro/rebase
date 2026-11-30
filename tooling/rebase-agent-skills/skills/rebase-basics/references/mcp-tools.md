@@ -1,14 +1,14 @@
 # MCP server tools
 
-**When the user asks how to connect Claude to their Rebase projects**, the answer
-is the hosted Rebase connector, not either server below: in Claude, Settings →
-Connectors → Add custom connector → `https://app.rebase.pro/mcp`, signed in with
-their Rebase account. Their Cloud projects are there at once; each self-hosted
+**When the user asks how to connect Claude to their Corabase projects**, the answer
+is the hosted Corabase connector, not either server below: in Claude, Settings →
+Connectors → Add custom connector → `https://app.corabase.dev/mcp`, signed in with
+their Corabase account. Their Cloud projects are there at once; each self-hosted
 server joins once with `rebase cloud connect https://their-app.com` (it prints
 two variables to set on that server, then waits until it answers). One
 connector reaches every project. Docs: `/docs/ai/rebase-connector/`.
 
-Inside a project, Rebase has two MCP servers. Your MCP client lists the tools of
+Inside a project, Corabase has two MCP servers. Your MCP client lists the tools of
 each server it is connected to; call them by name. The two share the names
 `query_table`, `get_row`, `create_row`, `update_row` and `delete_row`, and both
 name the table with `table`, but their filter syntax differs, so check which
@@ -38,7 +38,7 @@ target unless `REBASE_MCP_ALLOW_REMOTE_WRITES=true` — see the gate above.
 
 ### Schema & database (13)
 
-Spawn the Rebase CLI in the active project directory.
+Spawn the Corabase CLI in the active project directory.
 
 | Tool | Required | Description |
 |---|---|---|
@@ -80,28 +80,28 @@ Read and write the rows of a table through `@rebasepro/client` (`data.table(slug
 
 | Tool | Required | Description |
 |---|---|---|
-| `list_users` | — | List all users registered in the Rebase backend, including their roles |
-| `create_user` ⚠ | `email` | Create a new user in the Rebase backend |
+| `list_users` | — | List all users registered in the Corabase backend, including their roles |
+| `create_user` ⚠ | `email` | Create a new user in the Corabase backend |
 | `update_user` ⚠ | `uid` | Update an existing user (email, display name, roles) |
-| `delete_user` ⚠ | `uid` | Delete a user from the Rebase backend |
-| `list_roles` | — | List all roles defined in the Rebase backend |
+| `delete_user` ⚠ | `uid` | Delete a user from the Corabase backend |
+| `list_roles` | — | List all roles defined in the Corabase backend |
 | `rebase_auth_reset_password` ⚠ | `email` | Reset a user's password via the admin API |
 
 ### Dev server (3)
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_dev_start` | — | Start the Rebase development server (frontend + backend) |
-| `rebase_dev_logs` | — | Read recent output from the running Rebase dev server |
-| `rebase_dev_stop` | — | Stop the running Rebase development server |
+| `rebase_dev_start` | — | Start the Corabase development server (frontend + backend) |
+| `rebase_dev_logs` | — | Read recent output from the running Corabase dev server |
+| `rebase_dev_stop` | — | Stop the running Corabase development server |
 
 ### Storage (3)
 
 | Tool | Required | Description |
 |---|---|---|
-| `storage_list_objects` | — | List files/objects stored in Rebase storage |
-| `storage_delete_object` ⚠ | `key` | Delete an object/file from Rebase storage |
-| `storage_get_download_url` | `key` | Mint a temporary signed download URL for a file in Rebase storage |
+| `storage_list_objects` | — | List files/objects stored in Corabase storage |
+| `storage_delete_object` ⚠ | `key` | Delete an object/file from Corabase storage |
+| `storage_get_download_url` | `key` | Mint a temporary signed download URL for a file in Corabase storage |
 
 ### Cron (5)
 
@@ -123,29 +123,29 @@ Read and write the rows of a table through `@rebasepro/client` (`data.table(slug
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_project_list` | — | List all registered Rebase projects and show which one is active |
-| `rebase_project_switch` | `name` | Switch the active Rebase project by name |
-| `rebase_project_use_cloud` | `project` | Point the data and admin tools (query_table, get_row, list_users, list_roles, cron_list_jobs, storage_list_objects…) at a Rebase Cloud project's production backend, by its id, slug or name — any project the signed-in account can reach, linked here or not |
-| `rebase_project_add` | `name` | Register a new Rebase project |
+| `rebase_project_list` | — | List all registered Corabase projects and show which one is active |
+| `rebase_project_switch` | `name` | Switch the active Corabase project by name |
+| `rebase_project_use_cloud` | `project` | Point the data and admin tools (query_table, get_row, list_users, list_roles, cron_list_jobs, storage_list_objects…) at a Corabase Cloud project's production backend, by its id, slug or name — any project the signed-in account can reach, linked here or not |
+| `rebase_project_add` | `name` | Register a new Corabase project |
 | `rebase_project_remove` | `name` | Remove a registered project from the project registry |
-| `rebase_project_current` | — | Show details about the currently active Rebase project, including resolved URL and auth status |
+| `rebase_project_current` | — | Show details about the currently active Corabase project, including resolved URL and auth status |
 | `rebase_project_status` | — | Health-check the active project's backend by calling GET /health |
 
-### Rebase Cloud (9)
+### Corabase Cloud (9)
 
 Spawn `rebase cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_cloud_provision` | — | Give the active project a live backend on Rebase Cloud with no account or signup: provisions a project, sets REBASE_BASE_URL in .env, links the directory and deploys the local backend to it (`rebase cloud init --claim`), then sets REBASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
-| `rebase_cloud_projects_list` | — | List every Rebase Cloud project the signed-in account can reach, across all its organizations (`rebase cloud projects list --all-orgs`): id, name, slug, host and status |
-| `rebase_cloud_status` | — | Show the Rebase Cloud project this directory is linked to (`rebase cloud status`) |
-| `rebase_cloud_deploy` | — | Deploy this directory to its linked Rebase Cloud project (`rebase cloud deploy`) |
-| `rebase_cloud_logs` | — | Read the linked Rebase Cloud project's log once, the running app's or the latest build's (`rebase cloud logs`) |
-| `rebase_cloud_env_list` | — | List the linked Rebase Cloud project's environment variables, never their values (`rebase cloud env list`) |
-| `rebase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Rebase Cloud project (`rebase cloud env set KEY --stdin`) |
-| `rebase_cloud_deployments_list` | — | List the linked Rebase Cloud project's recent deployments, newest first (`rebase cloud deployments list`) |
-| `rebase_cloud_rollback` | — | Put a previous successful deployment of the linked Rebase Cloud project back into service (`rebase cloud rollback`) |
+| `rebase_cloud_provision` | — | Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, sets REBASE_BASE_URL in .env, links the directory and deploys the local backend to it (`rebase cloud init --claim`), then sets REBASE_API_TOKEN in .env: a key the deployed app accepts, for reading and writing data through its row-level security, expiring with the claim window |
+| `rebase_cloud_projects_list` | — | List every Corabase Cloud project the signed-in account can reach, across all its organizations (`rebase cloud projects list --all-orgs`): id, name, slug, host and status |
+| `rebase_cloud_status` | — | Show the Corabase Cloud project this directory is linked to (`rebase cloud status`) |
+| `rebase_cloud_deploy` | — | Deploy this directory to its linked Corabase Cloud project (`rebase cloud deploy`) |
+| `rebase_cloud_logs` | — | Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`rebase cloud logs`) |
+| `rebase_cloud_env_list` | — | List the linked Corabase Cloud project's environment variables, never their values (`rebase cloud env list`) |
+| `rebase_cloud_env_set` | `key`, `value` | Set one environment variable on the linked Corabase Cloud project (`rebase cloud env set KEY --stdin`) |
+| `rebase_cloud_deployments_list` | — | List the linked Corabase Cloud project's recent deployments, newest first (`rebase cloud deployments list`) |
+| `rebase_cloud_rollback` | — | Put a previous successful deployment of the linked Corabase Cloud project back into service (`rebase cloud rollback`) |
 
 <!-- /generated: mcp tool tables -->
 

@@ -376,7 +376,7 @@ con row-level security e nessuna policy `SELECT` per `rebase_user` è opaca, qui
 ogni riga appare non corrispondente e un filtro `!=` / `not-in` sovrastima i risultati. Nessun dato
 viene divulgato — le policy della tabella elencata decidono comunque quali righe esistono,
 e la direzione positiva restituisce correttamente nulla. La soluzione consiste nell'aggiungere una policy `SELECT`
-sulla destinazione. Rebase ne deduce automaticamente una per una relazione molti-a-molti dichiarata; uno
+sulla destinazione. Corabase ne deduce automaticamente una per una relazione molti-a-molti dichiarata; uno
 schema scritto a mano deve invece fornirla.
 
 ### Supporto del motore

@@ -112,14 +112,14 @@ const styles = {
 /**
  * The app name every template falls back to when `email.appName` is unset.
  */
-const DEFAULT_APP_NAME = "Rebase";
+const DEFAULT_APP_NAME = "Corabase";
 
 /**
- * The Rebase mark, hosted. Mail clients do not render SVG (Gmail strips it
+ * The Corabase mark, hosted. Mail clients do not render SVG (Gmail strips it
  * outright), so this is the PNG rather than `logo.svg`, and it is an absolute
  * URL rather than a data URI because Gmail blocks those in `<img src>` too.
  */
-const REBASE_LOGO_URL = "https://rebase.pro/img/logo_small.png";
+const REBASE_LOGO_URL = "https://corabase.dev/img/logo_small.png";
 
 /**
  * Whether a configured logo can actually be fetched by a mail client.
@@ -145,11 +145,11 @@ function isMailableImageUrl(url: string | undefined): url is string {
  * branded this install.
  *
  * Testing against the *value* rather than against `undefined` is deliberate and
- * load-bearing: `APP_NAME` is declared `z.string().default("Rebase")` in the
+ * load-bearing: `APP_NAME` is declared `z.string().default("Corabase")` in the
  * cloud, in the demo app and in the eject template, so `appName` arrives here as
- * the literal string "Rebase" even when the operator set nothing. Keying the
+ * the literal string "Corabase" even when the operator set nothing. Keying the
  * fallback on `appName === undefined` would mean the logo never appeared in any
- * Rebase-run product.
+ * Corabase-run product.
  */
 function isUnbranded(appName: string | undefined): boolean {
     return !appName || appName === DEFAULT_APP_NAME;
@@ -158,11 +158,11 @@ function isUnbranded(appName: string | undefined): boolean {
 /**
  * Resolve the branding a template should render from the email config.
  *
- * The fallback is asymmetric on purpose. `appName` falls back to "Rebase"
+ * The fallback is asymmetric on purpose. `appName` falls back to "Corabase"
  * because an unconfigured app has no better name to show. The *logo* is stricter:
  * an app that named itself "Acme" but set no `logoUrl` gets no logo at all,
- * because the alternative is mailing Acme's users a Rebase mark from Acme's
- * domain. Only an install that has not renamed itself is treated as Rebase's own.
+ * because the alternative is mailing Acme's users a Corabase mark from Acme's
+ * domain. Only an install that has not renamed itself is treated as Corabase's own.
  */
 export function resolveEmailBranding(
     config?: { appName?: string; logoUrl?: string }
@@ -183,7 +183,7 @@ export function resolveEmailBranding(
  * email from an unknown sender.
  *
  * The type styling on the `<img>` is what that blocked case falls back to: alt
- * text inherits it, and at the body's 16px "Rebase" overflows a 48px box and
+ * text inherits it, and at the body's 16px "Corabase" overflows a 48px box and
  * renders as "Rebas". 12px plus `height: auto` — CSS the clients that block
  * images do read, while Outlook still sizes from the attributes — lets the name
  * through intact.

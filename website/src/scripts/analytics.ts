@@ -1,5 +1,5 @@
 /**
- * Lightweight GA4-only analytics for the Rebase website.
+ * Lightweight GA4-only analytics for the Corabase website.
  * All events are sent via window.gtag. No custom API endpoint.
  */
 
@@ -62,8 +62,8 @@ class Analytics {
                 this.trackAllExperimentConversions(declared.getAttribute("data-ab-conversion") || "conversion");
             }
 
-            // Demo CTA tracking — every link to demo.rebase.pro
-            const demoLink = target.closest('a[href*="demo.rebase.pro"]') as HTMLAnchorElement | null;
+            // Demo CTA tracking — every link to demo.corabase.dev
+            const demoLink = target.closest('a[href*="demo.corabase.dev"]') as HTMLAnchorElement | null;
             if (demoLink) {
                 let section = "unknown";
                 if (demoLink.closest("header")) {
@@ -126,7 +126,7 @@ class Analytics {
         // `astro:page-load` fires on the initial load too, where `gtag("config")`
         // has already sent its own automatic page_view — so counting this one as
         // well recorded every entry page twice, inflating the marketing site
-        // against demo.rebase.pro, which reports into the same GA4 property from
+        // against demo.corabase.dev, which reports into the same GA4 property from
         // plain HTML and is counted once. Skip the first firing: `config` owns the
         // initial view, this handler owns every client-side navigation after it.
         // Same initial-load trap as the `initialized` flag in page-effects.ts.

@@ -236,12 +236,12 @@ const hits = [];
  * The line without the URLs of other people's sites. `mcp-server` in
  * `https://www.sanity.io/docs/ai/mcp-server` is Sanity's page, not the package
  * this repo renamed: a blog post citing its sources failed this check four
- * times. A URL into Rebase's own repository, site or npm scope is kept: a link
+ * times. A URL into Corabase's own repository, site or npm scope is kept: a link
  * to `packages/mcp-server/` there is the stale reference this check exists for.
  */
 function withoutForeignUrls(line) {
     return line.replace(/https?:\/\/[^\s)\]>"'`]+/g, url =>
-        /^https?:\/\/(?:[\w-]+\.)*(?:rebase\.pro|rebase\.website)(?:[/:?#]|$)|^https?:\/\/github\.com\/rebasepro\/|^https?:\/\/(?:www\.)?npmjs\.com\/package\/@rebasepro\//.test(url) ? url : "");
+        /^https?:\/\/(?:[\w-]+\.)*(?:corabase\.dev|rebase\.pro|rebase\.website)(?:[/:?#]|$)|^https?:\/\/github\.com\/rebasepro\/|^https?:\/\/(?:www\.)?npmjs\.com\/package\/@rebasepro\//.test(url) ? url : "");
 }
 
 for (const rel of trackedFiles()) {

@@ -18,7 +18,7 @@ import { getCollection } from "astro:content";
  * Whether real translations of the docs are offered to search engines.
  *
  * Off since 2026-11-17. Search Console showed Google indexing 101 of
- * rebase.pro's ~1,200 sitemap URLs and the count falling (153 on 11/08), with
+ * corabase.dev's ~1,200 sitemap URLs and the count falling (153 on 11/08), with
  * 894 more "Discovered - currently not indexed" that it would not even fetch.
  * 715 of those URLs were translations of the 252 English docs pages. On a
  * domain with no reputation yet, every URL competes for the same small crawl

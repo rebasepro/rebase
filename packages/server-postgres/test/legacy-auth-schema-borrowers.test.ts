@@ -17,7 +17,7 @@ import {
  * nothing to refuse on, and the drop succeeds — leaving the caller pointing at
  * a function that is gone. It then fails when a query reaches it, not at boot.
  *
- * This was not hypothetical. The Rebase control plane defined
+ * This was not hypothetical. The Corabase control plane defined
  * `auth.is_org_member(uuid)` and `auth.is_org_admin(uuid)` in that schema, both
  * calling `auth.uid()` from a string body, with eleven RLS policies going
  * through them. Verified against production: all 143 catalogue dependencies on
@@ -28,13 +28,13 @@ import {
  *
  * The second half of this file is what that migration ran into next: with the
  * borrowers gone, the control plane's own `auth.uid()` — reading `app.user_id`
- * alone, as every Rebase release before v0.10.0 wrote it — did not match the
+ * alone, as every Corabase release before v0.10.0 wrote it — did not match the
  * drop, and the schema stayed with nothing said.
  */
 
 type Row = Record<string, unknown>;
 
-/** The `auth` schema as a pre-1.0 Rebase left it. */
+/** The `auth` schema as a pre-1.0 Corabase left it. */
 const REBASE_HELPERS: Row[] = [
     { object: "function auth.jwt()", helper: "ours" },
     { object: "function auth.roles()", helper: "ours" },
@@ -44,7 +44,7 @@ const REBASE_HELPERS: Row[] = [
 /**
  * A `run` that answers each query it knows, and records what it was asked.
  *
- * The schema holds Rebase's helpers until the drop runs and `after` once it
+ * The schema holds Corabase's helpers until the drop runs and `after` once it
  * has — nothing, by default, meaning the schema went.
  */
 function fakeRunner(answers: {
@@ -160,7 +160,7 @@ function dropBlockFor(name: string): string {
     return block;
 }
 
-describe("which `auth` helpers count as Rebase's", () => {
+describe("which `auth` helpers count as Corabase's", () => {
 
     it("drops an `auth.uid()` that reads only `app.user_id`, as every release before v0.10.0 wrote it", () => {
         const uid = dropBlockFor("uid");
@@ -248,7 +248,7 @@ describe("dropLegacyAuthSchema reports a schema the drop left standing", () => {
         expect(warn).toHaveLength(1);
         expect(warn[0]).toContain("cannot drop function auth.uid() because other objects depend on it");
         expect(warn[0]).toContain("view public.me depends on function auth.uid()");
-        expect(warn[0]).toContain("function auth.uid() — Rebase's old helper, which could not be dropped");
+        expect(warn[0]).toContain("function auth.uid() — Corabase's old helper, which could not be dropped");
     });
 
     it("says how to finish an empty schema the connection could not drop", async () => {
@@ -287,7 +287,7 @@ describe("dropLegacyAuthSchema reports a schema the drop left standing", () => {
     });
 });
 
-describe("dropLegacyAuthSchema leaves an `auth` schema with no Rebase helper alone", () => {
+describe("dropLegacyAuthSchema leaves an `auth` schema with no Corabase helper alone", () => {
 
     it("reads the catalogue once and stops when the schema is gone", async () => {
         const { run, asked } = fakeRunner({ before: [] });

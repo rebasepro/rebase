@@ -55,7 +55,7 @@ export interface CollectionsProviderProps {
      */
     tableCustomizations?: readonly TableCustomization[];
     /**
-     * Collections whose rows live outside the Rebase backend
+     * Collections whose rows live outside the Corabase backend
      * (`defineFirestoreCollection`), known to this scope beside the tables —
      * as on `<RebaseCMS>`. Keep the array stable (a module constant, or
      * `useMemo`): a new array is a new set of collections.

@@ -70,7 +70,7 @@ export function closerOf(ws: object, code: number): SocketCloser {
 
 /**
  * A close code as a metric label: the codes the protocol defines and the ones
- * Rebase uses as themselves, anything else as `other` — a client may close
+ * Corabase uses as themselves, anything else as `other` — a client may close
  * with any of two thousand application codes, and a label per one is
  * unbounded.
  */

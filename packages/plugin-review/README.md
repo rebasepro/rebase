@@ -1,6 +1,6 @@
 # @rebasepro/plugin-review
 
-Agents propose inserts, updates and deletes; people approve them in the Rebase
+Agents propose inserts, updates and deletes; people approve them in the Corabase
 admin panel.
 
 ```bash
@@ -82,7 +82,7 @@ const reviewPlugin = useReviewPlugin(review);
 
 The queue: `j` / `k` move, `a` approves, `r` rejects, Space selects for a batch.
 
-Full guide: https://rebase.pro/docs/backend/review-queue
+Full guide: https://corabase.dev/docs/backend/review-queue
 
 ## Tests
 

@@ -14,7 +14,7 @@ export default defineConfig(() => ({
     build: {
         lib: {
             entry: path.resolve(__dirname, "src/index.ts"),
-            name: "Rebase CLI",
+            name: "Corabase CLI",
             formats: ["es"],
             fileName: () => "index.es.js"
         },

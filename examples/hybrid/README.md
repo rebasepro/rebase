@@ -1,7 +1,7 @@
 # Hybrid example: Postgres tables and a Firestore collection
 
-One Rebase admin over two databases. Customers and orders are Postgres tables
-the Rebase backend serves under row-level security; live events are a
+One Corabase admin over two databases. Customers and orders are Postgres tables
+the Corabase backend serves under row-level security; live events are a
 Firestore collection the browser reads and writes straight from Firebase. Each
 side points at the other, and the admin follows the reference to the right
 database.
@@ -27,7 +27,7 @@ defaults the admin derives from the table.
 ## The two references
 
 - **Firestore → Postgres.** An event's `customerId` is a `reference` field with
-  `target: "customers"`. Opening it, the admin routes the lookup to the Rebase
+  `target: "customers"`. Opening it, the admin routes the lookup to the Corabase
   backend, and the customer comes back under Postgres row-level security. The
   document stores the customer's id as a plain string, so
   `where("customerId", "==", id)` finds it.

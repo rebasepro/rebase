@@ -453,7 +453,7 @@ describe("restoreOutcome", () => {
     });
 
     it("names an old pg_dump as the cause when the target refuses pg_attver, and how to fix it", () => {
-        // The dump could not be edited (here, a format this Rebase does not
+        // The dump could not be edited (here, a format this Corabase does not
         // read), so the target met the key and dropped the table. "An
         // extension" sent people looking for the wrong thing.
         const outcome = restoreOutcome(
@@ -463,7 +463,7 @@ describe("restoreOutcome", () => {
                     + "pg_restore: warning: errors ignored on restore: 1\n"
             },
             "postgres",
-            { entries: 0, skipped: "its archive format is version 1.17.0, which this version of Rebase does not read", serverVersion: "18.7", dumpVersion: "18.4" }
+            { entries: 0, skipped: "its archive format is version 1.17.0, which this version of Corabase does not read", serverVersion: "18.7", dumpVersion: "18.4" }
         );
 
         expect(outcome.advice).toContain("Your pg_dump (18.4) is older than the server it dumped from (18.7)");
@@ -585,7 +585,7 @@ describe("encodingRefusal", () => {
     });
 
     it("does not refuse a dump whose encoding could not be read", () => {
-        // Not a custom-format archive this Rebase reads: pg_restore says what
+        // Not a custom-format archive this Corabase reads: pg_restore says what
         // it makes of it, as before.
         expect(encodingRefusal("pglite", null)).toBeNull();
     });
@@ -662,7 +662,7 @@ describe("provisionableSchemas", () => {
      * and a read as `rebase_user` failing with `permission denied for table
      * leads`. These fix which schemas that repair covers.
      */
-    it("keeps the schemas a Rebase project actually uses", () => {
+    it("keeps the schemas a Corabase project actually uses", () => {
         expect(provisionableSchemas([{ schema: "public" }, { schema: "rebase" }]))
             .toEqual(["public", "rebase"]);
     });

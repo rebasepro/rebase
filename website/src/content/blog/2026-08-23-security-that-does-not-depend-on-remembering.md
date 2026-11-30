@@ -1,6 +1,6 @@
 ---
 title: "Your backend's security should not depend on remembering to check"
-description: "Rebase generates Postgres row-level security from the same definition as the API, fail-closed and in the database. Why that matters, and how to check yours."
+description: "Corabase generates Postgres row-level security from the same definition as the API, fail-closed and in the database. Why that matters, and how to check yours."
 pubDate: 2026-08-23
 authors: francesco
 ---
@@ -9,7 +9,7 @@ Every authorization bug I have ever shipped had the same shape. Not a clever byp
 
 The code was never wrong. It was *absent*, and absence has no stack trace.
 
-This is the argument for putting authorization in the database, and it is the whole reason Rebase is built the way it is.
+This is the argument for putting authorization in the database, and it is the whole reason Corabase is built the way it is.
 
 ## Where the check lives decides what a mistake costs
 
@@ -37,7 +37,7 @@ So "just use RLS" is right and insufficient. Hand-written RLS is a second source
 
 ## One definition, and the policies come with it
 
-Rebase takes the position that if RLS is the correct place for authorization, then it should not be a thing you hand-write and hope stays in sync.
+Corabase takes the position that if RLS is the correct place for authorization, then it should not be a thing you hand-write and hope stays in sync.
 
 A collection definition is a TypeScript file. It describes the fields, and it describes who may read and write. That one definition compiles to the Drizzle schema, the REST routes, the OpenAPI document, the typed SDK accessors — and the RLS policies, applied as migrations against your database. There is no second model of authorization to keep aligned with the first, because there is no second model at all.
 
@@ -57,7 +57,7 @@ Here is the part that does not require you to believe anything I have written.
 npx @rebasepro/rls-check "postgresql://user:password@host:5432/database"
 ```
 
-It audits row-level security on any Postgres — Supabase, Neon, RDS, Cloud SQL, a container on your laptop. It knows nothing about Rebase, asks nothing of your codebase, and works fine on a database that has never heard of us.
+It audits row-level security on any Postgres — Supabase, Neon, RDS, Cloud SQL, a container on your laptop. It knows nothing about Corabase, asks nothing of your codebase, and works fine on a database that has never heard of us.
 
 It is read-only. It issues `SELECT`s against the system catalogs — `pg_class`, `pg_policies`, `pg_proc`, `information_schema` — and nothing else. It writes nothing, changes no setting, and sends nothing anywhere: no telemetry, no upload, no network access beyond the connection string you hand it. We deliberately did not put analytics in it, because a security tool that phones home is a worse thing than any number we would have learned from it.
 
@@ -69,7 +69,7 @@ Run it against something you own. If it comes back clean, you have lost ten seco
 
 Two things worth saying plainly, because a post arguing for a security model should be the first to mark its edges.
 
-Putting authorization in Postgres means your authorization is expressed in SQL predicates. Some rules do not want to be predicates — anything that needs to call an external service, or reason about state the database does not hold. Those still belong in application code, and Rebase does not pretend otherwise. What it changes is the *default*: the row-scoping that covers most of the surface is handled where it cannot be skipped, so the code you write by hand is the genuinely unusual part rather than all of it.
+Putting authorization in Postgres means your authorization is expressed in SQL predicates. Some rules do not want to be predicates — anything that needs to call an external service, or reason about state the database does not hold. Those still belong in application code, and Corabase does not pretend otherwise. What it changes is the *default*: the row-scoping that covers most of the surface is handled where it cannot be skipped, so the code you write by hand is the genuinely unusual part rather than all of it.
 
 And RLS costs something. Policies are predicates on every query, and a badly written one can be a sequential scan you did not order. Generated policies help here mostly by being consistent and reviewable — you can read the SQL, it lives in your migrations, and it is the same shape everywhere.
 
@@ -77,4 +77,4 @@ Neither of these is a reason to keep authorization in middleware. They are the t
 
 ---
 
-Rebase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.
+Corabase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.

@@ -1,5 +1,5 @@
 ---
-sourceHash: bad5fe6e295033b6
+sourceHash: a421719008cc9d4a
 title: Komponenten-Überschreibungen (Swizzling)
 sidebar_label: Komponenten-Überschreibungen
 description: Standard-UI-Komponenten durch eigene Implementierungen auf Anwendungs- oder Collection-Ebene überschreiben.
@@ -7,7 +7,7 @@ description: Standard-UI-Komponenten durch eigene Implementierungen auf Anwendun
 
 ## Übersicht
 
-Rebase ermöglicht es Ihnen, Standard-UI-Komponenten durch Ihre eigenen Implementierungen zu überschreiben. Dies implementiert ein Swizzling-Modell im Docusaurus-Stil, das zwei Anpassungsmuster unterstützt:
+Corabase ermöglicht es Ihnen, Standard-UI-Komponenten durch Ihre eigenen Implementierungen zu überschreiben. Dies implementiert ein Swizzling-Modell im Docusaurus-Stil, das zwei Anpassungsmuster unterstützt:
 - **Eject-Modus** (Standard): Ihre Komponente ersetzt die integrierte Komponente vollständig.
 - **Wrap-Modus** (`wrap: true`): Ihre Komponente kapselt (wrappt) das Original ein. Was sie umschließt (normalerweise die integrierte Komponente), wird als `OriginalComponent`-Prop übergeben, sodass Sie sie innerhalb Ihres benutzerdefinierten Layouts / Ihrer benutzerdefinierten Logik rendern können.
 
@@ -202,6 +202,6 @@ Siehe [Kopieren eines integrierten Teils](/docs/frontend/customizing#copying-a-b
 ## Verwandte Themen
 
 - [Theming & Branding](/docs/frontend/theming/) — Den Admin mit Design-Tokens statt Komponenten umgestalten
-- [Rebase erweitern](/docs/frontend/extending/) — Die Erweiterungspunkte, die keine Überschreibung erfordern
+- [Corabase erweitern](/docs/frontend/extending/) — Die Erweiterungspunkte, die keine Überschreibung erfordern
 - [Benutzerdefinierte Felder](/docs/frontend/custom-fields/) — Den Editor für eine einzelne Eigenschaft anstelle einer Komponente ersetzen
 - [Slots](/docs/frontend/slots/) — Zu einer Komponente hinzufügen, anstatt sie zu ersetzen

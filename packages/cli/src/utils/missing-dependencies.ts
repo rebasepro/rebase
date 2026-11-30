@@ -5,7 +5,7 @@
  * --claim` deploys straight after. Run in that order, every schema module fails
  * to import with "Cannot find module '@rebasepro/server/schema'", which reads
  * like a broken schema rather than a missing `npm install`. When the failures
- * are about Rebase's own packages, say what to run.
+ * are about Corabase's own packages, say what to run.
  */
 import { detectPackageManager, getPMCommands } from "./package-manager";
 

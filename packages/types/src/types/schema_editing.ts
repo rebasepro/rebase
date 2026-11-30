@@ -216,7 +216,7 @@ export interface SchemaEditingAdmin {
     /**
      * The tables of one Postgres schema that no declared table maps — what
      * "Import an existing table" offers — each described as introspection
-     * reads it, ready to adopt (`adoptTable`). Junction tables and Rebase's
+     * reads it, ready to adopt (`adoptTable`). Junction tables and Corabase's
      * own are left out. Only `SELECT`s.
      *
      * Optional so a driver that cannot answer stays a valid admin.

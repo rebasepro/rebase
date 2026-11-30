@@ -1,4 +1,4 @@
-Rebase is installed as release {{ .Release.Name }}.
+Corabase is installed as release {{ .Release.Name }}.
 
 {{ if .Values.split -}}
 Topology: SPLIT

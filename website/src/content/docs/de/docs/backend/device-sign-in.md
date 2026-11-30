@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f4e506f40edca18
+sourceHash: 7d3ae3f3075d49a8
 title: Geräte-Anmeldung
 sidebar_label: Geräte-Anmeldung
 description: "Ermöglichen Sie einem Terminal oder einem anderen Gerät ohne Browser die Anmeldung über einen Browser: ein kurzer Code, ein Link und die Bestätigung durch einen angemeldeten Benutzer. RFC 8628 Device Authorization Grant, wie er von rebase cloud login verwendet wird."
@@ -11,7 +11,7 @@ und die Eingabe eines Passworts sollte dabei vermieden werden. Die Geräte-Anmel
 ist: Das Gerät zeigt einen kurzen Code und einen Link an, die Person bestätigt
 dies dort, und das Gerät erhält als Antwort eine Sitzung. Dies folgt RFC 8628,
 dem OAuth 2.0 Device Authorization Grant; auf diese Weise meldet sich
-`rebase cloud login` bei Rebase Cloud an.
+`rebase cloud login` bei Corabase Cloud an.
 
 ```ts
 auth: {

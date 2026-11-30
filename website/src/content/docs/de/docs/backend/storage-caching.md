@@ -1,8 +1,8 @@
 ---
-sourceHash: 5711b13e11b0b4c4
+sourceHash: 3c0c13a26922e0a9
 title: Speicher-Caching und CDNs
 sidebar_label: Speicher-Caching und CDNs
-description: Wie Rebase gespeicherte Dateien bereitstellt, damit Browser und CDNs sie cachen können – ETags und 304s, Cache-Control basierend darauf, wer ein Objekt lesen darf, Byte-Ranges zum Spulen in Audio und Video, und was auf einem vorgeschalteten CDN konfiguriert werden sollte.
+description: Wie Corabase gespeicherte Dateien bereitstellt, damit Browser und CDNs sie cachen können – ETags und 304s, Cache-Control basierend darauf, wer ein Objekt lesen darf, Byte-Ranges zum Spulen in Audio und Video, und was auf einem vorgeschalteten CDN konfiguriert werden sollte.
 ---
 
 Jedes Objekt wird über den Server per Proxy geleitet, anstatt auf eine signierte

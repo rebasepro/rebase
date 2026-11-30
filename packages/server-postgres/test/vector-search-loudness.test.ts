@@ -115,7 +115,7 @@ describe("a database without pgvector", () => {
 
     it("installs nothing unless a database gave leave to", async () => {
         // Opt-in: the image, the grant and the provider's allow-list are all
-        // invisible from inside the connection, so Rebase does not decide this.
+        // invisible from inside the connection, so Corabase does not decide this.
         const { ran, client } = clientThat(() => undefined);
         await ensureTables(client, compileSet([withVector]));
         expect(ran.some(s => /CREATE EXTENSION .*vector/i.test(s))).toBe(false);

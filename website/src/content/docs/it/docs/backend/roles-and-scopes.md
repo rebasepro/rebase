@@ -5,7 +5,7 @@ sidebar_label: Ruoli e scope
 description: "Cosa può fare un chiamante: il data plane posseduto da ogni persona, l'admin plane concesso dai ruoli, gli scope che un'app dichiara per se stessa e come ogni credenziale li trasporta."
 ---
 
-Ogni richiesta a un backend Rebase pone una domanda: questo chiamante può fare questo?
+Ogni richiesta a un backend Corabase pone una domanda: questo chiamante può fare questo?
 La risposta è uno **scope**, una stringa denominata `resource:action`: `data:read`,
 `users:write`, `cron:read`. La sessione di una persona, una chiave API, un token MCP e un
 ruolo possiedono tutti degli scope, e utilizzano tutti le stesse stringhe. Una concessione
@@ -236,7 +236,7 @@ amministratore compreso, `500 SCOPE_NOT_DECLARED`.
 `admin` è l'unico ruolo integrato, ed è molto più di un elenco di scope:
 
 - Possiede ogni scope dell'admin plane, `keys:*` compreso.
-- È un ruolo riconosciuto dal database. Le policy predefinite che Rebase aggiunge a ogni
+- È un ruolo riconosciuto dal database. Le policy predefinite che Corabase aggiunge a ogni
   tabella lo ammettono, consentendo a un admin di leggere e scrivere ogni riga di una tabella
   che le mantiene. Una tabella con `defaultPolicies: false` le esclude.
 - Solo un admin può concedere `admin`. Un ruolo che elenca tutti gli scope dell'admin plane

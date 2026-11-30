@@ -123,7 +123,7 @@ const TRANSLATIONS: ExistingColumnType[] = [
 ].map(([column, type]) => ({ schema: "public", table: "translations", column, type }));
 
 /**
- * A primary key is a row's address: Rebase reads, links and routes every row
+ * A primary key is a row's address: Corabase reads, links and routes every row
  * by it. Changing which columns it covers changes every row's id at once, so
  * each record's URL, every foreign key into the table and any id stored
  * outside it stop finding the row. Atlas plans that as one routine-looking

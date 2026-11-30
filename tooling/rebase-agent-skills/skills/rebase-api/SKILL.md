@@ -1,11 +1,11 @@
 ---
 name: rebase-api
-description: Guide for working with Rebase's auto-generated REST API. Use this skill when the user needs to understand the API endpoints, query parameters, filtering, sorting, or pagination.
+description: Guide for working with Corabase's auto-generated REST API. Use this skill when the user needs to understand the API endpoints, query parameters, filtering, sorting, or pagination.
 ---
 
-# Rebase Auto-Generated APIs
+# Corabase Auto-Generated APIs
 
-> **WARNING FOR AGENTS**: If you are writing a script or data task, **default to using the Rebase SDK** (`@rebasepro/client` or `@rebasepro/server`) instead of making raw REST API calls (`fetch` / `curl`). For custom backend functions, use `client.functions.invoke('function-name', payload)` — **NEVER** manually construct `/api/functions/` URLs or extract tokens from localStorage. Only use raw API calls if specifically instructed to do so or if you are demonstrating HTTP usage to the user.
+> **WARNING FOR AGENTS**: If you are writing a script or data task, **default to using the Corabase SDK** (`@rebasepro/client` or `@rebasepro/server`) instead of making raw REST API calls (`fetch` / `curl`). For custom backend functions, use `client.functions.invoke('function-name', payload)` — **NEVER** manually construct `/api/functions/` URLs or extract tokens from localStorage. Only use raw API calls if specifically instructed to do so or if you are demonstrating HTTP usage to the user.
 
 Every table declared in `backend/schema` automatically gets full REST CRUD endpoints. No manual route creation needed.
 
@@ -59,7 +59,7 @@ All data routes are mounted under `/api/data/`. Other route categories:
 
 ### Nested Relation Routes
 
-For tables with relations, Rebase generates nested routes automatically. The URL pattern is `/{parent}/{parentId}/{child}`, and it supports arbitrarily deep nesting (parent/id/child/id/grandchild):
+For tables with relations, Corabase generates nested routes automatically. The URL pattern is `/{parent}/{parentId}/{child}`, and it supports arbitrarily deep nesting (parent/id/child/id/grandchild):
 
 | Method | Endpoint | Description | Status |
 |--------|----------|-------------|--------|
@@ -658,7 +658,7 @@ The backend is configured by the object passed to `initializeRebaseBackend(confi
 
 `createRebaseBackend(options)` (new in 0.25) takes `RebaseBackendOptions` itself, with a required `provision`, and mounts nothing: the routes this skill describes are then `backend.mount(app, { basePath })` — the same layout — or one group at a time, at any path, with `app.route("/v2/data", backend.routes.data())` (`routes.auth()`, `data()`, `storage()`, `functions()`, `admin()`, `cron()`, `meta()`). Every path below assumes the default `/api` base path.
 
-> A scaffolded project does not build this object itself. `rebase dev` and the published runtime boot from the bundle: the tables come from `backend/schema/index.ts`, `storageAuthorize` from `backend/storage.ts`, global hooks from `backend/hooks.ts`, and everything else from environment variables. Pass this object directly only when embedding Rebase in a server you own.
+> A scaffolded project does not build this object itself. `rebase dev` and the published runtime boot from the bundle: the tables come from `backend/schema/index.ts`, `storageAuthorize` from `backend/storage.ts`, global hooks from `backend/hooks.ts`, and everything else from environment variables. Pass this object directly only when embedding Corabase in a server you own.
 
 Every option, with its default and what the runtime fills it from, is in the **`rebase-basics`** skill: `../rebase-basics/references/backend-configuration.md`. The points that matter for the API:
 
@@ -682,7 +682,7 @@ A `?limit` above the maximum is a **400, not a clamp** — the request is reject
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
 - **REST API Generator:** `packages/server/src/api/rest/api-generator.ts`
 - **Query Parser:** `packages/server/src/api/rest/query-parser.ts`

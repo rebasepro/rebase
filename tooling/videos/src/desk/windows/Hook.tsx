@@ -123,7 +123,7 @@ import { SCAN_AFTER, SCAN_BEFORE } from "./scan-output";
  * (high, when the owner can log in) on every table `db push` produces,
  * because push does not set FORCE and the server context is meant to
  * bypass. The clean capture was taken with FORCE on every table. Whether
- * the tool should skip that check on a Rebase database is an open product
+ * the tool should skip that check on a Corabase database is an open product
  * decision; until it is made, this window shows what the tool prints
  * with the check satisfied, not what it prints after push alone.
  */

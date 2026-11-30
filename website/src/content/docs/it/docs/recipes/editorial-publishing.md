@@ -1,13 +1,13 @@
 ---
-sourceHash: ce7831be934cb96a
+sourceHash: d2c2b3b840ad0c6d
 title: "Ricetta: Pubblicazione editoriale"
 sidebar_label: Pubblicazione editoriale
-description: "Gestisci un blog o una redazione su Rebase: autori ed editor, revisione, pubblicazione programmata, bozze di post pubblicati, anteprime, traduzioni, libreria multimediale, blocchi di contenuto, feed, note editoriali e importazione da WordPress."
+description: "Gestisci un blog o una redazione su Corabase: autori ed editor, revisione, pubblicazione programmata, bozze di post pubblicati, anteprime, traduzioni, libreria multimediale, blocchi di contenuto, feed, note editoriali e importazione da WordPress."
 ---
 
 ## Panoramica
 
-Questa ricetta crea la parte editoriale di una pubblicazione su Rebase. Ciascuna parte è
+Questa ricetta crea la parte editoriale di una pubblicazione su Corabase. Ciascuna parte è
 un punto di estensione documentato, consentendoti di utilizzare solo le parti di cui hai bisogno:
 
 | Cosa ottieni | Creato con |
@@ -352,7 +352,7 @@ export default function PostPreview({ modifiedValues }: EntityCustomViewParams) 
 
 Per visualizzare l'anteprima con il design del sito, esegui il rendering del componente articolo
 del sito in questa scheda, oppure incorpora in un iframe la pagina di anteprima del sito inviandole
-`modifiedValues` tramite `postMessage`. Un sito statico servito da Rebase può essere incorporato
+`modifiedValues` tramite `postMessage`. Un sito statico servito da Corabase può essere incorporato
 in un iframe solo dalla sua stessa origine.
 
 ## Note editoriali
@@ -499,7 +499,7 @@ consentendone la riesecuzione senza duplicare nulla: consulta
 
 ## Due pubblicazioni in una sola installazione
 
-Per un blog e un sito di notizie che condividono la stessa istanza di Rebase, aggiungi una colonna `site` a
+Per un blog e un sito di notizie che condividono la stessa istanza di Corabase, aggiungi una colonna `site` a
 `posts`, `post_drafts`, `post_notes` e `media`, e dichiara
 [`tenant`](/docs/collections/tenancy/) su ciascuna tramite una tabella di appartenenza (membership). Un
 editor che lavora su entrambi i siti vedrà entrambi, mentre un autore assegnato a uno solo vedrà esclusivamente

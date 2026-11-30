@@ -78,7 +78,7 @@ export function ruleForm(rule: SecurityRule): PolicyRuleForm {
 
 /** Why an edited policy could not be written back to a rule. */
 export type PolicyEditRefusal =
-    /** Rebase adds it (the admin baseline, tenancy); no declared rule holds it. */
+    /** Corabase adds it (the admin baseline, tenancy); no declared rule holds it. */
     | "generated"
     /** It exists only in the database. */
     | "not_declared"
@@ -97,7 +97,7 @@ export type PolicyEdit =
  * The rule is the one the server says the policy was compiled from (the
  * served policy's `rule` index, carried on the listed row) — the server is the
  * one compiler, so the editor never guesses it from names. A policy with no
- * rule is Rebase's own (`generated`: the admin baseline, tenancy, a junction's
+ * rule is Corabase's own (`generated`: the admin baseline, tenancy, a junction's
  * derived policies) or exists only in the database.
  *
  * A rule over several operations is refused rather than split: taking one

@@ -2,7 +2,7 @@
     "name": "rebase-hybrid-example",
     "version": "0.0.1",
     "private": true,
-    "description": "Postgres tables and a Firestore collection in one Rebase admin, referencing each other.",
+    "description": "Postgres tables and a Firestore collection in one Corabase admin, referencing each other.",
     "type": "module",
     "scripts": {
         "dev": "rebase dev",

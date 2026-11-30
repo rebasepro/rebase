@@ -1,6 +1,6 @@
 # @rebasepro/firebase
 
-Firebase client adapter for Rebase — connects the Rebase admin panel to Firebase (Firestore, Auth, Storage).
+Firebase client adapter for Corabase — connects the Corabase admin panel to Firebase (Firestore, Auth, Storage).
 
 ## Installation
 
@@ -16,11 +16,11 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-This package provides the full Firebase integration layer for Rebase. It includes:
+This package provides the full Firebase integration layer for Corabase. It includes:
 
 - A top-level `RebaseFirebaseApp` component that wires up Firebase Auth, Firestore, and Storage into a complete admin app with login, routing, and data management.
 - React hooks for each Firebase service (auth, Firestore, storage, App Check, user management).
-- Text search adapters (Algolia, Pinecone, Typesense, local, Rebase-hosted).
+- Text search adapters (Algolia, Pinecone, Typesense, local, Corabase-hosted).
 - Firebase login view with configurable sign-in providers.
 
 ## Key Exports
@@ -41,7 +41,7 @@ Firestore database is stored as a `DocumentReference`, as before.
 
 | Export | Description |
 |---|---|
-| `RebaseFirebaseApp` | Full-featured Rebase app component backed by Firebase. Handles init, auth, routing, and rendering |
+| `RebaseFirebaseApp` | Full-featured Corabase app component backed by Firebase. Handles init, auth, routing, and rendering |
 | `RebaseFirebaseAppProps` | Props type for `RebaseFirebaseApp` — name, logo, collections, views, signInOptions, plugins, etc. |
 | `FirebaseLoginView` | Standalone Firebase login view with social sign-in buttons |
 
@@ -66,7 +66,7 @@ Firestore database is stored as a `DocumentReference`, as before.
 |---|---|
 | `performAlgoliaTextSearch` | Algolia text search — returns the ids of the matching entities |
 | `buildPineconeSearchController` | Pinecone text search adapter |
-| `buildRebaseSearchController` | Rebase-hosted search adapter |
+| `buildRebaseSearchController` | Corabase-hosted search adapter |
 | `localSearchControllerBuilder` | Client-side fuzzy search (Fuse.js) |
 | `buildExternalSearchController` | Generic adapter over any external index that returns entity ids |
 | `docsToCollectionTree` / `docToCollection` | Rebuild collection configs stored as Firestore documents, subcollections nested |
@@ -78,7 +78,7 @@ Firestore database is stored as a `DocumentReference`, as before.
 | `FirebaseSignInProvider` | Provider ID strings (`google.com`, `github.com`, etc.) |
 | `FirebaseSignInOption` | Sign-in config with scopes and custom parameters |
 | `FirebaseAuthController` | Extended auth controller type for Firebase |
-| `FirebaseUserWrapper` | Rebase user wrapper around Firebase User |
+| `FirebaseUserWrapper` | Corabase user wrapper around Firebase User |
 | `FirestoreTextSearchControllerBuilder` | Builder type for text search controllers |
 | `AppCheckOptions` | App Check configuration type |
 
@@ -109,7 +109,7 @@ export default function App() {
 ## Related Packages
 
 - `@rebasepro/cms` — Admin panel UI (Scaffold, Drawer, SideDialogs)
-- `@rebasepro/app` — Core framework (Rebase provider, routing)
+- `@rebasepro/app` — Core framework (Corabase provider, routing)
 - `@rebasepro/common` — Shared data utilities
 - `@rebasepro/types` — Shared type definitions
 - `@rebasepro/ui` — UI component library

@@ -1,11 +1,11 @@
 ---
 name: rebase-cloud
-description: Guide for deploying and operating a project on Rebase Cloud — creating a project, attaching a managed or bring-your-own database, environment variables, extensions, domains, logs and rollbacks — and for connecting Claude to every Rebase project, Cloud or self-hosted, through the Rebase connector (`rebase cloud connect`). Use this when the user wants to ship to Rebase Cloud, is debugging a cloud deployment, or wants Claude connected to their projects. For self-hosting, Docker or Kubernetes, use rebase-deployment instead.
+description: Guide for deploying and operating a project on Corabase Cloud — creating a project, attaching a managed or bring-your-own database, environment variables, extensions, domains, logs and rollbacks — and for connecting Claude to every Corabase project, Cloud or self-hosted, through the Corabase connector (`rebase cloud connect`). Use this when the user wants to ship to Corabase Cloud, is debugging a cloud deployment, or wants Claude connected to their projects. For self-hosting, Docker or Kubernetes, use rebase-deployment instead.
 ---
 
-# Rebase Cloud
+# Corabase Cloud
 
-Rebase Cloud is the hosted control plane at [app.rebase.pro](https://app.rebase.pro).
+Corabase Cloud is the hosted control plane at [app.corabase.dev](https://app.corabase.dev).
 It runs your project as one container per app on Kubernetes, serves it at
 `https://<subdomain>.rebase.website`, and gives it a managed PostgreSQL database.
 
@@ -81,7 +81,7 @@ link points at; on an app with a hostname it is a path on that hostname.
 > project needs no admin set up for that: its owners and admins (the owning
 > organization's `owner` and `admin` roles) open the admin panel from the
 > project's page in the console — **Open CMS**, or the admin's own
-> **Continue with Rebase Cloud** — and are signed in as `admin`, the account
+> **Continue with Corabase Cloud** — and are signed in as `admin`, the account
 > created on first use. Send the user there; do not ask them for
 > `REBASE_ADMIN_EMAIL` / `REBASE_ADMIN_PASSWORD`, and **never choose those values,
 > or register an account, on the user's behalf.** The env pair still works on
@@ -684,10 +684,10 @@ rebase cloud tokens create --project shop --can deploy,logs --expires-in 90
 
 ## Connecting Claude to every project
 
-One hosted MCP connector reaches all of the user's projects: `https://app.rebase.pro/mcp`.
+One hosted MCP connector reaches all of the user's projects: `https://app.corabase.dev/mcp`.
 
 1. In Claude: **Settings → Connectors → Add custom connector**, that URL, sign in
-   with the Rebase account. Every Cloud project of their organizations is there.
+   with the Corabase account. Every Cloud project of their organizations is there.
 2. For each **self-hosted** server, once:
 
    ```bash
@@ -701,7 +701,7 @@ One hosted MCP connector reaches all of the user's projects: `https://app.rebase
 
 Then Claude names any of them by name or host. On a self-hosted instance the
 connector reads and changes data, reads the schema and runs cron jobs; deploys,
-env vars and logs are Cloud-only and it says so. The server needs Rebase 0.28.1
+env vars and logs are Cloud-only and it says so. The server needs Corabase 0.28.1
 or later at a public https address; adding one needs the organization's owner or
 admin role. `rebase cloud connect --list` shows them, `--remove <url>` takes one
 out.
@@ -714,7 +714,7 @@ out.
 | `rebase cloud tokens list` / `create --can …` / `revoke <id>` | Tokens for CI and agents (`REBASE_TOKEN`) |
 | `rebase cloud use` | Select the active organization |
 | `rebase cloud link` / `unlink` / `open` | Link this directory to a project |
-| `rebase cloud connect <url>` / `--list` / `--remove <url>` | Add a self-hosted server to the Rebase connector in Claude |
+| `rebase cloud connect <url>` / `--list` / `--remove <url>` | Add a self-hosted server to the Corabase connector in Claude |
 | `rebase cloud init --claim` | A live backend with no account, and a link to claim it within 72 hours |
 | `rebase cloud claim` | That link again, and how long is left |
 | `rebase cloud projects list` / `create` / `info` / `delete` | Projects |
@@ -737,7 +737,7 @@ out.
 | `rebase cloud settings show` / `set` | Name, branch, repo, subdomain, `--studio on\|off` (Studio access, which `--project` commands and `cloud guests` go through) |
 | `rebase cloud compute` / `compute set` | What it reserves, and what it costs |
 | `rebase cloud resources` / `resources prune database <key>` | What the platform holds against what the code declares |
-| `rebase cloud storage` / `storage create <bucket>` / `delete <bucket>` / `keys [create\|rotate\|revoke]` / `usage` / `limit [GB]` / `cors <bucket>` / `import` / `attach` | Rebase Storage (S3-compatible buckets and keys; a key's secret is printed once), and your own bucket with `attach` |
+| `rebase cloud storage` / `storage create <bucket>` / `delete <bucket>` / `keys [create\|rotate\|revoke]` / `usage` / `limit [GB]` / `cors <bucket>` / `import` / `attach` | Corabase Storage (S3-compatible buckets and keys; a key's secret is printed once), and your own bucket with `attach` |
 | `rebase cloud notifications` / `add <url>` / `test <id>` / `remove <id>` | Deploy, backup, billing and usage events to Slack, Discord or any URL |
 | `rebase cloud orgs list` / `create` / `rename` / `delete` / `members` | Organizations |
 | `rebase cloud access` / `invite <email> --role admin\|developer\|viewer` / `role` / `remove` / `invites` | Who reaches one project, and whether the role comes from the organization or the project |
@@ -812,7 +812,7 @@ need none.
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
-- **Console:** [app.rebase.pro](https://app.rebase.pro)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
+- **Console:** [app.corabase.dev](https://app.corabase.dev)
 - **Apps and repositories:** `website/src/content/docs/docs/architecture/apps-and-repositories.md`
 - **Cloud CLI source:** `packages/cli/src/commands/cloud/`

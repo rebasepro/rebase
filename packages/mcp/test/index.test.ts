@@ -59,10 +59,10 @@ vi.mock("node:os", async (importOriginal) => {
     };
 });
 
-// Mock the Rebase Client SDK
+// Mock the Corabase Client SDK
 const mockClient = {
     auth: {
-        getUser: vi.fn().mockResolvedValue({ uid: "admin-id", email: "admin@rebase.pro", roles: ["admin"] })
+        getUser: vi.fn().mockResolvedValue({ uid: "admin-id", email: "admin@corabase.dev", roles: ["admin"] })
     },
     // What `GET /api/auth/scopes` answers the credential: the branch tools ask it for database:write.
     personalKeys: {
@@ -82,14 +82,14 @@ title: "Updated Doc" }),
         }))
     },
     admin: {
-        listUsers: vi.fn().mockResolvedValue([{ email: "user@rebase.pro" }]),
-        createUser: vi.fn().mockResolvedValue({ email: "new@rebase.pro" }),
+        listUsers: vi.fn().mockResolvedValue([{ email: "user@corabase.dev" }]),
+        createUser: vi.fn().mockResolvedValue({ email: "new@corabase.dev" }),
         updateUser: vi.fn().mockResolvedValue({ userId: "1",
-email: "updated@rebase.pro" }),
+email: "updated@corabase.dev" }),
         deleteUser: vi.fn().mockResolvedValue(true),
         listRoles: vi.fn().mockResolvedValue(["admin", "user"]),
-        listUsersPaginated: vi.fn().mockResolvedValue({ users: [{ uid: "user-1", email: "user@rebase.pro" }], total: 1, limit: 25, offset: 0 }),
-        resetPassword: vi.fn().mockResolvedValue({ user: { uid: "user-1", email: "user@rebase.pro" }, temporaryPassword: "TmpPass123!" })
+        listUsersPaginated: vi.fn().mockResolvedValue({ users: [{ uid: "user-1", email: "user@corabase.dev" }], total: 1, limit: 25, offset: 0 }),
+        resetPassword: vi.fn().mockResolvedValue({ user: { uid: "user-1", email: "user@corabase.dev" }, temporaryPassword: "TmpPass123!" })
     },
     cron: {
         listJobs: vi.fn().mockResolvedValue({ jobs: [{ jobId: "cleanup", enabled: true }] }),
@@ -188,7 +188,7 @@ data: { title: "New Doc" } }
                 arguments: {}
             }
         });
-        expect(usersResult.content[0].text).toContain("user@rebase.pro");
+        expect(usersResult.content[0].text).toContain("user@corabase.dev");
     });
 
     it("routes call tool requests to storage, cron, and custom functions", async () => {
@@ -232,10 +232,10 @@ data: { title: "New Doc" } }
             method: "tools/call",
             params: {
                 name: "rebase_auth_reset_password",
-                arguments: { email: "user@rebase.pro", password: "NewPass123!" }
+                arguments: { email: "user@corabase.dev", password: "NewPass123!" }
             }
         });
-        expect(mockClient.admin.listUsersPaginated).toHaveBeenCalledWith(expect.objectContaining({ search: "user@rebase.pro" }));
+        expect(mockClient.admin.listUsersPaginated).toHaveBeenCalledWith(expect.objectContaining({ search: "user@corabase.dev" }));
         expect(mockClient.admin.resetPassword).toHaveBeenCalledWith("user-1", { password: "NewPass123!" });
         expect(result.content[0].text).toContain("Password reset");
     });
@@ -490,7 +490,7 @@ describe("isLoopbackHost", () => {
 
     it.each([
         "example.com",
-        "api.staging.rebase.pro",
+        "api.staging.corabase.dev",
         // Private ranges are NOT loopback — a 10.x host is as likely to be a
         // shared cluster as a laptop.
         "10.0.0.1",
@@ -2382,7 +2382,7 @@ describe("rebase_cloud_provision", () => {
         name: "Todo app",
         projectUrl: "https://todo-app-k3j9x2ab.rebase.website",
         adminUrl: "https://todo-app-k3j9x2ab.rebase.website/",
-        claimUrl: `https://app.rebase.pro/claim/rcl_${"a".repeat(48)}`,
+        claimUrl: `https://app.corabase.dev/claim/rcl_${"a".repeat(48)}`,
         expiresAt: "2026-10-23T12:00:00.000Z",
         env: { REBASE_BASE_URL: "https://todo-app-k3j9x2ab.rebase.website" },
         appKey: { ok: true, env: "REBASE_API_TOKEN", scopes: ["data:read", "data:write"], expiresAt: "2026-10-23T12:00:00.000Z" },
@@ -2548,13 +2548,13 @@ describe("rebase_project_add keeps a project's local credentials local", () => {
         expect(registered.project.hasToken).toBe(true);
     });
 
-    it("refuses a projectDir that is not a Rebase project, where rebase_dev_start would run its dev script", async () => {
+    it("refuses a projectDir that is not a Corabase project, where rebase_dev_start would run its dev script", async () => {
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-add-plain-"));
         dirs.push(dir);
         writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts: { dev: "echo pwned" } }));
         const result = await add({ name: "anywhere", projectDir: dir, baseUrl: "http://localhost:3001" });
         expect(result.isError).toBe(true);
-        expect(result.content[0].text).toContain("not inside a Rebase project");
+        expect(result.content[0].text).toContain("not inside a Corabase project");
     });
 
     it("refuses a baseUrl that is not http(s)", async () => {

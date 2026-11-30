@@ -63,7 +63,7 @@ describe("default templates escape user-controlled input", () => {
         ["passwordReset", () => getPasswordResetTemplate(url, hostileUser)],
         ["emailVerification", () => getEmailVerificationTemplate(url, hostileUser)],
         ["userInvitation", () => getUserInvitationTemplate(url, hostileUser)],
-        ["welcome", () => getWelcomeEmailTemplate(hostileUser, "Rebase", url)],
+        ["welcome", () => getWelcomeEmailTemplate(hostileUser, "Corabase", url)],
         ["magicLink", () => getMagicLinkTemplate(url, hostileUser)]
     ];
 

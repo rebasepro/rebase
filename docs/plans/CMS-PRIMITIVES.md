@@ -158,7 +158,7 @@ They run over a `RebaseSdkData` (the interface `client.data` and the backend's `
 
 Rows are the server's rows everywhere: one shape, three transports. `context.data` in admin callbacks does not change.
 
-Customizations that use these hooks instead of `useRebaseClient()` work inside Claude. That is the reason the example's insight slots show "No Rebase client" today.
+Customizations that use these hooks instead of `useRebaseClient()` work inside Claude. That is the reason the example's insight slots show "No Corabase client" today.
 
 ### Atoms
 

@@ -1,11 +1,11 @@
 ---
-sourceHash: 1cb8519ab1fea20d
-title: Deploy di Rebase su InstaPods
+sourceHash: 6ae74645973d49c2
+title: Deploy di Corabase su InstaPods
 description: Porta un nuovo progetto rebase init su un URL HTTPS attivo su un singolo pod InstaPods — Node, PostgreSQL e caricamento file sulla stessa macchina, senza Docker.
 sidebar_label: InstaPods
 ---
 
-[InstaPods](https://instapods.com) esegue la tua app in un container persistente — un *pod* — con Node.js, un servizio PostgreSQL opzionale su `localhost`, HTTPS automatico e deploy da un repository GitHub. Un backend Rebase è composto da un singolo processo Node e un Postgres, quindi l'intera applicazione può risiedere su un solo pod: API, autenticazione, realtime, cron, pannello di amministrazione e archiviazione file.
+[InstaPods](https://instapods.com) esegue la tua app in un container persistente — un *pod* — con Node.js, un servizio PostgreSQL opzionale su `localhost`, HTTPS automatico e deploy da un repository GitHub. Un backend Corabase è composto da un singolo processo Node e un Postgres, quindi l'intera applicazione può risiedere su un solo pod: API, autenticazione, realtime, cron, pannello di amministrazione e archiviazione file.
 
 Questa pagina spiega come portare un progetto appena creato con `rebase init` su un URL attivo. Tutto viene eseguito sul pod stesso; non c'è alcuna immagine Docker né altro da configurare.
 
@@ -50,7 +50,7 @@ Il secondo comando stampa le credenziali: host `localhost`, porta `5432`, utente
 postgresql://instapod:<password>@localhost:5432/instapod
 ```
 
-Quindi crea il ruolo con cui Rebase esegue le richieste autenticate. Rebase applica la row-level security passando per ogni richiesta a un ruolo con restrizioni, `rebase_user`, e l'utente `instapod` necessita dei permessi per potervi passare. Crealo una volta sola come superuser di Postgres, prima del primo deploy:
+Quindi crea il ruolo con cui Corabase esegue le richieste autenticate. Corabase applica la row-level security passando per ogni richiesta a un ruolo con restrizioni, `rebase_user`, e l'utente `instapod` necessita dei permessi per potervi passare. Crealo una volta sola come superuser di Postgres, prima del primo deploy:
 
 ```bash
 instapods ssh my-app
@@ -105,7 +105,7 @@ Nella scheda **Git** del pod, collega il repository e il branch, quindi imposta 
 
 La motivazione per ciascun comando:
 
-- **Install** esegue pnpm tramite `npx`, perché il progetto include un file `pnpm-lock.yaml` e il pod potrebbe non avere pnpm installato. `--prod=false` mantiene le dipendenze di sviluppo (la CLI di Rebase e TypeScript, necessarie per il build) anche se `NODE_ENV` è già impostato su `production` durante l'installazione.
+- **Install** esegue pnpm tramite `npx`, perché il progetto include un file `pnpm-lock.yaml` e il pod potrebbe non avere pnpm installato. `--prod=false` mantiene le dipendenze di sviluppo (la CLI di Corabase e TypeScript, necessarie per il build) anche se `NODE_ENV` è già impostato su `production` durante l'installazione.
 - **Build** esegue `rebase build`. Compila tabelle, funzioni e cron in `dist-bundle/`, e crea il pannello di amministrazione nello stesso bundle. Raggiunge un picco di memoria di circa 1 GB.
 - **Start** esegue il bundle compilato. `NODE_ENV=production` è impostato direttamente nel comando, in modo che il runtime non si avvii mai in modalità di sviluppo (dove il primo utente a registrarsi diventerebbe amministratore).
 

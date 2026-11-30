@@ -1,5 +1,5 @@
 ---
-sourceHash: d60e60304904c8c2
+sourceHash: b14125a72276830d
 title: "Recette : Tableau de bord personnalisé"
 sidebar_label: Tableau de bord personnalisé
 description: "Créez une page de tableau de bord avec des tuiles KPI et des graphiques — chiffres calculés en SQL, affichés avec les blocs de @rebasepro/ui."
@@ -72,7 +72,7 @@ type Day = { day: string; revenue: number };
 function DashboardView() {
     const client = useRebaseClient<RebaseClient>();
     const read = <T,>(path: string) => () => {
-        if (!client) throw new Error("No Rebase client");
+        if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<T>("dashboard", undefined, { method: "GET", path });
     };
     const summary = useInsightData("dashboard/summary", read<Summary>("summary"));

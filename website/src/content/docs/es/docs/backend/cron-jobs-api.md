@@ -1,5 +1,5 @@
 ---
-sourceHash: 3e450f0960514c50
+sourceHash: c2791c1efd808695
 title: "API de Cron Jobs"
 sidebar_label: "API de Cron Jobs"
 ---
@@ -74,7 +74,7 @@ Una tarea que nunca se dispara no aparece en `jobs` (nada la registró), por lo 
 
 `rejected` nombra la tarea y el motivo. Un archivo que falló al *cargar* solo tiene un recuento: el fallo ocurrió antes de que hubiera una tarea que nombrar, por lo que el motivo está en los registros del servidor.
 
-La entrada más común aquí es la de arriba: seis campos, a partir de una expresión copiada de una herramienta que admite segundos. Rebase acepta cinco; elimina el primer campo. Un `timeoutSeconds` de cero, un número negativo o `NaN` también aparece aquí.
+La entrada más común aquí es la de arriba: seis campos, a partir de una expresión copiada de una herramienta que admite segundos. Corabase acepta cinco; elimina el primer campo. Un `timeoutSeconds` de cero, un número negativo o `NaN` también aparece aquí.
 
 ### Ejemplo: Activar una tarea manualmente
 
@@ -118,7 +118,7 @@ puede, está en [Cron entre instancias](/docs/backend/cron-across-instances/#pau
 
 ## SDK tipado
 
-El SDK tipado de Rebase expone un espacio de nombres `cron` para todas las operaciones:
+El SDK tipado de Corabase expone un espacio de nombres `cron` para todas las operaciones:
 
 ```typescript
 import { createRebaseClient } from "@rebasepro/client";

@@ -1,4 +1,4 @@
-# Customizing the Rebase admin
+# Customizing the Corabase admin
 
 The admin is built from parts you can use yourself. To customize it, you write
 an ordinary React component and put it in a place. There is nothing else to
@@ -8,7 +8,7 @@ app, and **places** to put a component.
 If a building block does not do what you need, copy its source into your project
 and change it — every component here is plain React over the hooks below.
 
-Each recipe in this folder is a working file with a test in the Rebase
+Each recipe in this folder is a working file with a test in the Corabase
 repository (`packages/cms/test/recipes`). They import only the packages listed
 here, so you can copy one into your project as-is. This folder ships inside
 `@rebasepro/cms`, so the recipes in `node_modules/@rebasepro/cms/recipes`
@@ -179,6 +179,6 @@ export. That holds for every part except three, and the three are deliberate.
   `useNavigationStateController().topLevelNavigation`; to add to the stock one,
   use the `home.cards` slot.
 
-`pnpm report:override-copyability` in the Rebase repository lists what each
+`pnpm report:override-copyability` in the Corabase repository lists what each
 part imports that is not public, and a test there fails when a part that copies
 stops copying.

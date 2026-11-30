@@ -13,7 +13,7 @@ build/
 # IDE
 #
 # `.vscode/*` rather than `.vscode/`: git cannot re-include a file inside an
-# ignored directory, and `.vscode/mcp.json` is the Rebase MCP server
+# ignored directory, and `.vscode/mcp.json` is the Corabase MCP server
 # `rebase init --agent copilot` registers for the whole team.
 .idea/
 .vscode/*
@@ -41,7 +41,7 @@ uploads/
 backups/
 *.dump
 
-# Rebase dev
+# Corabase dev
 .rebase-dev-url
 .rebase-dev-port
 .rebase-dev-secrets.json

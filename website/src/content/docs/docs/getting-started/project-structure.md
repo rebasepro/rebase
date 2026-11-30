@@ -1,7 +1,7 @@
 ---
 title: Project Structure
 sidebar_label: Project Structure
-description: "The layout of a Rebase project — the tables in backend/schema, the backend modules the runtime reads, and the admin panel's customizations in frontend/src/cms — with and without the panel."
+description: "The layout of a Corabase project — the tables in backend/schema, the backend modules the runtime reads, and the admin panel's customizations in frontend/src/cms — with and without the panel."
 ---
 
 :::note[Six words this page uses]
@@ -99,7 +99,7 @@ to `plugins` in `frontend/vite.config.ts`.
 And no `Dockerfile`. A scaffolded project declares `runtime: "managed"` in
 `rebase.json`, which means the **published `rebasepro/server` image boots your
 project as a bundle** — the same artifact whether you self-host it or deploy it
-to Rebase Cloud. You configure the server through `rebase.json`, the files in
+to Corabase Cloud. You configure the server through `rebase.json`, the files in
 `backend/` and environment variables rather than by writing an entry point.
 
 If you want to own the process — your own middleware, your own routes, your own
@@ -132,7 +132,7 @@ covers every option.
 
 ## Frontend (`frontend/`)
 
-The frontend is a standard **Vite + React + TypeScript** application. The key file is `App.tsx`, which wires together all Rebase controllers:
+The frontend is a standard **Vite + React + TypeScript** application. The key file is `App.tsx`, which wires together all Corabase controllers:
 
 ```tsx title="frontend/src/App.tsx"
 import "@fontsource/jetbrains-mono";
@@ -189,7 +189,7 @@ export function App() {
                     labels, icons, enum colours, custom fields and actions. */}
                 <RebaseCMS tableCustomizations={[postsCms, authorsCms, tagsCms, usersCms]} uiConfig={uiConfig} />
                 <RebaseStudio/>
-                <RebaseShell title="Rebase"/>
+                <RebaseShell title="Corabase"/>
             </Rebase>
         </ErrorBoundary>
     );
@@ -269,6 +269,6 @@ it — see [the upgrade guide](/docs/upgrading/0-30-to-0-31/).
 
 ## Next Steps
 
-- **[Quickstart](/docs/getting-started/quickstart)** — Get started with a new Rebase project
+- **[Quickstart](/docs/getting-started/quickstart)** — Get started with a new Corabase project
 - **[Tables](/docs/schema/)** — Declare your data model
 - **[Configuration](/docs/getting-started/configuration)** — All environment variables and options

@@ -1,13 +1,13 @@
 ---
-sourceHash: 9240cd2dc83f4b7b
+sourceHash: 5cf29033686089f0
 title: Fonctions personnalisées
 sidebar_label: Fonctions personnalisées
-description: Ajoutez des points de terminaison d'API Hono personnalisés aux côtés de vos routes CRUD Rebase. Détectés automatiquement à partir d'un répertoire, avec un accès complet à l'instance backend.
+description: Ajoutez des points de terminaison d'API Hono personnalisés aux côtés de vos routes CRUD Corabase. Détectés automatiquement à partir d'un répertoire, avec un accès complet à l'instance backend.
 ---
 
 ## Présentation
 
-Les fonctions personnalisées vous permettent d'ajouter des **routes d'API Hono arbitraires** aux côtés des points de terminaison CRUD générés automatiquement par Rebase. Elles suivent le même modèle de **découverte basée sur les fichiers** que les tâches cron : déposez un fichier TypeScript dans votre répertoire `functions/`, et Rebase le monte automatiquement.
+Les fonctions personnalisées vous permettent d'ajouter des **routes d'API Hono arbitraires** aux côtés des points de terminaison CRUD générés automatiquement par Corabase. Elles suivent le même modèle de **découverte basée sur les fichiers** que les tâches cron : déposez un fichier TypeScript dans votre répertoire `functions/`, et Corabase le monte automatiquement.
 
 Utilisez les fonctions personnalisées pour :
 
@@ -102,7 +102,7 @@ const instance = await initializeRebaseBackend({
 });
 ```
 
-Rebase effectuera les étapes suivantes :
+Corabase effectuera les étapes suivantes :
 
 1. Scanner le répertoire à la recherche de fichiers `.ts` / `.js`
 2. Valider que chaque export par défaut est une application Hono (par duck-typing via `.fetch()` + `.routes`)
@@ -178,7 +178,7 @@ export default function () {
 
 ## Sous le capot : le chargeur par Duck-Typing
 
-Dans un monorepo, vos fonctions peuvent résoudre une copie de Hono différente de celle utilisée par Rebase, rendant `exported instanceof Hono` faux pour un routeur pourtant fonctionnel. Le chargeur vérifie donc la structure à la place (`isHonoLike`) : un objet non nul possédant une méthode `.fetch` et un tableau `.routes`.
+Dans un monorepo, vos fonctions peuvent résoudre une copie de Hono différente de celle utilisée par Corabase, rendant `exported instanceof Hono` faux pour un routeur pourtant fonctionnel. Le chargeur vérifie donc la structure à la place (`isHonoLike`) : un objet non nul possédant une méthode `.fetch` et un tableau `.routes`.
 
 ### Contournement du compilateur de modules ES
 
@@ -287,7 +287,7 @@ Une route qui entraîne un coût par appel accepte le middleware `rateLimit`, qu
 
 ### Authentification par clé de service
 
-Rebase prend en charge une clé statique `REBASE_SERVICE_KEY` définie dans votre `.env` pour les scripts ou les appels de serveur à serveur.
+Corabase prend en charge une clé statique `REBASE_SERVICE_KEY` définie dans votre `.env` pour les scripts ou les appels de serveur à serveur.
 
 Lorsqu'une requête externe transmet la clé de service via l'en-tête Authorization (`Authorization: Bearer <service_key>`), le middleware d'authentification effectue automatiquement les opérations suivantes :
 1. Valider la clé à l'aide d'une comparaison en temps constant afin d'empêcher les attaques temporelles.
@@ -296,7 +296,7 @@ Lorsqu'une requête externe transmet la clé de service via l'en-tête Authoriza
 
 ### Auto-authentification interne
 
-Si vous n'avez pas configuré de `REBASE_SERVICE_KEY`, Rebase génère une **clé interne aléatoire par démarrage**. Le singleton `rebase` utilise cette clé automatiquement lors de l'appel aux API du plan de contrôle du serveur lui-même (comme `rebase.auth` ou `rebase.storage`). Cela signifie que votre logique côté serveur peut toujours effectuer des tâches administratives, même sans clé de service configurée manuellement.
+Si vous n'avez pas configuré de `REBASE_SERVICE_KEY`, Corabase génère une **clé interne aléatoire par démarrage**. Le singleton `rebase` utilise cette clé automatiquement lors de l'appel aux API du plan de contrôle du serveur lui-même (comme `rebase.auth` ou `rebase.storage`). Cela signifie que votre logique côté serveur peut toujours effectuer des tâches administratives, même sans clé de service configurée manuellement.
 
 ## Accéder à la base de données et aux services
 
@@ -339,7 +339,7 @@ export default defineFunction((app, { rebase }) => {
 
 `rebase.dataAsAdmin` n'est pas typé tant que vous n'avez pas [enregistré votre `Database` générée](/docs/backend/typed-server-data).
 
-### Pilote délimité par RLS vs Singleton Rebase
+### Pilote délimité par RLS vs Singleton Corabase
 
 |                     | `getDriver(c)` (délimité à la requête)         | `rebase.dataAsAdmin` (identité de service)                       |
 | ------------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
@@ -352,7 +352,7 @@ export default defineFunction((app, { rebase }) => {
 
 `rebase.dataAsAdmin` est **délimité au rôle admin, il ne contourne pas RLS**. Le pilote est délimité une seule fois, au démarrage, avec `withAuth({ uid: "service", roles: ["admin"] })`, de sorte que chaque lecture et écriture s'exécute au sein d'une transaction qui a basculé sur le rôle restreint `rebase_user` avec `app.uid = 'service'`. Vos politiques sont évaluées — par rapport à cette identité.
 
-Pour la plupart des projets, la distinction n'apparaît jamais, car les politiques par défaut injectées par Rebase sur chaque table acceptent `serverContext() OR rolesOverlap(['admin'])`, et l'identité de service valide la seconde condition. Cela devient visible dès que vous écrivez vos propres politiques :
+Pour la plupart des projets, la distinction n'apparaît jamais, car les politiques par défaut injectées par Corabase sur chaque table acceptent `serverContext() OR rolesOverlap(['admin'])`, et l'identité de service valide la seconde condition. Cela devient visible dès que vous écrivez vos propres politiques :
 
 - **`policy.serverContext()` est faux pour lui.** Ce helper se compile en `rebase.uid() IS NULL`, et l'`uid` de cet accesseur est `'service'`. Une table configurée avec `defaultPolicies: false` dont la seule règle d'écriture est `serverContext()` refusera une écriture via `dataAsAdmin` avec l'erreur Postgres `42501`, et une lecture sur cette table renverra **zéro ligne avec un statut HTTP 200** — le cas silencieux. Écrivez `rolesOverlap(["admin"])` (ou ajoutez-le en parallèle) lorsque vous voulez signifier "mon backend".
 - **Sa portée équivaut à celle d'un utilisateur `admin`.** Attribuer le rôle `admin` à un utilisateur applicatif lui donne accès exactement aux mêmes lignes que celles vues par cet accesseur. Il ne s'agit pas d'un canal privé.
@@ -494,20 +494,20 @@ Les fonctions personnalisées sont chargées et montées **après** que `initial
 6. **Tâches cron** — `/api/admin/cron/*`
 7. **WebSocket** — Abonnements en temps réel
 
-Cela signifie que vos fonctions personnalisées ont accès à tous les services initialisés. Enregistrez toutes les routes qui doivent s'exécuter **avant** Rebase directement sur l'application Hono, préalablement à l'appel de `initializeRebaseBackend()` :
+Cela signifie que vos fonctions personnalisées ont accès à tous les services initialisés. Enregistrez toutes les routes qui doivent s'exécuter **avant** Corabase directement sur l'application Hono, préalablement à l'appel de `initializeRebaseBackend()` :
 
 ```typescript no-verify
 const app = new Hono<HonoEnv>();
 
-// This runs BEFORE Rebase routes
+// This runs BEFORE Corabase routes
 app.get("/health", (c) => c.json({ status: "ok" }));
 
-// Rebase initialization — registers all /api/* routes
+// Corabase initialization — registers all /api/* routes
 const instance = await initializeRebaseBackend({ app, /* ... */ });
 ```
 
 :::caution
-Les routes que vous ajoutez ainsi à votre propre application sont **en dehors** de tout routeur Rebase ; aucun middleware d'authentification ne s'est donc exécuté sur elles et `getDriver(c)` n'est pas défini. Protégez-les avec `requireAuth` / `requireAdmin` importés depuis **`@rebasepro/server`** — la racine du package — qui vérifient le jeton par eux-mêmes. Les gardes du sous-chemin `/functions` lisent une identité qu'un routeur Rebase a déjà résolue, et répondront une erreur 500 plutôt que de feindre qu'il en existe une.
+Les routes que vous ajoutez ainsi à votre propre application sont **en dehors** de tout routeur Corabase ; aucun middleware d'authentification ne s'est donc exécuté sur elles et `getDriver(c)` n'est pas défini. Protégez-les avec `requireAuth` / `requireAdmin` importés depuis **`@rebasepro/server`** — la racine du package — qui vérifient le jeton par eux-mêmes. Les gardes du sous-chemin `/functions` lisent une identité qu'un routeur Corabase a déjà résolue, et répondront une erreur 500 plutôt que de feindre qu'il en existe une.
 :::
 
 ## Exemple : Gestionnaire de webhook
@@ -580,7 +580,7 @@ Deux plafonds s'appliquent à `/api/functions/*` :
 
 Les rejets de promesses non gérés (unhandled rejections) sont consignés dans les logs plutôt que d'être fatals : un appel "fire-and-forget" dans une fonction interromprait sinon l'ensemble du processus. Définissez `REBASE_EXIT_ON_UNHANDLED_REJECTION=1` pour retrouver le comportement par défaut de Node.
 
-Sur Rebase Cloud, l'infrastructure edge placée devant vos fonctions dispose de ses propres limites, et l'état au niveau du module, le système de fichiers ainsi que les ports sortants se comportent d'une manière qu'il convient de connaître avant de concevoir votre application. Consultez [Runtime backend managé](/docs/deployment/managed-runtime/).
+Sur Corabase Cloud, l'infrastructure edge placée devant vos fonctions dispose de ses propres limites, et l'état au niveau du module, le système de fichiers ainsi que les ports sortants se comportent d'une manière qu'il convient de connaître avant de concevoir votre application. Consultez [Runtime backend managé](/docs/deployment/managed-runtime/).
 
 ## Prochaines étapes
 

@@ -1,13 +1,13 @@
 ---
-sourceHash: 315afbb57bc87ff8
+sourceHash: c7041e851067e9d3
 title: Runtime et bundles
 sidebar_label: Runtime & Bundles
-description: Comment un projet Rebase se divise en un bundle de projet et un runtime versionné, et pourquoi cette séparation est ce qui rend possibles les mises à niveau, les applications multi-dépôts et l'hébergement infogéré.
+description: Comment un projet Corabase se divise en un bundle de projet et un runtime versionné, et pourquoi cette séparation est ce qui rend possibles les mises à niveau, les applications multi-dépôts et l'hébergement infogéré.
 ---
 
 ## Les deux moitiés d'un déploiement
 
-Un déploiement Rebase est composé de deux éléments, et non d'un seul :
+Un déploiement Corabase est composé de deux éléments, et non d'un seul :
 
 - **Le bundle** — votre projet. Les tables compilées, hooks, fonctions et tâches
   cron, accompagnés d'un manifeste généré décrivant leurs besoins.
@@ -28,7 +28,7 @@ sans avoir à recompiler quoi que ce soit de ce que vous avez écrit.
   rebase.json                     dist-bundle/manifest.json
 ```
 
-Le runtime que vous auto-hébergez est le même que celui exécuté par Rebase Cloud.
+Le runtime que vous auto-hébergez est le même que celui exécuté par Corabase Cloud.
 Il n'existe pas de build « plateforme » distinct, et rien de l'offre infogérée n'est
 inaccessible à une personne exécutant `docker compose up`.
 
@@ -124,7 +124,7 @@ mineures sont interchangeables sans modification (drop-in) ; ce n'est pas le cas
 d'une version majeure, et un runtime refusera un bundle issu d'une version majeure
 différente plutôt que de démarrer et d'avoir un comportement anormal plus tard.
 
-C'est pourquoi la mise à niveau de Rebase dans un déploiement auto-hébergé se résume
+C'est pourquoi la mise à niveau de Corabase dans un déploiement auto-hébergé se résume
 à un simple changement de tag :
 
 ```yaml

@@ -70,7 +70,7 @@
     },
     {
       "file": "config",
-      "message": "keeps 4 module(s) of the project's own (config/actions.ts, config/form-rules.ts, config/slugify.ts, config/tag-callbacks.ts): 0.31 stops reading config/collections, not config/. They stay where they are, importable as before; only what Rebase read is removed."
+      "message": "keeps 4 module(s) of the project's own (config/actions.ts, config/form-rules.ts, config/slugify.ts, config/tag-callbacks.ts): 0.31 stops reading config/collections, not config/. They stay where they are, importable as before; only what Corabase read is removed."
     }
   ],
   "manualSteps": [],

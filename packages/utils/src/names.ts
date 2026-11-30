@@ -112,7 +112,7 @@ export function truncateToBytes(name: string, maxBytes: number): string {
 /**
  * The API name a database column is served under.
  *
- * The wire name of a field is its property key, and Rebase's property keys are
+ * The wire name of a field is its property key, and Corabase's property keys are
  * camelCase — `displayName`, `createdAt`, `photoURL`. Columns are snake_case,
  * because an unquoted Postgres identifier folds to lower case and a camelCase
  * column is therefore reachable only as `"authorId"` forever: in hand-written

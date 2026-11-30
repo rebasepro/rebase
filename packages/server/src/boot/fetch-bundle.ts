@@ -12,7 +12,7 @@
  * The init container existed because this path could not actually be used: it
  * looked for a marker file called `rebase-bundle.json` that nothing has ever
  * written — the CLI writes `manifest.json` — so every real bundle was rejected
- * as "not a Rebase bundle". The only thing that ever produced the file it
+ * as "not a Corabase bundle". The only thing that ever produced the file it
  * wanted was its own test. So `REBASE_BUNDLE_URL` had never worked against a
  * bundle from `rebase build`, on Cloud Run or under the Helm chart's
  * `bundle.mode: url`, and Kubernetes grew an init container instead.
@@ -743,7 +743,7 @@ export async function fetchBundle(options: FetchBundleOptions): Promise<string> 
     if (!root) {
         throw new Error(
             `The bundle downloaded from ${options.url} unpacked without a ${MANIFEST_FILENAME}. ` +
-                `It is not a Rebase bundle, or it was truncated.`
+                `It is not a Corabase bundle, or it was truncated.`
         );
     }
 

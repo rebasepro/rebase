@@ -21,10 +21,10 @@ const title = t("pricing.meta.title");
 const description = fill(t("pricing.meta.description"), { price: eur(regionPrices().examples.default.monthlyEur) });
 
 const breadcrumbs = [
-    { name: "Home", url: "https://rebase.pro" },
-    { name: "Pricing", url: "https://rebase.pro/pricing" }
+    { name: "Home", url: "https://corabase.dev" },
+    { name: "Pricing", url: "https://corabase.dev/pricing" }
 ];
 ---
-<Layout ogImage="https://rebase.pro/img/og/pricing.png" title={title} description={description} breadcrumbs={breadcrumbs}>
+<Layout ogImage="https://corabase.dev/img/og/pricing.png" title={title} description={description} breadcrumbs={breadcrumbs}>
     <PricingContent lang={currentLang} t={t} />
 </Layout>

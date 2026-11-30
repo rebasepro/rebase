@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c1d614961675bb5
+sourceHash: 776516fd0baa7e40
 title: Tenancy
 sidebar_label: Tenancy
 description: Limita ogni riga di una tabella a un sito, a un'organizzazione o a un workspace con una sola dichiarazione di tenant, applicata tramite la row-level security di Postgres.
@@ -9,7 +9,7 @@ description: Limita ogni riga di una tabella a un sito, a un'organizzazione o a 
 
 `tenant` su una tabella indica il nome della colonna che contiene il tenant a
 cui appartiene una riga (un sito, un'organizzazione, un workspace) e specifica da dove proviene
-il tenant del chiamante. Da questa singola dichiarazione Rebase genera:
+il tenant del chiamante. Da questa singola dichiarazione Corabase genera:
 
 - **Una policy RLS restrittiva**, `<table>_tenant_scope`. Le policy restrittive
   vengono combinate tramite AND con ogni altra policy sulla tabella, quindi la tenancy restringe ciò

@@ -1,5 +1,5 @@
 ---
-sourceHash: d3c645c7930945a3
+sourceHash: d7d60763f8e00f1b
 title: Vues
 sidebar_label: Vues
 description: "Servez une vue SQL ou une vue matérialisée en lecture seule avec defineView : des vues security_invoker régies par les tables qu'elles lisent, des vues matérialisées filtrées par rôles, rafraîchies à la demande, créées par db push."
@@ -24,7 +24,7 @@ export const artistStats = defineView("artist_stats", {
 
 Exportez-la depuis `backend/schema/index.ts` comme une table. Elle se lit comme n'importe quelle table — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-search/), `listen`, les routes REST, MCP et le CMS — et elle n'est jamais modifiée : chaque écriture renvoie une erreur `405 TABLE_READ_ONLY`. Écrivez dans les tables que la vue lit.
 
-`rebase db push` crée la vue après les tables, `rebase db generate` l'ajoute à la migration, et un démarrage géré (managed boot) la crée lors de son étape de schéma. Une vue dont la requête n'a pas changé est laissée intacte ; celle dont la requête a changé est supprimée puis recréée, en même temps que toutes vos vues qui la lisent. Rebase refuse de remplacer une table, ou une vue qu'il n'a pas créée, portant déjà ce nom.
+`rebase db push` crée la vue après les tables, `rebase db generate` l'ajoute à la migration, et un démarrage géré (managed boot) la crée lors de son étape de schéma. Une vue dont la requête n'a pas changé est laissée intacte ; celle dont la requête a changé est supprimée puis recréée, en même temps que toutes vos vues qui la lisent. Corabase refuse de remplacer une table, ou une vue qu'il n'a pas créée, portant déjà ce nom.
 
 ## Options
 
@@ -69,7 +69,7 @@ export const langs = defineView("langs", {
 });
 ```
 
-Postgres n'applique aucune sécurité au niveau des lignes sur une vue matérialisée : quiconque peut la lire lit l'intégralité de son contenu. Rebase ne la sert donc qu'aux appelants disposant de l'un des `roles` (`["admin"]` par défaut, détenu par `dataAsAdmin`) et refuse tous les autres avec une erreur `403 VIEW_NOT_READABLE`. N'y mettez rien que ses lecteurs ne soient pas autorisés à voir.
+Postgres n'applique aucune sécurité au niveau des lignes sur une vue matérialisée : quiconque peut la lire lit l'intégralité de son contenu. Corabase ne la sert donc qu'aux appelants disposant de l'un des `roles` (`["admin"]` par défaut, détenu par `dataAsAdmin`) et refuse tous les autres avec une erreur `403 VIEW_NOT_READABLE`. N'y mettez rien que ses lecteurs ne soient pas autorisés à voir.
 
 Cette règle est également appliquée dans la base de données, de sorte que le [SQL exécuté en tant qu'appelant](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) s'y conforme aussi. Les lignes sont stockées sous `<view>_rebase_rows`, que seul le propriétaire de la base de données peut lire, et le propre nom de la vue est une vue par-dessus celles-ci qui ne renvoie des lignes qu'à un appelant disposant de l'un des `roles`, ainsi qu'au serveur lui-même (`rebase.sql()`, crons). Interrogez le nom de la vue, jamais les lignes stockées.
 
@@ -85,7 +85,7 @@ POST /api/data/langs/refresh
 { "concurrently": true }
 ```
 
-`concurrently` continue de servir les anciennes lignes pendant que les nouvelles sont calculées. Cela nécessite l'index unique que Rebase crée sur les colonnes `.primaryKey()`, ces dernières doivent donc être uniques dans le résultat de la requête. Pour effectuer un rafraîchissement planifié, appelez `refresh()` depuis une [tâche cron](/docs/backend/cron-jobs/). Une vue matérialisée peut comporter ses propres `indexes` (voir [Index](/docs/backend/indexes/)), créés sur ses lignes stockées ; une vue standard lit les index de ses tables sous-jacentes.
+`concurrently` continue de servir les anciennes lignes pendant que les nouvelles sont calculées. Cela nécessite l'index unique que Corabase crée sur les colonnes `.primaryKey()`, ces dernières doivent donc être uniques dans le résultat de la requête. Pour effectuer un rafraîchissement planifié, appelez `refresh()` depuis une [tâche cron](/docs/backend/cron-jobs/). Une vue matérialisée peut comporter ses propres `indexes` (voir [Index](/docs/backend/indexes/)), créés sur ses lignes stockées ; une vue standard lit les index de ses tables sous-jacentes.
 
 ## Ce qu'une vue ne peut pas avoir
 

@@ -7,7 +7,7 @@
  * which has verified that address can accept. The link is printed, because the
  * control plane may send no email; the output says whether it did.
  *
- * A control plane that does not serve `invites` — Rebase Cloud today — adds a
+ * A control plane that does not serve `invites` — Corabase Cloud today — adds a
  * person who already has an account with a verified address, as the console's
  * "Add member" does: `invite-by-email` resolves the address, and the
  * membership is a row. Someone with no account is told to sign up first.
@@ -519,7 +519,7 @@ async function addExistingAccount(client: CloudClient, url: string, org: string,
     }
     if (!lookup.found || !lookup.uid) {
         fail(
-            `${email} has no Rebase account with a verified email address, so they cannot be added yet.`,
+            `${email} has no Corabase account with a verified email address, so they cannot be added yet.`,
             `This control plane adds people who already have an account; it sends no invitations. `
                 + `Ask them to sign up at ${url}/login and verify their address, then run this again.`,
             "no_account"
@@ -782,7 +782,7 @@ description: "List organizations you belong to" },
                 action: "members invite",
                 args: "<email>",
                 section: "Members",
-                description: "Add someone by email. They need a Rebase account with a verified address: someone without one is told to sign up first",
+                description: "Add someone by email. They need a Corabase account with a verified address: someone without one is told to sign up first",
                 flags: [["--role <role>", "admin or member (default). Never owner: promote them with `members role` once they have joined"]]
             },
             {
@@ -821,7 +821,7 @@ description: "List organizations you belong to" },
                 + "directory's commands act on the linked project's organization and say so. `delete` always needs --org or an active one.",
             "An organization with projects cannot be deleted: delete each project first, which is what tears down its database and cancels its subscription.",
             "Adding members and invitations take a `rebase cloud login` session, not REBASE_TOKEN, and the owner or admin role.",
-            "Rebase Cloud adds people who already have an account with a verified email; nothing is emailed. A control plane "
+            "Corabase Cloud adds people who already have an account with a verified email; nothing is emailed. A control plane "
                 + "that serves invitations opens one instead and prints its single-use, 7-day link."
         ]
     });

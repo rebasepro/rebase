@@ -1,11 +1,11 @@
 ---
-sourceHash: b4a48b328135ef8c
+sourceHash: e1095739be9c51fd
 title: CI, agenti e backend riscattabili
 sidebar_label: CI e agenti
-description: Esegui il deploy su Rebase Cloud da CI o da un agente con un token limitato invece di una password, e consenti a un agente di effettuare il provisioning di un backend live senza account che una persona potrà riscattare in seguito.
+description: Esegui il deploy su Corabase Cloud da CI o da un agente con un token limitato invece di una password, e consenti a un agente di effettuare il provisioning di un backend live senza account che una persona potrà riscattare in seguito.
 ---
 
-Un progetto [Rebase Cloud](/docs/deployment/cloud/) non richiede una persona al
+Un progetto [Corabase Cloud](/docs/deployment/cloud/) non richiede una persona al
 terminale per effettuare il deploy. Un job di CI o un agente agisce con un token
 limitato a poche azioni su un singolo progetto, e un agente può creare un progetto
 prima che chiunque abbia un account, per poi consegnare un link per riscattarlo.
@@ -111,7 +111,7 @@ si sia registrato, fornendo alla persona per cui lavora un link per conservarlo:
 rebase cloud init --claim
 ```
 
-Questo esegue il provisioning di un progetto su Rebase Cloud, imposta `REBASE_BASE_URL` in `.env`
+Questo esegue il provisioning di un progetto su Corabase Cloud, imposta `REBASE_BASE_URL` in `.env`
 con il suo indirizzo live, collega la directory ed esegue il deploy delle tabelle locali con
 `rebase cloud deploy --bundle`. Stampa l'URL live, l'URL del pannello di amministrazione e un
 **claim URL**. Chiunque apra il claim URL ed effettui l'accesso può spostare il progetto in
@@ -120,7 +120,7 @@ una delle proprie organizzazioni. Il link funziona una sola volta. Un progetto c
 URL indicando il tempo rimanente, e `--open` lo apre. Il tool
 `rebase_cloud_provision` del server MCP esegue lo stesso comando e restituisce gli stessi URL;
 gli altri suoi tool cloud possono poi verificare, effettuare il deploy, leggere i log, impostare variabili ed eseguire il rollback
-del progetto senza bisogno di login (consulta [MCP server](/docs/ai/mcp#rebase-cloud)).
+del progetto senza bisogno di login (consulta [MCP server](/docs/ai/mcp#corabase-cloud)).
 
 `REBASE_BASE_URL` in `.env` è anche la destinazione a cui `rebase api-keys`, `rebase storage`
 e `rebase auth reset-password` inviano la service key locale; pertanto, dopo `init

@@ -1,23 +1,23 @@
 ---
-sourceHash: 4040537e5cc9b4d3
+sourceHash: 5566b889655d8ada
 title: KI & Agenten
 sidebar_label: Übersicht
-description: Was Rebase für KI-Coding-Assistenten und autonome Agenten bereitstellt – ein MCP-Server, projektlokale Agent Skills, vorgefertigte Anweisungsdateien und das Berechtigungsmodell, das bestimmt, worauf ein Agent tatsächlich zugreifen kann.
+description: Was Corabase für KI-Coding-Assistenten und autonome Agenten bereitstellt – ein MCP-Server, projektlokale Agent Skills, vorgefertigte Anweisungsdateien und das Berechtigungsmodell, das bestimmt, worauf ein Agent tatsächlich zugreifen kann.
 ---
 
-**Um Claude mit deinen Rebase-Projekten zu verwenden, füge den [Rebase connector](/docs/ai/rebase-connector/) hinzu.**
+**Um Claude mit deinen Corabase-Projekten zu verwenden, füge den [Corabase connector](/docs/ai/rebase-connector/) hinzu.**
 Öffne in Claude **Settings → Connectors → Add custom connector**, gib
-`https://app.rebase.pro/mcp` ein und melde dich mit deinem Rebase-Konto an. Deine Rebase
+`https://app.corabase.dev/mcp` ein und melde dich mit deinem Corabase-Konto an. Deine Corabase
 Cloud-Projekte sind sofort verfügbar; füge jeden selbst gehosteten Server einmalig mit
 `rebase cloud connect https://your-app.com` hinzu. Ein einziger Connector erreicht sie alle.
 
-Darüber hinaus liefert Rebase fünf separate Komponenten für KI-Assistenten, die
+Darüber hinaus liefert Corabase fünf separate Komponenten für KI-Assistenten, die
 unterschiedliche Probleme lösen. Es lohnt sich zu wissen, nach welcher du gerade greifst:
 
 | | Was es ist | Wer es nutzt |
 |---|---|---|
-| [**Rebase connector**](/docs/ai/rebase-connector) | Ein gehosteter MCP-Connector unter `app.rebase.pro/mcp` für jedes deiner Projekte, in der Rebase Cloud oder selbst gehostet: Daten, Schema, Cron und bei Cloud-Deployments Umgebungsvariablen und Logs | Claude im Web, auf dem Desktop und mobil, in deinem Namen |
-| [**MCP server**](/docs/ai/mcp) | Ein stdio-Model-Context-Protocol-Server mit 53 Tools für dein Schema, Daten, Benutzer, Storage, Cron, Dev-Server und Rebase Cloud-Projekt | Ein Assistent, zur Laufzeit |
+| [**Corabase connector**](/docs/ai/rebase-connector) | Ein gehosteter MCP-Connector unter `app.corabase.dev/mcp` für jedes deiner Projekte, in der Corabase Cloud oder selbst gehostet: Daten, Schema, Cron und bei Cloud-Deployments Umgebungsvariablen und Logs | Claude im Web, auf dem Desktop und mobil, in deinem Namen |
+| [**MCP server**](/docs/ai/mcp) | Ein stdio-Model-Context-Protocol-Server mit 53 Tools für dein Schema, Daten, Benutzer, Storage, Cron, Dev-Server und Corabase Cloud-Projekt | Ein Assistent, zur Laufzeit |
 | [**Agent skills**](/docs/ai/skills) | 24 Markdown-Skill-Dateien, die durch `rebase skills install` in dein Repository geschrieben werden | Ein Assistent, als Referenzmaterial |
 | [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus assistentenspezifische Pointer-Dateien, geschrieben von `rebase init` | Ein Assistent, als permanente Regeln |
 | [**API keys**](/docs/backend/api-keys) | Maschinelle Zugangsdaten mit [Scopes](/docs/backend/roles-and-scopes), pro Tabelle und pro Operation | Alles, was die HTTP-API aufruft |
@@ -28,12 +28,12 @@ Der fünfte Punkt ist der einzige, der entscheidet, was er tatsächlich tun darf
 ## Der entscheidende Punkt: Worauf ein Agent zugreifen darf
 
 Ein Agent mit Tools für deine Datenbank ist ein gewöhnlicher API-Aufrufer, der zufällig
-seine nächste Anfrage selbst bestimmt. Rebase versucht nicht, ihn durch Anweisungen
+seine nächste Anfrage selbst bestimmt. Corabase versucht nicht, ihn durch Anweisungen
 einzuschränken – ein Prompt ist kein Zugriffskontrollmechanismus, und ein Agent, der
 deine Zeilen liest, liest Text, den jemand anderes geschrieben haben könnte. Die
 Beschränkung muss unterhalb des Agenten greifen, in den Zugangsdaten, die er mitführt.
 
-Rebase versieht diese Zugangsdaten mit zwei unabhängigen Schranken:
+Corabase versieht diese Zugangsdaten mit zwei unabhängigen Schranken:
 
 1. **Die Scopes des Schlüssels.** Deklariert pro Operation *und*, falls gewünscht, pro
    Tabelle: `data:read:articles`, `data:write:articles`. `data:delete` ist
@@ -69,7 +69,7 @@ bevor du einen Assistenten auf wichtige Daten ansetzt.
 
 ## Vektorsuche
 
-Rebase bietet einen nativen `vector`-Eigenschaftstyp auf Postgres und eine
+Corabase bietet einen nativen `vector`-Eigenschaftstyp auf Postgres und eine
 `.vectorSearch()`-Abfragemethode mit den Distanzmetriken `cosine`, `l2` und `inner_product`.
 Dies ist bereits dokumentiert, und zwar an zwei Stellen:
 
@@ -78,8 +78,8 @@ Dies ist bereits dokumentiert, und zwar an zwei Stellen:
 - [REST API → Vector Search](/docs/backend/api#vector-search) – die
   Abfrageparameter `vector_search`, `vector`, `vector_distance` und `vector_threshold`
 
-Drei Dinge, die man vor dem Entwurf wissen sollte. **Rebase speichert und durchsucht
-Embeddings; es berechnet sie nicht** – es gibt in Rebase weder einen Embedding-Provider
+Drei Dinge, die man vor dem Entwurf wissen sollte. **Corabase speichert und durchsucht
+Embeddings; es berechnet sie nicht** – es gibt in Corabase weder einen Embedding-Provider
 noch Modelleinstellungen oder API-Schlüssel, daher ist die Erstellung der Vektoren deine
 Aufgabe. **pgvector ist eine Voraussetzung und die Installation ist optional (Opt-in).**
 Durch `database({ extensions: ["vector"] })` in `backend/resources.ts` führen `rebase db
@@ -100,7 +100,7 @@ ein anderer Mechanismus und die beiden interagieren nicht miteinander.
 
 ## Nächste Schritte
 
-- [Rebase connector](/docs/ai/rebase-connector) — Claude, verbunden mit jedem deiner Projekte
+- [Corabase connector](/docs/ai/rebase-connector) — Claude, verbunden mit jedem deiner Projekte
 - [MCP Server](/docs/ai/mcp) — Claude Code, Cursor oder beliebige MCP-Clients verbinden
 - [Agent Skills](/docs/ai/skills) — `rebase skills install` und die 24 Skills
 - [Instruction Files](/docs/ai/instruction-files) — das Muster für vorgefertigte Regeldateien

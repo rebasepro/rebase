@@ -1,8 +1,8 @@
 ---
-sourceHash: 4a5c6ecfb9f66fd3
+sourceHash: 4d693a4fcad37de9
 title: Fichiers d'instructions pour l'IA
 sidebar_label: Fichiers d'instructions pour l'IA
-description: Chaque projet Rebase initialisé inclut ai-instructions.md ainsi que des fichiers pointeurs pour Claude, Cursor, Windsurf, Copilot et AGENTS.md contenant les cinq règles que les assistants enfreignent le plus — une source unique de vérité, plusieurs noms de fichiers.
+description: Chaque projet Corabase initialisé inclut ai-instructions.md ainsi que des fichiers pointeurs pour Claude, Cursor, Windsurf, Copilot et AGENTS.md contenant les cinq règles que les assistants enfreignent le plus — une source unique de vérité, plusieurs noms de fichiers.
 ---
 
 Chaque assistant requiert ses règles dans un fichier différent. Claude Code lit
@@ -28,9 +28,9 @@ your-project/
 Chaque fichier pointeur désigne le fichier réel, indique où se trouvent les skills et contient les cinq règles qu'un assistant ne doit pas enfreindre, même s'il n'ouvre jamais rien d'autre :
 
 ```markdown title="CLAUDE.md"
-# Rebase AI Rules
+# Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Rebase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Rebase MCP server: `rebase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `rebase skills install --agent claude --mcp`.
 
 ## Before you write any code
 
@@ -40,8 +40,8 @@ These hold before you have opened ai-instructions.md, and in every session:
 - **Data goes through the SDK:** `rebase.dataAsAdmin.<table>` in functions and crons, `getDriver(c)` to act as the caller.
 - **A route in `backend/functions/` is public until you guard it** with `requireAuth` or `requireAdmin` from `@rebasepro/server/functions`.
 - **Never deploy, never edit generated files** (`backend/src/schema.generated.ts`, `rebase.resources.json`). In `.env`, change only a local setting the task needs (`AUTH_MAGIC_LINK`, `FRONTEND_URL`, `REBASE_FUNCTIONS_TIMEOUT_MS` and the like), one line at a time, and say which; never rewrite, print or rotate its secrets (`DATABASE_URL`, `JWT_SECRET`, `REBASE_SERVICE_KEY`).
-- **An admin, back-office or internal tool is built in the Rebase admin, never as a new app.** A dashboard, a review queue, a staff screen or a settings page is a custom view, the home page, a record tab or an action in `frontend/` (ai-instructions.md, "Admin UI", says how). A separate app is only for what the project's own users see. The admin derived from the tables is a draft: before calling an admin done, give every table it shows a `customizeTable` pass (a title, its columns, ids and raw JSON hidden, labels; ai-instructions.md, "Admin UI", has the checklist).
-- **When Rebase cannot do what the task needs, tell the human** what is missing instead of working around it.
+- **An admin, back-office or internal tool is built in the Corabase admin, never as a new app.** A dashboard, a review queue, a staff screen or a settings page is a custom view, the home page, a record tab or an action in `frontend/` (ai-instructions.md, "Admin UI", says how). A separate app is only for what the project's own users see. The admin derived from the tables is a draft: before calling an admin done, give every table it shows a `customizeTable` pass (a title, its columns, ids and raw JSON hidden, labels; ai-instructions.md, "Admin UI", has the checklist).
+- **When Corabase cannot do what the task needs, tell the human** what is missing instead of working around it.
 ```
 
 Les autres ne diffèrent que par le répertoire de skills de l'agent et sa valeur `--agent` —
@@ -55,7 +55,7 @@ Cela se produit à chaque `rebase init`, pour chaque préréglage, y compris `--
 Il n'y a aucun flag ni aucune invite de commande.
 
 `rebase init` écrit également `.mcp.json`, qui oriente Claude Code, Cursor et
-tout autre client MCP vers le [serveur MCP Rebase](/docs/ai/mcp) — la propre copie
+tout autre client MCP vers le [serveur MCP Corabase](/docs/ai/mcp) — la propre copie
 du projet, une devDependency épinglée avec la CLI (`npx --no rebase-mcp` dans un
 projet npm) :
 
@@ -94,7 +94,7 @@ conventions au même endroit et présente des caractéristiques qu'une copie n'a
 
 La seule exception est le bloc **Before you write any code**. Un assistant ne
 suit pas les liens de manière fiable : un assistant occupé par une tâche écrit d'abord le code,
-et un assistant lancé à la racine d'un dépôt dont le projet Rebase réside dans un
+et un assistant lancé à la racine d'un dépôt dont le projet Corabase réside dans un
 sous-dossier ne charge jamais ces fichiers. Ainsi, les cinq règles dont la violation cause
 le plus de dégâts (une table créée en SQL au lieu de `backend/schema`, des données lues et
 écrites en contournant le SDK, une route non protégée, un déploiement, la modification d'un fichier généré)
@@ -102,7 +102,7 @@ sont inscrites à l'identique dans chaque pointeur. Une vérification en CI gara
 que les cinq copies restent strictement les mêmes.
 
 Ce modèle vaut la peine d'être conservé si vous forkez le squelette (scaffold), et mérite d'être adopté dans
-des dépôts qui ne sont pas du tout des projets Rebase.
+des dépôts qui ne sont pas du tout des projets Corabase.
 
 ## Par quoi commence `ai-instructions.md`
 
@@ -141,7 +141,7 @@ doit pouvoir appeler une route, la protection à ajouter est `requireScope`, ave
 déclaré par l'application — voir [Roles and scopes](/docs/backend/roles-and-scopes/#app-scopes).
 
 Après les règles viennent deux sections qui ne s'appliquent qu'à certains projets. **Backend
-runtime** énumère ce que le runtime managé sur Rebase Cloud autorise : packages,
+runtime** énumère ce que le runtime managé sur Corabase Cloud autorise : packages,
 mémoire et état au niveau du module, timeouts, ports sortants, configuration et
 stockage pour les fichiers générés. Elle renvoie à
 [Managed backend runtime](/docs/deployment/managed-runtime/), afin qu'un assistant

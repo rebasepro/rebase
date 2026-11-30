@@ -1,13 +1,13 @@
 ---
-sourceHash: eb117d132ea516de
+sourceHash: 72e7a6c714154369
 title: Sottoscrizioni Realtime
 sidebar_label: Realtime
-description: Sottoscrivi le modifiche ai dati in tempo reale con l'SDK tipizzato di Rebase utilizzando listener realtime basati su WebSocket.
+description: Sottoscrivi le modifiche ai dati in tempo reale con l'SDK tipizzato di Corabase utilizzando listener realtime basati su WebSocket.
 ---
 
 ## Panoramica
 
-L'SDK tipizzato di Rebase fornisce sottoscrizioni ai dati in tempo reale tramite WebSocket. Quando i record cambiano sul server, i callback sottoscritti vengono attivati immediatamente con i dati aggiornati.
+L'SDK tipizzato di Corabase fornisce sottoscrizioni ai dati in tempo reale tramite WebSocket. Quando i record cambiano sul server, i callback sottoscritti vengono attivati immediatamente con i dati aggiornati.
 
 La connessione WebSocket viene stabilita automaticamente quando è disponibile un `websocketUrl` (derivato da `baseUrl` per impostazione predefinita). La riconnessione e l'aggiornamento del token vengono gestiti automaticamente. Un'interruzione che dura più di circa 15 secondi viene segnalata una sola volta, all'`onError` di ciascuna sottoscrizione, come `CONNECTION_LOST` — vedi [Autenticazione e riconnessione](#autenticazione-e-riconnessione).
 
@@ -346,7 +346,7 @@ await client.realtime.channel(roomCode).join(); // opens with the key
 
 La chiave viene aggiunta all'indirizzo del socket come `?affinity=` e sostituisce quella già presente su un eventuale `websocketUrl` impostato. `setAffinity(null)` la cancella.
 
-- **È un'ottimizzazione.** Rebase Cloud instrada in base a essa quando un progetto esegue più di un'istanza. In configurazioni self-hosted, o dietro un proxy che non esegue l'hashing su di essa, non fa nulla e i canali funzionano allo stesso modo: il bus continua a trasportare qualsiasi dato distribuito su più istanze, compreso un gruppo suddiviso a seguito di uno scale-up.
+- **È un'ottimizzazione.** Corabase Cloud instrada in base a essa quando un progetto esegue più di un'istanza. In configurazioni self-hosted, o dietro un proxy che non esegue l'hashing su di essa, non fa nulla e i canali funzionano allo stesso modo: il bus continua a trasportare qualsiasi dato distribuito su più istanze, compreso un gruppo suddiviso a seguito di uno scale-up.
 - **Ha effetto quando il socket si connette.** Un socket già aperto rimane dov'è e userà la nuova chiave alla riconnessione successiva. Per spostare un client connesso, creane uno nuovo o imposta la chiave prima della sua prima chiamata a `join()` o `listen()`.
 - **Determina su quale istanza atterra un socket, non a cosa può unirsi.** L'accesso a un canale non dipende da essa e l'indirizzo finisce nei log di accesso, quindi usa un codice anziché un segreto o qualsiasi informazione personale.
 

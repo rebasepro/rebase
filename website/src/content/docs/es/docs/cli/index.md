@@ -1,13 +1,13 @@
 ---
-sourceHash: 38a7979a6ca8b028
+sourceHash: 946ae0adcd875ea4
 title: Referencia de la CLI
 sidebar_label: CLI
-description: Comandos de la CLI de Rebase para la inicialización de proyectos, generación de esquemas, migraciones de bases de datos y generación del SDK.
+description: Comandos de la CLI de Corabase para la inicialización de proyectos, generación de esquemas, migraciones de bases de datos y generación del SDK.
 ---
 
 ## Descripción general
 
-La CLI de Rebase (`rebase`) gestiona tu proyecto desde el andamiaje (scaffolding) hasta el despliegue.
+La CLI de Corabase (`rebase`) gestiona tu proyecto desde el andamiaje (scaffolding) hasta el despliegue.
 
 ## Instalación
 
@@ -25,7 +25,7 @@ O ejecuta cualquier comando sin instalarlo: `pnpm dlx @rebasepro/cli <command>`.
 
 ### `rebase init`
 
-Inicializa un nuevo proyecto de Rebase:
+Inicializa un nuevo proyecto de Corabase:
 
 ```bash
 rebase init [directory]
@@ -43,7 +43,7 @@ Configura un `backend/` (las tablas en `backend/schema/`) y un `frontend/` (el p
 | `-g, --git` | Inicializa un repositorio y realiza el primer commit. Sin él, init pregunta (por defecto sí); bajo `--yes`, sin repositorio |
 | `--database-url <url>` | Usa una base de datos existente en lugar de la gestionada. Debe ser una URL `postgres://` o `postgresql://`: cualquier otra cosa se rechaza antes de escribir un archivo, y el prompt interactivo vuelve a preguntar |
 | `--introspect` | Genera `backend/schema` a partir de esa base de datos. Implica `--template blank` y requiere `--install` |
-| `--project <slug>` | Vincula el andamiaje a un proyecto de Rebase Cloud |
+| `--project <slug>` | Vincula el andamiaje a un proyecto de Corabase Cloud |
 | `--setup-key <key>` | La clave de un solo uso que autentica esa vinculación |
 | `-a, --agent <name>` | Configura agentes de programación de IA: las [skills](/docs/ai/skills) y el [servidor MCP](/docs/ai/mcp). Repetible o separado por comas: `claude`, `cursor`, `windsurf`, `gemini`, `codex`, `kiro`, `copilot` o `all`. Sin él, `init` pregunta y preselecciona los agentes instalados en la máquina; bajo `--yes`, ninguno |
 
@@ -57,7 +57,7 @@ rebase dev
 
 Inicia tanto el frontend como el backend con recarga en caliente (hot reloading), y regenera el esquema de Drizzle y los tipos del SDK (`generated/sdk/`) al iniciar y en cada guardado bajo `backend/schema/`. El backend que inicia también expone el [endpoint MCP remoto](/docs/ai/remote-mcp/) en `/mcp` sin necesidad de configuración, a menos que una línea `REBASE_MCP_ENABLED` en la shell o en `.env` determine lo contrario; la línea `MCP:` del banner imprime su URL, y [`rebase mcp connect`](/docs/cli/project/#rebase-mcp) conecta un cliente de IA a él.
 
-Ambos puertos se derivan de la ruta del proyecto para que varios proyectos de Rebase puedan ejecutarse
+Ambos puertos se derivan de la ruta del proyecto para que varios proyectos de Corabase puedan ejecutarse
 en paralelo. Usa las URLs que imprime `rebase dev`. Fija uno con `rebase dev --port 3001`.
 
 Una aplicación estática en `rebase.json` sin paso de compilación (sin `build`, y donde `output` es
@@ -293,7 +293,7 @@ rebase status --json        # machine-readable
 ```
 
 ```
-  backend  ·  managed  Rebase's runtime boots your bundle
+  backend  ·  managed  Corabase's runtime boots your bundle
   declared in  backend/resources.ts
   configured by  .env
 
@@ -363,7 +363,7 @@ Para ver qué mantiene la plataforma para un proyecto en comparación con lo que
 y para eliminar una base de datos aprovisionada que el código ya no mencione, consulta
 [`rebase cloud resources`](/docs/cli/cloud#resources).
 
-`rebase cloud` —todos los comandos para Rebase Cloud: auth, vinculación de proyectos, despliegues, configuración, bases de datos, recursos, cómputo y más— tiene [su propia página](/docs/cli/cloud).
+`rebase cloud` —todos los comandos para Corabase Cloud: auth, vinculación de proyectos, despliegues, configuración, bases de datos, recursos, cómputo y más— tiene [su propia página](/docs/cli/cloud).
 
 ### `rebase generate-sdk`
 
@@ -410,7 +410,7 @@ resuelve `rebase db url`, por lo que en un andamiaje nuevo es la base de datos g
 | --- | --- |
 | Tablas → esquema generado | Si `schema.generated.ts` está desactualizado. |
 | Tablas → base de datos | Tablas, columnas, enums, claves foráneas y uniones (junctions) faltantes. |
-| Extensiones requeridas | Una columna `col.vector()` necesita pgvector, que Rebase instala solo donde un proyecto lo declaró. |
+| Extensiones requeridas | Una columna `col.vector()` necesita pgvector, que Corabase instala solo donde un proyecto lo declaró. |
 | Sello de esquema (Schema stamp) | Si esta base de datos fue aprovisionada a partir de estas tablas. Es un hash, por lo que puede indicar que las dos difieren, pero nunca cuál va por delante. Un sello `v1:` de un runtime anterior a 0.31 se reporta una vez, con la reasignación de sello: `rebase db push`. |
 | Tablas → tipos del SDK | Si el SDK tipado generado está desactualizado. |
 | Políticas RLS | Si las políticas de la base de datos coinciden con el `rls` que declaraste, y si alguna política nombra un rol que este servidor no puede usar. |
@@ -430,8 +430,8 @@ base de datos desplegada.
 ejecuta únicamente la verificación previa de la base de datos: si el rol con el que se ejecutan las peticiones autenticadas
 existe, está restringido y se puede cambiar a él, qué otros usuarios pueden cambiar
 a él, si cada rol puede conectarse y qué tablas, permisos y políticas
-compartiría Rebase con otros roles. Cada hallazgo indica el SQL que se debe ejecutar como
-administrador, la configuración de `rls` que adapta Rebase a la base de datos en su lugar, o
+compartiría Corabase con otros roles. Cada hallazgo indica el SQL que se debe ejecutar como
+administrador, la configuración de `rls` que adapta Corabase a la base de datos en su lugar, o
 ambos. Lee el catálogo y no cambia nada, y sale con código 1 cuando un hallazgo es
 un fallo. También funciona en un proyecto headless. Consulta
 [Ejecución en una base de datos existente o compartida](/docs/deployment/existing-database/).
@@ -469,7 +469,7 @@ Un proyecto creado mediante andamiaje lo ejecuta para Claude Code tras cada edic
 
 ### Comandos para una aplicación en ejecución
 
-`rebase api`, `rebase data`, `rebase users`, `rebase cron`, `rebase logs`, `rebase functions`, `rebase rls simulate`, `rebase auth login` y `rebase storage ls|cp|rm|url|stat` actúan sobre una aplicación en ejecución a través de su API: el `rebase dev` local, un servidor que indiques con `--url`, o un proyecto de Rebase Cloud con `--project`. Consulta [Una aplicación en ejecución](/docs/cli/project/).
+`rebase api`, `rebase data`, `rebase users`, `rebase cron`, `rebase logs`, `rebase functions`, `rebase rls simulate`, `rebase auth login` y `rebase storage ls|cp|rm|url|stat` actúan sobre una aplicación en ejecución a través de su API: el `rebase dev` local, un servidor que indiques con `--url`, o un proyecto de Corabase Cloud con `--project`. Consulta [Una aplicación en ejecución](/docs/cli/project/).
 
 ### `rebase auth`
 
@@ -538,7 +538,7 @@ no pueda leer más allá de ellos cuenta como no leída. Antes de eliminar cualq
 lee nuevamente cada fila y entrada de historial contra los archivos listados. Luego pregunta
 por cada archivo nuevamente justo antes de eliminarlo. Un archivo que ahora sea referenciado por una fila,
 que se haya subido de nuevo desde el escaneo, o que haya desaparecido, se conserva, y la CLI
-lo lista como conservado. Los archivos que solo son referenciados por tablas que Rebase no expone parecen
+lo lista como conservado. Los archivos que solo son referenciados por tablas que Corabase no expone parecen
 no utilizados: verifica antes de eliminar. Frente a un backend de la versión 0.25.1 o anterior, la
 CLI escanea de la forma antigua, dentro de una sola petición.
 
@@ -556,7 +556,7 @@ un escaneo requiere `database:read`. Iniciar un escaneo, eliminar y mover requie
 
 ### `rebase skills install`
 
-Instala las skills de referencia de Rebase para tus asistentes de programación con IA (cada `--agent` mencionado anteriormente):
+Instala las skills de referencia de Corabase para tus asistentes de programación con IA (cada `--agent` mencionado anteriormente):
 
 ```bash
 rebase skills install

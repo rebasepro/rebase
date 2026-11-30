@@ -1,7 +1,7 @@
 import { defineFirestoreCollection } from "@rebasepro/firebase";
 
 /**
- * Product categories enum matching the Rebase demo data.
+ * Product categories enum matching the Corabase demo data.
  */
 const categories = {
     art_and_decoration: "Art and decoration",
@@ -61,7 +61,7 @@ const localeCollection = defineFirestoreCollection({
 });
 
 /**
- * Products collection – mirrors the Rebase demo `products` Firestore collection.
+ * Products collection – mirrors the Corabase demo `products` Firestore collection.
  *
  * Schema includes:
  * - Basic product info (name, brand, category, description)

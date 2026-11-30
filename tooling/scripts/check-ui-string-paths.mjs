@@ -3,10 +3,10 @@
  * No string the admin renders points at a file in *this* repository.
  *
  * The backups pane told people "See docs/backups.md". There is no such file in
- * a Rebase project — it is (or was) a path in the Rebase source tree, and a
+ * a Corabase project — it is (or was) a path in the Corabase source tree, and a
  * reader following it looks in their own repo, finds nothing, and has no way to
  * discover that the sentence was written from the wrong side of the boundary.
- * `rebase.pro/docs/...` is a URL anyone can open; `docs/backups.md` is a
+ * `corabase.dev/docs/...` is a URL anyone can open; `docs/backups.md` is a
  * reference only a contributor can resolve.
  *
  * A path inside the *reader's* project is the opposite: `backend/crons/` and
@@ -99,7 +99,7 @@ for (const f of findings) {
 }
 console.error(dim(
     "\n  A reader following it looks in their own project and finds nothing.\n" +
-    "  Link `https://rebase.pro/docs/...`, or name a path that exists in a\n" +
+    "  Link `https://corabase.dev/docs/...`, or name a path that exists in a\n" +
     "  scaffolded project (`backend/crons/`, `backend/schema/`, `frontend/src/cms/`).\n"
 ));
 process.exit(1);

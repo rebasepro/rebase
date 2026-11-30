@@ -332,8 +332,8 @@ async function main() {
         if (from !== "supabase" && looksLikeSupabase(metadata)) {
             outWarn("");
             outWarn(chalk.yellow("⚠ This schema uses Supabase's conventions (auth.uid() defaults, auth.users foreign keys, TO anon / TO authenticated)."));
-            outWarn(chalk.gray("  Leaving Supabase? Run again with --from supabase to translate them for a Rebase database."));
-            outWarn(chalk.gray("  Keep them as they are only if Rebase will run on this same database, beside Supabase."));
+            outWarn(chalk.gray("  Leaving Supabase? Run again with --from supabase to translate them for a Corabase database."));
+            outWarn(chalk.gray("  Keep them as they are only if Corabase will run on this same database, beside Supabase."));
         }
 
         // What the files do not carry, said rather than left to silence: a

@@ -95,7 +95,7 @@ export interface SlotRegistry {
  * This is a statement of fact, not a wish list: `slot-render-sites.test.ts`
  * derives the same set by scanning for render sites and fails when the two
  * disagree — in *both* directions. So a slot declared without a render site
- * has to be added back here, at which point `Rebase` warns anyone who registers
+ * has to be added back here, at which point `Corabase` warns anyone who registers
  * for it, which is the whole point.
  */
 export const UNRENDERED_SLOTS = [] as const satisfies readonly (keyof SlotRegistry)[];

@@ -11,7 +11,7 @@
  *
  * 2. {@link RebaseProjectLink} — the per-checkout link (`.rebase/cloud.json`).
  *    **Not committed**, because it is per-developer like a git remote. Says which
- *    deployed project this working copy points at, whether that is a Rebase Cloud
+ *    deployed project this working copy points at, whether that is a Corabase Cloud
  *    project or the base URL of a self-hosted backend.
  *
  * 3. {@link RebaseBundleManifest} — `manifest.json` inside a built bundle.
@@ -56,12 +56,12 @@ export interface RebaseBackendAppConfig {
      * Who owns the process this backend runs in.
      *
      * - `managed` — the platform's runtime image boots this project's bundle.
-     *   You supply tables, functions, crons and schema; Rebase supplies the
+     *   You supply tables, functions, crons and schema; Corabase supplies the
      *   server.
      * - `custom` — this repository builds its own image and entrypoint. The
      *   escape hatch: full control, no managed-runtime guarantees.
      *
-     * Independent of *where* it runs. Both run on Rebase Cloud and both
+     * Independent of *where* it runs. Both run on Corabase Cloud and both
      * self-host — the destination lives in `.rebase/cloud.json`, not here. See
      * `infra/docker/docker-compose.selfhost.yml`, which boots a managed bundle on a
      * developer's own Docker host.
@@ -116,8 +116,8 @@ export interface RebaseBackendAppConfig {
      * context, relative to the directory holding `rebase.json`. Default `.`.
      *
      * The one path in this file allowed to point **above** the project. Every
-     * other one names something Rebase reads, and those must be inside the
-     * project or a bundle cannot carry them; this names something Rebase never
+     * other one names something Corabase reads, and those must be inside the
+     * project or a bundle cannot carry them; this names something Corabase never
      * opens. In a workspace repository it normally has to be the workspace root
      * (`".."`), because the lockfile and sibling packages a Dockerfile copies do
      * not live beside `rebase.json`.
@@ -167,7 +167,7 @@ export interface RebaseStaticAppConfig {
      * fragment — a hostname is served over TLS by the platform, not chosen per
      * request.
      *
-     * On Rebase Cloud the deploy registers the hostname on the project. It is
+     * On Corabase Cloud the deploy registers the hostname on the project. It is
      * live once its DNS records verify, which the deploy prints when they don't
      * yet.
      */
@@ -179,7 +179,7 @@ export interface RebaseStaticAppConfig {
      */
     spa?: boolean;
     /**
-     * Where this app mounts the Rebase CMS, as a URL path — the address you
+     * Where this app mounts the Corabase CMS, as a URL path — the address you
      * would type to reach it, not a path relative to `path`.
      *
      * The CMS is an ordinary React component in the developer's own app
@@ -187,7 +187,7 @@ export interface RebaseStaticAppConfig {
      * route*: nothing on the server, in the bundle, or in the control plane can
      * observe it. A project whose CMS sits at `/admin` inside a frontend that
      * also serves a product at `/` is indistinguishable, from the outside, from
-     * one that has no CMS at all — which is exactly how a Rebase Cloud project
+     * one that has no CMS at all — which is exactly how a Corabase Cloud project
      * came to have no discoverable admin URL anywhere in its console.
      *
      * Declaring it is the only way that fact travels. It is carried into the
@@ -1092,7 +1092,7 @@ export interface RebaseProjectManifest {
  */
 export interface RebaseProjectLink {
     /**
-     * A Rebase Cloud project id, or the base URL of any running Rebase backend
+     * A Corabase Cloud project id, or the base URL of any running Corabase backend
      * (`https://api.example.com`). Both are first-class: every command that
      * accepts a project reference accepts either, so a self-hosted project has
      * the same tooling as a cloud one.
@@ -1160,7 +1160,7 @@ export const BUNDLE_FORMAT_VERSION = 3;
  * runtime, for a format-2 / contract-1 bundle built from `config/collections`.
  */
 export const LEGACY_LAYOUT_REMEDY =
-    "run `rebase migrate collections-to-tables` (in the Rebase repository: " +
+    "run `rebase migrate collections-to-tables` (in the Corabase repository: " +
     "tooling/scripts/migrate-collections-to-tables.mts), which rewrites config/collections as " +
     "backend/schema (and the admin presentation as frontend/src/cms), carries the collection " +
     "callbacks into the tables as hooks, moves resources.ts and storage.ts to backend/, and proves " +
@@ -1307,7 +1307,7 @@ export interface RebaseBundleStatic {
      */
     name?: string;
     /**
-     * Where this app mounts the Rebase CMS, as a URL path.
+     * Where this app mounts the Corabase CMS, as a URL path.
      *
      * Copied from the app's declaration — see {@link RebaseStaticAppConfig.cms}
      * for why a client-side route has to be declared to be knowable at all.
@@ -1561,7 +1561,7 @@ export interface RebaseBundleManifest {
         createdAt: string;
     };
     /**
-     * Set only on the platform's stock bundle: what a new Rebase Cloud project
+     * Set only on the platform's stock bundle: what a new Corabase Cloud project
      * runs before anybody deploys code to it — an introspected backend (no
      * `entry.tables`) and the admin panel. `version` is the `@rebasepro`
      * release it was built from.

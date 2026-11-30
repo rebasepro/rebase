@@ -12,7 +12,7 @@ describe("table-classification", () => {
         });
 
         it("decides the `rebase` schema by NAME, because the tenant lives there too", () => {
-            // Rebase creates a tenant's collection tables in `rebase`, beside
+            // Corabase creates a tenant's collection tables in `rebase`, beside
             // its own plumbing. Claiming the schema wholesale — which this used
             // to do — filed every customer table as a platform internal, and
             // the Policies screen showed a customer everything except their own
@@ -27,7 +27,7 @@ describe("table-classification", () => {
         });
 
         it("treats `users` in the rebase schema as the customer's", () => {
-            // It is Rebase's auth table AND the customer's users collection —
+            // It is Corabase's auth table AND the customer's users collection —
             // the same rows they write policies against. Listing it as internal
             // would hide the one table almost every policy references.
             expect(classifyTable("users", "rebase")).toBe("user");

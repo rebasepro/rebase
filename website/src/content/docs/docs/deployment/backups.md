@@ -6,7 +6,7 @@ description: Take, schedule, list and restore database backups with pg_dump — 
 
 ## Overview
 
-Rebase backs up a Postgres database with `pg_dump` and restores it with
+Corabase backs up a Postgres database with `pg_dump` and restores it with
 `pg_restore`. You can take a backup by hand, schedule one with a cron job,
 list what you have from the CLI or the Studio **Backups** panel, and restore
 into a fresh database without touching the live one.
@@ -212,7 +212,7 @@ only the rows the dumping role's policies admit. Two real ways out:
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** Rebase sets `app.uid` and
+2. **`rebase db backup --enable-row-security`.** Corabase sets `app.uid` and
    `app.user_roles` so the generated `admin_full_access` policy admits the
    dump, and prints a warning saying what you have traded: a table whose
    policies include no admin rule comes out short, and nothing says so.

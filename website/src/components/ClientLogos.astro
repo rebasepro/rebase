@@ -65,12 +65,12 @@ const LOGO_IMG_CLASSES =
 
 // `product` records which of our two tools a company actually ships on.
 //
-// The wall is captioned "Rebase and FireCMS" (PRODUCT.md mandates the qualifier),
+// The wall is captioned "Corabase and FireCMS" (PRODUCT.md mandates the qualifier),
 // and the reason the qualifier is mandatory is that this list had no way to tell
 // the two apart — so the caption had to hedge over all eighteen logos. A hedge in
 // the highest-trust position on the page makes a reader discount the whole row.
 //
-// The fix is to record the distinction here and then show the Rebase set without a
+// The fix is to record the distinction here and then show the Corabase set without a
 // qualifier. An entry with no `product` is unknown — not FireCMS. Only entries
 // marked "rebase" are verifiable from this repo (medicalmotion is a case study in
 // CaseStudiesCarousel.astro); marking the rest "firecms" would be a guess, and
@@ -98,7 +98,7 @@ const allLogos = [
     },
     {
         key: "medicalmotion",
-        // Verified: shipped on Rebase, and carried as a case study on the home page.
+        // Verified: shipped on Corabase, and carried as a case study on the home page.
         product: "rebase" as LogoProduct,
         alt: "MedicalMotion Logo",
         href: "https://medicalmotion.com",

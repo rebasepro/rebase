@@ -94,7 +94,7 @@ export interface CountOptions<M extends Record<string, unknown> = Record<string,
 
 /**
  * Abstract condition builder interface.
- * Implementations translate Rebase filter conditions to database-specific queries.
+ * Implementations translate Corabase filter conditions to database-specific queries.
  *
  * Note: This interface can be implemented as instance methods or as a class with static methods.
  * For static implementations (like DrizzleConditionBuilder), use the ConditionBuilderStatic type.
@@ -103,7 +103,7 @@ export interface CountOptions<M extends Record<string, unknown> = Record<string,
  */
 export interface ConditionBuilder<T = unknown> {
     /**
-     * Build filter conditions from Rebase FilterValues
+     * Build filter conditions from Corabase FilterValues
      */
     buildFilterConditions<M extends Record<string, unknown>>(
         filter: FilterValues<Extract<keyof M, string>>,
@@ -520,7 +520,7 @@ export interface RealtimeSocketTotals {
      * `oversized_frame`, `server`.
      */
     closedBy: Record<string, number>;
-    /** Sockets closed, by close code (`other` for an application code Rebase does not use). */
+    /** Sockets closed, by close code (`other` for an application code Corabase does not use). */
     closeCodes: Record<string, number>;
     /** Frames received. */
     framesIn: number;
@@ -940,7 +940,7 @@ export interface SQLAdmin {
  */
 export interface SchemaAdmin {
     /**
-     * Fetch database tables/collections not yet mapped to a Rebase collection.
+     * Fetch database tables/collections not yet mapped to a Corabase collection.
      */
     fetchUnmappedTables?(mappedPaths?: string[]): Promise<string[]>;
 
@@ -1021,7 +1021,7 @@ export interface BranchAdmin {
 export interface BranchDiffOptions {
     /** Rows shown per table, across every kind of change. Default 100, at most 1,000. */
     sampleLimit?: number;
-    /** Schemas to compare. Default: every schema but the system's, without Rebase's own tables. */
+    /** Schemas to compare. Default: every schema but the system's, without Corabase's own tables. */
     schemas?: string[];
     /**
      * Rows a table may hold, on either side, for its rows to be matched one by

@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/forms",
   "version": "0.38.1",
-  "description": "Schema-driven form components for Rebase, the open-source Postgres BaaS.",
+  "description": "Schema-driven form components for Corabase, the open-source Postgres BaaS.",
   "keywords": [
+    "corabase",
     "rebase",
     "forms",
     "typescript",
@@ -12,7 +13,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

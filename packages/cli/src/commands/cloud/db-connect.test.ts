@@ -18,7 +18,7 @@ import { tunnelUrl, localDsn, databaseInfoPath } from "./db-connect";
 
 describe("tunnelUrl", () => {
     it("upgrades https to wss on the same host", () => {
-        expect(tunnelUrl("https://app.rebase.pro", "p1")).toBe("wss://app.rebase.pro/api/db-tunnel/p1");
+        expect(tunnelUrl("https://app.corabase.dev", "p1")).toBe("wss://app.corabase.dev/api/db-tunnel/p1");
     });
 
     it("uses ws for a plain-http control plane, which is how local dev is reached", () => {
@@ -28,14 +28,14 @@ describe("tunnelUrl", () => {
     it("replaces any path the control-plane URL carried", () => {
         // `/api/db-tunnel` is mounted at the root of the host, so appending
         // would address a route that does not exist.
-        expect(tunnelUrl("https://app.rebase.pro/console/", "p1")).toBe(
-            "wss://app.rebase.pro/api/db-tunnel/p1"
+        expect(tunnelUrl("https://app.corabase.dev/console/", "p1")).toBe(
+            "wss://app.corabase.dev/api/db-tunnel/p1"
         );
     });
 
     it("drops a query string rather than carrying it onto the socket", () => {
-        expect(tunnelUrl("https://app.rebase.pro/?org=acme", "p1")).toBe(
-            "wss://app.rebase.pro/api/db-tunnel/p1"
+        expect(tunnelUrl("https://app.corabase.dev/?org=acme", "p1")).toBe(
+            "wss://app.corabase.dev/api/db-tunnel/p1"
         );
     });
 
@@ -44,7 +44,7 @@ describe("tunnelUrl", () => {
     });
 
     it("encodes the project id", () => {
-        expect(tunnelUrl("https://app.rebase.pro", "a/b")).toBe("wss://app.rebase.pro/api/db-tunnel/a%2Fb");
+        expect(tunnelUrl("https://app.corabase.dev", "a/b")).toBe("wss://app.corabase.dev/api/db-tunnel/a%2Fb");
     });
 });
 

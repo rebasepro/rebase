@@ -1,8 +1,8 @@
-# Self-hosting Rebase.
+# Self-hosting Corabase.
 #
-# Two containers: Postgres, and the Rebase runtime with your project's bundle
+# Two containers: Postgres, and the Corabase runtime with your project's bundle
 # mounted into it. There is no application image to build — the runtime is the
-# same published image every Rebase deployment runs, and your project travels as
+# same published image every Corabase deployment runs, and your project travels as
 # a bundle.
 #
 # ── Which compose file ───────────────────────────────────────────────────────
@@ -49,7 +49,7 @@
 # never edits an enum's existing labels — deliberately, because a container
 # restart must not be able to reshape a schema as a side effect.
 #
-# To upgrade Rebase, change the image tag and restart. Your bundle is untouched.
+# To upgrade Corabase, change the image tag and restart. Your bundle is untouched.
 
 name: rebase
 
@@ -134,7 +134,7 @@ services:
   # `POOL_MODE=transaction` is what makes one server connection serve many
   # clients — a client gets a server connection for the length of a transaction
   # and gives it back. Three things stop working through it, and each is
-  # something Rebase itself uses, which is exactly why the runtime connects
+  # something Corabase itself uses, which is exactly why the runtime connects
   # directly and this port is for other callers:
   #
   #   - LISTEN/NOTIFY. Realtime is built on it, and a listener needs a
@@ -198,7 +198,7 @@ services:
 
       # ─── The first account ─────────────────────────────────────────────
       #
-      # A fresh Rebase database has no users, and the registration policy
+      # A fresh Corabase database has no users, and the registration policy
       # admits the first registration and makes it an admin — otherwise an
       # empty database is a dead end, because bootstrapping an admin needs a
       # caller who is already signed in. On a laptop that is convenient. The

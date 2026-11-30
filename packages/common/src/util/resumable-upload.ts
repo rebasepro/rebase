@@ -76,7 +76,7 @@ function storedObjectOf(header: string | null): UploadFileResult | null {
 }
 
 /**
- * Upload `file` through a Rebase server's TUS endpoint, one chunk at a time.
+ * Upload `file` through a Corabase server's TUS endpoint, one chunk at a time.
  *
  * The server holds every upload to what `POST /storage/upload` holds a file
  * to — the source's and the property's limits, the authorize hook, the bucket

@@ -1,15 +1,15 @@
 ---
-sourceHash: 571b6448756b487e
+sourceHash: bb773efde0ceaefa
 title: Cron Jobs
 sidebar_label: Cron Jobs
-description: Programa tareas en segundo plano recurrentes con el sistema de cron jobs integrado de Rebase. Define tareas como archivos TypeScript, monitorízalas en Studio y gestiónalas a través de la API REST.
+description: Programa tareas en segundo plano recurrentes con el sistema de cron jobs integrado de Corabase. Define tareas como archivos TypeScript, monitorízalas en Studio y gestiónalas a través de la API REST.
 ---
 
 ## Descripción general
 
-Rebase incluye un **programador de cron jobs** integrado para ejecutar tareas periódicas en segundo plano: limpieza de datos, generación de informes, comprobaciones de estado (health checks), sincronizaciones con APIs externas y más.
+Corabase incluye un **programador de cron jobs** integrado para ejecutar tareas periódicas en segundo plano: limpieza de datos, generación de informes, comprobaciones de estado (health checks), sincronizaciones con APIs externas y más.
 
-Los cron jobs siguen el mismo patrón de **detección basada en archivos** que las funciones personalizadas: coloca un archivo TypeScript en tu directorio `crons/`, y Rebase lo registrará y programará automáticamente.
+Los cron jobs siguen el mismo patrón de **detección basada en archivos** que las funciones personalizadas: coloca un archivo TypeScript en tu directorio `crons/`, y Corabase lo registrará y programará automáticamente.
 
 - **Cero dependencias** — No se requieren bibliotecas externas de programación de tareas
 - **API de administración** — Endpoints REST para listar, disparar, habilitar/deshabilitar y ver registros (logs)
@@ -76,7 +76,7 @@ const instance = await initializeRebaseBackend({
 });
 ```
 
-Eso es todo. Rebase se encargará de:
+Eso es todo. Corabase se encargará de:
 
 1. Escanear el directorio en busca de archivos `.ts` / `.js`
 2. Registrar cada exportación por defecto como un cron job
@@ -174,7 +174,7 @@ interface CronJobDefinition {
 
 ## Contexto del handler
 
-Cada handler recibe un `CronJobContext` que contiene métodos de utilidad y la instancia de Rebase Client:
+Cada handler recibe un `CronJobContext` que contiene métodos de utilidad y la instancia de Corabase Client:
 
 ```typescript no-verify
 interface CronJobContext {
@@ -192,14 +192,14 @@ interface CronJobContext {
     // wait for it runs out
     signal: AbortSignal;
 
-    // The server-side Rebase singleton — the same object `import { rebase }
+    // The server-side Corabase singleton — the same object `import { rebase }
     // from "@rebasepro/server"` returns, and the same one `defineFunction`
     // hands its callback.
     rebase: RebaseServerClient;
 }
 ```
 
-Usa `ctx.log()` para emitir una salida estructurada. Estas líneas se capturan en el registro de ejecución y son visibles en Studio y a través de la API REST. Cada línea también se escribe en el log del servidor a nivel `info` con un campo `cron` que contiene el ID de la tarea, por lo que aparece dondequiera que se recopile la salida de tu contenedor, incluidos los logs de depuración de Rebase Cloud. Esa copia se redacta (ofusca) de la misma forma que las líneas de registro del propio servidor: los valores de claves como `password` o `apiKey`, y el SQL y los parámetros de una consulta fallida, se reemplazan. El registro de ejecución almacena la línea sin esa ofuscación.
+Usa `ctx.log()` para emitir una salida estructurada. Estas líneas se capturan en el registro de ejecución y son visibles en Studio y a través de la API REST. Cada línea también se escribe en el log del servidor a nivel `info` con un campo `cron` que contiene el ID de la tarea, por lo que aparece dondequiera que se recopile la salida de tu contenedor, incluidos los logs de depuración de Corabase Cloud. Esa copia se redacta (ofusca) de la misma forma que las líneas de registro del propio servidor: los valores de claves como `password` o `apiKey`, y el SQL y los parámetros de una consulta fallida, se reemplazan. El registro de ejecución almacena la línea sin esa ofuscación.
 
 El registro de ejecución conserva las primeras 500 líneas o 64 KB de una ejecución, lo que ocurra primero, y luego una línea que indica cuántas más hubo: `… 9500 more lines not kept — see the server log`. El registro del servidor recibe cada una de las líneas. Una tarea que registre una línea por cada elemento que procesa debe prever que su historial mostrará el inicio de la ejecución.
 
@@ -274,7 +274,7 @@ export default defineCron({
                 status: "disabled"
             });
             
-            // Send email notification using the Rebase email service
+            // Send email notification using the Corabase email service
             await ctx.rebase.email.send({
                 to: user.email,
                 subject: "Your trial has expired",
@@ -295,7 +295,7 @@ El listado, la activación, la pausa y la reanudación de tareas a través de HT
 
 ## Panel de control en Studio
 
-Cuando se configuran cron jobs, aparece la herramienta **Tareas programadas** en Rebase Studio bajo **Cómputo**, junto a la consola de JS. El panel proporciona:
+Cuando se configuran cron jobs, aparece la herramienta **Tareas programadas** en Corabase Studio bajo **Cómputo**, junto a la consola de JS. El panel proporciona:
 
 - **Lista de tareas** — Todas las tareas registradas con indicadores de estado en tiempo real
 - **Panel de detalles** — Programación, próxima/última ejecución, duración e información de errores
@@ -313,18 +313,18 @@ Los recuentos son históricos (totales); el historial corresponde a los últimos
 
 ## Validación de programación y análisis AST
 
-Al inicializar el backend, Rebase analiza todas las programaciones cron registradas mediante un expansor cron basado en JS sin dependencias:
+Al inicializar el backend, Corabase analiza todas las programaciones cron registradas mediante un expansor cron basado en JS sin dependencias:
 - **Comprobación de sintaxis**: Verifica que la cadena contenga exactamente 5 campos separados por espacios (`minute`, `hour`, `day of month`, `month`, `day of week`).
 - **Expansión de rangos**: Descompone pasos (`*/15`), rangos (`9-17`) y listas separadas por comas (`0,30`) en arrays explícitos de enteros válidos asignados a sus límites respectivos (por ejemplo, minutos `0-59`, horas `0-23`, meses `1-12`).
 - **Tokens de números enteros**: Cada número, límite de rango y paso debe ser un número entero: `5abc`, `*/5x` y `1.5` son rechazados, al igual que un rango inverso (`5-1`).
-- Si alguna expresión cron falla la validación, Rebase rechaza la definición, registra un error de inicio y se niega a registrar la tarea para evitar fallos de ejecución en tiempo de ejecución.
+- Si alguna expresión cron falla la validación, Corabase rechaza la definición, registra un error de inicio y se niega a registrar la tarea para evitar fallos de ejecución en tiempo de ejecución.
 
 ---
 
 ## En profundidad: Corrección de desvío del reloj (Clock-Drift)
 
-Los programadores estándar basados en intervalos (como `setInterval`) sufren desvíos con el tiempo y causan picos significativos de CPU debido a los retrasos de programación del bucle de eventos a nivel de sistema operativo. Para garantizar la precisión en la ejecución, Rebase implementa un **bucle de cálculo dinámico de tiempo objetivo**:
-1. **Cálculo de candidatos**: Al completar una tarea o iniciar el programador, Rebase calcula la marca de tiempo exacta del *próximo* minuto candidato coincidente.
+Los programadores estándar basados en intervalos (como `setInterval`) sufren desvíos con el tiempo y causan picos significativos de CPU debido a los retrasos de programación del bucle de eventos a nivel de sistema operativo. Para garantizar la precisión en la ejecución, Corabase implementa un **bucle de cálculo dinámico de tiempo objetivo**:
+1. **Cálculo de candidatos**: Al completar una tarea o iniciar el programador, Corabase calcula la marca de tiempo exacta del *próximo* minuto candidato coincidente.
 2. **Espera dinámica (Sleep)**: Calcula la diferencia en milisegundos (`nextRun.getTime() - now.getTime()`) y programa un único `setTimeout`.
 3. **Umbral de seguridad contra desvíos**: Se aplica un búfer de espera mínimo (`MIN_SCHEDULE_INTERVAL_MS`) de **5.000 ms**. Si un tick del programador se completa con extrema rapidez, este umbral evita una doble ejecución casi instantánea.
 4. **Cierre limpio (Shutdown Friendliness)**: Los manejadores de temporizador se desvinculan explícitamente del bucle de eventos de Node.js mediante `timer.unref()`, garantizando que los programadores cron en segundo plano no bloqueen la terminación limpia de los procesos durante los despliegues.
@@ -344,13 +344,13 @@ Cada proceso cuyo programador esté activado arma los mismos temporizadores; la 
   El aborto es la mitad que detiene el *trabajo*; el rechazo solo detiene la espera del programador. Un handler que ignora `ctx.signal` sigue ejecutándose más allá de su propia ejecución.
 - **Apagado (Shutdown)**: `backend.shutdown()` espera a que finalicen las ejecuciones en curso, dentro del mismo margen que la cola de trabajos (dos tercios del tiempo de espera de apagado). Una ejecución que continúe cuando este margen expire tendrá su `ctx.signal` abortada y se registrará como fallida, indicando el motivo. Su slot permanece reclamado, por lo que ninguna otra instancia la volverá a ejecutar.
 - **Try/Catch a prueba de fallos**: Cada handler de tarea se ejecuta dentro de un contenedor aislado. Cualquier excepción no capturada es interceptada, registrando el mensaje de error (ofuscado) como una cadena, estableciendo el estado de la tarea en `"error"` y actualizando el contador de fallos de la misma. Un fallo dentro de una sola tarea cron nunca provocará la caída del bucle del programador ni del servidor web HTTP principal de Hono.
-- **Búfer circular en memoria**: El programador mantiene un búfer circular que contiene las últimas **50 ejecuciones** por tarea. Este búfer se mantiene en memoria para permitir lecturas casi instantáneas desde Rebase Studio.
+- **Búfer circular en memoria**: El programador mantiene un búfer circular que contiene las últimas **50 ejecuciones** por tarea. Este búfer se mantiene en memoria para permitir lecturas casi instantáneas desde Corabase Studio.
 
 ---
 
 ## Esquema de persistencia en base de datos
 
-Cuando los adaptadores de base de datos compatibles con SQL (por ejemplo, PostgreSQL) están activos, Rebase aprovisiona la tabla `rebase.cron_logs`:
+Cuando los adaptadores de base de datos compatibles con SQL (por ejemplo, PostgreSQL) están activos, Corabase aprovisiona la tabla `rebase.cron_logs`:
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS rebase;

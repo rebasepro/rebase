@@ -299,7 +299,7 @@ describe("serveSPA edge cases", () => {
 
 /**
  * The header that decides whether a deploy reaches the people already using the
- * app. `app.rebase.pro` shipped with no `Cache-Control` at all, which does not
+ * app. `app.corabase.dev` shipped with no `Cache-Control` at all, which does not
  * mean "do not cache" — it means every browser applies its own heuristic
  * freshness, so a tab can hold a document naming chunks the new build no longer
  * has, and the page dies on a 404 with nothing telling the user to reload.

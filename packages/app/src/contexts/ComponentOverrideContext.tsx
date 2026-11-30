@@ -26,7 +26,7 @@ export const ComponentOverrideContext = createContext<ComponentOverrideState>({
 /**
  * Provider set at the `<Rebase>` root level to supply global component overrides.
  *
- * @internal — Used by the Rebase component. End users set overrides via
+ * @internal — Used by the Corabase component. End users set overrides via
  * the `components` prop on `<Rebase>`.
  */
 export function GlobalComponentOverrideProvider({

@@ -1,11 +1,11 @@
 ---
-sourceHash: 6403748b3ff6521b
+sourceHash: 86781f39dbd7f56c
 slug: es/docs/troubleshooting
 title: Solución de problemas
-description: Los fallos que impiden que un backend de Rebase se inicie o preste servicio — una base de datos inaccesible, credenciales incorrectas, una extensión faltante, un rechazo de RLS, desfase de esquema (schema drift), un puerto ocupado, una función que no carga — y el aspecto de cada uno de ellos.
+description: Los fallos que impiden que un backend de Corabase se inicie o preste servicio — una base de datos inaccesible, credenciales incorrectas, una extensión faltante, un rechazo de RLS, desfase de esquema (schema drift), un puerto ocupado, una función que no carga — y el aspecto de cada uno de ellos.
 ---
 
-Los fallos que impiden que un backend de Rebase se inicie o preste servicio, cómo se ve realmente cada uno en pantalla y qué hacer al respecto.
+Los fallos que impiden que un backend de Corabase se inicie o preste servicio, cómo se ve realmente cada uno en pantalla y qué hacer al respecto.
 
 El arranque falla de forma ruidosa y completa. Si la base de datos es inaccesible, las credenciales son incorrectas o el esquema no se puede compilar o aplicar, `initializeRebaseBackend` lanza una excepción, no se sirve nada y el proceso termina con código `1`. No hay modo degradado: un servidor que se inicia respondiendo al inicio de sesión mientras cada ruta `/api/data/*` falla es más difícil de diagnosticar que uno que nunca llega a iniciarse.
 
@@ -41,7 +41,7 @@ De todos modos, la sentencia rara vez es la respuesta: la razón se encuentra en
 Nada está escuchando en esa dirección. Inicia la base de datos:
 
 ```bash
-docker compose up -d db       # the service a Rebase scaffold ships
+docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
@@ -66,11 +66,11 @@ El arranque, `rebase db generate`, `db push`, `generate-sdk` y `doctor` compilan
 
 ## Se rechaza `config/collections`
 
-Un proyecto anterior a la versión 0.31 mantiene su modelo de datos en `config/collections`, el cual ya nada lee: el runtime, cada comando de la CLI y un bundle format-2 son rechazados con `rebase migrate collections-to-tables` en el mensaje. Ejecútalo en un árbol de git limpio; reescribe el proyecto como `backend/schema` y `frontend/src/cms`, demuestra que el SQL generado no ha cambiado y muestra los pasos que te quedan por hacer. Consulta [Actualización de 0.30 a 0.31](https://rebase.pro/docs/upgrading/0-30-to-0-31/).
+Un proyecto anterior a la versión 0.31 mantiene su modelo de datos en `config/collections`, el cual ya nada lee: el runtime, cada comando de la CLI y un bundle format-2 son rechazados con `rebase migrate collections-to-tables` en el mensaje. Ejecútalo en un árbol de git limpio; reescribe el proyecto como `backend/schema` y `frontend/src/cms`, demuestra que el SQL generado no ha cambiado y muestra los pasos que te quedan por hacer. Consulta [Actualización de 0.30 a 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
-pgvector es una extensión de servidor, por lo que Rebase la instala solo donde el proyecto indica que puede hacerlo. Declárala en `backend/resources.ts`:
+pgvector es una extensión de servidor, por lo que Corabase la instala solo donde el proyecto indica que puede hacerlo. Declárala en `backend/resources.ts`:
 
 ```ts
 database({ extensions: ["vector"] })

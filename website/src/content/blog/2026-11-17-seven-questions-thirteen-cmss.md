@@ -11,13 +11,13 @@ Four years on, those questions rarely decide anything. Nearly every CMS has a RE
 
 So we added seven rows to that table, scored all thirteen products against current vendor docs, and wrote down a source for every cell. This post is those seven questions, why each one matters, and the evidence.
 
-One thing to know before you read the table: we build [Rebase](/cms), and Rebase has ✅ on all seven. That is not a coincidence. These are the questions we designed it around. Read the table as a statement of what we think matters, then decide whether it matters to you. If you care more about GraphQL or a Java SDK, the original table has those rows, and Rebase loses them.
+One thing to know before you read the table: we build [Corabase](/cms), and Corabase has ✅ on all seven. That is not a coincidence. These are the questions we designed it around. Read the table as a statement of what we think matters, then decide whether it matters to you. If you care more about GraphQL or a Java SDK, the original table has those rows, and Corabase loses them.
 
 ## The table
 
 | | Own SQL database | Schema in code | App-user sign-up | Functions + cron | MCP server | Existing database | DB-enforced permissions |
 |---|---|---|---|---|---|---|---|
-| **Rebase** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Corabase** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Agility CMS | ❌ | ~ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | ButterCMS | ❌ | ❌ | ❌ | ❌ | ~ | ❌ | ❌ |
 | Contentful | ❌ | ✅ | ❌ | ~ | ✅ | ❌ | ❌ |
@@ -43,7 +43,7 @@ If the content is in Postgres or MySQL on a server you control, all of that is a
 
 Every self-hosted product in the table scores here. None of the hosted ones do, by design: Sanity's Content Lake, Contentful and Storyblok are all API-only stores. That is a trade, not a flaw. You give up the database and get someone else running it.
 
-Rebase runs on your PostgreSQL, whether that is a local database, a managed one from your cloud, or ours.
+Corabase runs on your PostgreSQL, whether that is a local database, a managed one from your cloud, or ours.
 
 ## 2. Is the schema defined in code?
 
@@ -51,7 +51,7 @@ When the content model lives only in a web UI, changing it is a production event
 
 Most products now support this in some form. Sanity, Keystone and Strapi define the model in files from the start. Contentful, Prismic and Storyblok have CLIs that push a model kept in your repo. Agility and Hygraph get a ~ because their tooling scripts changes against an API, or exports snapshots, rather than reading the model from your files.
 
-In Rebase a table is a TypeScript file, and the migration is generated from it:
+In Corabase a table is a TypeScript file, and the migration is generated from it:
 
 ```ts
 import { defineTable, col } from "@rebasepro/server/schema";
@@ -78,7 +78,7 @@ Not the editors: the people using the app the content is for. A recipe app needs
 
 WordPress, Drupal, Ghost (through Members) and Strapi (through its built-in Users & Permissions plugin) all handle sign-up for site users. Keystone gives you password sign-in for any list but leaves the sign-up flow to you. The hosted headless products don't do this at all. They expect you to bring your own.
 
-Rebase ships the auth: email and password, magic links, OAuth providers, MFA and anonymous sessions, all stored in a users table in your own database.
+Corabase ships the auth: email and password, magic links, OAuth providers, MFA and anonymous sessions, all stored in a users table in your own database.
 
 ## 4. Can it run your code, on a schedule?
 
@@ -86,7 +86,7 @@ Sooner or later something has to happen when content changes, or every night at 
 
 We scored this strictly. Webhooks alone are ❌, because the original table already has a row for them. Server-side functions without a scheduler are ~. Only both together score ✅. Strapi, WordPress and Drupal have both because you run the server. Sanity is the one hosted product with both, since it added scheduled Functions this year.
 
-In Rebase, a function is a file of Hono routes and a cron job is a file with a schedule and a handler. Both are picked up from folders in your backend, and Studio shows each job's runs and logs.
+In Corabase, a function is a file of Hono routes and a cron job is a file with a schedule and a handler. Both are picked up from folders in your backend, and Studio shows each job's runs and logs.
 
 ## 5. Can an AI agent work with it?
 
@@ -94,7 +94,7 @@ This column didn't exist a year ago. MCP (the Model Context Protocol) is how Cla
 
 Most vendors now ship one, some still in beta. We counted any server the vendor itself publishes as ✅, beta included. Drupal and ButterCMS get ~ because the only servers we found are contrib or community projects. Keystone has none we could find.
 
-The thing to check is not whether a server exists but what it is allowed to do. Ask which credential it runs with, and what stands between an agent and production. Rebase's local [MCP server](/docs/ai/mcp/) refuses every tool that changes data unless the target is on your own machine, and the [hosted connector](/docs/ai/rebase-connector/) asks you to confirm each change before it runs.
+The thing to check is not whether a server exists but what it is allowed to do. Ask which credential it runs with, and what stands between an agent and production. Corabase's local [MCP server](/docs/ai/mcp/) refuses every tool that changes data unless the target is on your own machine, and the [hosted connector](/docs/ai/rebase-connector/) asks you to confirm each change before it runs.
 
 ## 6. Can it take over a database you already have?
 
@@ -102,7 +102,7 @@ This is the first of the two near-empty columns. Every other product creates its
 
 Hygraph comes closest, with content federation that pulls in external APIs. But that federates API responses. It doesn't manage the tables in place.
 
-Rebase can start from your database instead of from scratch:
+Corabase can start from your database instead of from scratch:
 
 ```bash
 rebase schema introspect
@@ -114,7 +114,7 @@ That reads every table, column, foreign key and policy, and writes one `defineTa
 
 The other empty column, and the one we care about most. Every CMS has roles. The question is where they are checked. In all twelve others, it is the application. The rules hold only while the application is the sole way in. The day someone connects a reporting tool, writes a script, or points a second service at the same tables, those requests skip the roles entirely.
 
-Postgres has row-level security for exactly this. The rules are attached to the table, and the database applies them to every query from every client. The `rls` block in the snippet under question 2 compiles to real Postgres policies. Anyone can read published posts, authors can see and edit their own drafts, and editors can delete. That holds whether the request comes from the admin panel, the API or a script connecting to the database with an ordinary role. Every table has to declare its rules, and by default Rebase refuses to serve one the database isn't protecting.
+Postgres has row-level security for exactly this. The rules are attached to the table, and the database applies them to every query from every client. The `rls` block in the snippet under question 2 compiles to real Postgres policies. Anyone can read published posts, authors can see and edit their own drafts, and editors can delete. That holds whether the request comes from the admin panel, the API or a script connecting to the database with an ordinary role. Every table has to declare its rules, and by default Corabase refuses to serve one the database isn't protecting.
 
 This is also why the column is empty elsewhere. You can only enforce permissions in a database you own (question 1), and every self-hosted product in the table supports MySQL, which has no row-level security, so none of them builds on it.
 
@@ -125,15 +125,15 @@ This is also why the column is empty elsewhere. You can only enforce permissions
 - A few ❌ cells rest on the feature not being in the docs, rather than on a page saying it doesn't exist. Those are the app-user and functions columns for the hosted products, and functions for Ghost. If one of those is wrong, we want to know.
 - Products change faster than posts. If a cell is out of date, [tell us](/contact) and we'll fix it, with the date.
 
-## Where Rebase doesn't score
+## Where Corabase doesn't score
 
-On the original table's rows, Rebase has no GraphQL API, no Java, C# or PHP SDK, and no visual page builder. If you are building a marketing site and want editors to drag sections around a page, a web-oriented CMS is built for exactly that. What Rebase is built for is the content that is really your app's data: products, exercises, listings, orders, with an admin panel your team uses to run it.
+On the original table's rows, Corabase has no GraphQL API, no Java, C# or PHP SDK, and no visual page builder. If you are building a marketing site and want editors to drag sections around a page, a web-oriented CMS is built for exactly that. What Corabase is built for is the content that is really your app's data: products, exercises, listings, orders, with an admin panel your team uses to run it.
 
 If that sounds like your project, `pnpm dlx @rebasepro/cli init my-app` gets you a running admin panel and API in a couple of minutes. Or point `rebase schema introspect` at the database you already have.
 
 ## Sources
 
-- **Rebase:** [self-hosting](/docs/deployment/self-hosting/), [schema](/docs/schema/), [authentication](/docs/backend/authentication/), [functions](/docs/backend/custom-functions/) and [cron jobs](/docs/backend/cron-jobs/), [MCP](/docs/ai/mcp/), [existing databases](/docs/deployment/existing-database/), [security rules](/docs/collections/security-rules/)
+- **Corabase:** [self-hosting](/docs/deployment/self-hosting/), [schema](/docs/schema/), [authentication](/docs/backend/authentication/), [functions](/docs/backend/custom-functions/) and [cron jobs](/docs/backend/cron-jobs/), [MCP](/docs/ai/mcp/), [existing databases](/docs/deployment/existing-database/), [security rules](/docs/collections/security-rules/)
 - **Agility CMS:** [CLI](https://agilitycms.com/docs/developers/cli), [MCP server](https://agilitycms.com/blog/agility-cms-launches-mcp-server-enables-customers-to-enhance-content-operations-with-leading-ai-tools)
 - **ButterCMS:** [building your own MCP server](https://buttercms.com/blog/what-is-an-mcp-server-and-how-to-connect-one-to-buttercms-apis/) (Butter's own guide; we found no official server)
 - **Contentful:** [CMS as code](https://www.contentful.com/developers/docs/help/cms-as-code), [App Framework functions](https://contentful.com/developers/docs/extensibility/app-framework/functions.md), [MCP server](https://contentful.com/developers/docs/tools/mcp-server.md)

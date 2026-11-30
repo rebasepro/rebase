@@ -149,7 +149,7 @@ const resolvedDataSources = resolveDataSources(process.env, dataSources);
 async function startServer() {
     const jwtSecret = env.JWT_SECRET;
     const PORT = env.PORT;
-    // 64 KB of request line plus headers, as the Rebase runtime takes, not
+    // 64 KB of request line plus headers, as the Corabase runtime takes, not
     // Node's 16 KB: a vector search's embedding travels in `?vector=`, and
     // 768 dimensions of it are already 17 KB of URL. (The SDK sends a vector
     // search in a POST body; this is for a URL built by hand.)
@@ -223,7 +223,7 @@ async function startServer() {
             allowRegistration: env.ALLOW_REGISTRATION,
             email: env.SMTP_HOST
                 ? {
-                    from: env.SMTP_FROM || `${env.APP_NAME} <noreply@rebase.pro>`,
+                    from: env.SMTP_FROM || `${env.APP_NAME} <noreply@corabase.dev>`,
                     smtp: {
                         host: env.SMTP_HOST,
                         port: env.SMTP_PORT,
@@ -276,7 +276,7 @@ pass: env.SMTP_PASS! }
 
     // ─── Your own routes ──────────────────────────────────────────
     // This is a plain Hono app and everything you add to it is yours — which
-    // also means it is outside Rebase's auth. `initializeRebaseBackend` guards
+    // also means it is outside Corabase's auth. `initializeRebaseBackend` guards
     // the routers it mounts (`/api/data`, `/api/auth`, …); it does not guard
     // this `app`. A route added here is reachable by anyone on the internet
     // until you put a guard in its middleware slot:
@@ -286,14 +286,14 @@ pass: env.SMTP_PASS! }
     //
     // From the package root here, deliberately — **not** from
     // `@rebasepro/server/functions`. The guards on that subpath read an
-    // identity that a Rebase router has already resolved, which is the right
+    // identity that a Corabase router has already resolved, which is the right
     // thing inside `backend/functions/` and useless out here, where no such
     // middleware ran. These verify the token themselves.
     //
     // `requireAuth` answers 401 without a valid token; `requireAdmin` answers
     // 403 without the `admin` role and must follow `requireAuth`. Note that
     // `c.get("driver")` — the driver carrying the caller's identity — is only
-    // set inside the Rebase routers, so out here reach for
+    // set inside the Corabase routers, so out here reach for
     // `rebase.dataAsAdmin`. That one is **admin-scoped, not an RLS bypass**: it
     // runs as `{ uid: "service", roles: ["admin"] }` and your policies still
     // apply, evaluated against that identity — which is exactly an admin's

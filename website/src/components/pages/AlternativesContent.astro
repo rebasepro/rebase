@@ -51,7 +51,7 @@ const page = {
     })),
     // faqs stay as KEYS: ComparisonFaq resolves them itself.
 };
-const pageUrl = `https://rebase.pro/alternatives/${page.slug}`;
+const pageUrl = `https://corabase.dev/alternatives/${page.slug}`;
 
 /**
  * `ItemList` structured data.
@@ -161,7 +161,7 @@ import HeroBackdrop from "../HeroBackdrop.astro";
                                     >{alt.isUs ? t("altpage.readMore") : `${alt.name} →`}</a>
                                     {alt.compare && (
                                         <a href={alt.compare} class="text-primary-light hover:text-tone-max underline underline-offset-2">
-                                            Rebase vs {alt.name} →
+                                            Corabase vs {alt.name} →
                                         </a>
                                     )}
                                 </div>

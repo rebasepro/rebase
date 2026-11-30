@@ -7,7 +7,7 @@ description: Open a project's data from a script, a test or a REPL with openReba
 ## Overview
 
 To look at some rows, fix one, try a filter or check what a policy lets a user
-see, you should not have to start a server. Rebase gives you the project's data
+see, you should not have to start a server. Corabase gives you the project's data
 as an object, in two places:
 
 - **`rebase console`**, a Node REPL in your terminal with the project open;
@@ -232,7 +232,7 @@ A user is `{ uid, roles?, isAnonymous?, claims? }`; `claims` are what
 `rebase.jwt()` reads in a policy.
 
 `withAuth` runs as the restricted role a server boot creates (`rebase_user`).
-Against a database no Rebase server has booted on, that role does not exist, and
+Against a database no Corabase server has booted on, that role does not exist, and
 `withAuth` requests fail with Postgres' unknown-role error rather than run
 unfiltered. Run `rebase db push`, or boot the server once, first.
 
@@ -259,7 +259,7 @@ test("a signed-in user reads published posts only and writes none", async () => 
 ```
 
 Save it as `backend/scripts/posts.test.ts` and run it from `backend/` with
-Node's test runner, pointing `TEST_DATABASE_URL` at a database a Rebase server
+Node's test runner, pointing `TEST_DATABASE_URL` at a database a Corabase server
 has booted on:
 
 ```bash

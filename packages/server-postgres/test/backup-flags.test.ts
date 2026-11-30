@@ -100,7 +100,7 @@ describe("db backup", () => {
     });
 
     it("leaves out any other schema, a quoted one spelled otherwise included", () => {
-        for (const pattern of ["audit", "rebase_archive", "\"Rebase\"", "x.audit"]) {
+        for (const pattern of ["audit", "rebase_archive", "\"Corabase\"", "x.audit"]) {
             expect(parseBackupLine(["db", "backup", "--exclude-schema", pattern])["--exclude-schema"]).toEqual([pattern]);
         }
     });

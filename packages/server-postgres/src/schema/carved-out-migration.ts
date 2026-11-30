@@ -1,5 +1,5 @@
 /**
- * Keep the objects Rebase carved out of Atlas's view out of the migrations
+ * Keep the objects Corabase carved out of Atlas's view out of the migrations
  * Atlas writes.
  *
  * `db push` protects them with `--exclude`. `atlas migrate diff` has no such

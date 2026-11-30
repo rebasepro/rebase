@@ -67,7 +67,7 @@ export interface RebaseCMSConfig {
     uiConfig?: { tables?: { [slug: string]: object } };
 
     /**
-     * Collections whose rows live outside the Rebase backend — Firestore's,
+     * Collections whose rows live outside the Corabase backend — Firestore's,
      * from `defineFirestoreCollection` — shown beside the tables in the same
      * navigation, search and reference picker. Each is read through the data
      * source it names (`dataSource`, registered on `<Rebase dataSources>`), and

@@ -1,5 +1,5 @@
 /**
- * `db push` on a database aged by pre-0.13 Rebase: the junction still holds
+ * `db push` on a database aged by pre-0.13 Corabase: the junction still holds
  * `categorie_id`, the current rule derives `category_id`. Boot renames it;
  * push ran Atlas, which planned DROP `categorie_id` + ADD `category_id` and
  * offered to destroy every link. Push now finds the same renames boot runs,

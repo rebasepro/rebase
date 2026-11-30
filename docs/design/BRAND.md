@@ -1,7 +1,7 @@
-# Rebase brand book
+# Corabase brand book
 
-Status: canonical since 2026-11-29. This is how Rebase looks, everywhere it
-appears: rebase.pro, the docs, the admin panel, the Rebase Cloud console, the
+Status: canonical since 2026-11-29. This is how Corabase looks, everywhere it
+appears: corabase.dev, the docs, the admin panel, the Corabase Cloud console, the
 social cards and the films.
 
 It is meant to be followed literally. A value written here is the value in the
@@ -14,7 +14,7 @@ Where the detail lives:
 | Question | File |
 |---|---|
 | What the brand looks like, and why | this file |
-| The public version, for press and partners | [rebase.pro/brand](https://rebase.pro/brand) (`website/src/pages/brand.astro`) |
+| The public version, for press and partners | [corabase.dev/brand](https://corabase.dev/brand) (`website/src/pages/brand.astro`) |
 | Product UI tokens and components | `packages/ui/DESIGN.md`, `packages/ui/src/theme.css` |
 | The live component reference | `/debug/ui` (`UIReferenceView`) |
 | What each page of the site says | `website/SITE-STORY.md` |
@@ -29,7 +29,7 @@ Where the detail lives:
 
 **A crystal of blue light on graphite.**
 
-Rebase is infrastructure: a database, the rules that guard it, and the tools
+Corabase is infrastructure: a database, the rules that guard it, and the tools
 built on top. The brand looks the way that should feel. Three words decide
 every visual question:
 
@@ -54,7 +54,7 @@ blush and yellow. No gradients, no strokes, no outline. One file, byte for
 byte, everywhere: `website/public/logo.svg` (also `favicon.svg`,
 `img/rebase_logo.svg`, the console and the films).
 
-**The wordmark** is the word "Rebase" set in Instrument Sans, weight 600,
+**The wordmark** is the word "Corabase" set in Instrument Sans, weight 600,
 tracking −0.02em, in the page's strongest ink. There is no drawn wordmark file;
 it is always live text beside the mark.
 
@@ -79,7 +79,7 @@ Never:
 
 ### 3.1 The proportions
 
-A Rebase page is, by area, about **90% graphite and type, under 8% blue, and
+A Corabase page is, by area, about **90% graphite and type, under 8% blue, and
 one accent**. If a design needs more colour than that to feel finished, the
 layout is the problem.
 
@@ -472,8 +472,8 @@ animation has a reduced-motion state that shows its end frame.
 ## 11. Voice, in one paragraph
 
 Plain, specific, technical. Say what the thing does and prove it; never an
-adjective where a fact fits. Product names carry the prefix: Rebase Backend,
-Rebase CMS, Rebase Studio, Rebase Cloud. The full rules, the naming sheet and
+adjective where a fact fits. Product names carry the prefix: Corabase Backend,
+Corabase CMS, Corabase Studio, Corabase Cloud. The full rules, the naming sheet and
 the banned phrases are in `website/SITE-STORY.md` §2 and `website/PRODUCT.md`.
 
 ## 12. Before it ships

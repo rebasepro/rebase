@@ -1,6 +1,6 @@
 /**
  * Setting a project up for the AI coding assistants a developer uses: the
- * Rebase skills, and the Rebase MCP server in each assistant's own config.
+ * Corabase skills, and the Corabase MCP server in each assistant's own config.
  *
  * `rebase init` used to end by *printing* `rebase skills install`, and nothing
  * ran it — so a generated project had pointer files telling every assistant to
@@ -42,7 +42,7 @@ export interface McpLaunch {
 }
 
 /**
- * How an assistant starts the Rebase MCP server: the project's own copy, through
+ * How an assistant starts the Corabase MCP server: the project's own copy, through
  * the project's package manager.
  *
  * Not `npx -y @rebasepro/mcp`, which fetched the newest release on every first
@@ -143,7 +143,7 @@ function addCodexServer(filePath: string, projectDir: string, launch: McpLaunch)
 }
 
 /**
- * Register the Rebase MCP server in the agent's project-level config, started
+ * Register the Corabase MCP server in the agent's project-level config, started
  * through the project's package manager (see {@link mcpLaunch}).
  *
  * Returns null for an agent with no project-level config to write.
@@ -240,7 +240,7 @@ export function retargetScaffoldMcpConfig(projectDir: string, pm: PackageManager
 }
 
 /**
- * Whether the agent's project-level config already registers the Rebase
+ * Whether the agent's project-level config already registers the Corabase
  * server: `null` for an agent that has no such config, `false` when the file
  * is missing or does not name it. Reads only — for the hint `rebase skills
  * install` prints when it was not asked to write one.
@@ -356,7 +356,7 @@ export function printAgentSetup(
     if (dependencyNote) console.log(chalk.gray(`  ${dependencyNote}`));
 
     if (skillsError) {
-        console.log(chalk.yellow(`  Could not install the Rebase skills: ${skillsError}`));
+        console.log(chalk.yellow(`  Could not install the Corabase skills: ${skillsError}`));
         console.log(chalk.yellow("  Run `rebase skills install` in the project once dependencies are installed."));
     }
 }
@@ -371,7 +371,7 @@ export async function promptForAgents(home?: string): Promise<AgentKey[]> {
     const { configure } = await inquirer.prompt([{
         type: "confirm",
         name: "configure",
-        message: "Set up Rebase skills and the Rebase MCP server for your AI coding agent(s)?",
+        message: "Set up Corabase skills and the Corabase MCP server for your AI coding agent(s)?",
         default: true
     }]);
     if (!configure) return [];
@@ -513,7 +513,8 @@ export const SHIPPED_HOOK_SCRIPT_SHA256S: readonly string[] = [
     "25c307e0c9a8838703c6e59ab5ea62ff249966823f071d26dd0dd8c2508f83a4", // c694488bfe — CLI predating verify
     "7a0eeaa301f3cb6b90d5675199ccfcb8fe1c2a80a327e3f7b53bc82c3f4541c2", // af6eac33cb — rebase.json config dir
     "dbdbfcec9c4c4e1d2643900a615585594869f6ba9fc19b5652013526367363f6", // 08a7cd9ec8 — skip when not installed
-    "beda0ca36c3700933aab02162bca47b582a6c231bf94e494bbe84131d5e72fa8" // backend/schema and frontend/src/cms, not config/collections
+    "beda0ca36c3700933aab02162bca47b582a6c231bf94e494bbe84131d5e72fa8", // backend/schema and frontend/src/cms, not config/collections
+    "15b3066983649f11a982f7096b432b82c47a02eec267f77cedb032100e5e5c1a" // the product name is Corabase
 ];
 
 /** The hash {@link SHIPPED_HOOK_SCRIPT_SHA256S} records for a script's text. */

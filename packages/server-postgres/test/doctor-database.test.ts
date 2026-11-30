@@ -1,5 +1,5 @@
 /**
- * `rebase doctor --database`: which tables it treats as Rebase's, and how it
+ * `rebase doctor --database`: which tables it treats as Corabase's, and how it
  * prints what the preflight found.
  */
 import type { TableDescriptor } from "@rebasepro/types";
@@ -73,7 +73,7 @@ describe("preflightSchemasOf", () => {
 describe("renderPreflightFindings", () => {
     const findings: PreflightFinding[] = [
         { level: "ok", check: "Request role \"rebase_user\"", detail: "Exists." },
-        { level: "warn", check: "Tables Rebase does not serve", detail: "3 table(s).", setting: "rls.grants = \"managed\"" },
+        { level: "warn", check: "Tables Corabase does not serve", detail: "3 table(s).", setting: "rls.grants = \"managed\"" },
         { level: "fail", check: "Request role \"x\"", detail: "Does not exist.", sql: "CREATE ROLE x;\nGRANT x TO app;" },
         { level: "warn", check: "Who can connect", detail: "PUBLIC holds CONNECT.", sql: "REVOKE CONNECT ON DATABASE \"d\" FROM PUBLIC;", setting: "rls.sharedRole = \"refuse\"" }
     ];

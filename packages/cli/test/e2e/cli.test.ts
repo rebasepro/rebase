@@ -8,7 +8,7 @@ import pg from "pg";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { cliRoot, getCleanEnv, killTree, linkLocalPackages } from "./helpers.js";
 
-describe("Rebase CLI E2E Integration Suite", () => {
+describe("Corabase CLI E2E Integration Suite", () => {
     let pgContainer: PgContainer;
     let tempDir: string;
     let scaffoldedDir: string;
@@ -134,7 +134,7 @@ force: true });
             env: cleanEnv
         });
 
-        console.log("6.5. Bootstrapping Rebase backend briefly to initialize auth tables...");
+        console.log("6.5. Bootstrapping Corabase backend briefly to initialize auth tables...");
         // `rebase dev --backend-only` from the project root. 3fbe27a2b moved the
         // scaffolded backend onto the managed runtime and dropped its `dev`
         // script — the root's `rebase dev` runs it now — so `pnpm run dev` in
@@ -229,7 +229,7 @@ force: true });
 
         console.log("8. Inserting a mock user...");
         const mockUserId = crypto.randomUUID();
-        const mockEmail = "e2e-user@rebase.pro";
+        const mockEmail = "e2e-user@corabase.dev";
         const initialPasswordHash = "initial_unhashed_placeholder";
 
         await dbClient.query(`

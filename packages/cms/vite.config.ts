@@ -28,7 +28,7 @@ export default defineConfig(() => ({
                 collection_editor_ui: path.resolve(__dirname, "src/collection_editor_ui.ts"),
                 "mcp-view": path.resolve(__dirname, "src/mcp-view.ts")
             },
-            name: "Rebase CMS",
+            name: "Corabase CMS",
             formats: ["es"],
             // One file per source module (`preserveModules` below). The three
             // entries keep the names package.json's `exports` gives them

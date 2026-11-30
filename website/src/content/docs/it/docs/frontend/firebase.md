@@ -1,5 +1,5 @@
 ---
-sourceHash: ce9fefc61944ee85
+sourceHash: 1a1c30127d3baf12
 title: Firestore accanto a Postgres
 sidebar_label: Firebase
 description: "Mostra le collezioni Firestore nel CMS accanto alle tue tabelle Postgres: defineFirestoreCollection, useFirestoreDataSource, externalCollections e riferimenti incrociati tra documenti Firestore e righe Postgres in entrambe le direzioni."
@@ -7,7 +7,7 @@ description: "Mostra le collezioni Firestore nel CMS accanto alle tue tabelle Po
 
 `@rebasepro/firebase` consente al CMS di leggere e scrivere collezioni Firestore nel
 browser, tramite il Firebase SDK, accanto alle tabelle servite dal tuo backend
-Rebase. Un'unica navigazione, una sola ricerca, un solo selettore di riferimenti: un operatore non
+Corabase. Un'unica navigazione, una sola ricerca, un solo selettore di riferimenti: un operatore non
 ha bisogno di sapere in quale motore risiede un record.
 
 Firestore qui è una questione di frontend. Il backend non ne sa nulla e una
@@ -15,7 +15,7 @@ collezione Firestore viene dichiarata in `frontend/src/cms/`, mai in
 `backend/schema`.
 
 :::caution[Le collezioni Firestore vengono lette direttamente dal browser]
-Nulla tra il browser e Firestore appartiene a Rebase: la row-level security,
+Nulla tra il browser e Firestore appartiene a Corabase: la row-level security,
 l'API REST, l'SDK generato, le funzioni, i cron e il modello di accesso allo storage non
 si applicano a una collezione Firestore. Chi può leggere e scrivere i suoi documenti è
 stabilito dalle **Firebase Security Rules**, scritte e distribuite in Firebase.
@@ -140,7 +140,7 @@ opzioni rimangono invariate, quindi può essere inserito inline in `dataSources`
 | `firebaseApp` | L'app Firebase inizializzata. Fino a quando non è impostata, la sorgente segnala di non essere pronta. |
 | `databaseId` | Il database Firestore, quando non è quello predefinito dell'app. Il `databaseId` specifico di una collezione ha la precedenza. |
 | `label` | Un'etichetta per la sorgente, usata dove il pannello mostra i nomi delle sorgenti dati. |
-| `textSearchControllerBuilder` | Risponde alle ricerche testuali con gli ID dei documenti (Algolia, Typesense, Pinecone, Rebase search). |
+| `textSearchControllerBuilder` | Risponde alle ricerche testuali con gli ID dei documenti (Algolia, Typesense, Pinecone, Corabase search). |
 | `localTextSearchEnabled` | Esegue la ricerca nel browser direttamente sui documenti quando nessun controller copre una collezione. Legge ogni documento: adatto per collezioni di piccole dimensioni. |
 | `firestoreIndexesBuilder` | Gli indici compositi presenti nel database, in modo che il pannello offra solo i filtri e gli ordinamenti che Firestore può eseguire. |
 
@@ -158,7 +158,7 @@ voce in `externalCollections`.
 `customerId: { type: "reference", target: "customers" }` punta alla
 tabella `customers`. Quando un operatore apre un evento e fa clic sul chip del cliente,
 o seleziona un cliente, la ricerca viene instradata dalla sorgente dati della destinazione: la
-collezione `customers` è una tabella, quindi la richiesta va al backend Rebase, sotto la
+collezione `customers` è una tabella, quindi la richiesta va al backend Corabase, sotto la
 row-level security del chiamante.
 
 Un riferimento a un record su un'altra sorgente dati viene memorizzato nel documento come l'**id**
@@ -208,7 +208,7 @@ fase di sviluppo.
 ## Un pannello solo Firestore
 
 `RebaseFirebaseApp` è un pannello completo basato esclusivamente su Firebase: accesso
-con Firebase Auth, routing e le collezioni passate, senza alcun backend Rebase.
+con Firebase Auth, routing e le collezioni passate, senza alcun backend Corabase.
 
 ```tsx
 import React from "react";

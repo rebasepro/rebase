@@ -96,7 +96,7 @@ async function loadTable(schemaname: string, tablename: string): Promise<void> {
 /** Whether the editor took the loaded table for a collection. */
 function isAttributed(): boolean {
     // Offered only on a table a collection maps; and a mapped table lists the
-    // admin baseline Rebase generates for it.
+    // admin baseline Corabase generates for it.
     const importOffered = screen.queryAllByRole("button", { name: "Import to codebase" }).length > 0;
     const baselineListed = screen.queryAllByText(/_default_admin_read$/).length > 0;
     expect(importOffered).toBe(baselineListed);

@@ -1,11 +1,11 @@
 ---
 name: rebase-email
-description: Guide for configuring and using the Rebase email system. Use this skill when the user needs to set up SMTP, customize email templates, use a custom email provider (AWS SES, Resend, Postmark), send emails programmatically via the `rebase.email` singleton, or understand how email integrates with password reset, email verification, user invitation, and welcome email flows.
+description: Guide for configuring and using the Corabase email system. Use this skill when the user needs to set up SMTP, customize email templates, use a custom email provider (AWS SES, Resend, Postmark), send emails programmatically via the `rebase.email` singleton, or understand how email integrates with password reset, email verification, user invitation, and welcome email flows.
 ---
 
-# Rebase Email
+# Corabase Email
 
-Rebase includes a built-in email system that powers password reset, email verification, user invitation, welcome, magic-link, sign-in code and address-change flows. It supports SMTP (via Nodemailer), custom send functions for third-party providers (AWS SES, Resend, Postmark, etc.), and fully customizable HTML/text templates.
+Corabase includes a built-in email system that powers password reset, email verification, user invitation, welcome, magic-link, sign-in code and address-change flows. It supports SMTP (via Nodemailer), custom send functions for third-party providers (AWS SES, Resend, Postmark, etc.), and fully customizable HTML/text templates.
 
 > **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first. In a **scaffolded project** (the managed runtime) email is configured from the environment alone: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_NAME`, `APP_NAME`, `EMAIL_LOGO_URL`, and `FRONTEND_URL` as the base of every emailed link — no code. Outside production, with no `SMTP_HOST` and an absolute `FRONTEND_URL`, mail goes to a development sink that captures it and prints its links. An **ejected** project or hand-wired server configures it through the `auth.email` property of `initializeRebaseBackend()`, as below.
 
@@ -46,8 +46,8 @@ const backend = await initializeRebaseBackend({
 | `resetPasswordUrl` | `string` | — | **Required in practice.** Absolute base URL for password reset links: `{resetPasswordUrl}/reset-password?token={token}`. The verification and magic-link bases fall back to it, so boot refuses a configured email service without an absolute one (or with any relative link base) |
 | `verifyEmailUrl` | `string` | `resetPasswordUrl` | Base URL for email verification links. The link becomes `{verifyEmailUrl}/verify-email?token={token}` |
 | `magicLinkUrl` | `string` | `resetPasswordUrl` | Base URL for magic links: `{magicLinkUrl}/auth/magic-link?token={token}` |
-| `appName` | `string` | `"Rebase"` | Application name used in email subjects and body text |
-| `logoUrl` | `string` | Rebase mark only while `appName` is unset | Absolute PNG/JPG URL shown at 48x48 above every default template (see below) |
+| `appName` | `string` | `"Corabase"` | Application name used in email subjects and body text |
+| `logoUrl` | `string` | Corabase mark only while `appName` is unset | Absolute PNG/JPG URL shown at 48x48 above every default template (see below) |
 | `templates` | `object` | `undefined` | Custom template functions to override built-in templates (see [Custom Templates](#custom-templates)) |
 
 > **IMPORTANT FOR AGENTS:** Provide `smtp` or `sendEmail`; if both are set, `sendEmail` is used and `smtp` is ignored. If neither is provided, the email service reports `isConfigured() === false` and all email-dependent auth flows (forgot-password, send-verification, magic link) fail with a `503 EMAIL_NOT_CONFIGURED` error; an admin-created user gets a `temporaryPassword` instead of an invitation.
@@ -199,12 +199,12 @@ FRONTEND_URL=https://myapp.com
 
 ## Built-in Email Templates
 
-Rebase ships eight built-in HTML email templates — the five below, plus a one-time sign-in code (`emailOtp`), an address-change confirmation (`emailChange`) and the notice mailed to the old address (`emailChangeNotice`). All templates include both HTML and plain-text versions, use responsive inline CSS, and follow a consistent card-based design with a blue (#3b82f6) call-to-action button.
+Corabase ships eight built-in HTML email templates — the five below, plus a one-time sign-in code (`emailOtp`), an address-change confirmation (`emailChange`) and the notice mailed to the old address (`emailChangeNotice`). All templates include both HTML and plain-text versions, use responsive inline CSS, and follow a consistent card-based design with a blue (#3b82f6) call-to-action button.
 
 Each one renders `email.logoUrl` at 48x48 above the card. It must be a **PNG or
 JPG on an absolute `http(s)` URL** — mail clients do not render SVG and block
 `data:` URIs — and anything else renders no logo rather than a broken image.
-`appName` becomes the `alt` text. Unset, the logo falls back to the Rebase mark
+`appName` becomes the `alt` text. Unset, the logo falls back to the Corabase mark
 only while `appName` is still the default `Rebase`; name the app anything else
 and there is no logo until `logoUrl` is set, so a branded app never mails its
 users someone else's mark. On the managed runtime, set `EMAIL_LOGO_URL` instead.
@@ -238,7 +238,7 @@ import {
 function getPasswordResetTemplate(
     resetUrl: string,
     user: { email: string; displayName?: string | null },
-    appName?: string,  // default: "Rebase"
+    appName?: string,  // default: "Corabase"
     logoUrl?: string
 ): { subject: string; html: string; text: string }
 ```
@@ -251,7 +251,7 @@ The template includes a "Reset Password" button linking to `resetUrl`, a plain-t
 function getEmailVerificationTemplate(
     verifyUrl: string,
     user: { email: string; displayName?: string | null },
-    appName?: string,  // default: "Rebase"
+    appName?: string,  // default: "Corabase"
     logoUrl?: string
 ): { subject: string; html: string; text: string }
 ```
@@ -264,7 +264,7 @@ The template includes a "Verify Email Address" button linking to `verifyUrl`.
 function getUserInvitationTemplate(
     setPasswordUrl: string,
     user: { email: string; displayName?: string | null },
-    appName?: string,  // default: "Rebase"
+    appName?: string,  // default: "Corabase"
     logoUrl?: string
 ): { subject: string; html: string; text: string }
 ```
@@ -276,7 +276,7 @@ Sent when an admin creates a user via `POST /api/admin/users` without specifying
 ```typescript no-verify
 function getWelcomeEmailTemplate(
     user: { email: string; displayName?: string | null },
-    appName?: string,   // default: "Rebase"
+    appName?: string,   // default: "Corabase"
     loginUrl?: string,
     logoUrl?: string
 ): { subject: string; html: string; text: string }
@@ -531,7 +531,7 @@ if (rebase.email.isConfigured()) {
 
 ## Integration with Auth Flows
 
-The email system is tightly integrated with Rebase authentication. Here is how each flow works:
+The email system is tightly integrated with Corabase authentication. Here is how each flow works:
 
 ### Password Reset Flow
 
@@ -598,7 +598,7 @@ The welcome email's login link is the `resetPasswordUrl` base itself (e.g., `htt
 
 ## SMTP Name Resolution
 
-When creating the Nodemailer transport, Rebase automatically resolves a hostname for the SMTP `EHLO`/`HELO` greeting. This is important because some SMTP servers (e.g., Gmail, Outlook) reject connections from clients that identify as `localhost`.
+When creating the Nodemailer transport, Corabase automatically resolves a hostname for the SMTP `EHLO`/`HELO` greeting. This is important because some SMTP servers (e.g., Gmail, Outlook) reject connections from clients that identify as `localhost`.
 
 **Resolution order:**
 
@@ -618,7 +618,7 @@ When creating the Nodemailer transport, Rebase automatically resolves a hostname
 
 ## SMTP Connection Verification
 
-When the backend starts (`start()`, which `initializeRebaseBackend` calls for you), Rebase automatically verifies the SMTP connection when email is configured. This is a non-blocking check that logs the result:
+When the backend starts (`start()`, which `initializeRebaseBackend` calls for you), Corabase automatically verifies the SMTP connection when email is configured. This is a non-blocking check that logs the result:
 
 - **Success:** `"SMTP connection verified successfully."` (at `debug` level)
 - **Failure:** `"Warning: SMTP connection verification failed. Email delivery may fail."`
@@ -726,7 +726,7 @@ The following email failures are logged but do **not** cause the API request to 
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
 - **Nodemailer:** [nodemailer.com](https://nodemailer.com)
 - **AWS SES SDK:** [docs.aws.amazon.com/ses](https://docs.aws.amazon.com/ses/latest/dg/send-email-api.html)

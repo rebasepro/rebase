@@ -1,5 +1,5 @@
 ---
-sourceHash: dd9910d58ec5bf33
+sourceHash: 0d04661120aa2994
 title: Tabellen im CMS
 sidebar_label: Tabellen im CMS
 description: "Wie das CMS jede Postgres-Tabelle ohne Frontend-Konfiguration anzeigt: Labels, das Widget für jeden Spaltentyp, Pflicht- und schreibgeschützte Felder, Relationen, Anzeige-Slots sowie Steuerelemente zum Erstellen, Bearbeiten und Löschen gemäß der Row-Level-Security der Tabelle."
@@ -123,7 +123,7 @@ Ein Slot, den keine Spalte füllt, wird der Interpretation des Datensatzes durch
 
 Das Panel blendet **Create**, **Edit** und **Delete** aus, wenn der angemeldete Benutzer diese nicht ausführen darf. Es entscheidet dies, indem es die Row-Level-Security der Tabelle im Browser evaluiert, und zwar mit demselben Policy-Modell, das nach Postgres kompiliert wird:
 
-- die Regeln, die Sie in `rls` deklariert haben, plus die Policies, die Rebase zusätzlich hinzufügt: die Admin-Baseline (sofern nicht `defaultPolicies: false`), die Lese-Zugriffsberechtigung für eigene Benutzerdaten und die Admin-Schreibschranke der Benutzertabelle sowie die Mandantenregel (siehe [Policies, die eine Tabelle automatisch erhält](/docs/collections/security-rules/#policies-a-table-gets-without-writing-them));
+- die Regeln, die Sie in `rls` deklariert haben, plus die Policies, die Corabase zusätzlich hinzufügt: die Admin-Baseline (sofern nicht `defaultPolicies: false`), die Lese-Zugriffsberechtigung für eigene Benutzerdaten und die Admin-Schreibschranke der Benutzertabelle sowie die Mandantenregel (siehe [Policies, die eine Tabelle automatisch erhält](/docs/collections/security-rules/#policies-a-table-gets-without-writing-them));
 - `rls: "admin-only"`: Nur Admins sehen die Steuerelemente;
 - eine in reinem SQL geschriebene Regel kann im Browser nicht beurteilt werden, und dasselbe gilt für eine Klausel, die der Server diesem Aufrufer vorenthalten hat: Das Steuerelement wird angezeigt, und die Datenbank entscheidet, sobald der Schreibvorgang eintrifft;
 - ein SQL-View ist schreibgeschützt. Ein normaler View wird aufgeführt und die von ihm abgefragten Tabellen entscheiden, welche Zeilen zurückgegeben werden; ein Materialized View wird für die Rollen aufgeführt, die er benennt (`["admin"]`, wenn er keine benennt).

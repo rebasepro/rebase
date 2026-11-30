@@ -287,7 +287,7 @@ const UID_NOT_NULL = /\b(?:rebase|auth)\.uid\(\)\s+IS\s+NOT\s+NULL/i;
  * Find clauses that read as "signed-in users only" but admit anonymous callers.
  *
  * Both spellings come from the same place — Supabase, where its own `auth.uid()`
- * really is NULL for an anonymous request. Rebase substitutes
+ * really is NULL for an anonymous request. Corabase substitutes
  * {@link ANONYMOUS_USER_ID} instead (a blank id would read back as NULL, which
  * is how the trusted *server* context is recognised), so:
  *
@@ -345,7 +345,7 @@ export function findAnonymousGrants(expr: PolicyExpression): AnonymousGrantRisk[
                     found.push({
                         pattern: "foreign-uid-literal",
                         detail: literal,
-                        explanation: `'${literal}' is a ${FOREIGN_CONVENTION_UIDS.get(literal)} convention. Rebase ` +
+                        explanation: `'${literal}' is a ${FOREIGN_CONVENTION_UIDS.get(literal)} convention. Corabase ` +
                             `reports an anonymous request as '${ANONYMOUS_USER_ID}', so comparing against ` +
                             `'${literal}' passes for every caller. Use \`condition: policy.authenticated()\` to ` +
                             "mean \"signed in\"."
@@ -362,7 +362,7 @@ export function findAnonymousGrants(expr: PolicyExpression): AnonymousGrantRisk[
                 found.push({
                     pattern: "foreign-uid-literal",
                     detail: literal.value,
-                    explanation: `'${literal.value}' is a ${platform} convention. Rebase reports an anonymous ` +
+                    explanation: `'${literal.value}' is a ${platform} convention. Corabase reports an anonymous ` +
                         `request as '${ANONYMOUS_USER_ID}', so comparing against '${literal.value}' passes for ` +
                         "every caller. Use `condition: policy.authenticated()` to mean \"signed in\" — it " +
                         `compiles to NOT IN (${ANONYMOUS_USER_IDS.map(v => `'${v}'`).join(", ")}), covering ` +

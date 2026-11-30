@@ -15,7 +15,7 @@ export interface ModeController {
  * or `toggle` functions to change it.
  *
  * Consider that in order to use this hook you need to have a parent
- * `Rebase`
+ * `Corabase`
  *
  * @see ModeController
  * @group Hooks and utilities

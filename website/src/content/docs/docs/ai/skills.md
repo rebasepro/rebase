@@ -1,10 +1,10 @@
 ---
 title: Agent Skills
 sidebar_label: Agent Skills
-description: rebase skills install writes 24 Rebase reference skills into your repo, in the layout your AI assistant expects — Cursor, Claude Code, Windsurf, Gemini CLI and Antigravity.
+description: rebase skills install writes 24 Corabase reference skills into your repo, in the layout your AI assistant expects — Cursor, Claude Code, Windsurf, Gemini CLI and Antigravity.
 ---
 
-An AI assistant that has read Rebase's documentation writes better Rebase code
+An AI assistant that has read Corabase's documentation writes better Corabase code
 than one guessing from the shape of the API. `rebase skills install` copies 24
 Markdown skill files into your repository, in whatever layout your assistant
 expects:
@@ -20,7 +20,7 @@ framework will not catch for it. For tools that act on your data, see the
 
 ## Over MCP, with nothing installed
 
-The same skills reach Claude over MCP. The [Rebase connector](/docs/ai/rebase-connector/#skills)
+The same skills reach Claude over MCP. The [Corabase connector](/docs/ai/rebase-connector/#skills)
 and the [local MCP server](/docs/ai/mcp/#skills) both serve all 24, and a
 client on protocol revision 2026-07-28 or later loads one when it needs it.
 Claude Code names them `<server>:rebase-tables` and so on. Installing them into
@@ -37,7 +37,7 @@ whether to set up your AI coding agents, then lists the ones it finds on the
 machine:
 
 ```text
-? Set up Rebase skills and the Rebase MCP server for your AI coding agent(s)? Yes
+? Set up Corabase skills and the Corabase MCP server for your AI coding agent(s)? Yes
 
 Detecting installed AI coding agents...
   ✓ Claude Code — ~/.claude
@@ -63,7 +63,7 @@ rebase init my-app --yes --agent claude,cursor
 made before agent setup existed — or one whose author declined the prompt —
 gets the same setup from `rebase skills install --mcp`: the skills, and the
 [MCP server](/docs/ai/mcp) registered in each agent's project config. Servers
-already in the file are kept, and a rerun leaves the Rebase entry as it is.
+already in the file are kept, and a rerun leaves the Corabase entry as it is.
 
 ```bash
 rebase skills install --agent cursor --mcp
@@ -96,8 +96,8 @@ Seven targets are supported — one for every pointer file `rebase init` writes:
 
 :::note[Cursor, Windsurf, Kiro and Copilot get one always-on file]
 Those four load their whole rules directory into every request. A rule file per
-skill meant about **84,000 characters** of Rebase reference in front of every
-question a person asked, whether or not it was about Rebase — and an
+skill meant about **84,000 characters** of Corabase reference in front of every
+question a person asked, whether or not it was about Corabase — and an
 instruction an assistant skims is one it does not follow.
 
 They get `rebase.mdc` (or `rebase.md`) instead: a ~3 KB index with
@@ -156,7 +156,7 @@ rebase skills install
 ```
 
 With no `--agent` it refreshes the assistants whose directories the project
-already has. Commands also end with a line when a newer Rebase is out, so an
+already has. Commands also end with a line when a newer Corabase is out, so an
 assistant working in the project learns about the release without being told.
 
 Each target directory holds a `.rebase-skills.json` manifest of what the
@@ -173,8 +173,8 @@ Project-specific guidance still belongs in
 [`ai-instructions.md`](/docs/ai/instruction-files), which is yours. An edited
 skill stops receiving updates until you `--force` it.
 
-The command also works outside a Rebase project, falling back to the working
-directory — useful for a separate frontend repo that talks to a Rebase backend.
+The command also works outside a Corabase project, falling back to the working
+directory — useful for a separate frontend repo that talks to a Corabase backend.
 
 ## The 24 skills
 
@@ -201,12 +201,12 @@ directory — useful for a separate frontend repo that talks to a Rebase backend
 | `rebase-ui-components` | The `@rebasepro/ui` component library |
 | `rebase-design-language` | The UI design language: tokens, color, typography, spacing, anti-patterns |
 | `rebase-studio` | The Studio developer tools layer — SQL, RLS, storage, cron, schema visualizer, logs |
-| `rebase-cloud` | Deploying and operating on Rebase Cloud — projects, managed databases, env vars, domains, logs, rollbacks |
+| `rebase-cloud` | Deploying and operating on Corabase Cloud — projects, managed databases, env vars, domains, logs, rollbacks |
 | `rebase-deployment` | Self-hosting: Docker, Kubernetes, AWS, GCP, Azure, Hetzner, Railway and Render |
 | `rebase-local-env-setup` | First-time setup: Node.js, pnpm, PostgreSQL, Docker |
 
 Two of these ask to be read unprompted. `rebase-basics` says it should be used
-whenever an assistant touches Rebase at all, and `rebase-design-language` says an
+whenever an assistant touches Corabase at all, and `rebase-design-language` says an
 agent must read it before creating or modifying any visual UI — that one exists
 because generated UI drifts from a design system faster than anything else in a
 codebase.
@@ -214,7 +214,7 @@ codebase.
 ## What a run looks like
 
 ```text
-  Found 24 Rebase skills
+  Found 24 Corabase skills
 
   ✓ Claude Code — 24 skills installed (+ 8 reference files) to .claude/skills
 ```

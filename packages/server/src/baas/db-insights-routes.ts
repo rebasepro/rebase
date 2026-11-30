@@ -399,7 +399,7 @@ async function unindexedSearches(admin: SQLAdmin, tables: readonly TableDescript
             category: "performance" as const,
             severity: "low" as const,
             title: `Searching ${table.slug} reads all ${count} rows`,
-            detail: `The table has no \`search\` block, so a search is ILIKE '%term%' over ${fields.join(", ")}, and each one — and its count — reads every row. A \`search\` block indexes it (full-text, or mode: "hybrid" for substrings too): https://rebase.pro/docs/backend/search`,
+            detail: `The table has no \`search\` block, so a search is ILIKE '%term%' over ${fields.join(", ")}, and each one — and its count — reads every row. A \`search\` block indexes it (full-text, or mode: "hybrid" for substrings too): https://corabase.dev/docs/backend/search`,
             table: key
         }];
     });

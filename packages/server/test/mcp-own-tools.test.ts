@@ -1,6 +1,6 @@
 /**
  * A backend can serve its own tools on `/mcp`, in place of the data tools,
- * under its own scope vocabulary — the Rebase Cloud control plane serves its
+ * under its own scope vocabulary — the Corabase Cloud control plane serves its
  * projects this way. And every tool, the data tools included, is listed with
  * the hints a host decides whether to ask the person by.
  *
@@ -67,7 +67,7 @@ const DEPLOY: McpToolDefinition = {
 };
 
 const ownTools = () => buildApp({
-    tools: [PROJECTS, DEPLOY], vocabulary: CLOUD, instructions: "Rebase Cloud tools."
+    tools: [PROJECTS, DEPLOY], vocabulary: CLOUD, instructions: "Corabase Cloud tools."
 });
 
 describe("the data tools", () => {
@@ -130,7 +130,7 @@ describe("an app's own tools", () => {
     it("say the app's instructions on initialize", async () => {
         const { app } = ownTools();
         const init = await call(app, await token("project:read"), "initialize", { protocolVersion: "2025-06-18" });
-        expect(init.result?.instructions).toBe("Rebase Cloud tools.");
+        expect(init.result?.instructions).toBe("Corabase Cloud tools.");
     });
 });
 

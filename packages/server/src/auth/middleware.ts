@@ -65,7 +65,7 @@ export interface AuthMiddlewareOptions {
      * roles: `["admin"]`) **without** JWT verification. The driver is scoped
      * via `withAuth()` with the service identity.
      *
-     * This is the Rebase equivalent of a Service Account key.
+     * This is the Corabase equivalent of a Service Account key.
      * Set via `REBASE_SERVICE_KEY` in `.env` and pass through the backend config.
      *
      * **Security:** The comparison uses constant-time equality to prevent
@@ -347,7 +347,7 @@ export async function extractUserFromToken(token: string): Promise<AccessTokenPa
  * request context. Every code path either scopes via `withAuth()` or
  * rejects the request. This prevents silent RLS bypass.
  *
- * This is the single source of truth for HTTP auth in Rebase.
+ * This is the single source of truth for HTTP auth in Corabase.
  * Use this instead of manually parsing tokens in route handlers.
  */
 

@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/common",
   "version": "0.38.1",
-  "description": "Shared core of Rebase, the open-source Postgres BaaS — collection registry, data driver adapter and fluent query builder. No React dependency.",
+  "description": "Shared core of Corabase, the open-source Postgres BaaS — collection registry, data driver adapter and fluent query builder. No React dependency.",
   "keywords": [
+    "corabase",
     "rebase",
     "cms",
     "admin",
@@ -14,7 +15,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },
@@ -27,7 +28,7 @@
     "url": "https://github.com/sponsors/rebasepro"
   },
   "license": "MIT",
-  "author": "Rebase",
+  "author": "Corabase",
   "type": "module",
   "//sideEffects": "No module of this package does anything just by being imported, so a bundler may drop the ones whose exports nobody uses. That is what keeps a module's own dependencies out of a client app that never imports from it: the dist has one file per module (preserveModules), and this lets a bundler skip the whole file. test/module-side-effects.test.ts holds every module to that.",
   "sideEffects": false,

@@ -1,15 +1,15 @@
 ---
-sourceHash: af22f01225487809
+sourceHash: 39eb876cf888a6dc
 title: Adaptadores de autenticação personalizados
 sidebar_label: Adaptadores de autenticação personalizados
-description: Substitua a autenticação integrada do Rebase pelo Clerk, Firebase Auth ou pelo seu próprio provedor de identidade implementando o contrato AuthAdapter.
+description: Substitua a autenticação integrada do Corabase pelo Clerk, Firebase Auth ou pelo seu próprio provedor de identidade implementando o contrato AuthAdapter.
 ---
 
-O Rebase inclui sua própria autenticação — [configure-a aqui](/docs/backend/authentication/). Esta página trata do outro caso: um provedor de identidade que você já executa ou pelo qual já paga.
+O Corabase inclui sua própria autenticação — [configure-a aqui](/docs/backend/authentication/). Esta página trata do outro caso: um provedor de identidade que você já executa ou pelo qual já paga.
 
 ## Adaptadores de autenticação personalizados
 
-O Rebase permite a substituição completa do sistema de autenticação integrado por meio de uma arquitetura de autenticação conectável (pluggable). Isso desacopla a verificação de autenticação do banco de dados e das camadas REST/WebSocket, permitindo uma integração perfeita com provedores externos como **Clerk**, **Auth0**, **Firebase Auth** ou serviços de identidade JWT personalizados.
+O Corabase permite a substituição completa do sistema de autenticação integrado por meio de uma arquitetura de autenticação conectável (pluggable). Isso desacopla a verificação de autenticação do banco de dados e das camadas REST/WebSocket, permitindo uma integração perfeita com provedores externos como **Clerk**, **Auth0**, **Firebase Auth** ou serviços de identidade JWT personalizados.
 
 ### O contrato AuthAdapter
 
@@ -76,13 +76,13 @@ export interface AuthAdapter {
 
 ### O adaptador decide o chamador em todos os lugares
 
-`verifyRequest` é o único local onde o backend pergunta quem enviou uma requisição. As rotas de dados e funções o consultam, assim como o `GET /api/schema/tables`, o documento OpenAPI em `/api/docs` e todas as superfícies de administração sob `/api/admin` (preferências de interface, edição de schema em tempo real, editor de schema, cron, logs, backups e o restante). Uma chave de API (`rk_`) ou um token de plataforma (`rpt_`) ainda é resolvido pelo Rebase antes de consultar o adaptador. Uma credencial que o adaptador não reconhece resulta em `401`, nunca sendo interpretada como anônima; uma requisição sem nenhuma credencial é anônima, para a qual o endpoint de schema e o documento respondem com `401` (a menos que `schemaTables.public` esteja ativo) e as superfícies de administração sempre respondem com `401`. As roles que o adaptador retorna decidem como o chamador é descrito e se uma superfície de administração permite o acesso (`403` quando não possui o escopo necessário). Um adaptador que lança uma exceção é tratado como uma recusa do chamador, nunca como um `500`. Consulte [Schema](/docs/backend/endpoints/#schema).
+`verifyRequest` é o único local onde o backend pergunta quem enviou uma requisição. As rotas de dados e funções o consultam, assim como o `GET /api/schema/tables`, o documento OpenAPI em `/api/docs` e todas as superfícies de administração sob `/api/admin` (preferências de interface, edição de schema em tempo real, editor de schema, cron, logs, backups e o restante). Uma chave de API (`rk_`) ou um token de plataforma (`rpt_`) ainda é resolvido pelo Corabase antes de consultar o adaptador. Uma credencial que o adaptador não reconhece resulta em `401`, nunca sendo interpretada como anônima; uma requisição sem nenhuma credencial é anônima, para a qual o endpoint de schema e o documento respondem com `401` (a menos que `schemaTables.public` esteja ativo) e as superfícies de administração sempre respondem com `401`. As roles que o adaptador retorna decidem como o chamador é descrito e se uma superfície de administração permite o acesso (`403` quando não possui o escopo necessário). Um adaptador que lança uma exceção é tratado como uma recusa do chamador, nunca como um `500`. Consulte [Schema](/docs/backend/endpoints/#schema).
 
 Antes da versão 0.31, o endpoint de schema, o documento e as superfícies de administração verificavam apenas o JWT do framework, portanto, um backend com seu próprio adaptador respondia a eles com `500` e seu painel de administração não carregava.
 
 ### O payload do usuário autenticado
 
-Independentemente do provedor de autenticação externo escolhido, seu adaptador deve resolver verificações de token bem-sucedidas em um objeto `AuthenticatedUser` uniforme. O Injetor de Escopo RLS do Rebase mapeia esses valores diretamente para variáveis de sessão do PostgreSQL dentro de transações:
+Independentemente do provedor de autenticação externo escolhido, seu adaptador deve resolver verificações de token bem-sucedidas em um objeto `AuthenticatedUser` uniforme. O Injetor de Escopo RLS do Corabase mapeia esses valores diretamente para variáveis de sessão do PostgreSQL dentro de transações:
 
 ```typescript
 export interface AuthenticatedUser {
@@ -107,7 +107,7 @@ Para cenários padrão (como a validação de JWTs de um serviço de terceiros),
 
 #### Exemplo: Integrando com o Clerk
 
-Para conectar um backend Rebase ao **Clerk**, você pode verificar os tokens JWT do Clerk usando o JSON Web Key Set (JWKS) do Clerk:
+Para conectar um backend Corabase ao **Clerk**, você pode verificar os tokens JWT do Clerk usando o JSON Web Key Set (JWKS) do Clerk:
 
 ```typescript no-verify
 import { initializeRebaseBackend } from "@rebasepro/server";
@@ -213,7 +213,7 @@ const backend = await initializeRebaseBackend({
 
 #### A parte do cliente
 
-O adaptador verifica o token do provedor; o cliente precisa enviá-lo. Forneça ao cliente Rebase uma função getter para ele, uma única vez:
+O adaptador verifica o token do provedor; o cliente precisa enviá-lo. Forneça ao cliente Corabase uma função getter para ele, uma única vez:
 
 ```typescript
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));

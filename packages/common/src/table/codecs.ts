@@ -28,7 +28,7 @@ import { isNumericColumnType, isTextColumnType } from "@rebasepro/types";
  * - `vector` — a pgvector `vector(d)`.
  * - `bytea` — raw bytes.
  * - `array` — a native Postgres array; its items take the codec of `arrayElementType`.
- * - `passthrough` — a type Rebase serves but does not create (`col.custom()`,
+ * - `passthrough` — a type Corabase serves but does not create (`col.custom()`,
  *   an introspected `inet`, `interval`, range, …): the value goes to and comes
  *   from the driver untouched.
  *

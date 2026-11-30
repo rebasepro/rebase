@@ -128,7 +128,7 @@ export interface VerifyOptions {
     databaseUnavailable?: string;
     /**
      * Whether the backend refuses a request with no token (`AUTH_REQUIRE`, on
-     * unless set to `false`). Decides how a Rebase-compiled public read reads.
+     * unless set to `false`). Decides how a Corabase-compiled public read reads.
      * Defaults to true, the runtime's default.
      */
     authRequired?: boolean;
@@ -351,7 +351,7 @@ const qualifiedName = (at: { schema: string; table: string }): string => `${at.s
 
 /**
  * Where the rule a policy compiles from is written: `rls[i]` of its table, the
- * `defaultRls` rule it inherits, or — for a policy Rebase derives (a junction's,
+ * `defaultRls` rule it inherits, or — for a policy Corabase derives (a junction's,
  * the admin baseline) — the table alone.
  */
 function ruleLocation(
@@ -422,7 +422,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
             { name: REBASE_USER_ROLE, roles: [REBASE_USER_ROLE] },
             { name: adminRequestRole, roles: [adminRequestRole, REBASE_USER_ROLE, REBASE_ADMIN_ROLE, REBASE_ADMIN_REQUEST_ROLE] }
         ],
-        // The search path Rebase pins on its connections, which the boot creates the policies under.
+        // The search path Corabase pins on its connections, which the boot creates the policies under.
         searchPath: ["public"]
     });
 
@@ -467,7 +467,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
             fix: `Move the read of ${readTables.join(" and ")} into a \`SECURITY DEFINER\` function, which Postgres does not expand while it applies policies, ` +
                 "and call that function from the rule — e.g. `CREATE FUNCTION public.can_access(…) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER " +
                 `SET search_path = '' AS $$ SELECT EXISTS (SELECT 1 FROM ${readTables[0]} …) $$\`, then \`using: "public.can_access(…)"\`. ` +
-                "Leave the policies Rebase generates as they are."
+                "Leave the policies Corabase generates as they are."
         };
     });
 }
@@ -664,7 +664,7 @@ async function databaseUnreachable(databaseUrl: string): Promise<string | null> 
 }
 
 /**
- * A `USING (true)` read policy Rebase compiled from an `access: "public"`
+ * A `USING (true)` read policy Corabase compiled from an `access: "public"`
  * select rule, on a backend that refuses a request with no token.
  *
  * rls-check reads the policy alone, and for the role every signed-in request

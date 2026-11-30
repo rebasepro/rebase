@@ -173,7 +173,7 @@ export interface EmailConfig {
      * client, not from the server. A value that is not an absolute http(s) URL
      * renders no logo rather than a broken image.
      *
-     * Defaults to the Rebase mark **only when `appName` is also unset**. Setting
+     * Defaults to the Corabase mark **only when `appName` is also unset**. Setting
      * `appName` without `logoUrl` deliberately yields no logo, so that an app
      * that has branded itself never mails its users someone else's mark.
      */

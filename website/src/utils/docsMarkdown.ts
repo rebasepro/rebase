@@ -17,7 +17,7 @@ import path from "node:path";
  * the end. One page per file is a size a reader can fetch.
  */
 
-const SITE = "https://rebase.pro";
+const SITE = "https://corabase.dev";
 
 /**
  * The twin's path for a docs slug. The docs root is `docs`, and its twin

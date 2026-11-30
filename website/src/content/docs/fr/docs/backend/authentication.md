@@ -1,8 +1,8 @@
 ---
-sourceHash: 671a77965d97ae81
+sourceHash: 9f8f877657d6fea4
 title: Authentification
 sidebar_label: Authentification
-description: Configurez l'authentification JWT, les fournisseurs OAuth, l'e-mail SMTP, la protection contre les bots et la table des utilisateurs sur le backend Rebase.
+description: Configurez l'authentification JWT, les fournisseurs OAuth, l'e-mail SMTP, la protection contre les bots et la table des utilisateurs sur le backend Corabase.
 ---
 
 L'authentification s'étend sur trois pages, car elle comprend trois tâches. Celle-ci concerne la **configuration** : ce qui se place dans le bloc `auth` et dans l'environnement.
@@ -12,7 +12,7 @@ L'authentification s'étend sur trois pages, car elle comprend trois tâches. Ce
 
 ## Aperçu
 
-Rebase inclut un système d'authentification backend complet :
+Corabase inclut un système d'authentification backend complet :
 
 - **Jetons JWT** — Flux de jetons d'accès et de rafraîchissement avec expiration configurable
 - **Fournisseurs OAuth** — Google, LinkedIn, GitHub, Microsoft, Apple et plus encore
@@ -253,7 +253,7 @@ email: {
 
 Il doit s'agir d'un **PNG ou JPG sur une URL `http(s)` absolue**. Les clients de messagerie ne prennent pas en charge le SVG et bloquent les URI `data:`, et l'image est récupérée par le client du destinataire plutôt que par votre serveur — un chemin relatif, une URI data ou un fichier local n'affichera donc aucun logo plutôt qu'une image brisée. `appName` est utilisé comme texte alternatif (`alt`), de sorte qu'un client avec les images désactivées affiche tout de même le nom.
 
-Le mécanisme de repli est délibérément asymétrique. `appName` se replie sur `Rebase`, mais le logo ne se replie sur la marque Rebase que tant que l'installation ne s'est **pas** renommée. Donnez une autre valeur à `appName` et vous n'aurez aucun logo jusqu'à ce que vous configuriez `logoUrl` — sinon les utilisateurs d'Acme recevraient le logo Rebase dans un e-mail signé par le domaine d'Acme.
+Le mécanisme de repli est délibérément asymétrique. `appName` se replie sur `Rebase`, mais le logo ne se replie sur la marque Corabase que tant que l'installation ne s'est **pas** renommée. Donnez une autre valeur à `appName` et vous n'aurez aucun logo jusqu'à ce que vous configuriez `logoUrl` — sinon les utilisateurs d'Acme recevraient le logo Corabase dans un e-mail signé par le domaine d'Acme.
 
 Si vous remplacez un modèle via `email.templates`, rien de tout cela ne s'applique : votre fonction prend en charge l'intégralité du corps. `templates.emailChange(confirmUrl, user, newEmail)` est le lien envoyé par e-mail à la nouvelle adresse lorsqu'un utilisateur modifie la sienne, et `templates.emailChangeNotice(user, newEmail)` l'avis envoyé à l'ancienne ; `user.email` correspond à l'adresse actuelle dans les deux cas.
 
@@ -293,7 +293,7 @@ DISCORD_CLIENT_SECRET=…
 
 Google est configuré uniquement avec `GOOGLE_CLIENT_ID` : son flux de jetons d'identification n'a besoin d'aucun secret, `GOOGLE_CLIENT_SECRET` est donc optionnel.
 
-Apple n'a pas de secret client : Rebase signe un JWT ES256 par échange. Il nécessite `APPLE_TEAM_ID`, `APPLE_KEY_ID` et `APPLE_PRIVATE_KEY` (le contenu du fichier `.p8`, retours à la ligne inclus), ainsi que `APPLE_CLIENT_ID` (l'identifiant de services pour le web), `APPLE_BUNDLE_IDS` (identifiants séparés par des virgules de vos applications natives iOS et macOS), ou les deux. L'identifiant de services étant public, `/auth/config` le publie pour l'option **Se connecter avec Apple** de l'administrateur.
+Apple n'a pas de secret client : Corabase signe un JWT ES256 par échange. Il nécessite `APPLE_TEAM_ID`, `APPLE_KEY_ID` et `APPLE_PRIVATE_KEY` (le contenu du fichier `.p8`, retours à la ligne inclus), ainsi que `APPLE_CLIENT_ID` (l'identifiant de services pour le web), `APPLE_BUNDLE_IDS` (identifiants séparés par des virgules de vos applications natives iOS et macOS), ou les deux. L'identifiant de services étant public, `/auth/config` le publie pour l'option **Se connecter avec Apple** de l'administrateur.
 
 Deux options n'ont pas d'équivalent en variable d'environnement et requièrent le bloc `auth` (donc un backend éjecté ou configuré par code) : `microsoft.tenantId`, qui vaut par défaut `common` et accepte tous les tenants Entra (quel que soit le tenant, une adresse n'est considérée comme vérifiée que si l'enregistrement de l'application émet la revendication `xms_edov`), et `gitlab.baseUrl`, pour une instance auto-hébergée.
 
@@ -320,7 +320,7 @@ Si elle n'est pas définie, la seule vérification sur une redirection OAuth est
 
 ### Liaison de comptes entre méthodes de connexion
 
-Que se passe-t-il lorsque quelqu'un s'inscrit avec e-mail/mot de passe sous `ada@example.com`, puis clique plus tard sur « Se connecter avec Google » sur un compte Google associé à cette même adresse ? Rebase **lie les deux au sein d'un compte unique**, mais uniquement lorsque le fournisseur certifie que l'e-mail est vérifié. Il ne crée jamais silencieusement un second compte pour la même adresse.
+Que se passe-t-il lorsque quelqu'un s'inscrit avec e-mail/mot de passe sous `ada@example.com`, puis clique plus tard sur « Se connecter avec Google » sur un compte Google associé à cette même adresse ? Corabase **lie les deux au sein d'un compte unique**, mais uniquement lorsque le fournisseur certifie que l'e-mail est vérifié. Il ne crée jamais silencieusement un second compte pour la même adresse.
 
 Sur `POST /api/auth/<provider>`, l'ordre de résolution est le suivant :
 
@@ -329,7 +329,7 @@ Sur `POST /api/auth/<provider>`, l'ordre de résolution est le suivant :
 3. **Compte existant avec le même e-mail, fournisseur ne l'ayant pas vérifié** : rejeté avec `403 EMAIL_NOT_VERIFIED` et `details.reason` `provider-email-unverified`. Rien n'est créé ni modifié.
 4. **Aucun compte avec cet e-mail** : un nouveau compte est créé, marqué comme vérifié si le fournisseur a vérifié l'e-mail.
 
-L'étape 3 constitue le cas critique pour la sécurité. Si un e-mail non vérifié par le fournisseur suffisait pour lier les comptes, toute personne capable d'amener un fournisseur à émettre une adresse qu'elle ne possède pas pourrait s'emparer du compte Rebase correspondant. Google certifie toujours `email_verified` pour les vrais comptes Google, l'étape 2 est donc le chemin standard pour la connexion avec Google ; l'étape 3 intercepte principalement les fournisseurs qui permettent aux utilisateurs de fournir une adresse arbitraire non confirmée.
+L'étape 3 constitue le cas critique pour la sécurité. Si un e-mail non vérifié par le fournisseur suffisait pour lier les comptes, toute personne capable d'amener un fournisseur à émettre une adresse qu'elle ne possède pas pourrait s'emparer du compte Corabase correspondant. Google certifie toujours `email_verified` pour les vrais comptes Google, l'étape 2 est donc le chemin standard pour la connexion avec Google ; l'étape 3 intercepte principalement les fournisseurs qui permettent aux utilisateurs de fournir une adresse arbitraire non confirmée.
 
 La situation du compte d'origine compte également. Rien ne vérifie l'adresse fournie à `POST /auth/register`, de sorte que n'importe qui peut inscrire l'adresse d'un tiers avec un mot de passe, ou s'y connecter via un fournisseur qui ne la garantit pas, et attendre. Associer la connexion Google du propriétaire légitime à ce compte ne doit pas y laisser subsister l'accès de l'autre personne.
 
@@ -345,7 +345,7 @@ L'inscription envoie par e-mail un lien de vérification au nouveau compte, et l
 
 ## Tables créées automatiquement
 
-Lors du premier démarrage, Rebase provisionne automatiquement le schéma `rebase` et les tables suivantes dans la base de données :
+Lors du premier démarrage, Corabase provisionne automatiquement le schéma `rebase` et les tables suivantes dans la base de données :
 
 - **`rebase.users`** — Comptes utilisateurs avec e-mail, hachage du mot de passe, métadonnées et une colonne `roles` de type text[] (les rôles sont stockés sous forme de tableaux de chaînes inline pour optimiser les requêtes et éviter les jointures).
 - **`rebase.user_identities`** — Les identités OAuth liées à chaque compte, une ligne par identité de fournisseur.

@@ -211,7 +211,7 @@ export function storageReferencesForDownloadUrls(text: string): string {
 
 /**
  * Where {@link resolveStorageReferences} gets URLs from: a function that
- * answers one, or anything shaped like a Rebase client — its `storage` for the
+ * answers one, or anything shaped like a Corabase client — its `storage` for the
  * default source and `createStorageSource(id)` for a named one. Only a
  * source's `getSignedUrl` is read.
  *

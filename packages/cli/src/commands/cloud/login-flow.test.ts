@@ -204,7 +204,7 @@ describe("rebase cloud login through the browser", () => {
             "POST /api/auth/device/token",
             "POST /api/auth/device/token"
         ]);
-        expect(requests[1].body.clientName).toMatch(/^Rebase CLI/);
+        expect(requests[1].body.clientName).toMatch(/^Corabase CLI/);
         expect(requests.filter(r => r.path.endsWith("/device/token")).map(r => r.body)).toEqual([
             { deviceCode: "device-secret" },
             { deviceCode: "device-secret" }

@@ -70,7 +70,7 @@ const HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rebase — recording</title>
+<title>Corabase — recording</title>
 <link rel="icon" href="data:,">
 <style>html,body{margin:0;background:#090A0C;color:#fff}</style>
 ${existsSync(path.join(OUT, "main.css")) ? '<link rel="stylesheet" href="/live/main.css">' : ""}

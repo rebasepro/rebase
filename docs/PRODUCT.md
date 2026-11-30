@@ -2,10 +2,10 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Shared product truth for the Rebase monorepo. App-specific records extend this file
+Shared product truth for the Corabase monorepo. App-specific records extend this file
 and do not repeat it:
 
-- [`website/PRODUCT.md`](../website/PRODUCT.md) — the marketing site and docs at rebase.pro
+- [`website/PRODUCT.md`](../website/PRODUCT.md) — the marketing site and docs at corabase.dev
 - [`packages/cms/PRODUCT.md`](../packages/cms/PRODUCT.md) — the CMS / admin panel
 - [`packages/ui/PRODUCT.md`](../packages/ui/PRODUCT.md) — the public design system
 
@@ -17,20 +17,20 @@ web
 
 Three audiences, in the order the product serves them:
 
-1. **The developer who owns the database.** Adopts Rebase to turn a Postgres
+1. **The developer who owns the database.** Adopts Corabase to turn a Postgres
    database they already control into a product backend. Works in a terminal and
    an editor, in TypeScript, with `pnpm`. Evaluates on whether they can keep
    owning the data and the code.
 2. **The operator team the developer hands the panel to.** Editors, ops, and
    support staff who live in the admin panel to read and change production data.
-   They did not choose Rebase and will not read its docs.
+   They did not choose Corabase and will not read its docs.
 3. **The agent.** MCP clients and coding agents operating the backend through
    scoped API keys, under the same authorization the humans get. Treated as a
    first-class caller, not an integration.
 
 ## Product Purpose
 
-Rebase turns a Postgres database into a product backend — REST, a typed SDK,
+Corabase turns a Postgres database into a product backend — REST, a typed SDK,
 realtime, auth, storage, functions, cron, and backups — with access control
 enforced by Postgres itself. When a human needs to touch the data, the same
 collection definition renders a full admin panel.
@@ -39,7 +39,7 @@ What leads is the consequence of that sentence, not the sentence itself: **the
 back office stops being a project**. "One definition, every surface" is the
 mechanism that proves it, not the headline (`website/SITE-STORY.md` §1).
 
-Success is a developer pointing Rebase at a database they own and getting a
+Success is a developer pointing Corabase at a database they own and getting a
 production-ready backend, without a second data model and without a vendor
 holding their credentials.
 
@@ -81,12 +81,12 @@ Three adoption modes are the shape of the offer (see
 SDK alone — the panel's packages are never installed), **CMS** (BaaS +
 schema-driven admin panel), and **Full** (CMS + Studio). Those are architecture
 names. In customer-facing copy they are three products, told in this order:
-**Rebase Backend**, **Rebase CMS** and **Rebase Studio**. The story has two
+**Corabase Backend**, **Corabase CMS** and **Corabase Studio**. The story has two
 layers, the backend and the admin panel on top of it; CMS and Studio are the
 panel's two sides, the team's and the developers'. The category noun is
 **backend** ("the open-source backend for Postgres"). "BaaS",
 "backend-as-a-service", "platform" and "framework" name competitors'
-categories, never Rebase's. The full naming sheet is in `website/SITE-STORY.md`
+categories, never Corabase's. The full naming sheet is in `website/SITE-STORY.md`
 §2.
 
 *Phrasing note, 2026-08-29:* this used to read "API only, no React in the
@@ -103,9 +103,9 @@ is the useful part; keep it stated as a fact about what gets installed.
   project and creates the tables at boot. Ports are derived from the project's
   path, so the panel and API URLs are the ones `rebase dev` prints.
 - Self-hosting is the default deployment story: the developer runs it on their
-  own infrastructure and holds their own credentials. Rebase Cloud runs the same
+  own infrastructure and holds their own credentials. Corabase Cloud runs the same
   bundle on the same published runtime image, as a private beta.
-- `npx @rebasepro/rls-check $DATABASE_URL` audits a database Rebase has never
+- `npx @rebasepro/rls-check $DATABASE_URL` audits a database Corabase has never
   seen, with nothing installed — the one claim that can be verified by a stranger
   in seconds.
 - Evaluation happens against named competitors: Supabase, Firebase, Payload,
@@ -130,7 +130,7 @@ is the useful part; keep it stated as a fact about what gets installed.
 - Open source, MIT, at `github.com/rebasepro/rebase`. Packages publish to npm
   under `@rebasepro/*`, all at one version, and the line is still `0.x`: a
   public beta, not a 1.0.
-- **Self-hosting ships without conditions; Rebase Cloud is a private beta.**
+- **Self-hosting ships without conditions; Corabase Cloud is a private beta.**
   Cloud is live, runs real tenants, and opens in batches. It is priced per
   resource — what a project reserves, not per seat — and there are no plan
   tiers and no "Pro" plan. Access is requested, not bought from a page. Every
@@ -139,7 +139,7 @@ is the useful part; keep it stated as a fact about what gets installed.
   present it as generally available or self-serve, and never quote a price the
   pricing page does not.
 - **`/europe` argues control, not location.** Its point is who the second party
-  is: self-host and there is none, or let Rebase Cloud operate it with the
+  is: self-host and there is none, or let Corabase Cloud operate it with the
   processor and sub-processor named. It does not claim competitors cannot host
   in the EU — they can. See `website/PRODUCT.md`.
 - `pnpm` exclusively. Node `>=22.22.0` for the server line.
@@ -154,8 +154,8 @@ three adoption modes; internal names, see Positioning).
 
 ## Brand Commitments
 
-- Name **Rebase**; domain `rebase.pro`; npm scope `@rebasepro`; logo at
-  `https://rebase.pro/img/logo_small.png`.
+- Name **Corabase**; domain `corabase.dev`; npm scope `@rebasepro`; logo at
+  `https://corabase.dev/img/logo_small.png`.
 - **Backend-first positioning is binding.** The backend leads. The admin panel
   comes second, and it comes with it: it is never framed as optional, an add-on,
   or something you opt into. Leading with the panel undersells the product and
@@ -171,8 +171,8 @@ three adoption modes; internal names, see Positioning).
 
 ## Evidence on Hand
 
-- Live demo: `demo.rebase.pro`. Docs: `rebase.pro/docs`. Community: Discord.
-- Real product screenshots under `https://rebase.pro/img/` (e.g.
+- Live demo: `demo.corabase.dev`. Docs: `corabase.dev/docs`. Community: Discord.
+- Real product screenshots under `https://corabase.dev/img/` (e.g.
   `demo_products.png`) and `website/public/`.
 - `packages/rls-check` produces real terminal output that marketing renders
   verbatim (`RlsCheckReport.astro` ← `packages/rls-check/src/report.ts`).
@@ -181,12 +181,12 @@ three adoption modes; internal names, see Positioning).
   `website/src/components/ClientLogos.astro` (logo wall, with the assets in
   `website/public/img/logos/`) and `website/src/components/CaseStudiesCarousel.astro`
   (seven named projects with live URLs). Note the logo wall is deliberately
-  labelled as teams shipping on *"Rebase and FireCMS"*, not on Rebase alone;
+  labelled as teams shipping on *"Corabase and FireCMS"*, not on Corabase alone;
   future copy must keep that distinction rather than implying they are all
-  Rebase users.
+  Corabase users.
 - **Absences future work must not fabricate:** no written testimonials or
   pull-quotes, no published benchmarks, no user or download counts, no price
-  list for Rebase Cloud (it is priced per resource, by request).
+  list for Corabase Cloud (it is priced per resource, by request).
 
 ## Product Principles
 
@@ -198,7 +198,7 @@ three adoption modes; internal names, see Positioning).
    reader can run or watch — real output, a live demo, a verifiable command.
 4. **Modularity is the promise.** Nothing is bundled that the user did not ask
    for; anything added must be removable without moving the API response.
-5. **The operator is not the buyer.** The person who chose Rebase and the person
+5. **The operator is not the buyer.** The person who chose Corabase and the person
    who lives in the panel are different people with different needs, and the
    panel answers to the second one.
 

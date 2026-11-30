@@ -1,6 +1,6 @@
 # @rebasepro/server
 
-Backend core of [Rebase](https://rebase.pro), the open-source Postgres BaaS: REST, auth, row-level security, realtime, storage, functions and cron over your Postgres.
+Backend core of [Corabase](https://corabase.dev), the open-source Postgres BaaS: REST, auth, row-level security, realtime, storage, functions and cron over your Postgres.
 
 ## Installation
 
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-This is the central orchestrator for any Rebase backend. It provides the framework-level plumbing — HTTP routing (Hono), authentication middleware, storage, email, cron jobs, custom functions, and the REST API generator — without being coupled to any specific database. The database is plugged in through the driver contract, implemented by `@rebasepro/server-postgres`.
+This is the central orchestrator for any Corabase backend. It provides the framework-level plumbing — HTTP routing (Hono), authentication middleware, storage, email, cron jobs, custom functions, and the REST API generator — without being coupled to any specific database. The database is plugged in through the driver contract, implemented by `@rebasepro/server-postgres`.
 
 ## Key Exports
 
@@ -24,7 +24,7 @@ This is the central orchestrator for any Rebase backend. It provides the framewo
 | `createRebaseBackend(options)` | Builds the backend (drivers, auth, storage, route groups, the in-process client) and mounts, starts and listens to nothing. `provision` (`true`, `false` or `{ collections, realtime }`) decides what it may change in the database. The tables come from `tables` + `defaultRls`, or `schemaDir`; `hooks` are the global table hooks. New in 0.25. |
 | `RebaseBackend` | What both return: `routes.auth/data/storage/functions/admin/cron/meta/schema()` (each a mountable Hono sub-app), `mount(app, { basePath })`, `attachRealtime(server, { path })`, `start()`, `shutdown()`, `fetch(request)`, `rebase`, `setTableHooks(slug, hooks)`, `getTableDescriptors()`, and the services (`driver`, `cronScheduler`, `jobQueue`, …). |
 | `rebase` | Server-side singleton — a `RebaseServerClient` (from `@rebasepro/types`): the client without `data`, plus `dataAsAdmin`. Available after init. Admin-scoped access to data (RLS is evaluated as the service identity, not skipped), auth, email, and storage. |
-| `loadEnv()` | Validates `process.env` against the Rebase env schema (Zod). Auto-generates dev secrets. Supports `extend` for custom vars. |
+| `loadEnv()` | Validates `process.env` against the Corabase env schema (Zod). Auto-generates dev secrets. Supports `extend` for custom vars. |
 | `serveSPA(app, config)` | Mounts SPA static-file serving + index.html fallback on a Hono app. |
 | `RebaseBackendConfig` | Config type for `initializeRebaseBackend`. |
 | `RebaseAuthConfig` | Auth config type (JWT, OAuth providers, hooks, service key). |
@@ -57,7 +57,7 @@ const env = loadEnv();
 const app = new Hono<HonoEnv>();
 const server = createServer(getRequestListener(app.fetch));
 
-// 3. Initialize Rebase
+// 3. Initialize Corabase
 const backend = await initializeRebaseBackend({
   app,
   server,
@@ -113,7 +113,7 @@ await backend.attachRealtime(server);
 backend.start();                                 // cron, job workers, sweeps
 ```
 
-See [Custom Server Integration](https://rebase.pro/docs/backend/custom-server).
+See [Custom Server Integration](https://corabase.dev/docs/backend/custom-server).
 
 ## Related Packages
 

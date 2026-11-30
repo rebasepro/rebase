@@ -54,7 +54,7 @@ describe("rebase cloud billing checkout — skipped checkout responses", () => {
 
         vi.spyOn(context, "requireClient").mockResolvedValue({
             client: fakeClient,
-            url: "https://app.rebase.pro"
+            url: "https://app.corabase.dev"
         });
         vi.spyOn(context, "requireProject").mockResolvedValue("proj-1");
     }
@@ -66,7 +66,7 @@ describe("rebase cloud billing checkout — skipped checkout responses", () => {
 
         const out = stdout.join("") + stderr.join("");
         expect(out).toContain("Billed card on file");
-        expect(out).toContain("https://app.rebase.pro/o/acme-org/p/acme/setup");
+        expect(out).toContain("https://app.corabase.dev/o/acme-org/p/acme/setup");
         expect(out).not.toContain("Complete checkout in your browser");
     });
 
@@ -78,7 +78,7 @@ describe("rebase cloud billing checkout — skipped checkout responses", () => {
 
         const parsed = JSON.parse(stdout.join("")) as { url: string; projectId: string; skipped: string };
         expect(parsed).toEqual({
-            url: "https://app.rebase.pro/o/acme-org/p/acme/setup",
+            url: "https://app.corabase.dev/o/acme-org/p/acme/setup",
             projectId: "proj-1",
             skipped: "already_paid"
         });

@@ -15,10 +15,10 @@ import {
 } from "@rebasepro/ui";
 
 const USERS = [
-  { uid: "1", email: "maria.chen@rebase.pro", displayName: "Maria Chen", roles: [{ id: "admin", name: "Admin", isAdmin: true }] },
-  { uid: "2", email: "diego.alvarez@rebase.pro", displayName: "Diego Alvarez", roles: [{ id: "editor", name: "Editor", isAdmin: false }] },
-  { uid: "3", email: "priya.natarajan@rebase.pro", displayName: "Priya Natarajan", roles: [] },
-  { uid: "4", email: "sam.okafor@rebase.pro", displayName: "Sam Okafor", roles: [{ id: "editor", name: "Editor", isAdmin: false }] }
+  { uid: "1", email: "maria.chen@corabase.dev", displayName: "Maria Chen", roles: [{ id: "admin", name: "Admin", isAdmin: true }] },
+  { uid: "2", email: "diego.alvarez@corabase.dev", displayName: "Diego Alvarez", roles: [{ id: "editor", name: "Editor", isAdmin: false }] },
+  { uid: "3", email: "priya.natarajan@corabase.dev", displayName: "Priya Natarajan", roles: [] },
+  { uid: "4", email: "sam.okafor@corabase.dev", displayName: "Sam Okafor", roles: [{ id: "editor", name: "Editor", isAdmin: false }] }
 ];
 
 export function UsersTable() {

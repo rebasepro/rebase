@@ -324,13 +324,13 @@ export function ArchitectureDiagram() {
                         <span className="text-sm font-semibold text-tone-max">Frontend Layer</span>
                     </div>
 
-                    {/* Rebase Platform + Your Application */}
+                    {/* Corabase Platform + Your Application */}
                     <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-2.5 mb-2.5">
 
-                    {/* Rebase Platform: Studio + Admin */}
+                    {/* Corabase Platform: Studio + Admin */}
                     <div className="rounded-lg border border-hairline bg-[#0c0c0e] island-dark p-3">
                         <div className="flex items-center gap-2 mb-2.5">
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-tone-500">Rebase Platform</span>
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-tone-500">Corabase Platform</span>
                             <div className="flex-1 h-px bg-surface-field" />
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -338,7 +338,7 @@ export function ArchitectureDiagram() {
                             <div className="rounded-lg border border-emerald-500/10 bg-[#0f0f11] island-dark p-3.5">
                                 <div className="flex items-center gap-1.5 mb-2.5">
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                    <span className="text-xs font-semibold text-emerald-400">Rebase Studio</span>
+                                    <span className="text-xs font-semibold text-emerald-400">Corabase Studio</span>
                                     <span className="text-[9px] text-tone-600 font-mono ml-auto">dev tools</span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-1.5">
@@ -364,7 +364,7 @@ export function ArchitectureDiagram() {
                             <div className="rounded-lg border border-violet-500/10 bg-[#0f0f11] island-dark p-3.5">
                                 <div className="flex items-center gap-1.5 mb-2.5">
                                     <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-                                    <span className="text-xs font-semibold text-violet-400">Rebase CMS</span>
+                                    <span className="text-xs font-semibold text-violet-400">Corabase CMS</span>
                                     <span className="text-[9px] text-tone-600 font-mono ml-auto">CMS</span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-1.5">

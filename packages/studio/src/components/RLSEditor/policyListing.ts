@@ -16,7 +16,7 @@ export interface ListedPolicy extends PostgresPolicy {
     /** Where the database's policy differs from {@link declared}. Empty when it does not. */
     drift?: PolicyDriftField[];
     /**
-     * Rebase adds this policy itself — the admin baseline, a tenancy or
+     * Corabase adds this policy itself — the admin baseline, a tenancy or
      * auth-write gate, a junction's derived policies, an admin-request
      * companion — so no rule of the author's holds it, and the next server
      * start re-creates it.
@@ -182,7 +182,7 @@ export function listPolicies(
         if (served.rule !== undefined) compiledRules.add(served.rule);
         const existing = livePolicies.get(served.name);
         // The `TO rebase_admin_request USING (true)` companion a server writes
-        // beside an admin-only policy where it made that role safe: Rebase's,
+        // beside an admin-only policy where it made that role safe: Corabase's,
         // and compared like any declared policy when it is there. Not listed
         // when absent — a server that cannot make the role safe writes none.
         if (served.roles.includes(REBASE_ADMIN_REQUEST_ROLE) && !existing) continue;

@@ -6,7 +6,7 @@ description: "Declare Postgres tables in backend/schema with defineTable: column
 
 A table is declared once, in TypeScript, in the `backend/schema/` directory.
 That declaration is the only thing the backend knows about your data. From it,
-Rebase generates the table and its row-level security policies in Postgres,
+Corabase generates the table and its row-level security policies in Postgres,
 serves the table over REST, realtime and MCP, and types the SDK.
 
 ```ts
@@ -111,7 +111,7 @@ against a table, without pulling backend code into the browser bundle.
 
 ## What a table becomes
 
-| From the declaration | Rebase generates |
+| From the declaration | Corabase generates |
 |---|---|
 | `columns`, `relations`, `indexes` | the `CREATE TABLE`, foreign keys, junction tables and indexes, written to `schema.sql` by `rebase db push` and `rebase db generate` |
 | `rls`, `tenant`, the auth table | `ENABLE ROW LEVEL SECURITY` and one `CREATE POLICY` per rule and operation, in `policies.sql` |
@@ -136,7 +136,7 @@ The pipeline from declaration to database is described in
 | Key | What it does |
 |---|---|
 | `columns` | **Required.** `col.*` builders by key, in physical order. At least one must be `.primaryKey()`. See [Columns](/docs/schema/columns/). |
-| `rls` | **Required.** `"admin-only"`, `"external"` (Postgres enforces RLS with policies managed outside Rebase), `"unmanaged"` (no Postgres RLS; the app enforces access), `"inherit"`, or a non-empty list of rules. See [Row-level security](/docs/collections/security-rules/). |
+| `rls` | **Required.** `"admin-only"`, `"external"` (Postgres enforces RLS with policies managed outside Corabase), `"unmanaged"` (no Postgres RLS; the app enforces access), `"inherit"`, or a non-empty list of rules. See [Row-level security](/docs/collections/security-rules/). |
 | `relations` | `rel.*` builders by relation name. See [Relations](/docs/collections/relations/). |
 | `slug` | The name in the API, the SDK and in scopes. The table's name when omitted. |
 | `table` | The SQL table name, when it differs from the name. |
@@ -152,7 +152,7 @@ The pipeline from declaration to database is described in
 | `indexes` | Indexes, each with the query it serves. See [Indexes](/docs/backend/indexes/). |
 | `hooks` | Server-side lifecycle hooks. See [Table hooks](/docs/collections/callbacks/). |
 | `strictWrites` | A write naming a column the table does not declare is a 400. `false` accepts it, for a column that exists in the database without being declared (filled by a trigger, say). The column still has to exist. |
-| `metadata` | Any data you want served with the table's descriptor. Rebase does not read it. |
+| `metadata` | Any data you want served with the table's descriptor. Corabase does not read it. |
 
 Two more definitions share most of these keys:
 [`defineAuthTable`](/docs/schema/auth-table/) for the table users are stored

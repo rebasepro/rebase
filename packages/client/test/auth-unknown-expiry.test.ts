@@ -5,7 +5,7 @@ import { createMemoryStorage } from "../src/auth";
 /**
  * A session whose access token's expiry the server did not say.
  *
- * The Rebase server always sends `tokens.accessTokenExpiresAt`; a backend
+ * The Corabase server always sends `tokens.accessTokenExpiresAt`; a backend
  * that does not — a custom auth service, a proxy that reshapes the answer, an
  * older or mismatched server — left `session.expiresAt` undefined. Every
  * comparison against it is false, and two places read "false" as "expired":

@@ -1,7 +1,7 @@
 /**
  * `rebase db request-role migrate` and `rebase db provision --print`: the
  * commands that move a database to another request role, and show the SQL
- * that sets one up, for a database Rebase does not own outright.
+ * that sets one up, for a database Corabase does not own outright.
  *
  * The line parsers and the renderers are pure and load nothing heavy, because
  * `db-command-line.ts` judges every `rebase db …` line with them before the
@@ -210,9 +210,9 @@ export function renderProvisionScript(
         "-- Printed by `rebase db provision --print`; nothing was run. Every statement is safe to re-run."
     ];
     if (settings.grants === "managed") {
-        parts.push("-- grants: managed — no schema-wide grants here; once the connection can switch, a boot grants each table Rebase serves.");
+        parts.push("-- grants: managed — no schema-wide grants here; once the connection can switch, a boot grants each table Corabase serves.");
     } else if (settings.grants === "none") {
-        parts.push("-- grants: none — Rebase grants nothing; grant the request role the tables it should reach yourself.");
+        parts.push("-- grants: none — Corabase grants nothing; grant the request role the tables it should reach yourself.");
     }
     for (const role of settings.roles) {
         parts.push("", `-- ── "${role}" ──`, asSqlScript(sqlFor(role)));

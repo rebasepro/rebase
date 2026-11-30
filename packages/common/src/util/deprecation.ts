@@ -27,7 +27,7 @@ const warnedKeys = new Set<string>();
 export function warnDeprecated(key: string, message: string): void {
     if (warnedKeys.has(key)) return;
     warnedKeys.add(key);
-    console.warn(`[Rebase] Deprecated: ${message}`);
+    console.warn(`[Corabase] Deprecated: ${message}`);
 }
 
 

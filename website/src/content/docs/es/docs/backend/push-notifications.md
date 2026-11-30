@@ -1,5 +1,5 @@
 ---
-sourceHash: 1decbd73d73d8d9b
+sourceHash: e840124a76b29f53
 title: Notificaciones push
 sidebar_label: Notificaciones push
 description: Web Push para los navegadores de tus usuarios — Chrome, Firefox, Edge y Safari en iPhone, iPad y Mac — enviado desde funciones y tareas cron con rebase.push.
@@ -8,7 +8,7 @@ description: Web Push para los navegadores de tus usuarios — Chrome, Firefox, 
 ## Visión general
 
 Web Push coloca una notificación en la pantalla de bloqueo o en el escritorio de un usuario
-mientras tu aplicación está cerrada. Rebase se encarga del lado del servidor: almacena la
+mientras tu aplicación está cerrada. Corabase se encarga del lado del servidor: almacena la
 suscripción de cada navegador, firma los mensajes con tus claves VAPID, los cifra para que solo
 ese navegador pueda leerlos y elimina los navegadores que hayan cancelado la suscripción.
 
@@ -233,7 +233,7 @@ antes de enviar si tu código puede continuar sin notificaciones push.
 
 ## Tus propios datos por navegador
 
-Rebase almacena lo necesario para entregar un mensaje y nada más. Para tus propios
+Corabase almacena lo necesario para entregar un mensaje y nada más. Para tus propios
 ajustes por navegador, como una hora para un recordatorio, mantén una tabla indexada por el
 id de suscripción. `subscribe()` devuelve ese id en el navegador y
 `subscriptionsOf()` lo devuelve en el servidor.

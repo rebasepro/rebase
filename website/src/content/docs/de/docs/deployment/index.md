@@ -1,17 +1,17 @@
 ---
-sourceHash: 70d7eb76c5784603
+sourceHash: ed719fe08083de90
 title: Deployment
 sidebar_label: Übersicht
-description: Wo ein Rebase-Projekt ausgeführt werden kann – Rebase Cloud, Ihr eigener Server, Kubernetes oder eine verwaltete Container-Plattform – und welcher Leitfaden für welchen Fall geeignet ist.
+description: Wo ein Corabase-Projekt ausgeführt werden kann – Corabase Cloud, Ihr eigener Server, Kubernetes oder eine verwaltete Container-Plattform – und welcher Leitfaden für welchen Fall geeignet ist.
 ---
 
 ## Was Sie bereitstellen
 
-Ein Rebase-Deployment besteht aus zwei trennbaren Teilen: dem **veröffentlichten Runtime-Image**
+Ein Corabase-Deployment besteht aus zwei trennbaren Teilen: dem **veröffentlichten Runtime-Image**
 (`rebasepro/server`) und dem **Bundle**, das `rebase build` aus Ihrem
 Projekt erzeugt. Es muss kein Anwendungs-Image erstellt werden, und ein Upgrade
-von Rebase ist lediglich eine Änderung des Tags statt eines Rebuilds. Dasselbe
-Bundle läuft auf einem Laptop unter Docker Compose, in der Rebase Cloud und auf
+von Corabase ist lediglich eine Änderung des Tags statt eines Rebuilds. Dasselbe
+Bundle läuft auf einem Laptop unter Docker Compose, in der Corabase Cloud und auf
 jeder der unten aufgeführten Plattformen.
 
 Wenn dies Ihr erstes Deployment ist, lesen Sie zuerst den
@@ -21,7 +21,7 @@ vor dem ersten Start festgelegt wird.
 
 ## Für mich betreiben
 
-- **[Rebase Cloud](/docs/deployment/cloud/)** — dasselbe Rebase, für Sie
+- **[Corabase Cloud](/docs/deployment/cloud/)** — dasselbe Corabase, für Sie
   betrieben: `rebase cloud deploy` direkt aus Ihrem Projekt, eine Datenbank pro
   Projekt, Backups und TLS inklusive.
 - **[Verwaltete Backend-Runtime](/docs/deployment/managed-runtime/)** — was ein

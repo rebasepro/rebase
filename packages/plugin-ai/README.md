@@ -1,6 +1,6 @@
 # @rebasepro/plugin-ai
 
-AI-powered data autofill and text autocomplete plugin for Rebase.
+AI-powered data autofill and text autocomplete plugin for Corabase.
 
 ## Installation
 
@@ -16,7 +16,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-This plugin adds AI-powered capabilities to the Rebase admin panel:
+This plugin adds AI-powered capabilities to the Corabase admin panel:
 
 - **Form autofill** — An "Autofill" action in the entity form footer that proposes values from the collection schema, whatever is already in the record, and an optional instruction.
 - **Editor autocomplete** — A streaming inline continuation for the rich text editor.
@@ -39,7 +39,7 @@ already typed — with no way back but retyping.
 
 ## How it reaches a model
 
-The plugin talks to a small hosted service that Rebase runs and pays for (Gemini 3.6 Flash, behind Rebase’s own credits). There is
+The plugin talks to a small hosted service that Corabase runs and pays for (Gemini 3.6 Flash, behind Corabase’s own credits). There is
 **nothing to configure and no API key to obtain** — install the plugin, mount it, done.
 
 Two consequences worth knowing:
@@ -77,7 +77,7 @@ keep a collection from being asked about at all.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `getConfigForPath` | `(props: { path, collection, user }) => boolean` | — | Return `false` to disable autofill for specific paths |
-| `endpoint` | `string` | Rebase's hosted service | Base URL of the AI service. Point it at your own deployment to keep generation inside your infrastructure |
+| `endpoint` | `string` | Corabase's hosted service | Base URL of the AI service. Point it at your own deployment to keep generation inside your infrastructure |
 
 ## Quick Start
 
@@ -88,7 +88,7 @@ const dataEnhancementPlugin = useDataEnhancementPlugin({
     getConfigForPath: ({ collection }) => collection.name !== "system_logs"
 });
 
-// Pass to your Rebase app:
+// Pass to your Corabase app:
 // <Rebase plugins={[dataEnhancementPlugin]} ... />
 ```
 

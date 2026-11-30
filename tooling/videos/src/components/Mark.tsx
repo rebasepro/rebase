@@ -4,7 +4,7 @@ import { LOGO_FACETS, LOGO_VIEW_BOX } from "../data/logo";
 import { ramp, SPRING, pop } from "./motion";
 
 /**
- * The Rebase mark, assembling one facet at a time.
+ * The Corabase mark, assembling one facet at a time.
  *
  * The mark is 64 flat fills that already look like a solid being viewed from
  * an angle, so the natural way in is to let it BUILD — each facet springing up

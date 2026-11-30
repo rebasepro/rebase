@@ -1,7 +1,7 @@
 ---
 title: MCP tool reference
 sidebar_label: MCP tool reference
-description: Every tool the Rebase MCP server registers, by group — what each one needs and does, and which ones the loopback gate refuses against a non-local project.
+description: Every tool the Corabase MCP server registers, by group — what each one needs and does, and which ones the loopback gate refuses against a non-local project.
 ---
 
 The tools [`@rebasepro/mcp`](/docs/ai/mcp) offers an assistant. How it connects,
@@ -19,7 +19,7 @@ directory's Cloud link before it runs. See
 
 ## Schema & database (13)
 
-Spawn the Rebase CLI in the active project directory.
+Spawn the Corabase CLI in the active project directory.
 
 | Tool | Required | Description |
 |---|---|---|
@@ -125,7 +125,7 @@ chose. Its blast radius is whatever your functions do.
 | `rebase_project_remove` | `name` | Remove a project (the default project cannot be removed) |
 | `rebase_project_current` | — | Show the active project and its auth status |
 | `rebase_project_status` | — | Health-check the active backend |
-| `rebase_project_use_cloud` | `project` | Target a Rebase Cloud project of the signed-in account by id, slug or name, through the console's Studio proxy |
+| `rebase_project_use_cloud` | `project` | Target a Corabase Cloud project of the signed-in account by id, slug or name, through the console's Studio proxy |
 
 `rebase_project_switch` is not gated, because it retargets everything else
 rather than acting on a target itself. An assistant can therefore switch to a
@@ -134,11 +134,11 @@ tool there. `rebase_project_use_cloud` is the same kind of switch: it points the
 data and admin tools at a production project, where reads work and the gate
 refuses writes.
 
-## Rebase Cloud (9)
+## Corabase Cloud (9)
 
 Spawn `rebase cloud … --json` in the active project directory, against the
 project it is linked to, with the CLI's own credential. See
-[Rebase Cloud](/docs/ai/mcp#rebase-cloud) for what they act on and why none of
+[Corabase Cloud](/docs/ai/mcp#corabase-cloud) for what they act on and why none of
 them is gated.
 
 | Tool | Required | Description |

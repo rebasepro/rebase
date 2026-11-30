@@ -23,7 +23,7 @@ export const UIStyleGuide = () => {
 
     return (
         <Container className="py-10 max-w-5xl">
-            <Typography variant="h2" gutterBottom>Rebase UI Style Guide</Typography>
+            <Typography variant="h2" gutterBottom>Corabase UI Style Guide</Typography>
             <Typography variant="body1" color="secondary" className="mb-8">
                 A showcase of all typography and button variants available in the @rebasepro/ui library.
             </Typography>

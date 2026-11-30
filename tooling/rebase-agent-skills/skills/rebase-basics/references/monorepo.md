@@ -1,6 +1,6 @@
-# The Rebase monorepo
+# The Corabase monorepo
 
-For development of the Rebase framework itself, the repository is organized as a modular monorepo:
+For development of the Corabase framework itself, the repository is organized as a modular monorepo:
 
 ```
 rebase/
@@ -41,14 +41,14 @@ A BaaS install is `server` + a driver + `client`, with no React in the tree.
 
 | Package | Purpose | When to use |
 |---------|---------|-------------|
-| `@rebasepro/server` | Hono server coordinator, API generation, auth middleware, storage, email, cron, custom functions. `@rebasepro/server/schema` is the table-authoring subpath (`defineTable`, `col`, `rel`, `json`), which loads no server code; `@rebasepro/server/functions` is what route handlers import | Backend entry point — every Rebase backend imports this |
+| `@rebasepro/server` | Hono server coordinator, API generation, auth middleware, storage, email, cron, custom functions. `@rebasepro/server/schema` is the table-authoring subpath (`defineTable`, `col`, `rel`, `json`), which loads no server code; `@rebasepro/server/functions` is what route handlers import | Backend entry point — every Corabase backend imports this |
 | `@rebasepro/server-postgres` | PostgreSQL bootstrapper and Drizzle ORM data driver | Backend setup when using PostgreSQL |
 | `@rebasepro/app` | The frontend runtime: hooks, providers, context, the auth controller (`useRebaseAuthController`) and `LoginView` | Frontend — React integration, hooks, providers, auth flows |
 | `@rebasepro/types` | Shared TypeScript type definitions (`TableDef`, `TableDescriptor`, `SecurityRule`, `policy`, `RebaseClient`, etc.) | Type imports across all packages |
 | `@rebasepro/ui` | Standalone component library (Tailwind CSS v4 + Radix) | Building custom views in Studio or standalone UI |
 | `@rebasepro/cms` | The CMS: `RebaseCMS`, `customizeTable`, collection views, entity forms — derived from the tables the backend serves at `GET /api/schema/tables` | The admin panel. Needs no per-table code |
 | `@rebasepro/studio` | The BaaS console: SQL editor, schema visualizer, RLS editor, storage browser, logs, API explorer, API keys, backups, cron | Database tooling. Ships on BaaS with no CMS — `@rebasepro/cms` is an optional peer |
-| `@rebasepro/client` | Client SDK for consuming the Rebase API | Any client-side or script-side data operations |
+| `@rebasepro/client` | Client SDK for consuming the Corabase API | Any client-side or script-side data operations |
 | `@rebasepro/firebase` | Firestore in the CMS: `defineFirestoreCollection`, `useFirestoreDataSource`, Firebase auth | Showing Firestore collections next to the tables (`<RebaseCMS externalCollections>`) |
 | `@rebasepro/common` | Shared utilities, the schema compiler (`compileTables`), `composeTableHooks` | Shared helpers |
 | `@rebasepro/forms` | Form engine | Building dynamic forms from a table's fields |

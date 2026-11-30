@@ -1,8 +1,8 @@
 ---
-sourceHash: 6d4a5f8b72b38f97
+sourceHash: 6b74a8342e32e244
 title: Points de terminaison d'authentification et jetons
 sidebar_label: Points de terminaison d'authentification
-description: Les routes d'authentification montées par le backend Rebase, la structure de leurs réponses, l'authentification multifacteur, le contexte de base de données vu par une stratégie, JWKS et clés de service.
+description: Les routes d'authentification montées par le backend Corabase, la structure de leurs réponses, l'authentification multifacteur, le contexte de base de données vu par une stratégie, JWKS et clés de service.
 ---
 
 Les routes montées par [le bloc `auth`](/docs/backend/authentication/) et les jetons qu'elles renvoient.
@@ -121,7 +121,7 @@ Avec des empreintes de mot de passe (password hashes) :
   `auth.users.encrypted_password`, et ce qu'Auth0, Clerk ainsi que la plupart des applications Rails,
   Laravel et Django-bcrypt enregistrent. Le compte se connecte alors avec le
   mot de passe qu'il possédait, et sa première connexion remplace l'empreinte par l'algorithme scrypt propre
-  à Rebase, sans fermer les autres sessions. Une empreinte sans `passwordHashAlgorithm`,
+  à Corabase, sans fermer les autres sessions. Une empreinte sans `passwordHashAlgorithm`,
   ou qui ne respecte pas ce format, fait échouer le compte concerné (`INVALID_INPUT`,
   `INVALID_PASSWORD_HASH`) ; l'empreinte n'est jamais renvoyée en réponse. Un projet disposant de ses
   propres hooks `hashPassword` ou `verifyPassword` conserve l'empreinte telle qu'importée, et
@@ -339,7 +339,7 @@ d'un compte ; ne l'activez que si l'expérience utilisateur de vos invitations l
 
 ## Contexte de base de données pour la sécurité au niveau des lignes (RLS)
 
-Rebase fait directement le lien entre l'authentification des requêtes et la sécurité au niveau des lignes (RLS) de PostgreSQL. Chaque requête de base de données exécutée au travers d'un pilote lié à l'utilisateur s'exécute au sein d'une transaction de base de données (`db.transaction()`) qui définit des paramètres de configuration locaux à la transaction :
+Corabase fait directement le lien entre l'authentification des requêtes et la sécurité au niveau des lignes (RLS) de PostgreSQL. Chaque requête de base de données exécutée au travers d'un pilote lié à l'utilisateur s'exécute au sein d'une transaction de base de données (`db.transaction()`) qui définit des paramètres de configuration locaux à la transaction :
 
 *   `app.uid` — L'identifiant unique de l'utilisateur authentifié (`uid`). Défini par défaut sur `'anonymous'` pour les requêtes non authentifiées. La version antérieure au renommage, `app.user_id`, continue d'être écrite à ses côtés, pour les stratégies compilées avant ce changement.
 *   `app.user_roles` — Une chaîne de caractères séparés par des virgules listant les rôles attribués à l'utilisateur.
@@ -358,7 +358,7 @@ SELECT
 
 ### Fonctions d'assistance pour les stratégies PostgreSQL
 
-Afin de simplifier l'écriture des stratégies de sécurité au niveau des lignes, Rebase crée des fonctions d'assistance au sein du schéma `rebase` lors de l'initialisation de la base de données :
+Afin de simplifier l'écriture des stratégies de sécurité au niveau des lignes, Corabase crée des fonctions d'assistance au sein du schéma `rebase` lors de l'initialisation de la base de données :
 
 *   **`rebase.uid()`** — Renvoie l'identifiant de l'utilisateur authentifié sous forme de `text`, ou `NULL` s'il n'est pas défini :
     ```sql
@@ -398,7 +398,7 @@ que tout élément devant *vérifier* un jeton doit détenir la clé qui l'*éme
 — ainsi, une passerelle ou un edge worker contrôlant une session est également en mesure d'en fabriquer une de toutes pièces — et
 modifier le secret a pour effet de déconnecter instantanément tous les utilisateurs.
 
-Configurez une clé de signature et Rebase signera à la place les jetons d'accès de manière asymétrique,
+Configurez une clé de signature et Corabase signera à la place les jetons d'accès de manière asymétrique,
 en publiant la composante publique sur **`/.well-known/jwks.json`** afin que quiconque puisse
 effectuer une vérification :
 
@@ -479,13 +479,13 @@ Les clients s'authentifient au moyen de l'en-tête `Authorization: Bearer <servi
 
 ### Clé interne générée à chaque démarrage
 
-Si `REBASE_SERVICE_KEY` n'est pas renseignée dans votre configuration, Rebase génère automatiquement une **clé interne aléatoire à chaque démarrage**.
+Si `REBASE_SERVICE_KEY` n'est pas renseignée dans votre configuration, Corabase génère automatiquement une **clé interne aléatoire à chaque démarrage**.
 
 Cette clé n'est jamais journalisée et ne quitte jamais le processus en cours. Elle est utilisée par le singleton `rebase` pour s'authentifier auprès des API du plan de contrôle du serveur lui-même (authentification, stockage, etc.). Cela garantit que les tâches administratives (telles que l'envoi d'un e-mail de bienvenue ou la génération d'une URL de stockage) fonctionnent toujours de manière opérationnelle en développement et en production, sans nécessiter de gestion manuelle des clés.
 
 ### Protection contre les attaques temporelles et exigences relatives aux clés
 
-Afin d'empêcher les attaques temporelles (timing attacks), Rebase valide la clé de service configurée par l'utilisateur ainsi que la clé interne à l'aide d'une comparaison de chaînes en temps constant (`safeCompare`). La clé de service définie par l'utilisateur **doit comporter au moins 32 caractères** ; si une clé de moins de 32 caractères est configurée, Rebase lèvera une erreur de configuration dès le démarrage et adoptera un comportement de fermeture sécurisée (fail-closed).
+Afin d'empêcher les attaques temporelles (timing attacks), Corabase valide la clé de service configurée par l'utilisateur ainsi que la clé interne à l'aide d'une comparaison de chaînes en temps constant (`safeCompare`). La clé de service définie par l'utilisateur **doit comporter au moins 32 caractères** ; si une clé de moins de 32 caractères est configurée, Corabase lèvera une erreur de configuration dès le démarrage et adoptera un comportement de fermeture sécurisée (fail-closed).
 
 ## Prochaines étapes
 

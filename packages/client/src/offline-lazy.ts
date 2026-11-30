@@ -74,7 +74,7 @@ export class LazyOfflineManager {
         }).catch((error: unknown) => {
             this.loadError = error;
             this.queued = [];
-            console.error("[Rebase] The offline engine could not be loaded; offline is unavailable on this client.", error);
+            console.error("[Corabase] The offline engine could not be loaded; offline is unavailable on this client.", error);
             for (const reject of this.failed.splice(0)) reject(error);
         });
 

@@ -606,7 +606,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
         "explicitly, or pass `realtime: false` to say this was intended.";
     if (realtimeUnreachable) {
         console.warn(
-            `[Rebase] Realtime is enabled but ${unreachableReason} ` +
+            `[Corabase] Realtime is enabled but ${unreachableReason} ` +
             "Live queries will fall back to a single fetch and channels will throw."
         );
     }
@@ -937,7 +937,7 @@ export function createRebaseClient<DB = Record<string, unknown>>(options: Create
                 // dictionary compiles every accessor and 404s on any slug that
                 // is not the accessor in snake_case.
                 console.warn(
-                    `[Rebase] Untyped data access detected: client.data.${prop} was sent to /data/${slug}, ` +
+                    `[Corabase] Untyped data access detected: client.data.${prop} was sent to /data/${slug}, ` +
                     `its name in snake_case, because this client has no \`tables\` dictionary. ` +
                     `A table whose slug is not that (a kebab-case slug, a renamed accessor) answers 404. ` +
                     `With generated types, pass \`tables: tablesDictionary\` (from generated/sdk/database.types) ` +

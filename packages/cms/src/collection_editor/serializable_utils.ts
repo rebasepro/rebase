@@ -1,5 +1,5 @@
 /**
- * Conversion utilities between the full Rebase types and their
+ * Conversion utilities between the full Corabase types and their
  * JSON-serializable counterparts.
  *
  * - `toSerializableCollectionConfig` / `toSerializableProperty` — strip non-serializable fields

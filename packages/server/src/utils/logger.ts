@@ -1,5 +1,5 @@
 /**
- * Structured Logger for Rebase Backend
+ * Structured Logger for Corabase Backend
  *
  * Outputs JSON lines when `NODE_ENV=production`, human-readable prefixed
  * lines otherwise.  Designed to work with Google Cloud Logging severity levels.

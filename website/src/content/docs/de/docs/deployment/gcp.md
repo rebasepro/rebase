@@ -1,7 +1,7 @@
 ---
-sourceHash: f531f9be7d80d728
-title: Rebase auf der Google Cloud Platform bereitstellen
-description: Stellen Sie Ihre Rebase-Instanz sicher auf der GCP mit Cloud SQL und Cloud Run bereit, mit Fokus auf EU-Rechenzentrumsregionen.
+sourceHash: f84724c830102745
+title: Corabase auf der Google Cloud Platform bereitstellen
+description: Stellen Sie Ihre Corabase-Instanz sicher auf der GCP mit Cloud SQL und Cloud Run bereit, mit Fokus auf EU-Rechenzentrumsregionen.
 sidebar_label: Google Cloud
 ---
 
@@ -9,7 +9,7 @@ Die Google Cloud Platform (GCP) bietet eine nahtlose Developer Experience für c
 
 Um strenge europäische Datenschutzvorgaben einzuhalten, betreiben Sie alles vollständig in einer EU-Region wie **europe-west3 (Frankfurt)**, **europe-west9 (Paris)** oder **europe-west1 (Belgien)**.
 
-Nichts auf dieser Seite bezüglich Ihres Projekts ist GCP-spezifisch. Ein Rebase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in der Rebase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
+Nichts auf dieser Seite bezüglich Ihres Projekts ist GCP-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in der Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
 
 ## 1. Cloud SQL (PostgreSQL) bereitstellen
 
@@ -53,7 +53,7 @@ docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:lates
 docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest
 ```
 
-Ein späteres Upgrade von Rebase erfordert lediglich eine Änderung dieser `FROM`-Zeile. Ihr Bundle bleibt unberührt.
+Ein späteres Upgrade von Corabase erfordert lediglich eine Änderung dieser `FROM`-Zeile. Ihr Bundle bleibt unberührt.
 
 ## 3. Auf Cloud Run bereitstellen
 

@@ -14,7 +14,7 @@
 /** Ordered least → most severe; the CLI's `--fail-on` compares by index. */
 export const SEVERITIES = ["info", "low", "medium", "high", "critical"] as const;
 
-/** The role a Rebase app runs every request as when nothing names another (`rls.requestRole`). */
+/** The role a Corabase app runs every request as when nothing names another (`rls.requestRole`). */
 export const DEFAULT_REBASE_REQUEST_ROLE = "rebase_user";
 
 export type Severity = (typeof SEVERITIES)[number];
@@ -54,7 +54,7 @@ export interface Finding {
     impact: string;
     /** Copy-pasteable SQL, or a precise instruction when SQL cannot express it. */
     fix?: string;
-    /** Anchor on https://rebase.pro/docs/rls-check#<id>, filled in by the check. */
+    /** Anchor on https://corabase.dev/docs/rls-check#<id>, filled in by the check. */
     docs?: string;
     /**
      * How sure the check is. Heuristic checks (junction inference, unqualified
@@ -182,14 +182,14 @@ export interface DbSnapshot {
     schemas: string[];
     /**
      * Roles that are plausibly reachable by an untrusted caller: Supabase's
-     * `anon` / `authenticated`, PostgREST's `web_anon`, Rebase's `rebase_user`,
+     * `anon` / `authenticated`, PostgREST's `web_anon`, Corabase's `rebase_user`,
      * plus `PUBLIC` — and anything named with `--role`. Checks use this to
      * decide whether an exposure is real, so a stack whose app role is not on
      * that list must name it or the checks have nothing to gate on.
      */
     exposedRoles: string[];
     /**
-     * The role(s) a Rebase app runs every request as, signed in or not: those
+     * The role(s) a Corabase app runs every request as, signed in or not: those
      * named with `--request-role`, else the ones the database recorded in
      * `rebase.schema_meta` (`request_roles`), else `rebase_user`. Absent on a
      * snapshot built by hand, which means `rebase_user`.

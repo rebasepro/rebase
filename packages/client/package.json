@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/client",
   "version": "0.38.1",
-  "description": "Typed TypeScript SDK for Rebase, the open-source Postgres BaaS — CRUD, auth, storage and realtime",
+  "description": "Typed TypeScript SDK for Corabase, the open-source Postgres BaaS — CRUD, auth, storage and realtime",
   "keywords": [
+    "corabase",
     "rebase",
     "sdk",
     "client",
@@ -12,7 +13,7 @@
     "baas",
     "backend-as-a-service"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },
@@ -25,7 +26,7 @@
     "url": "https://github.com/sponsors/rebasepro"
   },
   "license": "MIT",
-  "author": "Rebase",
+  "author": "Corabase",
   "type": "module",
   "main": "./dist/index.es.js",
   "module": "./dist/index.es.js",

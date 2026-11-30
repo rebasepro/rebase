@@ -7,7 +7,7 @@ import { processJwtService, type JwtService } from "./jwt";
  * access tokens.
  *
  * Deliberately unauthenticated and world-readable: the whole point is that a
- * gateway, an edge function or a neighbouring service can check a Rebase token
+ * gateway, an edge function or a neighbouring service can check a Corabase token
  * without being trusted with anything. Public keys are not a secret, and
  * `jwt-keys.ts` derives what is served here from the public half of each pair.
  *

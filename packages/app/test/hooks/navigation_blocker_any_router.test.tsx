@@ -6,7 +6,7 @@
  *
  * `NavigationBlockerProvider` called React Router's `useBlocker`, which exists
  * only under a *data* router (`createBrowserRouter` + `<RouterProvider>`). Under
- * a plain `<BrowserRouter>` — what most apps that drop one Rebase view into a
+ * a plain `<BrowserRouter>` — what most apps that drop one Corabase view into a
  * page of their own already have — it threw on the first render, and every
  * record form, side panel and split view went down with it.
  *

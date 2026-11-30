@@ -14,7 +14,7 @@
 
 | Command | Description |
 |---------|-------------|
-| `rebase init [name]` | Scaffold a new Rebase project interactively |
+| `rebase init [name]` | Scaffold a new Corabase project interactively |
 | `rebase dev` | Start development server (backend + frontend concurrently) |
 | `rebase build` | Build the apps declared in rebase.json into a deployable bundle |
 | `rebase start` | Run the built bundle, as a deployment does, in the `NODE_ENV` you set (the scaffold's `.env` says `development`) |
@@ -22,9 +22,9 @@
 | `rebase apps list` | Show the apps `rebase.json` declares and their build outputs. `apps init` writes a `rebase.json` inferred from the project and takes no app name; `--force` replaces an existing one, keeping each app's name, `path` and `cms` (0.25+); `apps config <app>` prints an app's client configuration |
 | `rebase eject [app]` | Take ownership of the server process: writes the backend entrypoint and a Dockerfile, and sets `runtime: "custom"`. One-way — platform runtime upgrades stop reaching the project. `--dry-run` lists the changes |
 
-When a command ends with "Rebase X is out; this CLI is Y", tell the person and
+When a command ends with "Corabase X is out; this CLI is Y", tell the person and
 offer to upgrade: read the changelog entries between the two versions
-(https://rebase.pro/docs/changelog/) for breaking changes, run `rebase upgrade`,
+(https://corabase.dev/docs/changelog/) for breaking changes, run `rebase upgrade`,
 then `rebase verify` and the project's tests, and fix what the release changed.
 The upgrade refreshes these skills, so re-read the ones you rely on afterwards.
 
@@ -42,7 +42,7 @@ output so Node ESM can load it; `--check` reports instead of rewriting.
 | `--no-install` | — | Install nothing, and do not ask |
 | `--database-url` | — | PostgreSQL connection string (skip prompt) |
 | `--introspect` | — | Generate `backend/schema` from that database (implies `--template blank`; needs `--install`) |
-| `--project` | — | Link the scaffold to a Rebase Cloud project |
+| `--project` | — | Link the scaffold to a Corabase Cloud project |
 | `--setup-key` | — | One-time key authenticating that cloud link (with `--project`) |
 | `--yes` | `-y` | Non-interactive mode (use all defaults; git init and the install are skipped unless `--git` / `--install` is passed) |
 | `--agent` | `-a` | Install the skills and register the MCP server for these AI agents (`claude,cursor`, or `all`). Without it the prompt asks, pre-ticking the agents installed on the machine; under `--yes`, none |
@@ -80,7 +80,7 @@ rebase init my-app --yes --database-url "postgresql://user:pass@host:5432/db" --
 | `--docker` | — | Use the project's docker-compose `db` service, starting it if needed |
 | `--no-db` | — | Start no database at all |
 
-> **IMPORTANT FOR AGENTS:** Each project automatically receives a **unique default port** derived from its directory path (range 3001–3999), preventing collisions when running multiple Rebase instances. The resolved port is saved to `.rebase-dev-port` for affinity across restarts. The backend URL is saved to `.rebase-dev-url` so scripts can read it. The frontend receives `VITE_API_URL` automatically.
+> **IMPORTANT FOR AGENTS:** Each project automatically receives a **unique default port** derived from its directory path (range 3001–3999), preventing collisions when running multiple Corabase instances. The resolved port is saved to `.rebase-dev-port` for affinity across restarts. The backend URL is saved to `.rebase-dev-url` so scripts can read it. The frontend receives `VITE_API_URL` automatically.
 
 **Port resolution order:**
 1. Explicit `--port` flag (highest priority)
@@ -134,7 +134,7 @@ rebase build backend --output build/bundle
 
 ### `rebase start`
 
-Runs a built bundle through the Rebase runtime — the same path the official container image takes. Automatically sets `DOTENV_CONFIG_PATH` if a `.env` file is found. With no bundle present it falls back to the backend workspace's own `start` script.
+Runs a built bundle through the Corabase runtime — the same path the official container image takes. Automatically sets `DOTENV_CONFIG_PATH` if a `.env` file is found. With no bundle present it falls back to the backend workspace's own `start` script.
 
 | Option | Alias | Description |
 |--------|-------|-------------|
@@ -158,7 +158,7 @@ booting and prints that line.
 | `rebase schema generate` | Generate the Drizzle schema from the tables in `backend/schema` |
 | `rebase schema introspect` | Read a live database → write one `defineTable` module per table into `backend/schema`, and an export line for each in its `index.ts`. Every table it writes says `rls: "admin-only"`: write the real rules before anyone but an admin needs the rows |
 | `rebase schema stale` | Report generated schema files the tables have moved past. `--fix` regenerates them |
-| `rebase schema reconcile` | Through the running backend (Rebase Cloud included): relax NOT NULL on columns made nullable and on undeclared columns that block inserts (data kept), and drop the undeclared columns named with `--drop <table>.<column>`. Prints the plan and asks; show it to the human and never pass `--yes` for them |
+| `rebase schema reconcile` | Through the running backend (Corabase Cloud included): relax NOT NULL on columns made nullable and on undeclared columns that block inserts (data kept), and drop the undeclared columns named with `--drop <table>.<column>`. Prints the plan and asks; show it to the human and never pass `--yes` for them |
 | `rebase schema --help` | Show schema command help |
 
 > **IMPORTANT FOR AGENTS:** Schema commands are delegated to the active database driver plugin (e.g. `@rebasepro/server-postgres`). The plugin must be installed in `backend/package.json` or the command will fail with `Could not detect an active database plugin`.
@@ -180,7 +180,7 @@ booting and prints that line.
 | `--force` | — | Overwrite table modules that are already there |
 | `--data-inference` / `--no-data-inference` | — | Sample up to 100 rows per table to detect formats, or read the structure only. Without either it asks; with no terminal, structure only |
 | `--database-url` / `--docker` | — | Read that database, or the compose one, instead of the one `rebase db url` prints |
-| `--from supabase` | — | Translate Supabase's conventions (`auth.uid()` defaults, `auth.users` foreign keys, `TO anon` / `TO authenticated`). Leave it off when Rebase runs beside Supabase on the same database |
+| `--from supabase` | — | Translate Supabase's conventions (`auth.uid()` defaults, `auth.users` foreign keys, `TO anon` / `TO authenticated`). Leave it off when Corabase runs beside Supabase on the same database |
 
 ### Database Commands
 
@@ -294,7 +294,7 @@ rebase auth reset-password user@example.com MyNewPass!
 
 ### A running app
 
-Act on a running app through its own API, so row-level security, field access, hooks and storage policies apply. Every one takes the same target flags: none (the `REBASE_BASE_URL`, else the running `rebase dev`, with the service key from `.env`), `--url <server>`, `--project <slug>` (a Rebase Cloud project, through the console's Studio proxy — owners and admins, Studio on), `--cloud` (the linked project), `--token <bearer>`, `--session` (after `rebase auth login`), `--anon`; plus `--json` (also when piped) and `--yes` (destructive ones ask first, and refuse with `confirmation_required` when nobody can answer).
+Act on a running app through its own API, so row-level security, field access, hooks and storage policies apply. Every one takes the same target flags: none (the `REBASE_BASE_URL`, else the running `rebase dev`, with the service key from `.env`), `--url <server>`, `--project <slug>` (a Corabase Cloud project, through the console's Studio proxy — owners and admins, Studio on), `--cloud` (the linked project), `--token <bearer>`, `--session` (after `rebase auth login`), `--anon`; plus `--json` (also when piped) and `--yes` (destructive ones ask first, and refuse with `confirmation_required` when nobody can answer).
 
 | Command | Description |
 |---------|-------------|
@@ -357,7 +357,7 @@ Act on a running app through its own API, so row-level security, field access, h
 | `rebase mcp url` | Print the endpoint's URL, read from the server |
 
 Both ask the project's own server (`REBASE_BASE_URL`, else the running
-`rebase dev`), `--cloud` the linked Rebase Cloud project, `--url <server>` any
+`rebase dev`), `--cloud` the linked Corabase Cloud project, `--url <server>` any
 backend. `rebase dev` serves `/mcp` with nothing to configure, unless
 `REBASE_MCP_ENABLED` is set in the shell or `.env`; a deployed server needs
 `REBASE_MCP_ENABLED=true` and `REBASE_PUBLIC_URL`. Claude and ChatGPT connect
@@ -378,7 +378,7 @@ from their own servers and cannot reach `localhost`.
 | `rebase storage move` | Copy a folder of files to another storage source (`--from`, `--to`, `--prefix`, `--delete-source`, which asks first) |
 | `rebase migrate collections-to-tables [dir]` | Move a project from `config/collections` to `backend/schema` + `frontend/src/cms`, proven by byte-identical SQL. `--dry-run`, `--check`, `--json`, `--force`, `--skip-sdk-calls`. See `rebase-tables/references/migrate-from-collections.md` |
 | `rebase migrate sdk-calls [dir]` | Rewrite the project's own SDK calls for the rename: `data.collection("x")` → `data.table("x")` and the rest. `--dry-run`, `--json`, `--force` |
-| `rebase cloud …` | Rebase Cloud: `login`, `link`, `deploy`, `tokens create`, and more — `rebase cloud --help` (see the `rebase-cloud` skill) |
+| `rebase cloud …` | Corabase Cloud: `login`, `link`, `deploy`, `tokens create`, and more — `rebase cloud --help` (see the `rebase-cloud` skill) |
 
 ### Usage Sharing
 

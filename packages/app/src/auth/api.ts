@@ -1,5 +1,5 @@
 /**
- * Auth-config fetch helper for the Rebase React frontend.
+ * Auth-config fetch helper for the Corabase React frontend.
  *
  * The former per-endpoint auth client (login, register, refresh, OAuth,
  * sessions, …) has been removed: `useRebaseAuthController` now delegates to

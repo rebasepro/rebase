@@ -1,5 +1,5 @@
 ---
-sourceHash: f9ad18cf03580c13
+sourceHash: b2bc352cb8a5c4b3
 title: Branching de base de données
 sidebar_label: Branching
 description: Créez des branches de base de données isolées pour le développement, le staging et les tests à l'aide de CREATE DATABASE ... TEMPLATE de PostgreSQL — des copies instantanées et fidèles à 100 % sans interruption de service.
@@ -9,7 +9,7 @@ description: Créez des branches de base de données isolées pour le développe
 
 Le branching de base de données vous permet de créer des **copies instantanées et isolées** de l'ensemble de votre base de données (schéma et données) afin d'effectuer en toute sécurité des développements, des tests de migration et des procédures d'assurance qualité (QA). 
 
-En s'appuyant sur les modèles (templates) natifs de PostgreSQL, Rebase provisionne des bases de données clones au niveau du système de fichiers. Cela signifie que vous obtenez un réplica d'une fidélité absolue contenant l'ensemble des tables, index, types personnalisés, contraintes et politiques de sécurité au niveau des lignes (Row-Level Security, RLS), sans aucune surcharge de transfert réseau ni délai de configuration du schéma.
+En s'appuyant sur les modèles (templates) natifs de PostgreSQL, Corabase provisionne des bases de données clones au niveau du système de fichiers. Cela signifie que vous obtenez un réplica d'une fidélité absolue contenant l'ensemble des tables, index, types personnalisés, contraintes et politiques de sécurité au niveau des lignes (Row-Level Security, RLS), sans aucune surcharge de transfert réseau ni délai de configuration du schéma.
 
 ```
                   ┌────────────────────────┐
@@ -29,7 +29,7 @@ En s'appuyant sur les modèles (templates) natifs de PostgreSQL, Rebase provisio
 
 ## Sous le capot : les modèles PostgreSQL
 
-Lorsqu'une branche de base de données est créée, le `BranchService` de Rebase exécute le SQL suivant :
+Lorsqu'une branche de base de données est créée, le `BranchService` de Corabase exécute le SQL suivant :
 
 ```sql
 CREATE DATABASE "rb_feature_auth" TEMPLATE "rebase";
@@ -44,8 +44,8 @@ PostgreSQL traite cette opération en copiant les répertoires sous-jacents du s
 
 PostgreSQL exige qu'**aucune autre connexion active** n'existe sur la base de données modèle (source) lors de l'exécution d'une commande `CREATE DATABASE ... TEMPLATE`.
 
-Pour éviter les échecs, le `DatabasePoolManager` de Rebase exécute un processus d'éviction active avant de cloner ou de supprimer une branche :
-1. **Boucle d'éviction** : il ferme et déconnecte automatiquement tous les pools inactifs pointant vers la base de données ciblée au sein du contexte applicatif de Rebase.
+Pour éviter les échecs, le `DatabasePoolManager` de Corabase exécute un processus d'éviction active avant de cloner ou de supprimer une branche :
+1. **Boucle d'éviction** : il ferme et déconnecte automatiquement tous les pools inactifs pointant vers la base de données ciblée au sein du contexte applicatif de Corabase.
 2. **Blocage des connexions externes** : si des clients externes (tels que DBeaver, pgAdmin ou des processus backend externes) maintiennent des transactions actives sur la base de données source, PostgreSQL rejettera l'opération de templating avec une erreur `"being accessed by other users"`.
 
 L'échec indique explicitement ce qui est connecté plutôt que de vous laisser deviner :
@@ -188,7 +188,7 @@ await admin.deleteBranch("feature_oauth");
 
 ## Intégration CLI
 
-Les branches de base de données peuvent être gérées directement à l'aide de la CLI Rebase.
+Les branches de base de données peuvent être gérées directement à l'aide de la CLI Corabase.
 
 ```bash
 # Create a new branch named 'dev_sandbox'
@@ -292,7 +292,7 @@ lignes.
 
 Le même diff s'obtient avec `rebase db branch diff <name>` dans un terminal, `GET
 /api/admin/branches/<name>/diff` via HTTP, l'outil MCP `rebase_db_branch_diff`,
-et `admin.diffBranch(name)` dans le code. Les tables propres à Rebase (sessions,
+et `admin.diffBranch(name)` dans le code. Les tables propres à Corabase (sessions,
 historique, registre des branches) sont exclues.
 
 ### Quel côté a modifié une ligne
@@ -300,7 +300,7 @@ historique, registre des branches) sont exclues.
 Le parent continue de recevoir des écritures pendant que l'on travaille sur la branche, donc « les deux
 bases de données diffèrent » n'est pas équivalent à « la branche l'a modifié » : une ligne insérée
 par le parent après la création de la branche ressemble exactement à une ligne supprimée par la branche.
-Rebase les distingue grâce au moment où chaque ligne a été écrite. Les identifiants de transaction (xid) appartiennent
+Corabase les distingue grâce au moment où chaque ligne a été écrite. Les identifiants de transaction (xid) appartiennent
 au serveur, et non à une seule base de données, et la copie de modèle les conserve ; ainsi, une ligne
 écrite après la création de la branche — d'un côté comme de l'autre — est plus récente que la
 transaction qui a créé la base de données de la branche. Cette transaction est lue lors de
@@ -320,7 +320,7 @@ par la branche puis modifiée par le parent est conservée, et une ligne supprim
 puis modifiée par la branche est considérée comme une insertion de la branche. Un `UPDATE` qui réécrit
 les valeurs qu'une ligne possédait déjà compte tout de même comme une écriture.
 
-Une branche créée avant que Rebase ne conserve cette transaction la lit depuis la
+Une branche créée avant que Corabase ne conserve cette transaction la lit depuis la
 ligne `pg_database` de la base de données de la branche telle qu'elle est actuellement ; tout ce qui a réécrit cette ligne depuis
 la décale. Lorsque le point de bifurcation (fork) ne peut pas du tout être lu — par exemple une branche ancienne
 dont la ligne a été figée (freeze) par un vacuum — le diff le signale, et comptabilise chaque différence comme

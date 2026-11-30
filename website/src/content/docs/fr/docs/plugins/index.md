@@ -1,8 +1,8 @@
 ---
-sourceHash: fa700834543b9475
+sourceHash: 63e96cae804d4f99
 title: Système de plugins
 sidebar_label: Plugins
-description: Étendez Rebase avec des plugins — injectez des composants d'interface utilisateur, modifiez des collections, ajoutez des actions dans la barre d'outils et créez des générateurs de champs personnalisés.
+description: Étendez Corabase avec des plugins — injectez des composants d'interface utilisateur, modifiez des collections, ajoutez des actions dans la barre d'outils et créez des générateurs de champs personnalisés.
 ---
 
 ## Aperçu
@@ -197,7 +197,7 @@ Il ajoute une action Autofill à chaque formulaire, ainsi qu'une commande slash 
 ![Amélioration des données](/img/data_enhancement.png)
 
 :::caution[Ce plugin envoie des données en dehors de votre machine]
-Autofill transmet les valeurs des champs de l'entité à un service hébergé pour générer une suggestion : uniquement les valeurs des propriétés déclarées, jamais celles d'un champ en lecture seule, désactivé ou masqué, comportant des `dynamicProps`, ou d'une colonne que la collection ne déclare pas. Par défaut, ce service est **`https://app.rebase.pro/api/functions/ai`**, géré par Rebase — gratuit, sans configuration et sans identifiants associés : les requêtes sont anonymes, limitées par quota de fréquence plutôt que par identité. Votre JWT n'est pas envoyé. L'autocomplétion slash de l'éditeur transmet également du texte : jusqu'à 8 000 caractères de part et d'autre du curseur, jamais le document entier.
+Autofill transmet les valeurs des champs de l'entité à un service hébergé pour générer une suggestion : uniquement les valeurs des propriétés déclarées, jamais celles d'un champ en lecture seule, désactivé ou masqué, comportant des `dynamicProps`, ou d'une colonne que la collection ne déclare pas. Par défaut, ce service est **`https://app.corabase.dev/api/functions/ai`**, géré par Corabase — gratuit, sans configuration et sans identifiants associés : les requêtes sont anonymes, limitées par quota de fréquence plutôt que par identité. Votre JWT n'est pas envoyé. L'autocomplétion slash de l'éditeur transmet également du texte : jusqu'à 8 000 caractères de part et d'autre du curseur, jamais le document entier.
 
 L'acceptabilité de ce fonctionnement dépend de la nature des données contenues dans ces champs. Pointez `endpoint` vers votre propre déploiement pour conserver la génération au sein de votre infrastructure :
 

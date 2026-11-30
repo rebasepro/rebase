@@ -1,5 +1,5 @@
 ---
-sourceHash: 41940d8e882be98e
+sourceHash: 4ae915920069971c
 title: Paneles en tu propia página
 sidebar_label: Paneles en tus propias páginas
 description: "Muestra una tabla, el formulario de un registro, un registro o un valor en tu propia página: CollectionPanel, RecordForm, RecordDetail, FieldValue y CollectionsProvider, sin un shell de administración a su alrededor."
@@ -36,7 +36,7 @@ componentes allí. Cualquier enrutador funciona: un `<BrowserRouter>` estándar,
 `<MemoryRouter>` o un data router. Aún así se requiere un router. Un data router
 también permite que un registro con cambios sin guardar detenga la navegación dentro de la aplicación; en los
 demás, solo el aviso del navegador para abandonar la página lo protege. Envuelve el panel en `<RebaseAuthGate>` si la página
-debe mostrar primero el inicio de sesión de Rebase.
+debe mostrar primero el inicio de sesión de Corabase.
 
 ## Qué muestra un panel
 

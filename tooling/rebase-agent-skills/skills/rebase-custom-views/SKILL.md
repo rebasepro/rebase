@@ -1,9 +1,9 @@
 ---
 name: rebase-custom-views
-description: Build a custom back-office screen inside the Rebase admin instead of a separate app — dashboards, review queues, dispatch boards, record summaries, custom field editors. Covers `rebase generate view`, top-level screens (AppView), record tabs (`entityViews` in `customizeTable`), field widgets (`fields.<key>.Field` / `Preview`), and the design tokens that make a view look native. Use it whenever a screen is not a plain table, form or board. For KPIs and charts, read `rebase-dashboards`.
+description: Build a custom back-office screen inside the Corabase admin instead of a separate app — dashboards, review queues, dispatch boards, record summaries, custom field editors. Covers `rebase generate view`, top-level screens (AppView), record tabs (`entityViews` in `customizeTable`), field widgets (`fields.<key>.Field` / `Preview`), and the design tokens that make a view look native. Use it whenever a screen is not a plain table, form or board. For KPIs and charts, read `rebase-dashboards`.
 ---
 
-# Custom views in the Rebase admin
+# Custom views in the Corabase admin
 
 Most back-office screens are a table, a form or a board, and the admin draws
 those from the table. For the rest, **write a React component inside the

@@ -43,7 +43,7 @@ function merge(
 }
 
 /**
- * Rebase an edit onto a baseline that moved under it — a three-way merge of
+ * Corabase an edit onto a baseline that moved under it — a three-way merge of
  * the form's values against the old and new baselines.
  *
  * - a field the edit left alone takes the new baseline's value;

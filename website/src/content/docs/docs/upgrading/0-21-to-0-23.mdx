@@ -75,7 +75,7 @@ grep -rnE "(EXPIRES_IN|ExpiresIn)" .env* config
 ## 36. A custom auth repository needs `unlinkUserIdentity`, or some sign-ins are refused
 
 The first time someone proves an unverified account's address, by magic link,
-email code or password reset, Rebase removes every linked sign-in identity whose
+email code or password reset, Corabase removes every linked sign-in identity whose
 provider did not verify that address ([37](#37-an-unverified-account-loses-what-nobody-proved-the-first-time-its-address-is-proven)).
 It does that through the repository's new optional `unlinkUserIdentity`. A
 repository without it answers such a sign-in with `409 UNVERIFIED_IDENTITIES`

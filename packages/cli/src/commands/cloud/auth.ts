@@ -253,7 +253,7 @@ async function confirmLinkedControlPlane(url: string): Promise<void> {
             "unknown_control_plane"
         );
     }
-    warn(message, "Your Rebase Cloud email and password will be sent to it.");
+    warn(message, "Your Corabase Cloud email and password will be sent to it.");
     const { confirmed } = await inquirer.prompt([
         { type: "confirm", name: "confirmed", default: false, message: `Sign in to ${url}?` }
     ]);
@@ -335,7 +335,7 @@ maxPositionals: 0 });
         emit(
             () => {
                 console.log("");
-                console.log(chalk.bold("  🔐 Rebase Cloud session"));
+                console.log(chalk.bold("  🔐 Corabase Cloud session"));
                 console.log("");
                 keyValues([
                     ["Host", url],
@@ -438,7 +438,7 @@ async function whoamiToken(client: CloudClient, url: string): Promise<void> {
     emit(
         () => {
             console.log("");
-            console.log(chalk.bold("  🔐 Rebase Cloud token"));
+            console.log(chalk.bold("  🔐 Corabase Cloud token"));
             console.log("");
             keyValues([
                 ["Host", url],
@@ -470,7 +470,7 @@ async function whoamiToken(client: CloudClient, url: string): Promise<void> {
  *
  * For tools that reach the control plane on a person's behalf without a second
  * login: the MCP server reads a project's data through the console's Studio
- * proxy with it, so whoever is signed in to Rebase Cloud reaches every project
+ * proxy with it, so whoever is signed in to Corabase Cloud reaches every project
  * their organizations hold, and no service key leaves the control plane. It is
  * the same credential `requireClient` resolves — `REBASE_TOKEN`, the token
  * `init --claim` stored for a linked project, or the login, refreshed first when

@@ -1,13 +1,13 @@
 ---
-sourceHash: 02aa0ee46111d905
+sourceHash: e7695316012aae04
 title: Slots
 sidebar_label: Slots
-description: Referencia para todos los slots de puntos de extensión de la interfaz de usuario disponibles en Rebase — ubicaciones con nombre donde puedes inyectar componentes personalizados.
+description: Referencia para todos los slots de puntos de extensión de la interfaz de usuario disponibles en Corabase — ubicaciones con nombre donde puedes inyectar componentes personalizados.
 ---
 
 ## Información general
 
-Los slots son puntos de extensión con nombre en la interfaz de usuario donde puedes inyectar componentes React personalizados. Cada slot tiene props tipadas específicas para su ubicación en la UI. Rebase incluye 27 slots integrados que abarcan la página de inicio, la navegación, las vistas de colecciones, los formularios de entidades, la barra de la aplicación y más.
+Los slots son puntos de extensión con nombre en la interfaz de usuario donde puedes inyectar componentes React personalizados. Cada slot tiene props tipadas específicas para su ubicación en la UI. Corabase incluye 27 slots integrados que abarcan la página de inicio, la navegación, las vistas de colecciones, los formularios de entidades, la barra de la aplicación y más.
 
 Cada slot de la siguiente tabla se renderiza. Si registras un componente para uno de ellos y no ves nada, el fallo está en tu componente o en sus props, no en el slot: `UNRENDERED_SLOTS` en `@rebasepro/cms-types` está vacío, y una prueba obtiene esa lista buscando puntos de renderizado, por lo que no es posible declarar un slot aquí sin tener uno.
 
@@ -142,5 +142,5 @@ Cada tipo de props proporciona acceso al contexto relevante para la ubicación d
 ## Relacionado
 
 - [Sobrescritura de componentes (Swizzling)](/docs/frontend/component-overrides/) — cuando un slot no es suficiente
-- [Extender Rebase](/docs/frontend/extending/) — el resto de la superficie de extensión
+- [Extender Corabase](/docs/frontend/extending/) — el resto de la superficie de extensión
 - [Plugins](/docs/plugins/) — distribuir contenido de slots como un plugin

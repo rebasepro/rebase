@@ -527,7 +527,7 @@ export interface CallerSqlOptions {
 }
 
 /**
- * The integration SPI for plugging a data backend into Rebase.
+ * The integration SPI for plugging a data backend into Corabase.
  *
  * Implement this interface to connect a custom backend (or use a built-in
  * driver such as the Firestore one) and register it on

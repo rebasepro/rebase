@@ -1,13 +1,13 @@
 ---
-sourceHash: 469c61a13898157e
+sourceHash: 1f366d80a819f849
 title: Ejecutar más de una instancia
 sidebar_label: Más de una instancia
-description: "Cada parte del estado que un proceso de Rebase mantiene para sí mismo y la configuración que lo comparte: qué configurar antes de que una segunda réplica, un despliegue progresivo o un despliegue dividido reciba tráfico."
+description: "Cada parte del estado que un proceso de Corabase mantiene para sí mismo y la configuración que lo comparte: qué configurar antes de que una segunda réplica, un despliegue progresivo o un despliegue dividido reciba tráfico."
 ---
 
 ## Descripción general
 
-La mayor parte de un despliegue de Rebase ya reside en la base de datos: filas, usuarios y sesiones, claves de API, la cola de trabajos, las reservas (claims) de cron, las claves de idempotencia, el historial de registros y los tokens del servidor OAuth de MCP. Un segundo proceso que apunte a la misma base de datos puede ver todo esto.
+La mayor parte de un despliegue de Corabase ya reside en la base de datos: filas, usuarios y sesiones, claves de API, la cola de trabajos, las reservas (claims) de cron, las claves de idempotencia, el historial de registros y los tokens del servidor OAuth de MCP. Un segundo proceso que apunte a la misma base de datos puede ver todo esto.
 
 Algunas cosas no lo hacen. Por defecto, cada una es independiente por proceso, ya que un solo proceso es el despliegue predeterminado y compartir tiene un coste: una tabla, una escritura en un bucket, una conexión a la base de datos. Ejecutar dos procesos detrás de un balanceador de carga, el escalado automático más allá de uno, o un despliegue progresivo (rolling deploy) que ejecute brevemente la versión antigua y la nueva en paralelo te traerán a esta página. Lo mismo ocurre con un [despliegue dividido](/docs/deployment/split-processes/), que por definición consta de varios procesos.
 

@@ -86,7 +86,7 @@ export interface TableDefsFromDescriptorsOptions {
     /**
      * The `rls` each definition is given in place of the one its descriptor
      * states. For a caller whose tables' access the database decides and that
-     * lowers them only to serve them — introspection, where Rebase generates no
+     * lowers them only to serve them — introspection, where Corabase generates no
      * policy, so the request-time collection carries no rule (`"admin-only"`
      * lowers to none) while the descriptor keeps stating the catalogue's.
      */

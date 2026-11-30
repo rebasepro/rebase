@@ -1,8 +1,8 @@
 ---
-sourceHash: 6d4a5f8b72b38f97
+sourceHash: 6b74a8342e32e244
 title: Endpoint di autenticazione e token
 sidebar_label: Endpoint di autenticazione
-description: Le route di autenticazione montate dal backend Rebase, la struttura delle loro risposte, l'autenticazione a più fattori, il contesto del database visualizzato da una policy, JWKS e chiavi di servizio.
+description: Le route di autenticazione montate dal backend Corabase, la struttura delle loro risposte, l'autenticazione a più fattori, il contesto del database visualizzato da una policy, JWKS e chiavi di servizio.
 ---
 
 Le route montate [dal blocco `auth`](/docs/backend/authentication/) e i token restituiti.
@@ -123,7 +123,7 @@ Con hash delle password:
   `auth.users.encrypted_password` e ciò che memorizzano Auth0, Clerk e la maggior parte
   delle applicazioni Rails, Laravel e Django-bcrypt. L'account accede quindi con la
   password che già possedeva e il suo primo accesso sostituisce l'hash con lo scrypt
-  proprietario di Rebase, senza terminare le altre sessioni. Un hash privo di
+  proprietario di Corabase, senza terminare le altre sessioni. Un hash privo di
   `passwordHashAlgorithm`, o in un formato differente, fa fallire quell'account
   (`INVALID_INPUT`, `INVALID_PASSWORD_HASH`); l'hash non viene mai restituito.
   Un progetto con i propri hook `hashPassword` o `verifyPassword` mantiene l'hash
@@ -350,7 +350,7 @@ indirizzi email possiedono un account; attivalo solo se la UX dei tuoi inviti lo
 
 ## Contesto del database per la Row-Level Security (RLS)
 
-Rebase collega direttamente l'autenticazione delle richieste alla Row-Level Security (RLS) di PostgreSQL. Ogni query al database eseguita tramite un driver associato all'ambito dell'utente viene eseguita all'interno di una transazione di database (`db.transaction()`) che imposta parametri di configurazione locali alla transazione:
+Corabase collega direttamente l'autenticazione delle richieste alla Row-Level Security (RLS) di PostgreSQL. Ogni query al database eseguita tramite un driver associato all'ambito dell'utente viene eseguita all'interno di una transazione di database (`db.transaction()`) che imposta parametri di configurazione locali alla transazione:
 
 *   `app.uid` — L'ID univoco dell'utente autenticato (`uid`). Il valore predefinito è `'anonymous'` per le richieste non autenticate. Il parametro precedente alla ridenominazione, `app.user_id`, viene comunque scritto al suo fianco per garantire la compatibilità con le policy compilate prima della modifica.
 *   `app.user_roles` — Una stringa separata da virgole che elenca i ruoli assegnati all'utente.
@@ -369,7 +369,7 @@ SELECT
 
 ### Funzioni helper per le policy PostgreSQL
 
-Per semplificare la scrittura delle policy di Row-Level Security, Rebase crea delle funzioni helper nello schema `rebase` durante il bootstrap del database:
+Per semplificare la scrittura delle policy di Row-Level Security, Corabase crea delle funzioni helper nello schema `rebase` durante il bootstrap del database:
 
 *   **`rebase.uid()`** — Restituisce l'ID dell'utente autenticato come `text`, o `NULL` se non impostato:
     ```sql
@@ -409,7 +409,7 @@ approccio funziona, ma implica che qualsiasi elemento che debba *verificare* un 
 la chiave utilizzata per *emetterlo* — quindi un gateway o un edge worker che controlla una
 sessione potrebbe anche contraffarla — e la modifica del segreto disconnette tutti gli utenti contemporaneamente.
 
-Configurando una chiave di firma, Rebase firmerà invece gli access token in modo asimmetrico,
+Configurando una chiave di firma, Corabase firmerà invece gli access token in modo asimmetrico,
 pubblicando la componente pubblica su **`/.well-known/jwks.json`** affinché chiunque possa eseguire
 la verifica:
 
@@ -491,13 +491,13 @@ I client si autenticano con l'header `Authorization: Bearer <service-key>`.
 
 ### Chiave interna generata a ogni avvio (Per-Boot Key)
 
-Se `REBASE_SERVICE_KEY` non è specificata nella configurazione, Rebase genera automaticamente una chiave casuale **interna per ciascun avvio (per-boot key)**. 
+Se `REBASE_SERVICE_KEY` non è specificata nella configurazione, Corabase genera automaticamente una chiave casuale **interna per ciascun avvio (per-boot key)**. 
 
 Questa chiave non viene mai registrata nei log e non lascia mai il processo. Viene utilizzata dal singleton `rebase` per autenticarsi presso le API del control-plane del server stesso (auth, storage, ecc.). Ciò garantisce che i task amministrativi (come l'invio di un'email di benvenuto o la generazione di un URL di storage) funzionino sempre fin dal primo momento sia in sviluppo che in produzione, senza richiedere la gestione manuale delle chiavi.
 
 ### Protezione contro attacchi di temporizzazione e requisiti delle chiavi
 
-Per prevenire attacchi di temporizzazione (timing attack), Rebase convalida sia la service key configurata dall'utente sia la chiave interna utilizzando un confronto tra stringhe a tempo costante (`safeCompare`). La service key configurata dall'utente **deve essere lunga almeno 32 caratteri**; se viene configurata una chiave con meno di 32 caratteri, Rebase genererà un errore di configurazione all'avvio arrestandosi in sicurezza (fail-closed).
+Per prevenire attacchi di temporizzazione (timing attack), Corabase convalida sia la service key configurata dall'utente sia la chiave interna utilizzando un confronto tra stringhe a tempo costante (`safeCompare`). La service key configurata dall'utente **deve essere lunga almeno 32 caratteri**; se viene configurata una chiave con meno di 32 caratteri, Corabase genererà un errore di configurazione all'avvio arrestandosi in sicurezza (fail-closed).
 
 ## Prossimi passi
 

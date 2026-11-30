@@ -1,10 +1,10 @@
 ---
-title: Deploying Rebase on InstaPods
+title: Deploying Corabase on InstaPods
 description: Take a fresh rebase init project to a live HTTPS URL on one InstaPods pod — Node, PostgreSQL and file uploads on the same machine, no Docker.
 sidebar_label: InstaPods
 ---
 
-[InstaPods](https://instapods.com) runs your app in a persistent container — a *pod* — with Node.js, an optional PostgreSQL service on `localhost`, automatic HTTPS and deploys from a GitHub repository. A Rebase backend is one Node process and a Postgres, so the whole thing fits on one pod: the API, auth, realtime, cron, the admin panel and file storage.
+[InstaPods](https://instapods.com) runs your app in a persistent container — a *pod* — with Node.js, an optional PostgreSQL service on `localhost`, automatic HTTPS and deploys from a GitHub repository. A Corabase backend is one Node process and a Postgres, so the whole thing fits on one pod: the API, auth, realtime, cron, the admin panel and file storage.
 
 This page takes a project fresh from `rebase init` to a live URL. Everything runs on the pod itself; there is no Docker image and nothing else to provision.
 
@@ -49,7 +49,7 @@ The second command prints the credentials: host `localhost`, port `5432`, user a
 postgresql://instapod:<password>@localhost:5432/instapod
 ```
 
-Then create the role Rebase runs signed-in requests as. Rebase enforces row-level security by switching each request to a restricted role, `rebase_user`, and the `instapod` user needs permission to switch into it. Create it once as the Postgres superuser, before the first deploy:
+Then create the role Corabase runs signed-in requests as. Corabase enforces row-level security by switching each request to a restricted role, `rebase_user`, and the `instapod` user needs permission to switch into it. Create it once as the Postgres superuser, before the first deploy:
 
 ```bash
 instapods ssh my-app
@@ -104,7 +104,7 @@ On the pod's **Git** tab, connect the repository and branch, then set the comman
 
 Why each one looks the way it does:
 
-- **Install** runs pnpm through `npx`, because the project ships a `pnpm-lock.yaml` and the pod may not have pnpm installed. `--prod=false` keeps the dev dependencies — the Rebase CLI and TypeScript, which the build needs — even if `NODE_ENV` is already `production` during the install.
+- **Install** runs pnpm through `npx`, because the project ships a `pnpm-lock.yaml` and the pod may not have pnpm installed. `--prod=false` keeps the dev dependencies — the Corabase CLI and TypeScript, which the build needs — even if `NODE_ENV` is already `production` during the install.
 - **Build** runs `rebase build`. It compiles your tables, functions and crons into `dist-bundle/`, and builds the admin panel into the same bundle. It peaks at about 1 GB of memory.
 - **Start** runs the built bundle. `NODE_ENV=production` is set in the command itself, so the runtime never starts in development mode — where the first stranger to register would become the administrator.
 

@@ -1,6 +1,6 @@
 ---
-title: "Your code should call Rebase, not the other way round"
-description: "We held Rebase up against an essay on libraries versus frameworks. The edges passed and the core did not. Here is what we found, what we are changing, and how we are doing it without breaking your app."
+title: "Your code should call Corabase, not the other way round"
+description: "We held Corabase up against an essay on libraries versus frameworks. The edges passed and the core did not. Here is what we found, what we are changing, and how we are doing it without breaking your app."
 pubDate: 2026-10-13
 authors: francesco
 draft: true
@@ -18,7 +18,7 @@ The cure it proposes is not "never take a callback". It is layering. A convenien
 
 Petricek ends with a line we have been repeating to each other all week: "in software development, there is no excuse for building frameworks!"
 
-Rebase is a backend, an SDK and an admin panel, and those invite the framework shape more than most things do. So we did the exercise properly. We went through every entry point and asked the same questions each time:
+Corabase is a backend, an SDK and an admin panel, and those invite the framework shape more than most things do. So we did the exercise properly. We went through every entry point and asked the same questions each time:
 
 - Who calls whom?
 - Can it run beside something else?
@@ -29,7 +29,7 @@ Rebase is a backend, an SDK and an admin panel, and those invite the framework s
 
 Most of what you touch first was already library-shaped, and we want to keep it that way.
 
-**You own the server.** You create the Hono app and the `http.Server`, and you call `listen`. Rebase never listens and never installs signal handlers; `installShutdownHandlers` is something you choose to call.
+**You own the server.** You create the Hono app and the `http.Server`, and you call `listen`. Corabase never listens and never installs signal handlers; `installShutdownHandlers` is something you choose to call.
 
 **You own the router.** `<Rebase>` stacks context providers but creates no router, so the admin mounts inside whatever React Router setup your app already has. It also takes any `AuthController`, so your existing Clerk, Firebase or homegrown session can drive it.
 
@@ -58,7 +58,7 @@ Apply the essay's test and take one step under it. What you found was private co
 
 The rest of the audit read the same way.
 
-**One backend per process.** The JWT configuration, the access model, the API-key store, the rate-limit store and the `rebase` singleton are module-level state, and the last writer wins. One file even says "exactly one JWT configuration per process" in its comments. Two Rebase backends in one Node process was not something you could do, and tests had to reset globals between cases.
+**One backend per process.** The JWT configuration, the access model, the API-key store, the rate-limit store and the `rebase` singleton are module-level state, and the last writer wins. One file even says "exactly one JWT configuration per process" in its comments. Two Corabase backends in one Node process was not something you could do, and tests had to reset globals between cases.
 
 **Folders, not values.** Collections could be an array, but functions and cron jobs could only come from a directory, and a function's filename became its URL. You could not generate a function, wrap one, or pick which to load.
 
@@ -72,9 +72,9 @@ The rest of the audit read the same way.
 
 The composition question is not academic. Asking "does this still work beside something else?" found three bugs.
 
-**The realtime socket took every WebSocket upgrade on your server.** It attached to your `http.Server` with no path. A host app running its own WebSocket on the same server would collide with it. We knew this in practice before we knew it in principle: our own cloud control plane carries code whose only job is to lift Rebase's upgrade listener off the server and put it back behind its own routing. When your own product needs a workaround for your library, the library is a framework.
+**The realtime socket took every WebSocket upgrade on your server.** It attached to your `http.Server` with no path. A host app running its own WebSocket on the same server would collide with it. We knew this in practice before we knew it in principle: our own cloud control plane carries code whose only job is to lift Corabase's upgrade listener off the server and put it back behind its own routing. When your own product needs a workaround for your library, the library is a framework.
 
-**Bringing your own auth left realtime unauthenticated.** `client.setAuthTokenGetter` fed HTTP requests only. The socket kept asking Rebase's built-in session, which a Clerk or Firebase app doesn't have.
+**Bringing your own auth left realtime unauthenticated.** `client.setAuthTokenGetter` fed HTTP requests only. The socket kept asking Corabase's built-in session, which a Clerk or Firebase app doesn't have.
 
 **Turning auth off didn't turn all of it off.** `GET /api/auth/config` was mounted whenever auth was configured, regardless of the switch that is supposed to remove the auth surface.
 
@@ -99,7 +99,7 @@ The DDL that used to run as a side effect is now a required `provision` option. 
 
 **Functions and cron jobs become values.** `functions: { hello }` and `crons: { "nightly-report": job }` sit beside `collections: [...]`. The directory loaders return exactly those values, so the folder convention is a convenience over the value form rather than the only door.
 
-**You can open Rebase from a script, or from a console.**
+**You can open Corabase from a script, or from a console.**
 
 ```ts
 const rebase = await openRebase({ databaseUrl, collections }); // no HTTP, no DDL, no env reads

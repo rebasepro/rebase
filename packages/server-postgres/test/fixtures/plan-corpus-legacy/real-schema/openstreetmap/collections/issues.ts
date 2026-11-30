@@ -7,8 +7,8 @@ import reportsCollection from "./reports";
 
 // ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
 //   - "reportable_type" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
-//   - "status" uses the enum type "issue_status_enum", and Rebase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "issue_status_enum" RENAME TO "issues_status";
-//   - "assigned_role" uses the enum type "user_role_enum", which other columns share; Rebase gives each column its own type (<table>_<column>), so a push would plan "issues_assigned_role" and a conversion Postgres cannot cast.
+//   - "status" uses the enum type "issue_status_enum", and Corabase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "issue_status_enum" RENAME TO "issues_status";
+//   - "assigned_role" uses the enum type "user_role_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "issues_assigned_role" and a conversion Postgres cannot cast.
 //   - "resolved_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).

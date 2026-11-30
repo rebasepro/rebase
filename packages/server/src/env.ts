@@ -144,7 +144,7 @@ function isLocalhostOrLoopback(value: string): boolean {
 }
 
 /**
- * The full set of environment variables recognized by a Rebase backend.
+ * The full set of environment variables recognized by a Corabase backend.
  */
 export const rebaseEnvSchema = z.object({
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
@@ -333,7 +333,7 @@ export class EnvValidationError extends Error {
 }
 
 /**
- * Load and validate the Rebase environment configuration from `process.env`.
+ * Load and validate the Corabase environment configuration from `process.env`.
  *
  * Call this **after** your `.env` file has been loaded (via `dotenv`, `--env-file`,
  * container injection, etc.). This function does not load `.env` files itself —
@@ -347,7 +347,7 @@ export class EnvValidationError extends Error {
  * - Throws an `Error` naming every variable that is missing or wrong —
  *   `DATABASE_URL: is required` — with zod's issues on its `issues` property.
  *
- * Use `extend` to add your own typed env variables on top of the base Rebase schema:
+ * Use `extend` to add your own typed env variables on top of the base Corabase schema:
  *
  * @example
  * ```ts
@@ -357,7 +357,7 @@ export class EnvValidationError extends Error {
  *
  * dotenv.config({ path: "../../.env" });
  *
- * // Basic — just Rebase env vars:
+ * // Basic — just Corabase env vars:
  * export const env = loadEnv();
  *
  * // Extended — add your own typed vars:

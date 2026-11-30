@@ -1,14 +1,14 @@
 ---
-sourceHash: bf0e0428a86e411f
+sourceHash: df27f3733e1f3c5f
 title: Notifiche di Cloud
 sidebar_label: Notifiche
-description: Come Rebase Cloud avvisa le persone quando un deploy fallisce, i backup si fermano, un pagamento viene rifiutato o l'utilizzo supera l'80% — webhook firmati verso Slack, Discord o qualsiasi URL, ed email per singola persona.
+description: Come Corabase Cloud avvisa le persone quando un deploy fallisce, i backup si fermano, un pagamento viene rifiutato o l'utilizzo supera l'80% — webhook firmati verso Slack, Discord o qualsiasi URL, ed email per singola persona.
 ---
 
 La piattaforma avvisa le persone quando un deploy fallisce, un database smette di essere
 sottoposto a backup, un pagamento viene rifiutato, o un progetto supera l'80% e poi il 100%
 della quota del mese.
-Fa parte di [Rebase Cloud](/docs/deployment/cloud/), e ogni comando qui riportato
+Fa parte di [Corabase Cloud](/docs/deployment/cloud/), e ogni comando qui riportato
 è nel [riferimento cloud della CLI](/docs/cli/cloud/).
 
 ## Webhook

@@ -1,6 +1,6 @@
 # @rebasepro/cli
 
-Developer CLI for [Rebase](https://rebase.pro), the open-source Postgres BaaS — scaffold, run, migrate and deploy Rebase projects.
+Developer CLI for [Corabase](https://corabase.dev), the open-source Postgres BaaS — scaffold, run, migrate and deploy Corabase projects.
 
 ## Installation
 
@@ -12,13 +12,13 @@ ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
 `import`. It needs Node `>=22.22.0` (its `engines` floor), where `require()`
 of it resolves too: Node has supported `require(esm)` since 22.12.
 
-The CLI is also bundled with every Rebase project as a local dependency.
+The CLI is also bundled with every Corabase project as a local dependency.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `rebase init` | Scaffold a new Rebase project |
+| `rebase init` | Scaffold a new Corabase project |
 | `rebase dev` | Start the development server (backend + frontend) |
 | `rebase build` | Build the apps declared in `rebase.json` into a bundle |
 | `rebase normalize-imports` | Complete compiled output's relative imports for Node ESM |
@@ -43,15 +43,15 @@ The CLI is also bundled with every Rebase project as a local dependency.
 | `rebase status` | Show every resource this project declares and whether its variables are set |
 | `rebase resources` | List the databases, buckets and topics this project declares |
 | `rebase eject` | Own the server process and the image (one-way) |
-| `rebase skills install` | Install Rebase agent skills for your AI coding assistant (`--hooks`: the Claude Code `rebase verify` hook) |
+| `rebase skills install` | Install Corabase agent skills for your AI coding assistant (`--hooks`: the Claude Code `rebase verify` hook) |
 | `rebase telemetry` | Anonymous usage sharing (opt-in, off by default) |
-| `rebase cloud <command>` | Manage your apps on Rebase Cloud (auth, deploy, databases, …) |
+| `rebase cloud <command>` | Manage your apps on Corabase Cloud (auth, deploy, databases, …) |
 
 Run `rebase --help` or `rebase <command> --help` for detailed usage.
 
-## Rebase Cloud
+## Corabase Cloud
 
-`rebase cloud` talks to the hosted control plane (default `https://app.rebase.pro`,
+`rebase cloud` talks to the hosted control plane (default `https://app.corabase.dev`,
 override with `--url` or `REBASE_CLOUD_URL`). Sign in once — credentials are stored
 in `~/.rebase/credentials.json`, keyed per host — then link a directory to a project
 so deploy/logs/status need no flags.
@@ -111,7 +111,7 @@ Two commands worth knowing straight after:
 
 ```bash
 rebase status           # every resource, and whether its variables are set
-rebase skills install   # Rebase skills for your AI coding assistant
+rebase skills install   # Corabase skills for your AI coding assistant
 ```
 
 ## Related Packages

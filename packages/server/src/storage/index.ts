@@ -1,5 +1,5 @@
 /**
- * Storage module for Rebase backend
+ * Storage module for Corabase backend
  *
  * Provides pluggable file storage with three built-in providers:
  * - **Local filesystem** — zero config, great for dev and single-server deployments.

@@ -4,7 +4,7 @@
  *
  * ## What this pins
  *
- * A managed Rebase Cloud deploy attaches an empty Postgres and boots someone
+ * A managed Corabase Cloud deploy attaches an empty Postgres and boots someone
  * else's compiled bundle against it. The runtime is the only thing that can
  * reach that database (it lives inside the cluster), so the runtime must bring
  * the schema up itself — both halves:

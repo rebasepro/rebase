@@ -93,7 +93,7 @@ export interface FieldProps<
 // ── Plugin ────────────────────────────────────────────────────────────
 
 /**
- * Interface used to define plugins for Rebase.
+ * Interface used to define plugins for Corabase.
  * Plugins contribute UI via **slots**, wrap subtrees with **providers**,
  * and inject behavioral logic via **hooks**.
  * @group Core
@@ -138,7 +138,7 @@ export interface RebasePlugin {
     views?: AppView[];
 
     /**
-     * Optional lifecycle hooks. Called by the Rebase runtime
+     * Optional lifecycle hooks. Called by the Corabase runtime
      * at appropriate points in the app lifecycle.
      */
     lifecycle?: PluginLifecycle;
@@ -238,7 +238,7 @@ export interface PluginHooks {
 // ── Plugin Lifecycle ──────────────────────────────────────────────────
 
 /**
- * Lifecycle hooks for plugins. Called by the Rebase runtime
+ * Lifecycle hooks for plugins. Called by the Corabase runtime
  * at appropriate points in the app lifecycle.
  * @group Plugins
  */

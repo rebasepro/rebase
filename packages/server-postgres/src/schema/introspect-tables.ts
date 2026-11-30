@@ -13,7 +13,7 @@
  *
  * Columns are their Postgres types (`ColumnType`): a uuid stays a uuid, a
  * `varchar(n)` keeps its `n`, an enum its labels and its real type name; a type
- * Rebase serves but does not create is `{ kind: "other", sqlType }`. Defaults
+ * Corabase serves but does not create is `{ kind: "other", sqlType }`. Defaults
  * are classified (`ColumnDefault`), identity and serial keys recognised,
  * generated columns kept. Wire keys are `toWireKey` of the column with the
  * first-free-key dedupe the runtime has always used, so the REST surface of an
@@ -167,7 +167,7 @@ export interface DescribeTablesOptions extends IntrospectTablesOptions {
      * conventions for a database that is being left: an `auth.uid()` default
      * becomes `.onCreateUser()`, a user-id column becomes text, and `TO anon`
      * / `TO authenticated` become conditions. Off by default, because a
-     * database Rebase runs on in place keeps those roles, and Supabase's own
+     * database Corabase runs on in place keeps those roles, and Supabase's own
      * API still relies on them.
      */
     from?: "supabase";
@@ -224,7 +224,7 @@ export async function introspectTables(
  * Its `rls` is never weaker than what the database enforces: with row-level
  * security off, or no policy at all, it is `"admin-only"`, and `rlsRaised`
  * says so. A table with no primary key is listed with why it cannot be
- * imported. Junction tables and Rebase's own tables are left out. Only
+ * imported. Junction tables and Corabase's own tables are left out. Only
  * `SELECT`s.
  *
  * @param mapped The SQL names of the tables already declared in `schema`.
@@ -703,7 +703,7 @@ function serialKind(col: TableColumn): ColumnType | undefined {
     }
 }
 
-/** A catalogue element type name (`udt_name` without the `_`) as the type an array holds, when it is one Rebase stores in an array. */
+/** A catalogue element type name (`udt_name` without the `_`) as the type an array holds, when it is one Corabase stores in an array. */
 function elementTypeOf(udt: string, typmod: number | null, enumMap: Map<string, string[]>): ColumnType | undefined {
     switch (udt) {
         case "text": return { kind: "text" };
@@ -800,10 +800,10 @@ const QUOTED_LITERAL = /^'((?:[^']|'')*)'(?:::[\w\s."[\]]+)?$/;
  *
  * - identity → `{ kind: "identity" }`; `gen_random_uuid()` → `random-uuid`;
  * - a literal of the column's own type → `literal`;
- * - an expression Rebase can state again verbatim (`now()`, a function call,
+ * - an expression Corabase can state again verbatim (`now()`, a function call,
  *   an operator) → `sql`;
  * - a `nextval` of a sequence that is not the column's own `SERIAL` one —
- *   an object Rebase does not create, so stating it would fail on a fresh
+ *   an object Corabase does not create, so stating it would fail on a fresh
  *   database — → `database`: the database owns it, and a push leaves it alone.
  */
 function defaultOf(col: TableColumn, type: ColumnType): ColumnDefault | undefined {
@@ -943,7 +943,7 @@ function describeTable(row: TableRow, shape: TableShape, shapes: ReadonlyMap<str
 }
 
 /**
- * Whether the database indexes a foreign-key column the way Rebase would —
+ * Whether the database indexes a foreign-key column the way Corabase would —
  * so that a `belongsTo` saying `index: true` (the default) plans no new
  * index. `true` when the indexes were not read: nothing is claimed then.
  */
@@ -1051,7 +1051,7 @@ function readRule(policy: PolicyRow): SecurityRule {
 /**
  * A table's row-level security, from the catalogue.
  *
- * `"serve"`: every policy as a rule, `defaultPolicies: false` (Rebase injected
+ * `"serve"`: every policy as a rule, `defaultPolicies: false` (Corabase injected
  * nothing). RLS on with no policy is `rules: []` — closed. RLS off (only with
  * `unprotectedTables: "serve"`) is one rule granting everyone everything,
  * which is what such a table does.

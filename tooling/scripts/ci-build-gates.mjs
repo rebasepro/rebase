@@ -88,7 +88,7 @@ Seconds, no network, no database.`
     },
     {
         run: "check:stock-bundle",
-        why: `The bundle every new Rebase Cloud project runs before its first deploy
+        why: `The bundle every new Corabase Cloud project runs before its first deploy
 (\`infra/stock-bundle\`, built by \`tooling/scripts/build-stock-bundle.mts\`):
 the admin panel and an introspected backend, built with the real \`rebase
 build\` and read back with the runtime's own manifest reader. The control

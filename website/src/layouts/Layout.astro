@@ -55,8 +55,8 @@ const defaultT = useTranslations(getLangFromUrl(Astro.url));
 const routeSlug = Astro.url.pathname.replace(/^\/(?:es|de|fr)(?=\/|$)/, "").replace(/^\/+|\/+$/g, "") || "home";
 const routeCard = `/img/og/${routeSlug}.png`;
 const routeOgImage = fs.existsSync(nodePath.join(process.cwd(), "public", routeCard))
-    ? `https://rebase.pro${routeCard}`
-    : "https://rebase.pro/img/og/home.png";
+    ? `https://corabase.dev${routeCard}`
+    : "https://corabase.dev/img/og/home.png";
 
 const {
     title = defaultT("index.meta.title"),
@@ -72,44 +72,44 @@ const {
 
 // The English pair, for the JSON-LD graph: structured data describes the
 // organisation, not the localised page the crawler happens to be on.
-const schemaTitle = "Rebase — The Open-Source Backend for Postgres: APIs, Auth, Realtime & CMS";
-const schemaDescription = "Point Rebase at your Postgres and get REST APIs, auth, storage, realtime and backups — with a schema-driven admin panel for your team. Secured by row-level security. Open-source, deploy anywhere.";
+const schemaTitle = "Corabase — The Open-Source Backend for Postgres: APIs, Auth, Realtime & CMS";
+const schemaDescription = "Point Corabase at your Postgres and get REST APIs, auth, storage, realtime and backups — with a schema-driven admin panel for your team. Secured by row-level security. Open-source, deploy anywhere.";
 
 const siteSchema = {
     "@context": "https://schema.org",
     "@graph": [
         {
             "@type": "WebSite",
-            name: "Rebase",
-            url: "https://rebase.pro",
+            name: "Corabase",
+            url: "https://corabase.dev",
             description: schemaDescription,
-            publisher: { "@id": "https://rebase.pro/#organization" },
+            publisher: { "@id": "https://corabase.dev/#organization" },
         },
         {
             "@type": "Organization",
-            "@id": "https://rebase.pro/#organization",
-            name: "Rebase",
-            url: "https://rebase.pro",
+            "@id": "https://corabase.dev/#organization",
+            name: "Corabase",
+            url: "https://corabase.dev",
             logo: {
                 "@type": "ImageObject",
-                url: "https://rebase.pro/img/logo_small.png",
+                url: "https://corabase.dev/img/logo_small.png",
                 width: 512,
                 height: 512,
             },
             // Only profiles that are actually ours. `x.com/rebaseco` 404s and
             // `@rebasepro` on X belongs to an unrelated account; the LinkedIn
-            // company page named here was a different company called Rebase.
+            // company page named here was a different company called Corabase.
             sameAs: ["https://github.com/rebasepro/rebase"],
         },
         {
             "@type": "SoftwareApplication",
-            name: "Rebase",
+            name: "Corabase",
             alternateName: schemaTitle,
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Web",
             description: schemaDescription,
-            url: "https://rebase.pro",
-            screenshot: "https://rebase.pro/img/og/home.png",
+            url: "https://corabase.dev",
+            screenshot: "https://corabase.dev/img/og/home.png",
             offers: {
                 "@type": "Offer",
                 price: "0",
@@ -120,7 +120,7 @@ const siteSchema = {
             keywords:
                 "Postgres backend, Postgres REST API, row-level security, typed SDK, realtime, headless CMS, self-hosted",
             license: "https://opensource.org/licenses/MIT",
-            publisher: { "@id": "https://rebase.pro/#organization" },
+            publisher: { "@id": "https://corabase.dev/#organization" },
         },
     ],
 };
@@ -142,7 +142,7 @@ const abVariantCss = EXPERIMENTS.flatMap((exp) =>
     )
 ).join("");
 
-const canonicalBase = "https://rebase.pro";
+const canonicalBase = "https://corabase.dev";
 const path = Astro.url.pathname;
 const canonical = path === "/" ? canonicalBase : `${canonicalBase}${path}`;
 
@@ -366,7 +366,7 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
                 // Write back cookie if updated. A re-apply after a swap finds every
                 // assignment already valid, so this is a first-visit-only write.
                 if (updated) {
-                    var dm = location.hostname.indexOf("rebase.pro") > -1 ? ";domain=.rebase.pro" : "";
+                    var dm = location.hostname.indexOf("corabase.dev") > -1 ? ";domain=.corabase.dev" : "";
                     document.cookie = "rb_ab=" + encodeURIComponent(JSON.stringify(ab)) +
                         ";path=/;max-age=7776000;samesite=lax" + dm;
                 }

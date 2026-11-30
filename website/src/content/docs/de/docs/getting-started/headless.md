@@ -1,11 +1,11 @@
 ---
-sourceHash: c423ff16c60af471
+sourceHash: 04019ffff6fdc2c0
 title: Nur Backend (Headless)
 sidebar_label: Nur Backend
-description: Betreiben Sie Rebase als headless Backend-as-a-Service über Ihrer eigenen PostgreSQL-Datenbank – eine REST-API, Authentifizierung, Storage und Echtzeit, ohne Admin-Panel und ohne backend/schema.
+description: Betreiben Sie Corabase als headless Backend-as-a-Service über Ihrer eigenen PostgreSQL-Datenbank – eine REST-API, Authentifizierung, Storage und Echtzeit, ohne Admin-Panel und ohne backend/schema.
 ---
 
-Rebase gibt es in zwei Varianten, und diese Seite beschreibt diejenige, die niemals einen Browser öffnet: eine REST-API, Auth, Storage, Realtime und Backups über einer PostgreSQL-Datenbank, die Sie bereits besitzen. Kein Admin-Panel, kein `backend/schema/`. Wenn Sie Supabase oder PostgREST in Betracht gezogen haben, ist dies das vergleichbare Äquivalent.
+Corabase gibt es in zwei Varianten, und diese Seite beschreibt diejenige, die niemals einen Browser öffnet: eine REST-API, Auth, Storage, Realtime und Backups über einer PostgreSQL-Datenbank, die Sie bereits besitzen. Kein Admin-Panel, kein `backend/schema/`. Wenn Sie Supabase oder PostgREST in Betracht gezogen haben, ist dies das vergleichbare Äquivalent.
 
 Alles auf dieser Seite funktioniert auch im vollständigen Projekt – es ist derselbe Server. Was `--headless` entfernt, sind das Frontend-Paket und die Tabellendateien, keine Funktionalität.
 
@@ -56,7 +56,7 @@ CREATE POLICY your_table_owner ON your_table
     FOR ALL USING (user_id::text = rebase.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` und `rebase.jwt()` werden von Rebase installiert und lesen die Identität der authentifizierten Anfrage aus. Siehe [Row-Level Security](/docs/collections/security-rules/) für das Policy-Vokabular und [rls-check](/docs/rls-check/) für ein Audit dessen, was Ihre Policies tatsächlich erlauben.
+`rebase.uid()`, `rebase.roles()` und `rebase.jwt()` werden von Corabase installiert und lesen die Identität der authentifizierten Anfrage aus. Siehe [Row-Level Security](/docs/collections/security-rules/) für das Policy-Vokabular und [rls-check](/docs/rls-check/) für ein Audit dessen, was Ihre Policies tatsächlich erlauben.
 
 Eine Tabelle ohne RLS wird ganz bewusst **übersprungen**: Jede authentifizierte Anfrage wird als `rebase_user` ausgeführt, sodass die Bereitstellung einer Tabelle ohne Schutz durch Row-Level Security jede Zeile an jeden angemeldeten Aufrufer übergeben würde. Jede übersprungene Tabelle wird beim Booten zusammen mit dem SQL genannt, das sie schützen würde.
 

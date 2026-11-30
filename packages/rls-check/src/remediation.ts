@@ -1,6 +1,6 @@
 /**
  * Remediations for `--format agent`: for every finding, the SQL that fixes it
- * and the Rebase `rls` rules that say the same thing.
+ * and the Corabase `rls` rules that say the same thing.
  *
  * The `fix` a check writes is for a person reading a terminal — prose, options
  * and commented-out examples. A coding agent needs something else: one
@@ -21,11 +21,11 @@
  * 2. Applying `sql` clears the finding it is attached to. A fix that leaves the
  *    finding standing teaches the agent to stop trusting the tool.
  *
- * 3. The Rebase rules mean what the SQL means. `ownerField` compiles to
+ * 3. The Corabase rules mean what the SQL means. `ownerField` compiles to
  *    `<column>::text = rebase.uid()`; a raw rule carries the corrected
  *    expression. Where a table's `rls` cannot express the fix at all — grants,
  *    views, functions, FORCE — `rebase.applicable` is false and the note says
- *    what Rebase does instead, rather than inventing a rule.
+ *    what Corabase does instead, rather than inventing a rule.
  *
  * The TypeScript in `rebase.rls` is type-checked against
  * `SecurityRule` from `@rebasepro/types` by `remediation.test.ts`. This package
@@ -71,7 +71,7 @@ import type { DbPolicy, DbRelation, DbSnapshot, Finding, PolicyCommand } from ".
  *
  * - `sql`: run {@link Remediation.sql}, as a migration, after filling in its
  *   placeholders.
- * - `rebase-config`: the object is compiled by Rebase from a table's `rls`
+ * - `rebase-config`: the object is compiled by Corabase from a table's `rls`
  *   (a `defineTable` in `backend/schema/`) and re-made on every boot, so SQL
  *   would be undone. Edit
  *   the rule ({@link RebaseEquivalent.snippet}) and run `rebase db push`.
@@ -80,7 +80,7 @@ import type { DbPolicy, DbRelation, DbSnapshot, Finding, PolicyCommand } from ".
  */
 export type RemediationApply = "sql" | "rebase-config" | "manual";
 
-/** A token in `sql` or in the Rebase rules that must be replaced before use. */
+/** A token in `sql` or in the Corabase rules that must be replaced before use. */
 export interface Placeholder {
     /** Exactly as it appears in the text, e.g. `<owner_column>`. */
     token: string;
@@ -94,7 +94,7 @@ export interface AlternativeFix {
     sql: string;
 }
 
-/** The same fix, said the Rebase way. */
+/** The same fix, said the Corabase way. */
 export interface RebaseEquivalent {
     /** False when a table's `rls` cannot express this fix; `note` says why. */
     applicable: boolean;
@@ -119,7 +119,7 @@ export interface Remediation {
 }
 
 // ---------------------------------------------------------------------------
-// Rebase rules, as source
+// Corabase rules, as source
 // ---------------------------------------------------------------------------
 
 type RuleOperation = "select" | "insert" | "update" | "delete" | "all";
@@ -156,7 +156,7 @@ function rulesSource(rules: RuleSpec[], indent = ""): string {
 
 function tableSnippet(schema: string, table: string, rules: RuleSpec[]): string {
     return [
-        `// The table definition for ${schema}.${table} (backend/schema/ in a Rebase project)`,
+        `// The table definition for ${schema}.${table} (backend/schema/ in a Corabase project)`,
         `defineTable(${JSON.stringify(table)}, {`,
         `    // …columns, relations and the rest stay as they are…`,
         ...(schema === "public" ? [] : [`    schema: ${JSON.stringify(schema)},`]),
@@ -187,8 +187,8 @@ const OPERATION: Record<PolicyCommand, RuleOperation> = {
 };
 
 /**
- * The rule that compiles to `policy` with these clauses. A Rebase-managed
- * policy's name is derived from the rule, so it is left for Rebase to derive;
+ * The rule that compiles to `policy` with these clauses. A Corabase-managed
+ * policy's name is derived from the rule, so it is left for Corabase to derive;
  * a hand-written one keeps its own.
  */
 function rawRule(
@@ -216,23 +216,23 @@ function ownerRule(snapshot: DbSnapshot, policy: DbPolicy | undefined, operation
 }
 
 const OWNER_FIELD_NOTE =
-    "Rebase enables row-level security on every table it declares and compiles each rule into a policy " +
+    "Corabase enables row-level security on every table it declares and compiles each rule into a policy " +
     "at boot and on `rebase db push`; `ownerField` compiles to `<column>::text = rebase.uid()`, so a row is " +
     "visible and writable only to the user whose id it holds.";
 
 const RAW_RULE_NOTE =
-    "A raw rule keeps the expression as SQL; Rebase writes it into the policy as is, with `{column}` " +
+    "A raw rule keeps the expression as SQL; Corabase writes it into the policy as is, with `{column}` " +
     "standing for the row being checked.";
 
 /**
- * Raw expressions copied from a database Rebase did not create may call
- * Supabase's helpers. Rebase rewrites `auth.uid()` to `rebase.uid()` — which
+ * Raw expressions copied from a database Corabase did not create may call
+ * Supabase's helpers. Corabase rewrites `auth.uid()` to `rebase.uid()` — which
  * returns text, where Supabase's returns uuid.
  */
 function rawRuleNote(snapshot: DbSnapshot, ...exprs: (string | null)[]): string {
     const callsAuth = exprs.some((e) => e !== null && /\bauth\s*\.\s*\w+\s*\(/i.test(e));
     if (snapshot.platform === "rebase" || !callsAuth) return RAW_RULE_NOTE;
-    return `${RAW_RULE_NOTE} Rebase rewrites \`auth.uid()\` to \`rebase.uid()\`, which returns text: compare a ` +
+    return `${RAW_RULE_NOTE} Corabase rewrites \`auth.uid()\` to \`rebase.uid()\`, which returns text: compare a ` +
         "uuid column with it as `{column}::text = rebase.uid()`.";
 }
 
@@ -291,7 +291,7 @@ interface OwnerScope {
  * caller id without an error: `auth.uid()` is a uuid, so a uuid column
  * compares directly, a text column through `::text`, and an integer
  * `account_id` not at all — that table gets a placeholder rather than a
- * statement that fails with "operator does not exist". Rebase's `rebase.uid()`
+ * statement that fails with "operator does not exist". Corabase's `rebase.uid()`
  * is text, and its own compiler casts the column, so this does too.
  */
 function ownerScope(snapshot: DbSnapshot, rel: DbRelation | undefined): OwnerScope {
@@ -314,7 +314,7 @@ function ownerScope(snapshot: DbSnapshot, rel: DbRelation | undefined): OwnerSco
             token: OWNER_PLACEHOLDER,
             meaning:
                 `The column of ${where} that holds the id of the user who owns the row, as a quoted identifier ` +
-                `(e.g. "user_id"); in the Rebase rule, its property name. ` +
+                `(e.g. "user_id"); in the Corabase rule, its property name. ` +
                 (rebase
                     ? `The SQL already casts it to text to compare with ${uid}.`
                     : `${uid} returns uuid: for a text column write "<column>" = ${uid}::text instead.`)
@@ -342,7 +342,7 @@ const RLS_FILTERS_EVERYONE =
 
 function managedCaveat(policy: DbPolicy): string {
     return (
-        `Policy "${policy.name}" is compiled by Rebase from a table's \`rls\` and dropped and ` +
+        `Policy "${policy.name}" is compiled by Corabase from a table's \`rls\` and dropped and ` +
         "re-created on every boot, so an ALTER POLICY would be undone at the next restart. Change the rule, " +
         "then redeploy or run `rebase db push`. A table that says `rls: \"inherit\"` takes `defaultRls` " +
         "from backend/schema/index.ts — a stock scaffold's unfiltered read rule lives there."
@@ -502,7 +502,7 @@ function anonymousWriteAllowed(snapshot: DbSnapshot, finding: Finding): Remediat
     const clauses = policy ? flaggedClauses(policy, isUnconditionalTrue) : [];
 
     const alternatives: AlternativeFix[] = [];
-    // `rebase_user` is every request on Rebase, signed in or not: taking its
+    // `rebase_user` is every request on Corabase, signed in or not: taking its
     // write privileges away is not "no anonymous writes", it is "no writes".
     if (policy && snapshot.platform !== "rebase") {
         const anonymous = snapshot.exposedRoles.filter((r) => ANONYMOUS_ROLES.includes(r.toLowerCase()));
@@ -554,7 +554,7 @@ function rlsDisabled(snapshot: DbSnapshot, finding: Finding): Remediation {
             ],
             rebase: noRebaseRule(
                 "Not expressible: a foreign table cannot have row-level security, and `rls` rules compile to " +
-                "policies. Keep it out of the tables a Rebase backend declares."
+                "policies. Keep it out of the tables a Corabase backend declares."
             )
         };
     }
@@ -659,17 +659,17 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
             "is a no-op: revoke the intermediate membership instead."]
         : [];
     const rebase = noRebaseRule(
-        "Not an `rls` setting. Rebase never sets FORCE: it runs every API request as rebase_user, which " +
+        "Not an `rls` setting. Corabase never sets FORCE: it runs every API request as rebase_user, which " +
         "does not own the tables it declares, so the owner's exemption never reaches a caller."
     );
 
-    // Rebase's own privileged writes run as the owner and rely on the owner
+    // Corabase's own privileged writes run as the owner and rely on the owner
     // bypassing plain ENABLE; its boot clears FORCE on the auth tables because
     // FORCE made the first sign-up after an upgrade fail with 42501.
     if (snapshot.platform === "rebase") {
         return {
             summary:
-                `Do not FORCE row-level security on ${rel.schema}.${rel.name}: Rebase's privileged writes run as ` +
+                `Do not FORCE row-level security on ${rel.schema}.${rel.name}: Corabase's privileged writes run as ` +
                 `the owner ${rel.owner} and depend on its exemption. Make sure nothing untrusted connects as, or ` +
                 "is a member of, that role.",
             apply: revokes.length > 0 ? "sql" : "manual",
@@ -678,7 +678,7 @@ function rlsEnabledNotForced(snapshot: DbSnapshot, finding: Finding): Remediatio
             alternatives: [],
             caveats: [
                 ...membershipCaveat,
-                "The finding stays until FORCE is set; on a Rebase database run rls-check with --skip " +
+                "The finding stays until FORCE is set; on a Corabase database run rls-check with --skip " +
                 "rls-enabled-not-forced once the API is confirmed to connect as rebase_user."
             ],
             rebase
@@ -748,7 +748,7 @@ function junctionTableUnprotected(snapshot: DbSnapshot, finding: Finding): Remed
             rel.name,
             [{ name, operation: "select", using: linked((column) => `{${column}}`) }],
             "If this is the junction of a many-to-many link, declare it as a `rel.manyToMany(...)` relation " +
-            "instead: Rebase then creates the junction itself, with row-level security on " +
+            "instead: Corabase then creates the junction itself, with row-level security on " +
             `and policies derived from both tables. The rule here is for a join table declared as its own table. ${RAW_RULE_NOTE}`
         )
     };
@@ -771,7 +771,7 @@ function grantToPublic(snapshot: DbSnapshot, finding: Finding): Remediation {
             `where it is needed: GRANT ${privileges.join(", ")} ON ${qrel(schema, table)} TO "<role>";`
         ],
         rebase: noRebaseRule(
-            "Not an `rls` setting: Rebase grants table privileges to its own request role, and the rules " +
+            "Not an `rls` setting: Corabase grants table privileges to its own request role, and the rules " +
             "decide which rows each request reaches."
         )
     };
@@ -1040,7 +1040,7 @@ function policyRoleUnreachable(snapshot: DbSnapshot, finding: Finding): Remediat
             (candidates.length > 0 ? ` Roles that hold privileges on ${schema}.${table}: ${candidates.join(", ")}.` : "")
     };
     const rebase = rebaseRules(schema, table, policies.map((p) => rawRule(snapshot, p, p.using, p.withCheck)),
-        "A rule without `pgRoles` applies TO PUBLIC — every connection — and Rebase's API decides who is signed " +
+        "A rule without `pgRoles` applies TO PUBLIC — every connection — and Corabase's API decides who is signed " +
         `in; \`pgRoles\` is what pointed these policies at ${named.join(", ")}. ${RAW_RULE_NOTE}`);
 
     if (policies.every((p) => isRebaseManagedPolicy(snapshot, p))) {

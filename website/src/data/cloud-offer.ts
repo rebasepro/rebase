@@ -1,5 +1,5 @@
 /**
- * Rebase Cloud's public offer: the prices, the switches that say which parts
+ * Corabase Cloud's public offer: the prices, the switches that say which parts
  * of it are live, and the facts about where projects run.
  *
  * ── Two files, two owners ─────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ export { CLOUD_FLAGS, REGION_FACTS, FILE_SECOND_COPY_PLACE, type RegionId } from
 import { CLOUD_FLAGS, REGION_FACTS, type RegionId } from "./cloud-flags";
 
 /** The console: sign-up, then straight into the create-project form. */
-export const CLOUD_SIGNUP_URL = "https://app.rebase.pro/projects/new";
+export const CLOUD_SIGNUP_URL = "https://app.corabase.dev/projects/new";
 
 export type CloudPrices = typeof prices;
 export type RegionPrices = CloudPrices["regions"]["europe-west1"];

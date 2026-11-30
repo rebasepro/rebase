@@ -1,5 +1,5 @@
 ---
-sourceHash: bad5fe6e295033b6
+sourceHash: a421719008cc9d4a
 title: Surcharges de composants (Swizzling)
 sidebar_label: Surcharges de composants
 description: Remplacez les composants d'interface par défaut par des implémentations personnalisées au niveau de l'application ou de la collection.
@@ -7,7 +7,7 @@ description: Remplacez les composants d'interface par défaut par des implément
 
 ## Vue d'ensemble
 
-Rebase vous permet de surcharger les composants d'interface utilisateur par défaut avec vos propres implémentations personnalisées. Cela implémente un modèle de « swizzling » de composants inspiré de Docusaurus, prenant en charge deux modèles de personnalisation :
+Corabase vous permet de surcharger les composants d'interface utilisateur par défaut avec vos propres implémentations personnalisées. Cela implémente un modèle de « swizzling » de composants inspiré de Docusaurus, prenant en charge deux modèles de personnalisation :
 - **Mode Eject** (par défaut) : votre composant remplace intégralement le composant intégré.
 - **Mode Wrap** (`wrap: true`) : votre composant enveloppe le composant original. Ce qu'il enveloppe (généralement le composant intégré) est transmis via la prop `OriginalComponent` afin que vous puissiez l'afficher au sein de votre disposition ou logique personnalisée.
 
@@ -202,6 +202,6 @@ Consultez [Copier un composant intégré](/docs/frontend/customizing#copying-a-b
 ## Voir aussi
 
 - [Theming & Branding](/docs/frontend/theming/) — restyler l'administration avec des tokens plutôt qu'avec des composants
-- [Extension de Rebase](/docs/frontend/extending/) — les points d'extension qui ne nécessitent pas de surcharge
+- [Extension de Corabase](/docs/frontend/extending/) — les points d'extension qui ne nécessitent pas de surcharge
 - [Champs personnalisés](/docs/frontend/custom-fields/) — remplacer l'éditeur d'une seule propriété plutôt qu'un composant
 - [Slots](/docs/frontend/slots/) — ajouter du contenu à un composant au lieu de le remplacer

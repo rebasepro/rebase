@@ -1,13 +1,13 @@
 ---
 name: rebase-backend-postgres
-description: Guide for setting up and managing the Rebase PostgreSQL backend with Drizzle ORM. Use this skill when the user needs help with database setup, schema generation, migrations, connection pooling, read replicas, direct connections, Drizzle configuration, or backend initialization.
+description: Guide for setting up and managing the Corabase PostgreSQL backend with Drizzle ORM. Use this skill when the user needs help with database setup, schema generation, migrations, connection pooling, read replicas, direct connections, Drizzle configuration, or backend initialization.
 ---
 
-# Rebase PostgreSQL Backend
+# Corabase PostgreSQL Backend
 
-> **WARNING FOR AGENTS**: If you are writing a script or performing data tasks (e.g., seeding, migrating content), **default to using the Rebase SDK** (`@rebasepro/client` or `@rebasepro/server`). **NEVER** use `psql` or owner-level SQL (`rebase.sql()`) to manipulate application data unless specifically instructed to do so for low-level debugging: it circumvents schema validation, access controls, and lifecycle hooks. When the SDK cannot express a query, run it as the caller with `getSql(c)`, which keeps row-level security (see `rebase-custom-functions`).
+> **WARNING FOR AGENTS**: If you are writing a script or performing data tasks (e.g., seeding, migrating content), **default to using the Corabase SDK** (`@rebasepro/client` or `@rebasepro/server`). **NEVER** use `psql` or owner-level SQL (`rebase.sql()`) to manipulate application data unless specifically instructed to do so for low-level debugging: it circumvents schema validation, access controls, and lifecycle hooks. When the SDK cannot express a query, run it as the caller with `getSql(c)`, which keeps row-level security (see `rebase-custom-functions`).
 
-Rebase uses PostgreSQL as its primary database, with Drizzle ORM for type-safe schema management and migrations.
+Corabase uses PostgreSQL as its primary database, with Drizzle ORM for type-safe schema management and migrations.
 
 ## Architecture
 
@@ -27,7 +27,7 @@ renames or narrows — that is what step 2 is for.
 On the way, `db push` and `db generate` render the tables to SQL in `.rebase/sql/`
 beside the backend (`backend/.rebase/sql/` in a scaffolded project): `schema.sql` is
 Atlas's desired state, and `policies.sql`, `search.sql`, `vector.sql` and `triggers.sql`
-are applied by Rebase itself. Both commands rewrite all five from the tables on
+are applied by Corabase itself. Both commands rewrite all five from the tables on
 every run, and the directory ignores itself — never edit or commit them. Migrations
 are what you commit, in `drizzle/migrations/`.
 
@@ -85,7 +85,7 @@ rebase db migrate
 | `rebase db stop` | Stop the managed local database. It comes back on the same port, and a running `rebase dev` reconnects once any command starts it again | Freeing the port |
 | `rebase db reset` | Delete and recreate the managed local database | A clean slate in dev |
 | `rebase db request-role migrate --to <role>` | Move the database to new request role(s), in this database only | Giving a project on a shared cluster a role of its own |
-| `rebase db provision --print` | Print the request-role setup SQL | A DBA creates roles, not Rebase |
+| `rebase db provision --print` | Print the request-role setup SQL | A DBA creates roles, not Corabase |
 
 <!-- docs-verify: ignore -->
 > **IMPORTANT FOR AGENTS:** `push`, `generate`, `migrate`, `branch`, `backup`, `backups`,
@@ -249,7 +249,7 @@ await poolManager.shutdown();
 
 ## Backend Initialization
 
-Rebase supports two equivalent APIs for configuring the PostgreSQL backend:
+Corabase supports two equivalent APIs for configuring the PostgreSQL backend:
 
 ### Option A: createPostgresAdapter() (Recommended)
 
@@ -589,7 +589,7 @@ for a database you are leaving: an `auth.uid()` default becomes
 `col.text().userId()` (`rebase.users.id` and `rebase.uid()` are text), and a
 policy `TO authenticated` / `TO anon` becomes a signed-in / signed-out
 condition; a `service_role`-only policy is dropped. Leave the flag off when
-Rebase runs beside Supabase on the same database. Accounts come over with
+Corabase runs beside Supabase on the same database. Accounts come over with
 `rebase users import --password-hashes bcrypt` (see the **`rebase-auth`** skill).
 
 ### Policies the tables no longer declare
@@ -713,7 +713,7 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
   the rows.
 - **Never use `schema introspect` then `db migrate`** — introspected databases already have the tables
 - **Always backup before production migrations** — `ALTER COLUMN` or `DROP COLUMN` can cause data loss
-- **Tables not in schema are ignored** — custom tables and internal Rebase tables are safe
+- **Tables not in schema are ignored** — custom tables and internal Corabase tables are safe
 - **CHECK and EXCLUDE constraints are kept (0.25+)** — a table cannot declare either, so
   `db push` leaves every one on a declared table alone: hand-written, or carried by a database
   `schema introspect` adopted (a readable CHECK also becomes the column's `.validate()`). On 0.24
@@ -732,7 +732,7 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
 - **A hand-written index on a managed table used to be dropped by `db push`.** Push is
   declarative: an index absent from `schema.sql` was drift, Atlas planned `DROP INDEX`, and that
   is not a destructive pattern, so the auto-approved apply took it with no prompt. Ownership is
-  now decided by the name — `<table>_<columns>_ix_<7 hex>` / `_ux_` is Rebase's, everything else
+  now decided by the name — `<table>_<columns>_ix_<7 hex>` / `_ux_` is Corabase's, everything else
   is excluded from the diff and never touched. Deleting a declaration still drops that index, on
   purpose. Never rename a hand-written index to look generated.
 - **Review generated SQL** — always inspect the new migration in `./drizzle/migrations/` before applying
@@ -741,8 +741,8 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
 ## Troubleshooting
 
 ### 1. SQL Editor Permission Denied (`permission denied for table <name>`)
-- **Symptoms:** You can view data in the CMS spreadsheet view, but running custom SQL queries (like `SELECT * FROM table;`) in the Rebase Studio SQL Editor throws `cause: error: permission denied for table <table_name>`.
-- **Cause:** Rebase tries to switch database roles to match the active user's role (e.g., `SET LOCAL ROLE "admin"`). If you are using custom auth (roles that exist only in Rebase, in the users' `roles` column, rather than as actual PostgreSQL roles), or if the database-level role doesn't have `SELECT` privileges, the query fails. The CMS views do not switch to a role named after yours: they go through the data API, which runs every request as `rebase_user` under the tables' RLS policies, so they keep working.
+- **Symptoms:** You can view data in the CMS spreadsheet view, but running custom SQL queries (like `SELECT * FROM table;`) in the Corabase Studio SQL Editor throws `cause: error: permission denied for table <table_name>`.
+- **Cause:** Corabase tries to switch database roles to match the active user's role (e.g., `SET LOCAL ROLE "admin"`). If you are using custom auth (roles that exist only in Corabase, in the users' `roles` column, rather than as actual PostgreSQL roles), or if the database-level role doesn't have `SELECT` privileges, the query fails. The CMS views do not switch to a role named after yours: they go through the data API, which runs every request as `rebase_user` under the tables' RLS policies, so they keep working.
 - **Solution:** Add `DISABLE_DB_ROLE_SWITCHING=true` to your backend `.env` configuration. This skips role switching, executing queries under the connection owner user.
 
 ### 2. SQL Editor/Studio Schema Fetch Failed (`Cross-database execution requires adminConnectionString`)
@@ -762,5 +762,5 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)

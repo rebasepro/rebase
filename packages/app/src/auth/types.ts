@@ -136,7 +136,7 @@ export interface ClientAuth {
  * Props for useRebaseAuthController hook
  */
 export interface RebaseAuthControllerProps {
-    /** The Rebase Client instance */
+    /** The Corabase Client instance */
     client?: {
         baseUrl?: string;
         resolveToken?: () => Promise<string | null>;

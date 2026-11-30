@@ -1,5 +1,5 @@
 ---
-sourceHash: ceff4ba3bdacfb06
+sourceHash: 19721bf041ce6f0d
 title: Recherche
 sidebar_label: Recherche
 description: Comment .search() se comporte par défaut, et comment une table active la recherche plein texte classée sur les colonnes spécifiées — y compris le contenu JSONB et de tableaux.
@@ -118,7 +118,7 @@ expression sur place — ajouter un champ, changer un poids, modifier la langue
 ou activer `unaccent` n'est donc **pas** quelque chose que `ADD COLUMN IF NOT EXISTS` peut
 appliquer à une colonne existante.
 
-Rebase enregistre une empreinte de l'expression sur la colonne lors de sa création
+Corabase enregistre une empreinte de l'expression sur la colonne lors de sa création
 et la compare à chaque démarrage et à chaque `db push`. Toute modification est refusée explicitement,
 accompagnée des deux instructions permettant de l'appliquer — un `DROP COLUMN` et un `ADD COLUMN`,
 qui réécrivent la table et reconstruisent l'index GIN. Exécutez-les au moment de

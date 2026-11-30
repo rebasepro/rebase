@@ -1,5 +1,5 @@
 ---
-sourceHash: f9ad18cf03580c13
+sourceHash: b2bc352cb8a5c4b3
 title: Ramificación de bases de datos
 sidebar_label: Branching
 description: Cree ramas de bases de datos aisladas para desarrollo, staging y pruebas utilizando CREATE DATABASE ... TEMPLATE de PostgreSQL — copias instantáneas de fidelidad total sin tiempo de inactividad.
@@ -9,7 +9,7 @@ description: Cree ramas de bases de datos aisladas para desarrollo, staging y pr
 
 La ramificación de bases de datos (database branching) le permite crear **copias instantáneas y aisladas** de toda su base de datos (tanto el esquema como los datos) para realizar de forma segura tareas de desarrollo, pruebas de migración y procedimientos de control de calidad (QA).
 
-Al aprovechar las plantillas nativas de PostgreSQL, Rebase aprovisiona bases de datos clonadas a nivel del sistema de archivos. Esto significa que obtiene una réplica de fidelidad total que contiene todas las tablas, índices, tipos personalizados, restricciones y políticas de seguridad a nivel de fila (RLS, Row-Level Security) sin sobrecarga de transferencia de red ni demoras en la configuración del esquema.
+Al aprovechar las plantillas nativas de PostgreSQL, Corabase aprovisiona bases de datos clonadas a nivel del sistema de archivos. Esto significa que obtiene una réplica de fidelidad total que contiene todas las tablas, índices, tipos personalizados, restricciones y políticas de seguridad a nivel de fila (RLS, Row-Level Security) sin sobrecarga de transferencia de red ni demoras en la configuración del esquema.
 
 ```
                   ┌────────────────────────┐
@@ -29,7 +29,7 @@ Al aprovechar las plantillas nativas de PostgreSQL, Rebase aprovisiona bases de 
 
 ## Bajo el capó: Plantillas de PostgreSQL
 
-Cuando se crea una rama de base de datos, el `BranchService` de Rebase ejecuta el siguiente SQL:
+Cuando se crea una rama de base de datos, el `BranchService` de Corabase ejecuta el siguiente SQL:
 
 ```sql
 CREATE DATABASE "rb_feature_auth" TEMPLATE "rebase";
@@ -44,8 +44,8 @@ PostgreSQL procesa esta operación copiando los directorios subyacentes del sist
 
 PostgreSQL requiere que **no existan otras conexiones activas** en la base de datos plantilla (de origen) al ejecutar un comando `CREATE DATABASE ... TEMPLATE`.
 
-Para evitar fallos, el `DatabasePoolManager` de Rebase ejecuta un proceso de expulsión activa antes de clonar o eliminar una rama:
-1. **Bucle de expulsión**: Cierra y desconecta automáticamente todos los pools inactivos que apuntan a la base de datos de destino dentro del contexto de la aplicación Rebase.
+Para evitar fallos, el `DatabasePoolManager` de Corabase ejecuta un proceso de expulsión activa antes de clonar o eliminar una rama:
+1. **Bucle de expulsión**: Cierra y desconecta automáticamente todos los pools inactivos que apuntan a la base de datos de destino dentro del contexto de la aplicación Corabase.
 2. **Bloqueo de conexiones externas**: Si clientes externos (como DBeaver, pgAdmin o procesos de backend externos) mantienen transacciones activas en la base de datos de origen, PostgreSQL rechazará la operación de plantilla con un error `"being accessed by other users"`.
 
 El fallo indica qué está conectado en lugar de dejarle adivinando:
@@ -161,7 +161,7 @@ await admin.deleteBranch("feature_oauth");
 
 ## Integración con la CLI
 
-Las ramas de la base de datos se pueden gestionar directamente mediante la CLI de Rebase.
+Las ramas de la base de datos se pueden gestionar directamente mediante la CLI de Corabase.
 
 ```bash
 # Create a new branch named 'dev_sandbox'
@@ -232,11 +232,11 @@ Una rama es el lugar donde un agente, o una migración de la que no esté seguro
 
 Revisar una rama requiere el ámbito (scope) `database:write`, el que ejecuta SQL como propietario de la base de datos: las muestras son filas de ambas bases de datos, leídas al margen de la seguridad a nivel de fila. `database:read` lista las ramas pero no lee sus filas.
 
-El mismo diff se obtiene con `rebase db branch diff <name>` en una terminal, `GET /api/admin/branches/<name>/diff` a través de HTTP, la herramienta MCP `rebase_db_branch_diff` y `admin.diffBranch(name)` en código. Las tablas propias de Rebase (sesiones, historial, el registro de ramas) se excluyen.
+El mismo diff se obtiene con `rebase db branch diff <name>` en una terminal, `GET /api/admin/branches/<name>/diff` a través de HTTP, la herramienta MCP `rebase_db_branch_diff` y `admin.diffBranch(name)` en código. Las tablas propias de Corabase (sesiones, historial, el registro de ramas) se excluyen.
 
 ### Qué lado modificó una fila
 
-La base de datos principal (parent) continúa recibiendo escrituras mientras se trabaja en la rama, por lo que "las dos bases de datos difieren" no es lo mismo que "la rama la modificó": una fila que el elemento principal insertó después de que se creó la rama se ve exactamente como una fila que la rama eliminó. Rebase las distingue según el momento en que se escribió cada fila. Los ID de transacción pertenecen al servidor, no a una única base de datos, y la copia de la plantilla los conserva; por lo tanto, una fila escrita después de crear la rama —en cualquiera de los dos lados— es más reciente que la transacción que creó la base de datos de la rama. Esa transacción se lee cuando se crea la rama y se conserva en su registro, por lo que un `GRANT` o `ALTER DATABASE` posterior en la base de datos de la rama no la altera.
+La base de datos principal (parent) continúa recibiendo escrituras mientras se trabaja en la rama, por lo que "las dos bases de datos difieren" no es lo mismo que "la rama la modificó": una fila que el elemento principal insertó después de que se creó la rama se ve exactamente como una fila que la rama eliminó. Corabase las distingue según el momento en que se escribió cada fila. Los ID de transacción pertenecen al servidor, no a una única base de datos, y la copia de la plantilla los conserva; por lo tanto, una fila escrita después de crear la rama —en cualquiera de los dos lados— es más reciente que la transacción que creó la base de datos de la rama. Esa transacción se lee cuando se crea la rama y se conserva en su registro, por lo que un `GRANT` o `ALTER DATABASE` posterior en la base de datos de la rama no la altera.
 
 | Fila de la rama | Fila del elemento principal (parent) | Contada como |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ La base de datos principal (parent) continúa recibiendo escrituras mientras se 
 
 Hay dos casos que se parecen y se interpretan de forma que no se pierda nada: una fila que la rama eliminó y que el elemento principal modificó posteriormente se conserva, y una fila que el elemento principal eliminó y que la rama modificó posteriormente se considera una inserción de la rama. Un `UPDATE` que escribe los mismos valores que una fila ya tenía sigue contando como una escritura.
 
-Una rama creada antes de que Rebase guardara esa transacción la lee de la fila `pg_database` de la base de datos de la rama tal como se encuentra ahora; cualquier cosa que haya reescrito la fila desde entonces la desplaza. Cuando el punto de bifurcación no se puede leer en absoluto —una rama de larga duración cuya fila fue congelada por un vacuum—, el diff lo indica y atribuye todas las diferencias a la rama.
+Una rama creada antes de que Corabase guardara esa transacción la lee de la fila `pg_database` de la base de datos de la rama tal como se encuentra ahora; cualquier cosa que haya reescrito la fila desde entonces la desplaza. Cuando el punto de bifurcación no se puede leer en absoluto —una rama de larga duración cuya fila fue congelada por un vacuum—, el diff lo indica y atribuye todas las diferencias a la rama.
 
 ### Qué hace una fusión (merge)
 

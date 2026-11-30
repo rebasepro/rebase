@@ -1,5 +1,5 @@
 ---
-sourceHash: 17891e07d06b7df7
+sourceHash: 7487355277162edb
 title: API-Schlüssel
 sidebar_label: API-Schlüssel
 description: "Langlebige Schlüssel für Skripte, CI, Agenten und Integrationen: Service-Schlüssel und persönliche Schlüssel, die Scopes, die sie besitzen, wie sie mit Row-Level Security zusammenspielen und die Routen, die sie verwalten."
@@ -97,7 +97,7 @@ in den `rls`-Regeln der Tabelle oder weisen Sie dem Schlüssel die Rolle `admin`
 #### Ein Service-Schlüssel liest null Zeilen, bis eine Regel `service` gewährt
 
 Dies ist der Schritt, der einen korrekt berechtigten Schlüssel defekt erscheinen lässt.
-Die RLS-Policy, die Rebase standardmäßig zu jeder Tabelle hinzufügt, kompiliert zu:
+Die RLS-Policy, die Corabase standardmäßig zu jeder Tabelle hinzufügt, kompiliert zu:
 
 ```sql
 (SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))

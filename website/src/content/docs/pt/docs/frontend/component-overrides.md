@@ -1,5 +1,5 @@
 ---
-sourceHash: bad5fe6e295033b6
+sourceHash: a421719008cc9d4a
 title: Substituições de Componentes (Swizzling)
 sidebar_label: Substituições de Componentes
 description: Substitua componentes de interface padrão por implementações personalizadas no nível da aplicação ou da coleção.
@@ -7,7 +7,7 @@ description: Substitua componentes de interface padrão por implementações per
 
 ## Visão Geral
 
-O Rebase permite que você substitua componentes de UI padrão por suas próprias implementações personalizadas. Isso implementa um modelo de swizzling de componentes no estilo Docusaurus que suporta dois padrões de personalização:
+O Corabase permite que você substitua componentes de UI padrão por suas próprias implementações personalizadas. Isso implementa um modelo de swizzling de componentes no estilo Docusaurus que suporta dois padrões de personalização:
 - **Modo Eject** (padrão): Seu componente substitui completamente o componente integrado.
 - **Modo Wrap** (`wrap: true`): Seu componente envolve o original. O que ele envolve (geralmente o componente integrado) é passado como a prop `OriginalComponent` para que você possa renderizá-lo dentro do seu layout/lógica personalizada.
 
@@ -173,6 +173,6 @@ Para começar a partir da parte integrada em vez de começar do zero, copie o c�
 ## Relacionados
 
 - [Theming & Branding](/docs/frontend/theming/) — reestilizando o admin com tokens em vez de componentes
-- [Extending Rebase](/docs/frontend/extending/) — os pontos de extensão que não necessitam de substituição
+- [Extending Corabase](/docs/frontend/extending/) — os pontos de extensão que não necessitam de substituição
 - [Custom Fields](/docs/frontend/custom-fields/) — substituindo o editor de uma propriedade em vez de um componente
 - [Slots](/docs/frontend/slots/) — adicionando a um componente em vez de substituí-lo

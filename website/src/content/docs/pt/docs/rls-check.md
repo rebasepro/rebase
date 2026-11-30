@@ -1,8 +1,8 @@
 ---
-sourceHash: cd9f3ee19e982c40
+sourceHash: 4a3673a8f299bc6e
 slug: pt/docs/rls-check
 title: rls-check
-description: Audite a segurança em nível de linha (RLS) em qualquer banco de dados PostgreSQL — Supabase, Neon, RDS ou seu próprio servidor. Somente leitura, sem necessidade de cadastro ou do Rebase.
+description: Audite a segurança em nível de linha (RLS) em qualquer banco de dados PostgreSQL — Supabase, Neon, RDS ou seu próprio servidor. Somente leitura, sem necessidade de cadastro ou do Corabase.
 ---
 
 # rls-check
@@ -12,7 +12,7 @@ tabelas servidas com a segurança em nível de linha (RLS) desativada, política
 qualquer um, visualizações (views) que leem ignorando o RLS de suas tabelas base, e tabelas de junção
 que foram esquecidas enquanto ambas as suas pontas estavam protegidas.
 
-Ele funciona em **qualquer** Postgres — Supabase, Neon, RDS, Cloud SQL ou em um servidor gerenciado por você mesmo. Ele não requer o Rebase e é útil independentemente de você adotá-lo ou não.
+Ele funciona em **qualquer** Postgres — Supabase, Neon, RDS, Cloud SQL ou em um servidor gerenciado por você mesmo. Ele não requer o Corabase e é útil independentemente de você adotá-lo ou não.
 
 ```bash
 npx @rebasepro/rls-check
@@ -55,11 +55,11 @@ ao `host` com a senha `pa@ss`. Codificá-los de qualquer forma nunca é errado.
 | Opção | Significado |
 | --- | --- |
 | `--json` | Saída legível por máquina no stdout, e nada mais no stdout |
-| `--format <name>` | `text` (padrão), `json` (igual a `--json`) ou `agent`: um documento JSON para um agente de código, onde cada ocorrência traz a tabela e a política com falha, o SQL que a corrige e as `securityRules` equivalentes do Rebase |
+| `--format <name>` | `text` (padrão), `json` (igual a `--json`) ou `agent`: um documento JSON para um agente de código, onde cada ocorrência traz a tabela e a política com falha, o SQL que a corrige e as `securityRules` equivalentes do Corabase |
 | `--html <path>` | Também grava um relatório HTML autocontido no caminho indicado. Um único arquivo, sem requisições de rede |
 | `--schema <name>` | Restringe a varredura a um schema. Repetível ou separado por vírgulas |
 | `--role <name>` | Trata essa role como uma que um chamador não confiável pode assumir, além de `anon`, `authenticated`, `web_anon` e `rebase_user`. Repetível ou separado por vírgulas |
-| `--request-role <name>` | A role com a qual um aplicativo Rebase neste banco de dados executa requisições, no lugar de `rebase_user` (a configuração `rls.requestRole`). Sem ela, as roles que o banco registrou em `rebase.schema_meta` são usadas, seguidas por `rebase_user`. Repetível ou separado por vírgulas |
+| `--request-role <name>` | A role com a qual um aplicativo Corabase neste banco de dados executa requisições, no lugar de `rebase_user` (a configuração `rls.requestRole`). Sem ela, as roles que o banco registrou em `rebase.schema_meta` são usadas, seguidas por `rebase_user`. Repetível ou separado por vírgulas |
 | `--fail-on <severity>` | Encerra com código 1 nesta severidade ou acima. Padrão `high`; `none` nunca falha |
 | `--only <id>` | Executa apenas estas verificações. Repetível ou separado por vírgulas |
 | `--skip <id>` | Pula estas verificações. Repetível ou separado por vírgulas |
@@ -105,7 +105,7 @@ de dados limpo.
     DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
 
-**Um novo projeto Rebase não passa nessa verificação no primeiro dia, e não é suposto passar.** O
+**Um novo projeto Corabase não passa nessa verificação no primeiro dia, e não é suposto passar.** O
 `defaultRls` do scaffold inicial abre leituras para todos — `{ operation: "select", access:
 "public" }` em `backend/schema/index.ts`, o qual `authors` e `tags` utilizam com
 `rls: "inherit"` — portanto, cada um relata um erro crítico de `policy-always-true`. (`posts` declara suas próprias regras e lê apenas linhas publicadas.) `access: "public"` diz respeito a *linhas*, não a quem pode chamar a
@@ -135,7 +135,7 @@ do conjunto exposto, e `diagnostics.degraded` é como o consumidor diferencia "n
 
 `--format agent` imprime um documento JSON voltado a um agente de código para que ele corrija o que encontrar. Toda
 ocorrência indica seu check id e o objeto com falha (`target.table`, `target.policy`, …) e traz
-uma `remediation`: `apply` (`sql`; `rebase-config` quando o Rebase recria a política a partir do
+uma `remediation`: `apply` (`sql`; `rebase-config` quando o Corabase recria a política a partir do
 `rls` de uma tabela a cada inicialização; ou `manual`), um `sql` executável escrito por verificação, os
 `placeholders` para preencher primeiro, e `rebase` — a mesma correção no formato de `rls` da tabela, com um
 trecho de `defineTable(…, { rls })` para `backend/schema/`, ou a explicação do porquê as regras não podem expressá-la. Desde
@@ -227,9 +227,9 @@ role com `BYPASSRLS`, isso será informado. Essa role enxerga o catálogo real, 
 auditoria possível, mas também significa que nada no relatório descreve o que *essa* conexão
 específica vivencia. As ocorrências dizem respeito ao que as outras roles conseguem acessar.
 
-### Em um banco de dados Rebase, altere a regra, não a policy
+### Em um banco de dados Corabase, altere a regra, não a policy
 
-Cada policy em um ambiente Rebase é compilada a partir do `rls` de uma tabela, e o
+Cada policy em um ambiente Corabase é compilada a partir do `rls` de uma tabela, e o
 runtime **as verifica a cada inicialização**: cada policy gerada carrega um carimbo (um
 comentário `rebase:<hash>`) com o que foi compilado e o que o Postgres armazenou, e uma tabela cujas
 policies deixam de corresponder a isso é reaplicada a partir da configuração. Um `ALTER POLICY` executado contra uma
@@ -310,8 +310,8 @@ ALTER POLICY "your_policy" ON "public"."your_table"
     USING (user_id = rebase.uid());
 ```
 
-Em um banco de dados Rebase, a correção é feita na regra da tabela e não por meio desse comando SQL — veja
-[altere a regra, não a policy](#em-um-banco-de-dados-rebase-altere-a-regra-não-a-policy). Um
+Em um banco de dados Corabase, a correção é feita na regra da tabela e não por meio desse comando SQL — veja
+[altere a regra, não a policy](#em-um-banco-de-dados-corabase-altere-a-regra-não-a-policy). Um
 scaffold padrão reporta essa verificação em `posts`, `authors` e `tags` propositalmente.
 
 ### policy-anonymous-tautology
@@ -319,7 +319,7 @@ scaffold padrão reporta essa verificação em `posts`, `authors` e `tags` propo
 **A policy apenas verifica se o ID do chamador existe.** A severidade depende da plataforma.
 
 A expressão tem o formato de `rebase.uid() IS NOT NULL` (ou `auth.uid()` no Supabase e em bancos
-Rebase provisionados antes da versão 1.0): ela separa chamadores autenticados de não autenticados, mas
+Corabase provisionados antes da versão 1.0): ela separa chamadores autenticados de não autenticados, mas
 não restringe nenhuma linha. Qualquer usuário autenticado tem acesso a todas as linhas cobertas pela policy.
 
 A severidade depende da plataforma, e essa distinção é importante:
@@ -330,14 +330,14 @@ A severidade depende da plataforma, e essa distinção é importante:
   lê): uma requisição sem autenticação ainda carrega a chave anônima do projeto, de modo que `auth.role()`
   é `'anon'` e `auth.jwt()` contém as claims dessa chave. Esse mesmo formato construído em torno de qualquer um deles
   será *verdadeiro para chamadores não autenticados*, sendo reportado como **crítico**.
-- **No Rebase ou no PostgREST**, onde um ID de chamador em branco é forçado para o valor sentinela
+- **No Corabase ou no PostgREST**, onde um ID de chamador em branco é forçado para o valor sentinela
   `'anonymous'`, a expressão torna-se *verdadeira para chamadores não autenticados também*. Reportado como **crítico**.
 - **Em uma plataforma não reconhecida**, reportado como **medium**, já que a existência da brecha
   depende de a sua stack utilizar ou não tal valor sentinela.
 
-Um banco de dados é considerado Rebase quando possui o schema `rebase`. A role `rebase_user`
+Um banco de dados é considerado Corabase quando possui o schema `rebase`. A role `rebase_user`
 não determina isso, porque as roles pertencem ao servidor como um todo, e um servidor que hospeda
-uma aplicação Rebase pode conter outros bancos de dados.
+uma aplicação Corabase pode conter outros bancos de dados.
 
 ```sql
 -- Restrinja ao proprietário da linha em vez de apenas verificar a existência de um ID
@@ -349,8 +349,8 @@ ALTER POLICY "your_policy" ON "public"."your_table"
 ```
 
 O SQL sugerido é exibido com a função de ID de chamador que o seu banco realmente possui:
-`rebase.uid()` em um banco Rebase, `auth.uid()` no Supabase e PostgREST. Ambas as
-sintaxes são reconhecidas durante a leitura das policies, portanto um banco Rebase no meio da migração
+`rebase.uid()` em um banco Corabase, `auth.uid()` no Supabase e PostgREST. Ambas as
+sintaxes são reconhecidas durante a leitura das policies, portanto um banco Corabase no meio da migração
 do schema `auth` anterior à versão 1.0 continuará sendo analisado corretamente.
 
 ### policy-authenticated-tautology
@@ -361,7 +361,7 @@ A forma corrigida da verificação acima — `rebase.uid() IS NOT NULL AND rebas
 'anonymous'` — e onde a maioria das pessoas para. Ela de fato exclui chamadores não autenticados. O que ela
 não faz é delimitar linhas: o que resta é *qualquer conta registrada pode ler todas as linhas
 desta tabela*, o que tem um significado bem diferente do pretendido na maioria dos casos. Em um
-projeto Rebase, essa é uma regra cuja `condition` é apenas `policy.authenticated()`,
+projeto Corabase, essa é uma regra cuja `condition` é apenas `policy.authenticated()`,
 armazenada no banco como `rebase.uid() <> ALL (ARRAY['anonymous', 'anon'])`.
 Uma regra cuja condição seja
 apenas `policy.registered()` também é reportada: o trecho extra `NOT rebase.is_anonymous()` impede
@@ -450,10 +450,10 @@ Uma policy atinge um chamador não autenticado por meio de `TO public`, por meio
 `anon` ou `web_anon`, ou por meio de uma role da qual uma dessas seja membro: `TO app_writer`
 é considerada se `anon` herdar `app_writer`.
 
-No Rebase não existe a role `anon`. Toda requisição roda como `rebase_user`, incluindo as
+No Corabase não existe a role `anon`. Toda requisição roda como `rebase_user`, incluindo as
 não autenticadas quando a API permite (`AUTH_REQUIRE=false` ou `auth.requireAuth: false`)
 e todas as contas de convidados originadas de login anônimo. O banco de dados não tem visibilidade dessa configuração; assim, no
-Rebase, uma escrita que apenas o `rebase_user` alcança é reportada como heurística. Com a proteção da API ativada
+Corabase, uma escrita que apenas o `rebase_user` alcança é reportada como heurística. Com a proteção da API ativada
 e o login de convidados desativado, apenas usuários autenticados alcançam a policy, mas eles ainda conseguirão escrever qualquer
 linha. Delimite a regra de escrita da tabela ao chamador (um `ownerField`) ou a `roles`.
 
@@ -591,7 +591,7 @@ pior do que não ter ferramenta alguma.
 
 ## Conteúdo relacionado
 
-- [Segurança em nível de linha](/docs/collections/security-rules) — o `rls` de uma tabela Rebase, que
+- [Segurança em nível de linha](/docs/collections/security-rules) — o `rls` de uma tabela Corabase, que
   é compilado nas policies auditadas por esta ferramenta.
 - [Backend only](/docs/getting-started/headless/) — por que uma tabela sem policy não é
   exposta de forma alguma em um projeto headless.

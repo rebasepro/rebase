@@ -149,7 +149,7 @@ ${chalk.bold("Project policy")}
 
 ${chalk.bold("Environment")}
   ${chalk.blue("DO_NOT_TRACK")}                 Set to disable, across every tool that honours it
-  ${chalk.blue("REBASE_TELEMETRY_DISABLED")}    Set to disable Rebase specifically
+  ${chalk.blue("REBASE_TELEMETRY_DISABLED")}    Set to disable Corabase specifically
   ${chalk.blue("REBASE_TELEMETRY_ENDPOINT")}    Send elsewhere — your own collector, for instance
 
 ${chalk.gray("Never shared: project names, paths, collection or table names, database")}

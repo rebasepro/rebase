@@ -47,7 +47,7 @@ export function warnOnImplicitAuthSecrets(tables: readonly CompiledTable[]): Arr
         logger.warn(
             `[Auth] The auth table "${slug}" serves ${columns.map(c => `'${c}'`).join(", ")} ` +
             "without marking it private, so the column would have been served in every row a read " +
-            "policy admits. Rebase has made it private. Mark the column `.private()` to make that " +
+            "policy admits. Corabase has made it private. Mark the column `.private()` to make that " +
             "explicit, and regenerate the SDK."
         );
     }

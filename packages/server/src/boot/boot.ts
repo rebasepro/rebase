@@ -121,7 +121,7 @@ export interface BootOptions {
      */
     bundle?: LoadedBundle;
     /**
-     * Directory containing a prebuilt standalone Rebase Studio SPA to serve
+     * Directory containing a prebuilt standalone Corabase Studio SPA to serve
      * at `/_studio`. Falls back to `REBASE_STUDIO_DIR` or `/studio` when
      * `REBASE_STUDIO` is not `"false"`.
      */
@@ -160,7 +160,7 @@ export interface BootOptions {
 }
 
 /**
- * Boot a Rebase runtime from a built bundle.
+ * Boot a Corabase runtime from a built bundle.
  *
  * This is the entrypoint the official container image runs, and it is the same
  * code path a self-hosted deployment uses — there is no separate "platform"
@@ -682,7 +682,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // what its siblings own, or a miss under "/admin" would be answered with
     // the site's index.html at the admin's URL. `planStaticAppMounts` decides
     // which rule does that.
-    // ── Built-in Rebase Studio Console at `/_studio` ─────────────────────────
+    // ── Built-in Corabase Studio Console at `/_studio` ─────────────────────────
     // Mounted automatically when a prebuilt Studio bundle exists on disk
     // (`options.studioDir`, `REBASE_STUDIO_DIR`, or `/studio` in the Docker
     // image) and `REBASE_STUDIO` is not explicitly `"false"`.
@@ -804,7 +804,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
             // The one line that says what is running: which runtime, which
             // bundle it was built against, on which contract, for which
             // deployment — the first thing to read when a log looks wrong.
-            logger.info(`Rebase runtime listening on port ${port}`, {
+            logger.info(`Corabase runtime listening on port ${port}`, {
                 component: "boot",
                 port,
                 runtimeVersion: readRuntimeVersion(driverRoots),
@@ -899,7 +899,7 @@ function readStaticPort(): number {
     if (parsed.success) return parsed.data;
     throw new BundleError(
         `The environment is not valid:\n  PORT: PORT must be a number`,
-        "See https://rebase.pro/docs/getting-started/configuration/ for the variables a deployment reads."
+        "See https://corabase.dev/docs/getting-started/configuration/ for the variables a deployment reads."
     );
 }
 
@@ -915,7 +915,7 @@ function readHstsIncludeSubDomains(): boolean {
     if (parsed.success) return parsed.data.REBASE_HSTS_INCLUDE_SUBDOMAINS;
     throw new BundleError(
         `The environment is not valid:\n  REBASE_HSTS_INCLUDE_SUBDOMAINS: expected "true" or "false"`,
-        "See https://rebase.pro/docs/getting-started/configuration/ for the variables a deployment reads."
+        "See https://corabase.dev/docs/getting-started/configuration/ for the variables a deployment reads."
     );
 }
 
@@ -1022,7 +1022,7 @@ async function bootStaticApp(
                     resolve();
                 });
             });
-            logger.info(`Rebase static runtime listening on port ${port}`);
+            logger.info(`Corabase static runtime listening on port ${port}`);
         } else {
             port = await listenWithPortRetry(server, requestedPort, { portFileDir: devRoot });
             logger.info(`Server running at http://localhost:${port}`);
@@ -1169,15 +1169,15 @@ export function reportBootFailure(
     // error with `\n`-escaped stack frames. Nobody reads that; it buries the
     // box above it. Development gets it at `debug`.
     if (env.NODE_ENV === "production") {
-        log.error("Failed to start the Rebase runtime", { error: failure });
+        log.error("Failed to start the Corabase runtime", { error: failure });
     } else {
         // The message, not the object. `describeCauseChain` below renders only
         // `.cause` links, so without this line an error that has no cause —
         // `ERR_MODULE_NOT_FOUND` from a missing dependency, anything a config
         // file throws at module scope — reaches the author as the headline and
         // nothing else, under a dev-server that then says "fix the error above".
-        log.error(`Failed to start the Rebase runtime: ${failure.message}`);
-        log.debug("Failed to start the Rebase runtime", { error: failure });
+        log.error(`Failed to start the Corabase runtime: ${failure.message}`);
+        log.debug("Failed to start the Corabase runtime", { error: failure });
     }
     // The reason is almost never in the headline. Everything a driver
     // rethrows is a wrapper, so the sentence that says what is wrong —

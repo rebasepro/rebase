@@ -1,7 +1,7 @@
 /**
  * E2E: retiring the pre-1.0 `auth` schema, against a real catalogue.
  *
- * The drop identifies Rebase's helpers by result type and body, and the matcher
+ * The drop identifies Corabase's helpers by result type and body, and the matcher
  * once missed an `auth.uid()` reading `app.user_id` alone — which is what every
  * release before v0.10.0 wrote, and what the control plane had copied. The
  * schema then stayed, and the swallowed `DROP SCHEMA … RESTRICT` meant nothing
@@ -16,7 +16,7 @@ import pg from "pg";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { dropLegacyAuthSchema } from "../../src/schema/rls-bootstrap-sql.js";
 
-/** The `auth` schema exactly as a Rebase release before v0.10.0 left it. */
+/** The `auth` schema exactly as a Corabase release before v0.10.0 left it. */
 const BEFORE_V0_10 = `
     CREATE SCHEMA auth;
     CREATE FUNCTION auth.uid() RETURNS text AS $$
@@ -131,7 +131,7 @@ describe("retiring the pre-1.0 auth schema", () => {
         `);
         expect(result.functions).toEqual(["uid"]);
         expect(result.warn).toHaveLength(1);
-        expect(result.warn[0]).toContain("function auth.uid() — named and typed like Rebase's old helper");
+        expect(result.warn[0]).toContain("function auth.uid() — named and typed like Corabase's old helper");
     });
 
     it("reports a drop Postgres refused, naming the dependent object", async () => {

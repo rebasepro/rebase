@@ -1,8 +1,8 @@
 ---
-sourceHash: ac08953dfecf5543
+sourceHash: 2374079cecabb82b
 title: Integración de servidor personalizado
 sidebar_label: Servidor personalizado
-description: Construya el backend de Rebase a partir de piezas públicas en su propio servidor — createRebaseBackend, sus grupos de rutas, mount, attachRealtime y start — o embeba el controlador de Postgres en Express.
+description: Construya el backend de Corabase a partir de piezas públicas en su propio servidor — createRebaseBackend, sus grupos de rutas, mount, attachRealtime y start — o embeba el controlador de Postgres en Express.
 ---
 
 # Integración de servidor personalizado
@@ -20,7 +20,7 @@ va un paso más allá y abre el controlador de Postgres por sí solo en una apli
 
 ## Configuración del entorno
 
-Rebase proporciona una utilidad centralizada `loadEnv()` en `@rebasepro/server` que valida sus variables de entorno contra un esquema estricto de Zod. Llámela **después** de cargar su archivo `.env`:
+Corabase proporciona una utilidad centralizada `loadEnv()` en `@rebasepro/server` que valida sus variables de entorno contra un esquema estricto de Zod. Llámela **después** de cargar su archivo `.env`:
 
 ```typescript
 import dotenv from "dotenv";
@@ -435,7 +435,7 @@ inicio de esta página.
 
 ## Embeber el controlador de Postgres
 
-Un paso más abajo, `@rebasepro/server-postgres` funciona sin el servidor de Rebase
+Un paso más abajo, `@rebasepro/server-postgres` funciona sin el servidor de Corabase
 en absoluto: abra su controlador de datos y su socket de tiempo real dentro de Express, Fastify
 o Node puro, y ensamble el resto usted mismo. Consulte
 [Embeber el controlador de Postgres](/docs/backend/embedding-postgres-driver/).
@@ -469,7 +469,7 @@ encabezados `X-RateLimit-*` y `Preference-Applied`, además de `Location`,
 administrador. Sin los tres encabezados de subida, el SDK no puede dar seguimiento a una subida desde otro origen
 y envía cada archivo como una única solicitud multipart en su lugar.
 
-El runtime de Rebase y el backend generado mediante eject ya envían esta lista.
+El runtime de Corabase y el backend generado mediante eject ya envían esta lista.
 
 ## Relacionado
 

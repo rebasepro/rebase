@@ -13,7 +13,7 @@ import { assertEmailLinkBases } from "../src/email/link-base";
 import type { RebaseBootEnv } from "../src/boot/env";
 
 const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-    ({ NODE_ENV: "development", APP_NAME: "Rebase", ...overrides }) as RebaseBootEnv;
+    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
 
 const DEV = { FRONTEND_URL: "http://localhost:5173" };
 

@@ -29,7 +29,7 @@
   "notes": [
     {
       "file": "config",
-      "message": "keeps 1 module(s) of the project's own (config/shared.ts): 0.31 stops reading config/collections, not config/. They stay where they are, importable as before; only what Rebase read is removed."
+      "message": "keeps 1 module(s) of the project's own (config/shared.ts): 0.31 stops reading config/collections, not config/. They stay where they are, importable as before; only what Corabase read is removed."
     },
     {
       "file": "config",

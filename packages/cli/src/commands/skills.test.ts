@@ -13,9 +13,9 @@
  *
  * The second regression pinned here is the one that made a flat layout
  * expensive. Cursor and Windsurf load their whole rules directory into every
- * request; a rule file per skill meant ~84,000 characters of Rebase reference
+ * request; a rule file per skill meant ~84,000 characters of Corabase reference
  * in front of every question a person asked, whether or not it was about
- * Rebase. Those agents now get one short always-on index and read a body when
+ * Corabase. Those agents now get one short always-on index and read a body when
  * they need it, so the size of what is always applied is a thing to assert.
  */
 import { execFileSync } from "child_process";
@@ -214,7 +214,7 @@ describe("re-running the install", () => {
         expect(result.kept).toEqual([]);
     });
 
-    it("removes a retired Rebase skill an install from before manifests left behind", () => {
+    it("removes a retired Corabase skill an install from before manifests left behind", () => {
         // Such an install recorded nothing, so the manifest sweep cannot see it;
         // `rebase-collections` (now `rebase-tables`) would stay beside its
         // replacement and be picked for the removed collection model.
@@ -229,7 +229,7 @@ describe("re-running the install", () => {
         expect(result.removed).toEqual([bodyOf("rebase-collections")]);
     });
 
-    it("keeps a directory named like a retired skill that Rebase did not write", () => {
+    it("keeps a directory named like a retired skill that Corabase did not write", () => {
         const { dir } = project();
         const own = path.join(dir, ".claude/skills", bodyOf("rebase-collections"));
         const extra = path.join(dir, ".claude/skills/rebase-collections/notes.md");

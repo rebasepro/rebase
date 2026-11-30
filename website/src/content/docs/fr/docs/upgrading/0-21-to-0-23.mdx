@@ -1,5 +1,5 @@
 ---
-sourceHash: c6b95df3140b1b02
+sourceHash: 5a1b0eaf68fab44e
 slug: fr/docs/upgrading/0-21-to-0-23
 title: Mise à niveau de 0.21 vers 0.23
 sidebar_label: 0.21 → 0.23
@@ -76,7 +76,7 @@ grep -rnE "(EXPIRES_IN|ExpiresIn)" .env* config
 ## 36. Un dépôt d'authentification personnalisé a besoin de `unlinkUserIdentity`, sinon certaines connexions sont refusées
 
 La première fois que quelqu'un prouve l'adresse d'un compte non vérifié, par lien magique,
-code envoyé par e-mail ou réinitialisation de mot de passe, Rebase retire toute identité de connexion liée dont le
+code envoyé par e-mail ou réinitialisation de mot de passe, Corabase retire toute identité de connexion liée dont le
 fournisseur n'a pas vérifié cette adresse ([37](#37-un-compte-non-vérifié-perd-ce-que-personne-na-prouvé-quand-son-adresse-lest-pour-la-première-fois)).
 Il le fait par le nouveau `unlinkUserIdentity` optionnel du dépôt. Un
 dépôt qui ne l'a pas répond à une telle connexion par `409 UNVERIFIED_IDENTITIES`

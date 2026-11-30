@@ -6,7 +6,7 @@ description: "Apply cross-cutting lifecycle hooks to every table at the server l
 
 ## Overview
 
-Rebase runs table hooks at two levels, both of the `TableHooks` type from
+Corabase runs table hooks at two levels, both of the `TableHooks` type from
 `@rebasepro/server/schema`:
 
 - **[Table hooks](/docs/collections/callbacks)**: the `hooks` key of a `defineTable`. They run only for that table.

@@ -158,7 +158,7 @@ describe("--json refusals are JSON", () => {
         try {
             const { stdout, stderr } = await runCli(["status"], {}, empty);
             expect(stdout).toBe("");
-            expect(stderr).toContain("Could not find a Rebase project root.");
+            expect(stderr).toContain("Could not find a Corabase project root.");
         } finally {
             fs.rmSync(empty, { recursive: true, force: true });
         }

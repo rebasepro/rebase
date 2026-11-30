@@ -1,8 +1,8 @@
-# Rebase on Kubernetes
+# Corabase on Kubernetes
 
 The Kubernetes peer of [`infra/docker/docker-compose.selfhost.yml`](../../docker/docker-compose.selfhost.yml).
 Same idea, same image, same bundle: the runtime is the image, your project is the
-bundle, and upgrading Rebase is a tag change.
+bundle, and upgrading Corabase is a tag change.
 
 ```bash
 helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
@@ -110,7 +110,7 @@ Releasing a new admin is then a `helm upgrade` that bumps that app's
 
 ## Sizing, and the one thing that differs per cluster
 
-Every unit takes its own `resources`, which is the self-hosted half of what Rebase
+Every unit takes its own `resources`, which is the self-hosted half of what Corabase
 Cloud calls resource dials — the same two numbers, chosen in a values file rather
 than on a project row:
 
@@ -124,7 +124,7 @@ api:
 
 Requests are what the cluster reserves; limits are the ceiling a pod may burst
 to. Keeping the limit above the request is deliberate and worth preserving if you
-change these: a Rebase backend idles at single-digit millicores and spikes on
+change these: a Corabase backend idles at single-digit millicores and spikes on
 request, so a generous limit costs nothing at rest on most clusters and is what
 absorbs a traffic spike.
 
@@ -175,7 +175,7 @@ nothing in the database, the framework's tables included, and the Job is not
 rendered. Run the provisioning step yourself before each upgrade: the same
 image with `REBASE_PROVISION_ONLY=true`, and `REBASE_PROVISION_SQL_OUT` to keep
 the SQL it ran for review. See
-[When only your change process may change the database](https://rebase.pro/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database).
+[When only your change process may change the database](https://corabase.dev/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database).
 
 `mode: ensure` creates what is missing, additively, and is the only mode the
 runtime image accepts. `push` is refused at boot: applying collection schema

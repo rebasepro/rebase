@@ -1,6 +1,6 @@
-# Rebase Agent-Era Roadmap — Engineering Implementation Specification
+# Corabase Agent-Era Roadmap — Engineering Implementation Specification
 
-This document contains the complete, self-contained engineering specification for executing Rebase's five agent-era strategic pillars. It is written for an autonomous coding agent working in the Rebase monorepo.
+This document contains the complete, self-contained engineering specification for executing Corabase's five agent-era strategic pillars. It is written for an autonomous coding agent working in the Corabase monorepo.
 
 Before starting any task, read [`AGENTS.md`](../../AGENTS.md) and the workflow guides in [`.agent/workflows/`](../../.agent/workflows/):
 - **Use `pnpm` only.**
@@ -16,7 +16,7 @@ Before starting any task, read [`AGENTS.md`](../../AGENTS.md) and the workflow g
 ### Context & Goal
 As AI agents increasingly perform day-to-day data operations (drafting outreach, triaging tickets, enriching CRM records, proposing refunds), humans stop using the admin panel for raw manual data entry and instead use it as an **Approval Queue & Supervision Control Room**.
 
-Today, Rebase supports schema-level state machines (e.g., `status: "draft" | "approved"`) enforced via `securityRules`. This pillar elevates human review into a **first-class, zero-boilerplate capability** across `@rebasepro/cms-types`, `@rebasepro/server`, `@rebasepro/server-postgres`, and `@rebasepro/cms`:
+Today, Corabase supports schema-level state machines (e.g., `status: "draft" | "approved"`) enforced via `securityRules`. This pillar elevates human review into a **first-class, zero-boilerplate capability** across `@rebasepro/cms-types`, `@rebasepro/server`, `@rebasepro/server-postgres`, and `@rebasepro/cms`:
 1. Declarative `admin.review` configuration on any collection.
 2. Built-in staged proposals table (`_rebase_staged_changes`) so agents holding a `data:stage:*` scope (or configured roles) can propose `insert`, `update`, or `delete` operations without mutating live rows until approved, **plus** first-class support for inline state-machine review (`status` column transitions).
 3. A dedicated **Review Queue** view in `@rebasepro/cms` with cell-level visual diffs, agent attribution (`rk_live_*` key name, model/actor metadata, reason), keyboard-driven `Approve (A)` / `Reject (R)` shortcuts, and batch approval.
@@ -160,12 +160,12 @@ Today, Rebase supports schema-level state machines (e.g., `status: "draft" | "ap
 
 ---
 
-## Pillar 2: Packaging the Rebase Coding-Agent Harness (`@rebasepro/cli` & Agent Skills)
+## Pillar 2: Packaging the Corabase Coding-Agent Harness (`@rebasepro/cli` & Agent Skills)
 
 ### Context & Goal
-Rebase's own monorepo has a battle-tested Claude Code harness (`.claude/hooks/pre-tool-use.sh`, `.claude/hooks/post-tool-use.sh`, `rls-drift.sh`, `migration-order.sh`) and a benchmark suite (`tooling/scripts/harness/`). However, when a user runs `pnpm dlx @rebasepro/cli init my-app` or `rebase skills`, they only receive static markdown files (`AGENTS.md`, `CLAUDE.md`, and skills).
+Corabase's own monorepo has a battle-tested Claude Code harness (`.claude/hooks/pre-tool-use.sh`, `.claude/hooks/post-tool-use.sh`, `rls-drift.sh`, `migration-order.sh`) and a benchmark suite (`tooling/scripts/harness/`). However, when a user runs `pnpm dlx @rebasepro/cli init my-app` or `rebase skills`, they only receive static markdown files (`AGENTS.md`, `CLAUDE.md`, and skills).
 
-We must ship **executable guardrails** into every scaffolded Rebase project so that when a developer tells Claude Code or Cursor *"build me a multi-tenant B2B app"*, the agent is automatically prevented from bypassing `defineCollection`, forgetting RLS policies, or drifting schema from migrations.
+We must ship **executable guardrails** into every scaffolded Corabase project so that when a developer tells Claude Code or Cursor *"build me a multi-tenant B2B app"*, the agent is automatically prevented from bypassing `defineCollection`, forgetting RLS policies, or drifting schema from migrations.
 
 ---
 
@@ -229,7 +229,7 @@ Developers rarely use a web GUI to manually click "Add Column" anymore—they as
      - Any active Service API Key (`rk_live_*` from `_rebase_api_keys`)
    - When active:
      - Render a prominent amber/blue simulation banner at the top of the panel: *"Viewing as API Key `support-agent` (`rk_live_a91…`) — 3 collections hidden, 2 columns masked by RLS."*
-     - Every Data Grid in Rebase CMS immediately reloads through `useDataSource` with the simulation headers attached, showing the **exact rows and columns** that key or role can access.
+     - Every Data Grid in Corabase CMS immediately reloads through `useDataSource` with the simulation headers attached, showing the **exact rows and columns** that key or role can access.
 
 #### Verification
 - Write an E2E / integration test in `packages/server-postgres/test/` verifying that an admin passing `X-Rebase-Simulate-Role: customer` + `X-Rebase-Simulate-User-Id: u_1` only receives rows matching `u_1`'s RLS policy, and that non-admin users passing `X-Rebase-Simulate-Role` receive `403 Forbidden`.
@@ -246,7 +246,7 @@ Developers rarely use a web GUI to manually click "Add Column" anymore—they as
 
 #### Specification
 1. **Schema + Row-Level Branch Diff Engine (`packages/server-postgres/src/branching/branch-diff.ts`)**:
-   - Rebase already supports database branching (`rebase_db_branch_create`, `rebase_db_branch_list`, etc.).
+   - Corabase already supports database branching (`rebase_db_branch_create`, `rebase_db_branch_list`, etc.).
    - Add a diff routine `diffDatabaseBranch(admin, branchName)` (using `isSQLAdmin(admin)`) that compares the branch database/schema against `main` and returns:
      - **Schema diff**: added/dropped/altered tables, columns, and RLS policies.
      - **Data summary diff**: per-collection count of inserted, updated, and deleted rows (up to a configurable sample limit, e.g., 100 rows per table, matched by primary key).
@@ -254,7 +254,7 @@ Developers rarely use a web GUI to manually click "Add Column" anymore—they as
    - Expose `GET /api/studio/branches/:name/diff` and `POST /api/studio/branches/:name/merge`.
    - Expose `rebase_db_branch_diff` in `@rebasepro/mcp` (and run `pnpm generate:mcp-readme`).
 3. **Studio Branch Diff UI (`BranchDiffView.tsx`)**:
-   - In Rebase Studio's Branches tab, clicking a branch opens a GitHub-PR-style split view showing:
+   - In Corabase Studio's Branches tab, clicking a branch opens a GitHub-PR-style split view showing:
      - Tab 1: **Schema & RLS Policy Changes** (SQL / collection diff).
      - Tab 2: **Data Changes** (rows inserted/modified/deleted by the agent during its test run on that branch).
 
@@ -267,9 +267,9 @@ Developers rarely use a web GUI to manually click "Add Column" anymore—they as
 ## Pillar 4: Make the Admin Panel the Host for Last-Mile Agent-Generated Views (`@rebasepro/cms` & `@rebasepro/cli`)
 
 ### Context & Goal
-80% of back-office views are standard tables, forms, and Kanban boards that Rebase generates from `defineCollection` with zero code. For the remaining 20%—bespoke operational workflows like a clinical therapy planner, a side-by-side order refund & Stripe inspector, or a visual warehouse map—developers today are tempted to ask Claude to build a standalone Next.js app from scratch.
+80% of back-office views are standard tables, forms, and Kanban boards that Corabase generates from `defineCollection` with zero code. For the remaining 20%—bespoke operational workflows like a clinical therapy planner, a side-by-side order refund & Stripe inspector, or a visual warehouse map—developers today are tempted to ask Claude to build a standalone Next.js app from scratch.
 
-Instead, Rebase should make it effortless for a coding agent to drop a **100-line custom React view** into `config/views/` (or `admin.entityViews`) that automatically inherits Rebase's auth, RLS, sidebar navigation, `@rebasepro/ui` design system, and `useDataSource` hooks.
+Instead, Corabase should make it effortless for a coding agent to drop a **100-line custom React view** into `config/views/` (or `admin.entityViews`) that automatically inherits Corabase's auth, RLS, sidebar navigation, `@rebasepro/ui` design system, and `useDataSource` hooks.
 
 ---
 
@@ -289,7 +289,7 @@ Instead, Rebase should make it effortless for a coding agent to drop a **100-lin
      - Automatic registration in the app's `views: AppView[]` or collection's `admin.entityViews`.
 2. **Dedicated Agent Skill (`tooling/rebase-agent-skills/rebase-custom-views/SKILL.md`)**:
    - Document the exact contract for authoring custom top-level `AppView` screens, custom collection `admin.entityViews` (rendered inside the side drawer or collection tab), and custom field widgets (`admin.widget`).
-   - Provide copy-pasteable, compiler-verified examples using `@rebasepro/ui` tokens (`bg-surface-card`, `bg-surface-sheet`, `border-hairline`) so any view Claude writes looks native to the Rebase panel on the first try.
+   - Provide copy-pasteable, compiler-verified examples using `@rebasepro/ui` tokens (`bg-surface-card`, `bg-surface-sheet`, `border-hairline`) so any view Claude writes looks native to the Corabase panel on the first try.
    - Remember: every TypeScript code fence in `tooling/rebase-agent-skills/**/*.md` is compiled by `pnpm verify:docs:strict`! Make sure every example in the skill compiles cleanly against workspace types.
 
 #### Verification
@@ -301,7 +301,7 @@ Instead, Rebase should make it effortless for a coding agent to drop a **100-lin
 
 ### Context & Goal
 When a user asks Claude Code or Cursor to build an app, the agent hits a wall if provisioning a cloud database/backend requires a human to open a browser, fill out a signup form, and copy-paste credentials first.
-By allowing an agent to provision an ephemeral Rebase Cloud tenant via CLI/MCP and return a **Claim URL**, the agent becomes Rebase Cloud's primary distribution channel.
+By allowing an agent to provision an ephemeral Corabase Cloud tenant via CLI/MCP and return a **Claim URL**, the agent becomes Corabase Cloud's primary distribution channel.
 
 ---
 
@@ -317,12 +317,12 @@ By allowing an agent to provision an ephemeral Rebase Cloud tenant via CLI/MCP a
    - `POST /api/cloud/provision-ephemeral` (rate-limited by IP):
      - Provisions an isolated ephemeral tenant database/schema with a 72-hour TTL (`expires_at = NOW() + INTERVAL '72 hours'`, `claimed_by = NULL`).
      - Generates a scoped project token, a one-time `claim_token`, and returns:
-       - `projectUrl` (`https://<slug>.cloud.rebase.pro`)
+       - `projectUrl` (`https://<slug>.cloud.corabase.dev`)
        - `apiKey` (`rk_live_...`)
-       - `claimUrl` (`https://cloud.rebase.pro/claim/<claim_token>`)
+       - `claimUrl` (`https://cloud.corabase.dev/claim/<claim_token>`)
        - `expiresAt` (ISO timestamp)
    - `POST /api/cloud/claim/:claimToken` (authenticated by user session in browser):
-     - Binds the ephemeral project to the user's Rebase Cloud account, clears `expires_at`, and transitions the tenant to permanent status.
+     - Binds the ephemeral project to the user's Corabase Cloud account, clears `expires_at`, and transitions the tenant to permanent status.
 2. **CLI & MCP Integration (`rebase cloud init --claim`)**:
    - Running `pnpm dlx @rebasepro/cli cloud init --claim` calls the endpoint, writes `REBASE_BASE_URL` and `REBASE_API_TOKEN` into `.env`, pushes the local collections, and prints the live Admin Panel URL + the 72-hour Claim URL for the user.
 
@@ -342,7 +342,7 @@ By allowing an agent to provision an ephemeral Rebase Cloud tenant via CLI/MCP a
 1. **Actionable Fix Hints & `--format agent` (`packages/rls-check`)**:
    - Add `--format agent` (or enrich `--json`) in `@rebasepro/rls-check` so coding agents running `npx @rebasepro/rls-check` receive:
      - The exact failing table, policy name, and check ID (out of the 15 catalogue checks).
-     - The exact `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` / `CREATE POLICY` SQL remediation **and** the equivalent Rebase `defineCollection({ securityRules: [...] })` snippet.
+     - The exact `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` / `CREATE POLICY` SQL remediation **and** the equivalent Corabase `defineCollection({ securityRules: [...] })` snippet.
    - If you add a CLI flag to `@rebasepro/rls-check`, update `packages/rls-check/README.md` so `check-rls-check-flags.mjs` passes!
 
 #### Verification

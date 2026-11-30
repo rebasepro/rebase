@@ -34,7 +34,7 @@ const GUARDS: [string, Guard][] = [
 
 describe.each(GUARDS)("requireScope from %s, at registration", (_from, guard) => {
     it("refuses a misspelt built-in scope, naming the real ones", () => {
-        expect(() => guard("data:raed")).toThrow(/"data:raed" is not one of Rebase's scopes[^]*data:read, data:write, data:delete/);
+        expect(() => guard("data:raed")).toThrow(/"data:raed" is not one of Corabase's scopes[^]*data:read, data:write, data:delete/);
     });
 
     it.each(["deploy", "Project:Deploy", "project: deploy"])("refuses %j, which is not a scope name", (scope) => {

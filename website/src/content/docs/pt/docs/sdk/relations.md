@@ -375,7 +375,7 @@ linha relacionada *que este leitor possa ver* corresponde" são a mesma sentenç
 com row-level security e sem nenhuma política de `SELECT` para `rebase_user` é opaca, portanto
 toda linha parece não correspondente e um filtro `!=` / `not-in` reporta em excesso. Nada
 vaza — as próprias políticas da tabela listada ainda decidem quais linhas sequer existem,
-e a direção positiva retorna nada corretamente. A correção é uma política de `SELECT` no destino. O Rebase deriva uma para um many-to-many declarado; um esquema manual precisa fornecê-la.
+e a direção positiva retorna nada corretamente. A correção é uma política de `SELECT` no destino. O Corabase deriva uma para um many-to-many declarado; um esquema manual precisa fornecê-la.
 
 ### Suporte de mecanismo
 

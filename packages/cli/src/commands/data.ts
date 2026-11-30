@@ -5,7 +5,7 @@
  * security, field access, hooks and validation all apply, exactly as they do
  * for the SDK. The same target and credential every project command resolves:
  * the local `rebase dev`, `--url`, `REBASE_BASE_URL`, or `--project <slug>` for
- * a Rebase Cloud project.
+ * a Corabase Cloud project.
  *
  * Filters are the API's own (`?status=eq.published`), passed through
  * unchanged: `--where status=eq.published`, `--where price=gte.10`, and a bare

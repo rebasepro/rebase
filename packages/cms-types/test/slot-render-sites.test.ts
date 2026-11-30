@@ -17,7 +17,7 @@ import { UNRENDERED_SLOTS } from "../src/types/slots";
  *     original bug arriving again;
  *   * a slot listed as unrendered that has since been implemented leaves the
  *     list describing a codebase that no longer exists — and, worse, keeps
- *     `Rebase` warning about a slot that now works.
+ *     `Corabase` warning about a slot that now works.
  */
 const ROOT = path.resolve(__dirname, "../../..");
 const SEARCHED = ["packages/cms/src", "packages/app/src", "packages/studio/src"];

@@ -549,7 +549,7 @@ describe("rebase upgrade with the development database running", () => {
 
         const text = stdout.join("\n");
         expect(text).toContain("development database is still running");
-        expect(text).toContain("Rebase CLI 0.19.1");
+        expect(text).toContain("Corabase CLI 0.19.1");
         expect(text).toContain("rebase db stop");
     });
 
@@ -559,7 +559,7 @@ describe("rebase upgrade with the development database running", () => {
 
         expect(await run(["--to", "0.21.0", "--no-install"], io())).toBe(0);
 
-        expect(stdout.join("\n")).toContain("an earlier Rebase CLI");
+        expect(stdout.join("\n")).toContain("an earlier Corabase CLI");
     });
 
     it("says it on stderr under --json, keeping stdout to the document", async () => {

@@ -1,5 +1,5 @@
 /**
- * `rebase cloud storage` for Rebase Storage, run through the real dispatcher
+ * `rebase cloud storage` for Corabase Storage, run through the real dispatcher
  * against a fake control plane: what each action sends to `rebase-storage`,
  * what it prints, and what it refuses before sending anything.
  */
@@ -193,7 +193,7 @@ describe("storage create <bucket>", () => {
         expect(jsonOut()).toMatchObject({ error: { code: "conflict" } });
     });
 
-    it("answers not_configured when the platform has no Rebase Storage", async () => {
+    it("answers not_configured when the platform has no Corabase Storage", async () => {
         routes.set("POST /buckets", () => json(501, { error: { code: "not_configured", message: "no" } }));
         await storage("create", "x", "--json");
         expect(jsonOut()).toMatchObject({ error: { code: "not_configured" } });
@@ -240,7 +240,7 @@ describe("storage list", () => {
         expect((o.rebaseStorage as StorageOverview).endpoint).toBe(OVERVIEW.endpoint);
     });
 
-    it("still lists the attached rows when the platform has no Rebase Storage", async () => {
+    it("still lists the attached rows when the platform has no Corabase Storage", async () => {
         routes.set("GET ", () => json(501, { error: { code: "not_configured", message: "no" } }));
         await storage("--json");
         expect(exitCode).toBeUndefined();

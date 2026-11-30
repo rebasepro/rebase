@@ -1,5 +1,5 @@
 ---
-sourceHash: bbee7bded8a1462e
+sourceHash: ca9183c91cec0f0c
 title: Configuration du stockage
 sidebar_label: Configuration du stockage
 description: Configurez les backends de stockage sur système de fichiers local, compatibles S3 ou GCS/Firebase Storage pour les téléversements de fichiers, les images et les médias.
@@ -7,7 +7,7 @@ description: Configurez les backends de stockage sur système de fichiers local,
 
 ## Vue d'ensemble
 
-Rebase prend en charge trois backends de stockage :
+Corabase prend en charge trois backends de stockage :
 
 - **Système de fichiers local** — Fichiers stockés sur disque (idéal pour le développement)
 - **Compatible S3** — AWS S3, MinIO, Cloudflare R2, DigitalOcean Spaces
@@ -138,7 +138,7 @@ Chaque clé est évaluée exactement comme le ferait le `GET` — avec le même 
 
 ## Transformations d'images à la volée
 
-Rebase intègre un pipeline de traitement d'images optimisé par **Sharp**. Lorsque vous servez des images depuis le stockage, vous pouvez appliquer des opérations dynamiques à l'aide de paramètres de requête :
+Corabase intègre un pipeline de traitement d'images optimisé par **Sharp**. Lorsque vous servez des images depuis le stockage, vous pouvez appliquer des opérations dynamiques à l'aide de paramètres de requête :
 
 ```bash
 # Serve image scaled to 300px width in webp format
@@ -306,7 +306,7 @@ import { Rebase } from "@rebasepro/app";
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
-        // "server" proxies through the Rebase backend, "direct" goes
+        // "server" proxies through the Corabase backend, "direct" goes
         // client-to-provider (and needs a `source` implementation).
         { key: "media", engine: "s3", transport: "server", label: "Media CDN" },
         { key: "firebase", engine: "firebase", transport: "server", label: "Firebase Storage" },
@@ -343,7 +343,7 @@ Les permissions de lecture, écriture, suppression ou listage pour chaque clé s
 
 ## Réagir à un téléversement
 
-Toutes les autres opérations d'écriture dans Rebase permettent d'interagir par événement — une ligne dispose de `beforeSave` et `afterSave`, une planification s'appuie sur une tâche cron — alors qu'un téléversement ne proposait rien de tel. Toute action consécutive à un téléversement devait être initiée par le client lors d'un second appel, ce qui entraînait des ruptures si le client se déconnectait entre-temps.
+Toutes les autres opérations d'écriture dans Corabase permettent d'interagir par événement — une ligne dispose de `beforeSave` et `afterSave`, une planification s'appuie sur une tâche cron — alors qu'un téléversement ne proposait rien de tel. Toute action consécutive à un téléversement devait être initiée par le client lors d'un second appel, ce qui entraînait des ruptures si le client se déconnectait entre-temps.
 
 ```ts
 storageTriggers: [

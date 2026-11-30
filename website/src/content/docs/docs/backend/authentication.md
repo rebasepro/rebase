@@ -1,7 +1,7 @@
 ---
 title: Authentication
 sidebar_label: Authentication
-description: Configure JWT authentication, OAuth providers, SMTP email, bot protection and the users table on the Rebase backend.
+description: Configure JWT authentication, OAuth providers, SMTP email, bot protection and the users table on the Corabase backend.
 ---
 
 Authentication is three pages, because it is three jobs. This one is **configuration**: what goes in the `auth` block and in the environment.
@@ -11,7 +11,7 @@ Authentication is three pages, because it is three jobs. This one is **configura
 
 ## Overview
 
-Rebase includes a complete backend authentication system:
+Corabase includes a complete backend authentication system:
 
 - **JWT tokens** — Access and refresh token flow with configurable expiration
 - **OAuth providers** — Google, LinkedIn, GitHub, Microsoft, Apple, and more
@@ -339,9 +339,9 @@ file renders no logo rather than a broken image. `appName` is used as the `alt`
 text, so a client with images turned off still shows the name.
 
 The fallback is deliberately asymmetric. `appName` falls back to `Rebase`, but
-the logo only falls back to the Rebase mark while the install has **not** renamed
+the logo only falls back to the Corabase mark while the install has **not** renamed
 itself. Set `appName` to anything else and you get no logo until you set
-`logoUrl` — otherwise Acme's users would receive a Rebase mark in mail signed by
+`logoUrl` — otherwise Acme's users would receive a Corabase mark in mail signed by
 Acme's domain.
 
 If you replace a template through `email.templates`, none of this applies: your
@@ -390,7 +390,7 @@ to check that a pair arrived.
 
 Google is configured by `GOOGLE_CLIENT_ID` alone: its ID-token flow needs no secret, so `GOOGLE_CLIENT_SECRET` is optional.
 
-Apple has no client secret: Rebase signs an ES256 JWT per exchange. It needs `APPLE_TEAM_ID`,
+Apple has no client secret: Corabase signs an ES256 JWT per exchange. It needs `APPLE_TEAM_ID`,
 `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (the `.p8` file's contents, newlines and
 all), plus `APPLE_CLIENT_ID` (the Services ID, for the web), `APPLE_BUNDLE_IDS`
 (comma-separated ids of your native iOS and macOS apps), or both. The Services ID
@@ -434,7 +434,7 @@ a trailing slash are ignored.
 
 What happens when someone registers with email/password as `ada@example.com`,
 then later clicks "Sign in with Google" on a Google account with that same
-address? Rebase **links the two into one account**, but only when the provider
+address? Corabase **links the two into one account**, but only when the provider
 asserts the email as verified. It never silently creates a second account for
 the same address.
 
@@ -453,7 +453,7 @@ On `POST /api/auth/<provider>` the resolution order is:
 
 Step 3 is the security-critical case. If an unverified provider email were
 enough to link, anyone who could get a provider to emit an address they don't
-own could take over the matching Rebase account. Google always asserts
+own could take over the matching Corabase account. Google always asserts
 `email_verified` for real Google accounts, so step 2 is the normal path for
 Google sign-in; step 3 mostly catches providers that let users supply an
 arbitrary unconfirmed address.
@@ -496,7 +496,7 @@ also proves. `requireEmailVerification` makes registration confirm-first. See
 
 ## Auto-Created Tables
 
-On first startup, Rebase automatically provisions the `rebase` schema and the following tables in the database:
+On first startup, Corabase automatically provisions the `rebase` schema and the following tables in the database:
 
 - **`rebase.users`** — User accounts with email, password hash, metadata, and a `roles` text[] column (roles are stored as inline text arrays to optimize queries and avoid joins).
 - **`rebase.user_identities`** — The OAuth identities linked to each account, one row per provider identity.

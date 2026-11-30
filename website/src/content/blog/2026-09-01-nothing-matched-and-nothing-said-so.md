@@ -6,7 +6,7 @@ authors: francesco
 draft: true
 ---
 
-Three consecutive releases of Rebase went out without one of their packages. Not a broken build, not a failed upload — the package was simply never bumped and never published, while every job in the pipeline reported success.
+Three consecutive releases of Corabase went out without one of their packages. Not a broken build, not a failed upload — the package was simply never bumped and never published, while every job in the pipeline reported success.
 
 Here is the whole cause. On 24 August a directory moved: `rebase-agent-skills/` became `tooling/rebase-agent-skills/`. The release workflow named its publishable packages twice, as literal paths. The shell loops were updated. Four `pnpm --filter './rebase-agent-skills'` invocations were not.
 
@@ -84,4 +84,4 @@ We noticed by other means after three releases.
 
 ---
 
-Rebase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.
+Corabase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.

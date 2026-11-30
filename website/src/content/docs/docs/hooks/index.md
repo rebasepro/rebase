@@ -1,12 +1,12 @@
 ---
 title: Hooks Reference
 sidebar_label: Hooks
-description: React hooks provided by Rebase for accessing auth, data, navigation, side panels, storage, and UI state.
+description: React hooks provided by Corabase for accessing auth, data, navigation, side panels, storage, and UI state.
 ---
 
 ## Overview
 
-Rebase provides React hooks to access framework functionality from any component within the `<Rebase>` provider tree.
+Corabase provides React hooks to access framework functionality from any component within the `<Rebase>` provider tree.
 
 ## `useRebaseContext`
 

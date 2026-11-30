@@ -2,7 +2,7 @@
 description: How to add tables and columns, or change a table, and apply it with migrations
 ---
 
-# Rebase Schema Migration Workflow
+# Corabase Schema Migration Workflow
 
 This guide explains how to change your data model (add a table, a column, a
 relation, change a type) and apply the change to your PostgreSQL database.
@@ -182,7 +182,7 @@ behind with its data. If that column was `NOT NULL` with no default, every
 insert then fails on a field nobody can send. Boot reports both on every start.
 
 `rebase schema reconcile` is the reviewed step for these, and it works on
-Rebase Cloud too, because it runs through the deployed backend rather than a
+Corabase Cloud too, because it runs through the deployed backend rather than a
 database URL:
 
 ```bash
@@ -291,11 +291,11 @@ it. Both are drops and adds to `db push`. Write `localKey` / `foreignKey` /
 
 `rebase db push` applies the schema with **Atlas**, which works from a desired
 state — so anything in the database and absent from that state is a candidate
-for a drop. Three layers stop that from reaching a table Rebase does not own:
+for a drop. Three layers stop that from reaching a table Corabase does not own:
 
 1. **A computed `--exclude` list.** Before applying, the CLI introspects the
    database and excludes every table that is not declared in `backend/schema`, plus the
-   search functions, indexes and triggers Rebase creates itself (Atlas cannot
+   search functions, indexes and triggers Corabase creates itself (Atlas cannot
    manage those, so it would plan a drop for each one).
 2. **That list fails closed.** If the introspection cannot run, the push
    *aborts* — `✗ Aborting push: could not determine which tables to protect` —
@@ -316,7 +316,7 @@ for a drop. Three layers stop that from reaching a table Rebase does not own:
    table's own `PRIMARY KEY` is not a change and passes.
 
 So you can safely keep additional tables in the same database (other
-applications, legacy systems, manual SQL) and Rebase will not modify or drop
+applications, legacy systems, manual SQL) and Corabase will not modify or drop
 them.
 
 ### Introspecting a Database

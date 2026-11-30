@@ -1,7 +1,7 @@
 ---
 title: Quickstart
 sidebar_label: Quickstart
-description: Create a new Rebase project and get it running locally in under 2 minutes.
+description: Create a new Corabase project and get it running locally in under 2 minutes.
 ---
 
 ## Create a New Project
@@ -17,7 +17,7 @@ This scaffolds a project with two packages. If any of *table*, *collection*,
 | Folder | Description |
 |--------|-------------|
 | `backend/` | Your tables (`backend/schema/`), what the runtime reads beside them (`resources.ts`, `storage.ts`), your functions and crons, and the generated Drizzle schema. There is no server file — the published runtime boots the project |
-| `frontend/` | React SPA — Vite + TypeScript with the Rebase admin UI, and its table customizations in `src/cms/` |
+| `frontend/` | React SPA — Vite + TypeScript with the Corabase admin UI, and its table customizations in `src/cms/` |
 
 ## Prerequisites
 
@@ -51,11 +51,11 @@ creates the tables at boot — including the example `posts`, `authors` and `tag
 It starts both halves together:
 
 - **Backend** — REST API, auth, storage, WebSocket
-- **Frontend** — the panel: Rebase CMS and Rebase Studio
+- **Frontend** — the panel: Corabase CMS and Corabase Studio
 - **Hot reload** for both
 
 Both ports are **derived from this project's path** rather than fixed, so several
-Rebase projects can run side by side. `rebase dev` prints the two URLs it bound —
+Corabase projects can run side by side. `rebase dev` prints the two URLs it bound —
 **use those**, not `localhost:3001` / `localhost:5173`. (`PORT` and `VITE_API_URL`
 in `.env` configure `rebase start`, which runs the built bundle, and are ignored here.)
 Pin a port with `rebase dev --port 3001`.
@@ -85,8 +85,8 @@ touched, and one pointing anywhere other than this machine is left alone
 entirely.
 
 The migration commands plan changes with [Atlas](https://atlasgo.io/), the
-schema-migration engine Rebase plans with, which needs a second empty database to
-compare against. On your own database Rebase makes one beside it; on the managed
+schema-migration engine Corabase plans with, which needs a second empty database to
+compare against. On your own database Corabase makes one beside it; on the managed
 one, which serves exactly one database, it starts a throwaway PGlite for the
 length of the command.
 Either way:
@@ -97,7 +97,7 @@ pnpm run db:push
 
 Boot already creates missing tables — and their
 [RLS](/docs/collections/security-rules/) policies, PostgreSQL's row-level
-security, which is how Rebase enforces who may read a row — additively, so
+security, which is how Corabase enforces who may read a row — additively, so
 `db push` is for what it deliberately leaves alone: any change that is not
 purely additive — a renamed column, a narrowed type, a removed field.
 

@@ -781,8 +781,8 @@ ${chalk.green.bold("get / update / revoke Options")}
   ${chalk.blue("--id")}              API key ID ${chalk.gray("(or the first argument)")}
 
 ${chalk.green.bold("Target options")}  ${chalk.gray("(every command)")}
-  ${chalk.blue("--project <slug>")}  A Rebase Cloud project, through the console's Studio proxy
-  ${chalk.blue("--cloud")}           The Rebase Cloud project this directory is linked to
+  ${chalk.blue("--project <slug>")}  A Corabase Cloud project, through the console's Studio proxy
+  ${chalk.blue("--cloud")}           The Corabase Cloud project this directory is linked to
   ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else REBASE_BASE_URL, then \`rebase dev\`)")}
   ${chalk.blue("--token <bearer>")}  Send this bearer instead of the service key ${chalk.gray("(an rk_ key is always refused here)")}
   ${chalk.blue("--session")}         Send the session \`rebase auth login\` stored ${chalk.gray("(an admin's)")}

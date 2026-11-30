@@ -1,5 +1,5 @@
 ---
-sourceHash: bf1ba2b0f0306da2
+sourceHash: 8d31bda68937de77
 slug: es/docs/upgrading/0-26-to-0-27
 title: Actualización de 0.26 a 0.27
 sidebar_label: 0.26 → 0.27
@@ -10,7 +10,7 @@ description: Los cambios incompatibles que 0.27 introduce para una app en 0.26 �
 
 Estas son las entradas `### Breaking` que 0.27 incluye para una app en 0.26.
 
-Los dos cambios en cron son los primeros que deben leerse, ya que ninguno impide que el sistema arranque: un trabajo comienza a ejecutarse con más frecuencia y el otro deja de ejecutarse por completo. El tercero afecta únicamente a una tabla que ya existía. El cuarto corresponde a Rebase Cloud y lo encontrará en su próximo despliegue. El último afecta al SDK del cliente en un navegador.
+Los dos cambios en cron son los primeros que deben leerse, ya que ninguno impide que el sistema arranque: un trabajo comienza a ejecutarse con más frecuencia y el otro deja de ejecutarse por completo. El tercero afecta únicamente a una tabla que ya existía. El cuarto corresponde a Corabase Cloud y lo encontrará en su próximo despliegue. El último afecta al SDK del cliente en un navegador.
 
 ---
 
@@ -61,14 +61,14 @@ Un trabajo rechazado no se registra y no se ejecuta, mientras que el resto del b
 
 ## 100. Un despliegue gestionado o vista previa falla cuando un archivo de función o de cron no se carga
 
-Un archivo de función o cron que arrojaba un error o no se analizaba sintácticamente durante la importación solía omitirse, de modo que el despliegue reportaba `✓ Live` y superaba sus pruebas de verificación mientras todas las rutas de ese archivo respondían con un error 404. Los pods en Rebase Cloud ahora se ejecutan con `REBASE_REQUIRE_FILES_LOADED`, en un runtime compatible, de modo que la nueva versión nunca pasa al estado preparado (ready), la versión anterior continúa prestando servicio y el despliegue se detiene señalando el archivo y el motivo.
+Un archivo de función o cron que arrojaba un error o no se analizaba sintácticamente durante la importación solía omitirse, de modo que el despliegue reportaba `✓ Live` y superaba sus pruebas de verificación mientras todas las rutas de ese archivo respondían con un error 404. Los pods en Corabase Cloud ahora se ejecutan con `REBASE_REQUIRE_FILES_LOADED`, en un runtime compatible, de modo que la nueva versión nunca pasa al estado preparado (ready), la versión anterior continúa prestando servicio y el despliegue se detiene señalando el archivo y el motivo.
 
 Un proyecto que haya estado funcionando con un archivo en ese estado se encontrará con este comportamiento en su próximo despliegue. Los rollouts de flota y los rollbacks no están sujetos a esto. Un archivo que se importa limpiamente y no exporta ninguna función o trabajo, como un helper, se sigue omitiendo.
 
-**Qué cambiar:** realice el despliegue y luego corrija o elimine el archivo que este indique. Fuera de Rebase Cloud nada cambia a menos que configure manualmente `REBASE_REQUIRE_FILES_LOADED=true`. Consulte [Environment & Configuration](/docs/getting-started/configuration/).
+**Qué cambiar:** realice el despliegue y luego corrija o elimine el archivo que este indique. Fuera de Corabase Cloud nada cambia a menos que configure manualmente `REBASE_REQUIRE_FILES_LOADED=true`. Consulte [Environment & Configuration](/docs/getting-started/configuration/).
 
 ## 101. El cliente de navegador usa autenticación por cookies por defecto
 
-`createRebaseClient` sin la propiedad `auth.authFlowMode` utilizaba el modo json en todos los entornos. Un backend administrado por el runtime de Rebase siempre almacena el refresh token en una cookie HttpOnly y responde con `""` en el cuerpo de la respuesta; por ello, un cliente de navegador con esa configuración por defecto no disponía de datos para renovar la sesión y esta se cerraba sin advertencia aproximadamente una hora después de iniciar sesión. En el navegador, el modo por defecto ahora es cookie. Fuera del navegador, y en clientes de navegador configurados con su propio `auth.storage`, sigue siendo json.
+`createRebaseClient` sin la propiedad `auth.authFlowMode` utilizaba el modo json en todos los entornos. Un backend administrado por el runtime de Corabase siempre almacena el refresh token en una cookie HttpOnly y responde con `""` en el cuerpo de la respuesta; por ello, un cliente de navegador con esa configuración por defecto no disponía de datos para renovar la sesión y esta se cerraba sin advertencia aproximadamente una hora después de iniciar sesión. En el navegador, el modo por defecto ahora es cookie. Fuera del navegador, y en clientes de navegador configurados con su propio `auth.storage`, sigue siendo json.
 
-**Qué cambiar:** no requiere cambios si su backend se ejecuta en el runtime de Rebase o tiene configurado `auth.cookieAuth`: una aplicación de navegador en la que se cerraba la sesión tras una hora permanecerá iniciada. Un backend sin `auth.cookieAuth` necesita `auth: { authFlowMode: "json" }` en su cliente de navegador. El cliente registrará un error indicando el modo correspondiente en el primer inicio de sesión donde ambos difieran. En modo cookie, la sesión ya no se almacena en `localStorage`; una recarga la restablece mediante una única solicitud `/auth/refresh`, por lo que debe leer la sesión tras llamar a `auth.isInitialized()`. Consulte [Where the Session Lives](/docs/sdk/authentication/#where-the-session-lives-authflowmode).
+**Qué cambiar:** no requiere cambios si su backend se ejecuta en el runtime de Corabase o tiene configurado `auth.cookieAuth`: una aplicación de navegador en la que se cerraba la sesión tras una hora permanecerá iniciada. Un backend sin `auth.cookieAuth` necesita `auth: { authFlowMode: "json" }` en su cliente de navegador. El cliente registrará un error indicando el modo correspondiente en el primer inicio de sesión donde ambos difieran. En modo cookie, la sesión ya no se almacena en `localStorage`; una recarga la restablece mediante una única solicitud `/auth/refresh`, por lo que debe leer la sesión tras llamar a `auth.isInitialized()`. Consulte [Where the Session Lives](/docs/sdk/authentication/#where-the-session-lives-authflowmode).

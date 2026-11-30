@@ -1,12 +1,12 @@
 ---
 title: Frontend Overview
 sidebar_label: Frontend
-description: "Build and customize the panel — Rebase CMS and Rebase Studio — with React: controllers, scaffold, routing, and views."
+description: "Build and customize the panel — Corabase CMS and Corabase Studio — with React: controllers, scaffold, routing, and views."
 ---
 
 ## Overview
 
-The Rebase frontend is a **React framework** that renders your admin panel. It
+The Corabase frontend is a **React framework** that renders your admin panel. It
 reads the tables the backend serves and generates the navigation, tables,
 forms and routes from them, with no configuration (see
 [Tables in the CMS](/docs/collections/)). What you add is what differs.
@@ -116,9 +116,9 @@ names one collection only:
 How the panel waits for the tables, and what it shows when they cannot be
 loaded, is on [Tables in the CMS](/docs/collections/#loading-and-errors).
 
-## The Rebase Provider
+## The Corabase Provider
 
-`<Rebase>` is the root provider that makes all Rebase functionality available to child components via context. It accepts:
+`<Rebase>` is the root provider that makes all Corabase functionality available to child components via context. It accepts:
 
 All twenty-three of them, in full — the table used to list ten, and two of those
 were props the component never read:
@@ -147,7 +147,7 @@ were props the component never read:
 | `entityActions` | Entity actions, available to any table that names their `key` in its `entityActions` |
 | `effectiveRoleController` | Simulate a different role while dev mode is on |
 | `simulateAccess` | Show "Simulate access", the administrator's control that runs every data view as a role, a user or a service key, read-only, against the real row-level security policies. Off unless `true` |
-| `modeController` | Hand Rebase the host app's light/dark mode; Rebase then never touches `<html>`, `prefers-color-scheme` or localStorage — see [Styling](#styling) |
+| `modeController` | Hand Corabase the host app's light/dark mode; Corabase then never touches `<html>`, `prefers-color-scheme` or localStorage — see [Styling](#styling) |
 | `translations` | Override or extend any UI string, keyed by locale — see [Translations](/docs/frontend/i18n) |
 | `components` | Replace built-in components — see [Component Overrides](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->
@@ -240,7 +240,7 @@ instead — see
 [Panels in a page of your own](/docs/frontend/panels).
 
 Each layer is usable on its own. `<RebaseAuthGate>` alone gates your own app
-behind Rebase's login. Swap `<RebaseLayout>` for your own component to keep the
+behind Corabase's login. Swap `<RebaseLayout>` for your own component to keep the
 routing and lose the chrome; drop `<RebaseRouteDefs>` too and you are building
 the routes yourself out of the components in
 [Scaffold Components](#scaffold-components).
@@ -418,10 +418,10 @@ To put a view under **Studio** instead of the CMS, pass it to
 
 ## Styling
 
-Rebase uses **Tailwind CSS v4** and supports light/dark modes. Customize via:
+Corabase uses **Tailwind CSS v4** and supports light/dark modes. Customize via:
 
 - **CSS custom properties** — Override design tokens
-- **`<Rebase modeController>`** — Hand Rebase your app's light/dark mode
+- **`<Rebase modeController>`** — Hand Corabase your app's light/dark mode
 - **Tailwind config** — Standard Tailwind customization
 
 ```css
@@ -444,7 +444,7 @@ unmounts, it removes the `dark` class it added; a class the page already had
 stays.
 
 When your app
-already has a theme, pass it as `modeController`. Rebase reads `mode` from it,
+already has a theme, pass it as `modeController`. Corabase reads `mode` from it,
 calls its `setMode` from its own theme toggle, and never touches `<html>`,
 `prefers-color-scheme` or localStorage:
 

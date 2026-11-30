@@ -130,7 +130,7 @@ describe("renderProvisionScript", () => {
         expect(script).toContain("CREATE ROLE acme_prod_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;");
         expect(script).toContain("GRANT USAGE ON SCHEMA \"public\" TO acme_prod_user;");
         // Every line is a comment, blank, or SQL from the instructions: none of the prose is left bare.
-        expect(lines.filter((line) => line.startsWith("Rebase enforces"))).toEqual([]);
+        expect(lines.filter((line) => line.startsWith("Corabase enforces"))).toEqual([]);
     });
 
     it("says why there are no schema-wide grants under grants: managed", () => {

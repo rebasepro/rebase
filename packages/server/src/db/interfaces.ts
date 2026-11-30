@@ -2,7 +2,7 @@
  * Database Abstraction Interfaces
  *
  * These interfaces define the contracts that any database backend must implement
- * to be used with Rebase. `@rebasepro/server-postgres` implements them.
+ * to be used with Corabase. `@rebasepro/server-postgres` implements them.
  */
 
 import {

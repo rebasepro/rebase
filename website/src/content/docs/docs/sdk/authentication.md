@@ -1,7 +1,7 @@
 ---
 title: Authentication
 sidebar_label: Authentication
-description: Client-side authentication with the Rebase SDK — email/password sign-in, OAuth providers, session management, and auth state listeners.
+description: Client-side authentication with the Corabase SDK — email/password sign-in, OAuth providers, session management, and auth state listeners.
 ---
 
 ## Overview
@@ -189,7 +189,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 
 A guest that never comes back stays as a row. An administrator clears
 them with `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` and
-`client.admin.deleteGuests({ lastSeenBefore })`, or on Rebase Cloud with
+`client.admin.deleteGuests({ lastSeenBefore })`, or on Corabase Cloud with
 [`rebase cloud guests`](/docs/cli/cloud/#guests). These only ever touch guests,
 and `deleteGuests` works in batches: repeat it while `remaining` is not 0, with
 `offset` set to how many it has skipped so far.
@@ -313,8 +313,8 @@ const client = createRebaseClient({
 | `"cookie"` | An **HttpOnly** cookie the backend sets. Script running on your page cannot read it, which is what makes it XSS-safe | In a browser |
 | `"json"` | Returned in the response body, kept in `storage` (`localStorage` by default) | Off the browser (Node, workers, React Native), and in a browser when you pass your own `storage` |
 
-Cookie mode needs `auth.cookieAuth` on the backend: the Rebase runtime (and so
-Rebase Cloud) always turns it on, and since 0.30 so does `initializeRebaseBackend`
+Cookie mode needs `auth.cookieAuth` on the backend: the Corabase runtime (and so
+Corabase Cloud) always turns it on, and since 0.30 so does `initializeRebaseBackend`
 unless it sets `cookieAuth: false`. Json mode works against either: its auth
 requests carry `x-rebase-auth-flow: json`, answered with the refresh token in the
 body. A backend older than 0.29 hands a json client none, so its session ends

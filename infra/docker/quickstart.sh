@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Bring a self-hosted Rebase up in one command.
+# Bring a self-hosted Corabase up in one command.
 #
 # The compose file next to this script requires six values and refuses to start
 # without them — three secrets, the allowed origins, and the first admin account
@@ -76,7 +76,7 @@ CORS_ORIGINS=http://localhost:8080
 
 # The first account.
 #
-# A fresh Rebase database has no users, and the registration policy admits the
+# A fresh Corabase database has no users, and the registration policy admits the
 # first registration and makes it an admin — otherwise an empty database is a
 # dead end. On localhost that is convenient; the moment this stack answers on a
 # hostname it is a race the operator can lose. So sign-up is off and the first
@@ -113,5 +113,5 @@ fi
 # `.env` next to the compose file is not loaded automatically when the file is
 # passed with -f from elsewhere, so it is named explicitly rather than left to
 # whichever directory the caller happens to be standing in.
-note "Starting Postgres and the Rebase runtime…"
+note "Starting Postgres and the Corabase runtime…"
 exec docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up "$@"

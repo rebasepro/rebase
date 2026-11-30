@@ -11,7 +11,7 @@
  * The hard part is not starting the daemon; it is deciding whether the one the
  * state file describes is still there. A pid can be recycled after a reboot and
  * a port can be taken by a stranger, so believing either on its own would let
- * Rebase send a migration somewhere unintended. {@link isDaemonAlive} asks the
+ * Corabase send a migration somewhere unintended. {@link isDaemonAlive} asks the
  * daemon to identify itself instead.
  */
 
@@ -277,7 +277,7 @@ export function outdatedDaemonNotice(
     running: string,
     clients: number | null
 ): string[] {
-    const startedBy = state.cliVersion ? `Rebase CLI ${state.cliVersion}` : "an earlier Rebase CLI";
+    const startedBy = state.cliVersion ? `Corabase CLI ${state.cliVersion}` : "an earlier Corabase CLI";
     const connected = clients === null
         ? "this CLI cannot tell whether anything is connected to it"
         : `${clients} client${clients === 1 ? " is" : "s are"} connected to it`;
@@ -306,7 +306,7 @@ async function giveWayToThisCli(projectRoot: string, state: DaemonState, options
     if (clients === 0) {
         if (!options.quiet) {
             options.onProgress?.(
-                `Restarting the development database: ${state.cliVersion ? `Rebase CLI ${state.cliVersion}` : "an earlier Rebase CLI"} ` +
+                `Restarting the development database: ${state.cliVersion ? `Corabase CLI ${state.cliVersion}` : "an earlier Corabase CLI"} ` +
                 `started it, and this is ${running}. Data is kept.`
             );
         }

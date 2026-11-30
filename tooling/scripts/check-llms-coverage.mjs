@@ -73,7 +73,7 @@ export function checkLlmsCoverage(root = ROOT) {
         [SITEMAP, fs.readFileSync(path.join(root, SITEMAP), "utf8")]
     ];
     for (const slug of pages) {
-        const url = `https://rebase.pro/${slug}`;
+        const url = `https://corabase.dev/${slug}`;
         for (const [name, text] of mirrors) {
             if (!text.includes(url)) findings.push({ slug, mirror: name });
         }

@@ -1,13 +1,13 @@
 ---
-sourceHash: 02aa0ee46111d905
+sourceHash: e7695316012aae04
 title: Slots
 sidebar_label: Slots
-description: Referenz für alle in Rebase verfügbaren UI-Erweiterungspunkt-Slots – benannte Stellen, an denen Sie benutzerdefinierte Komponenten einfügen können.
+description: Referenz für alle in Corabase verfügbaren UI-Erweiterungspunkt-Slots – benannte Stellen, an denen Sie benutzerdefinierte Komponenten einfügen können.
 ---
 
 ## Übersicht
 
-Slots sind benannte UI-Erweiterungspunkte, an denen Sie benutzerdefinierte React-Komponenten einfügen können. Jeder Slot verfügt über typisierte Props, die für seine Position in der UI spezifisch sind. Rebase wird mit 27 integrierten Slots ausgeliefert, die die Startseite, die Navigation, Sammlungsansichten, Entitätsformulare, die App-Leiste und mehr abdecken.
+Slots sind benannte UI-Erweiterungspunkte, an denen Sie benutzerdefinierte React-Komponenten einfügen können. Jeder Slot verfügt über typisierte Props, die für seine Position in der UI spezifisch sind. Corabase wird mit 27 integrierten Slots ausgeliefert, die die Startseite, die Navigation, Sammlungsansichten, Entitätsformulare, die App-Leiste und mehr abdecken.
 
 Jeder Slot in der folgenden Tabelle wird gerendert. Wenn Sie eine Komponente für einen Slot registrieren und nichts sehen, liegt der Fehler in Ihrer Komponente oder deren Props, nicht im Slot – `UNRENDERED_SLOTS` in `@rebasepro/cms-types` ist leer, und ein Test leitet diese Liste durch das Scannen nach Render-Stellen ab, sodass ein Slot hier nicht ohne eine solche deklariert werden kann.
 
@@ -131,5 +131,5 @@ Jeder Props-Typ bietet Zugriff auf den Kontext, der für die Position des Slots 
 ## Verwandte Themen
 
 - [Komponenten-Overrides (Swizzling)](/docs/frontend/component-overrides/) – wenn ein Slot nicht ausreicht
-- [Rebase erweitern](/docs/frontend/extending/) – der Rest der Erweiterungsoberfläche
+- [Corabase erweitern](/docs/frontend/extending/) – der Rest der Erweiterungsoberfläche
 - [Plugins](/docs/plugins/) – Bereitstellen von Slot-Inhalten als Plugin

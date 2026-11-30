@@ -707,7 +707,7 @@ describe("a boot that lost its database", () => {
         const { run, say } = await start();
         const before = triggerText(trigger);
 
-        say("❌ [ERROR] Failed to start the Rebase runtime: Failed query: CREATE SCHEMA IF NOT EXISTS rebase");
+        say("❌ [ERROR] Failed to start the Corabase runtime: Failed query: CREATE SCHEMA IF NOT EXISTS rebase");
         say("  caused by: terminating connection due to administrator command (57P01)");
 
         await vi.waitFor(() => expect(triggerText(trigger)).not.toBe(before), { timeout: 3_000 });
@@ -724,7 +724,7 @@ describe("a boot that lost its database", () => {
         const { run, say } = await start();
         const before = triggerText(trigger);
 
-        say("❌ [ERROR] Failed to start the Rebase runtime: something");
+        say("❌ [ERROR] Failed to start the Corabase runtime: something");
         say("  caused by: password authentication failed for user \"rebase_app\" (28P01)");
 
         await new Promise(resolve => setTimeout(resolve, 1_500));

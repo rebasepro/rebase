@@ -6,7 +6,7 @@ description: "How broadcast channels and presence survive more than one server p
 
 ## Cross-Instance Broadcasting & LISTEN/NOTIFY Architecture
 
-For multi-instance cluster environments (e.g., running inside Kubernetes or Docker containers behind a load balancer), Rebase relies on PostgreSQL `LISTEN/NOTIFY` to synchronize **row changes** across instances. Table and entity subscriptions therefore span instances with no configuration — that is what this section describes.
+For multi-instance cluster environments (e.g., running inside Kubernetes or Docker containers behind a load balancer), Corabase relies on PostgreSQL `LISTEN/NOTIFY` to synchronize **row changes** across instances. Table and entity subscriptions therefore span instances with no configuration — that is what this section describes.
 
 **Broadcast channels and presence are separate**, and are per-instance until you turn on a channel bus. See [Channels and presence across instances](#channels-and-presence-across-instances) below.
 
@@ -79,7 +79,7 @@ unrecognised value falls back to whatever was configured rather than to memory.
 
 ### Why there is no Redis option in the box
 
-Rebase deploys as Postgres + backend + frontend. A bus that needed a message broker would put a second stateful service into every `docker-compose.yml` the CLI scaffolds, for a feature most applications never use — so the bar for adding one is that the database genuinely cannot carry the load.
+Corabase deploys as Postgres + backend + frontend. A bus that needed a message broker would put a second stateful service into every `docker-compose.yml` the CLI scaffolds, for a feature most applications never use — so the bar for adding one is that the database genuinely cannot carry the load.
 
 It can. Measured across two backend instances against a single Postgres container, the Postgres bus delivered **~10,000 cross-instance messages per second with no losses**, and stayed flat out to **eight instances** (14,000 deliveries, no losses). Twenty people dragging cursors at 60 fps generate around 1,200 messages per second — roughly an eighth of that.
 
@@ -103,7 +103,7 @@ With `REBASE_METRICS=true`, each instance reports what it is carrying at `/metri
 | `rebase_realtime_bus_frames_skipped_total` | counter | Broadcasts and presence changes not sent because no other instance had members in the channel |
 | `rebase_realtime_socket_opens_total` | counter | Sockets opened on this instance |
 | `rebase_realtime_socket_closes_total` | counter | Sockets closed, by `closed_by`: `client` (a close frame), `client_watchdog` (the SDK gave up on a silent socket, code 4003), `network` (gone without a close frame, 1006), `no_pong` and `backlog` (this server let it go), `session`, `ceiling`, `shutdown`, `oversized_frame`, `server` |
-| `rebase_realtime_socket_close_codes_total` | counter | Sockets closed, by close `code` (`other` for an application code Rebase does not use) |
+| `rebase_realtime_socket_close_codes_total` | counter | Sockets closed, by close `code` (`other` for an application code Corabase does not use) |
 | `rebase_realtime_frames_in_total` / `rebase_realtime_bytes_in_total` | counter | Frames received from clients, and their bytes |
 | `rebase_realtime_frames_out_total` / `rebase_realtime_bytes_out_total` | counter | Frames the realtime service pushed (broadcasts, presence, subscription updates), and their bytes |
 | `rebase_realtime_frames_refused_total` | counter | Frames refused, by `code`: `RATE_LIMITED`, `CHANNEL_FORBIDDEN`, `CHANNEL_BUS_PAYLOAD_TOO_LARGE`, `FRAME_TOO_LARGE`, `AUTH_UNAVAILABLE` (the auth store could not re-check the identity), `UNAUTHORIZED` |
@@ -112,7 +112,7 @@ Every socket's open and close is also an info line: `[WebSocket Server] Socket o
 
 Counters start from zero when an instance does, and count frames, of which the bus may join several into one notification. Retained messages always travel, so they are never skipped. On the default `memory` bus both stay at zero.
 
-Scrape each instance rather than a load balancer in front of them: the numbers are per process. A group that stays on one instance shows up as `skipped` climbing while `broadcast` and `presence_diff` stay flat, and sockets spread across the instances. Broadcasts that climb on every instance mean the channels span them. On Rebase Cloud, `rebase cloud metrics` shows the same counts per instance.
+Scrape each instance rather than a load balancer in front of them: the numbers are per process. A group that stays on one instance shows up as `skipped` climbing while `broadcast` and `presence_diff` stay flat, and sockets spread across the instances. Broadcasts that climb on every instance mean the channels span them. On Corabase Cloud, `rebase cloud metrics` shows the same counts per instance.
 
 ### Coalescing
 
@@ -184,7 +184,7 @@ Delivery to local clients is not your concern — the realtime service owns whic
 
 ### The 8 KB limit on the Postgres bus
 
-`pg_notify` refuses a payload of 8000 bytes or more. Cursors and presence fit with room to spare; a document snapshot does not. Rebase handles this the same way it handles large entity changes — by sending an address instead of a body:
+`pg_notify` refuses a payload of 8000 bytes or more. Cursors and presence fit with room to spare; a document snapshot does not. Corabase handles this the same way it handles large entity changes — by sending an address instead of a body:
 
 - **On a retained channel** (see [Channel Retention](/docs/backend/realtime#channel-retention)) the message is already stored with a sequence number, so the notification carries only `(channel, seq)` and each receiving instance reads the body back. There is no size limit at all. This holds for every retained message, small or large: any database login can `LISTEN`, so the body never travels in the notification. It costs one primary-key read per message on each instance with a member on the channel.
 - **Ephemeral broadcasts and presence** still travel in the notification itself, so any login to the database can read them. Put anything that must not be readable that way on a retained channel.
@@ -194,7 +194,7 @@ A channel that broadcasts large messages often is still cheaper with a retention
 
 ### Presence is shared state, not just fan-out
 
-`presence_state` has to answer "who is in this channel?" for the whole cluster, which per-instance memory cannot do. When a bus is active, Rebase keeps the roster in `rebase.channel_presence` (created automatically) and answers roster requests from it.
+`presence_state` has to answer "who is in this channel?" for the whole cluster, which per-instance memory cannot do. When a bus is active, Corabase keeps the roster in `rebase.channel_presence` (created automatically) and answers roster requests from it.
 
 | Column        | Contents                                       |
 |---------------|------------------------------------------------|
@@ -207,7 +207,7 @@ A channel that broadcasts large messages often is still cheaper with a retention
 The SDK heartbeats presence every ~20 seconds against a 30-second timeout. Rows that stop being refreshed are reaped, and the departures announced to every instance — which doubles as crash recovery: a pod that dies leaves rows behind that look, after one timeout window, exactly like any other client that went quiet. A graceful shutdown clears its own rows immediately, so a rolling deploy does not show a window of ghosts.
 
 :::caution[The LISTEN connection must bypass your pooler]
-`LISTEN` is session state, so the Postgres bus needs a direct connection — not pgBouncer or any transaction-mode pooler. Rebase uses `DATABASE_DIRECT_URL` when it is set; behind a pooler, point it at the database service itself. Without a usable direct URL the bus logs a warning and stays in memory mode.
+`LISTEN` is session state, so the Postgres bus needs a direct connection — not pgBouncer or any transaction-mode pooler. Corabase uses `DATABASE_DIRECT_URL` when it is set; behind a pooler, point it at the database service itself. Without a usable direct URL the bus logs a warning and stays in memory mode.
 :::
 
 ## Next Steps

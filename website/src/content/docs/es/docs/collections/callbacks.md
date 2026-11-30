@@ -1,5 +1,5 @@
 ---
-sourceHash: 1487ed768dd198b7
+sourceHash: bb446e0096fe665a
 title: Hooks de tabla
 sidebar_label: Hooks de tabla
 description: "Ejecute código del lado del servidor en cada paso del ciclo de vida de una tabla con hooks: restrinja lecturas, enmascare campos, valide y complete escrituras, reaccione a guardados y eliminaciones, y transforme columnas individuales."
@@ -66,7 +66,7 @@ Cada hook puede ser `async`. Cada hook recibe:
 
 Un emisor de escritura no los ejecuta: **el sistema de autenticación**. El registro, el inicio de sesión OAuth y la administración de usuarios por parte de un administrador escriben directamente en la tabla de usuarios. Consulte [La tabla de usuarios](/docs/schema/auth-table/#what-does-not-run-for-auth-writes).
 
-Una tabla escrita directamente por el CMS en el navegador, sin ningún servidor de Rebase en la ruta de la solicitud, nunca llega a estos hooks. El CMS dispone de sus propios hooks del lado del navegador para ese caso, descritos en las personalizaciones del CMS.
+Una tabla escrita directamente por el CMS en el navegador, sin ningún servidor de Corabase en la ruta de la solicitud, nunca llega a estos hooks. El CMS dispone de sus propios hooks del lado del navegador para ese caso, descritos en las personalizaciones del CMS.
 
 ## `beforeQuery`
 

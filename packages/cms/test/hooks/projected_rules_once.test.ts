@@ -1,6 +1,6 @@
 /**
  * A table's collection carries its effective rules — what it declares plus
- * what Rebase injects into Postgres — because the panel reflects permissions
+ * what Corabase injects into Postgres — because the panel reflects permissions
  * from them. The editors that list what Postgres holds add the injected rules
  * to a collection's own; for a projected table they must not add them again.
  */

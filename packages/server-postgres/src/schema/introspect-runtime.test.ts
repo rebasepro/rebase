@@ -105,7 +105,7 @@ describe("describeTables (runtime) — column types", () => {
             column({ table_name: "t", column_name: "a_text_array", data_type: "ARRAY", udt_name: "_text" }),
             column({ table_name: "t", column_name: "a_uuid_array", data_type: "ARRAY", udt_name: "_uuid" }),
             column({ table_name: "t", column_name: "a_enum_array", data_type: "ARRAY", udt_name: "_mood" }),
-            // Types Rebase serves but does not create.
+            // Types Corabase serves but does not create.
             column({ table_name: "t", column_name: "a_inet", data_type: "inet", udt_name: "inet" }),
             column({ table_name: "t", column_name: "a_citext", data_type: "USER-DEFINED", udt_name: "citext" }),
             column({ table_name: "t", column_name: "a_interval", data_type: "interval", udt_name: "interval" }),
@@ -187,7 +187,7 @@ describe("describeTables (runtime) — keys, defaults, generated columns", () =>
         expect(lines.primaryKey).toEqual(["lineNo", "orderNo"]);
         expect(c.orderNo).toMatchObject({ primaryKey: true, nullable: false });
         expect(c.seq.default).toEqual({ kind: "identity" });
-        // A sequence that is not the column's own SERIAL one: Rebase does not create it.
+        // A sequence that is not the column's own SERIAL one: Corabase does not create it.
         expect(c.ticket.default).toEqual({ kind: "database" });
         expect(c.note).toMatchObject({ default: { kind: "literal", value: "none" }, nullable: false });
         expect(c.qty.default).toEqual({ kind: "literal", value: 1 });

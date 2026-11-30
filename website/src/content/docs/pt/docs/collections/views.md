@@ -1,5 +1,5 @@
 ---
-sourceHash: d3c645c7930945a3
+sourceHash: d7d60763f8e00f1b
 title: Views
 sidebar_label: Views
 description: "Disponibilize uma view SQL ou uma view materializada somente leitura com defineView: views security_invoker governadas pelas tabelas que leem, views materializadas restritas por papéis, atualizadas sob demanda, criadas por db push."
@@ -24,7 +24,7 @@ export const artistStats = defineView("artist_stats", {
 
 Exporte-o de `backend/schema/index.ts` como uma tabela. Ele é lido como qualquer tabela — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-search/), `listen`, as rotas REST, MCP e o CMS — e nunca é escrito: cada escrita resulta em um `405 TABLE_READ_ONLY`. Escreva nas tabelas que a view lê.
 
-O `rebase db push` cria a view após as tabelas, o `rebase db generate` a anexa à migração e uma inicialização gerenciada a cria em sua etapa de esquema. Uma view cuja consulta não foi alterada permanece inalterada; aquela cuja consulta foi alterada é descartada e criada novamente, juntamente com quaisquer de suas views que a leiam. O Rebase recusa-se a substituir uma tabela, ou uma view que ele não tenha criado, que já possua o nome.
+O `rebase db push` cria a view após as tabelas, o `rebase db generate` a anexa à migração e uma inicialização gerenciada a cria em sua etapa de esquema. Uma view cuja consulta não foi alterada permanece inalterada; aquela cuja consulta foi alterada é descartada e criada novamente, juntamente com quaisquer de suas views que a leiam. O Corabase recusa-se a substituir uma tabela, ou uma view que ele não tenha criado, que já possua o nome.
 
 ## Opções
 
@@ -69,7 +69,7 @@ export const langs = defineView("langs", {
 });
 ```
 
-O Postgres não aplica segurança a nível de linha em uma view materializada: quem tiver permissão para lê-la lê tudo. Portanto, o Rebase a disponibiliza apenas para chamadores que possuam uma das `roles` (`["admin"]` quando omitido, que o `dataAsAdmin` detém) e recusa todos os outros com `403 VIEW_NOT_READABLE`. Não coloque nada em uma view materializada que seus leitores não devam ver.
+O Postgres não aplica segurança a nível de linha em uma view materializada: quem tiver permissão para lê-la lê tudo. Portanto, o Corabase a disponibiliza apenas para chamadores que possuam uma das `roles` (`["admin"]` quando omitido, que o `dataAsAdmin` detém) e recusa todos os outros com `403 VIEW_NOT_READABLE`. Não coloque nada em uma view materializada que seus leitores não devam ver.
 
 A regra também é mantida no banco de dados, de modo que o [SQL executado como chamador](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) também a cumpre. As linhas são armazenadas sob `<view>_rebase_rows`, que apenas o proprietário do banco de dados pode ler, e o próprio nome da view é uma view sobre elas que retorna linhas apenas para um chamador que possua uma das `roles`, e para o próprio servidor (`rebase.sql()`, crons). Consulte o nome da view, nunca as linhas armazenadas.
 
@@ -85,7 +85,7 @@ POST /api/data/langs/refresh
 { "concurrently": true }
 ```
 
-`concurrently` continua servindo as linhas antigas enquanto as novas são computadas. Ele requer o índice exclusivo que o Rebase cria nas colunas `.primaryKey()`, portanto elas devem ser exclusivas no resultado da consulta. Para atualizar de forma agendada, chame `refresh()` a partir de um [cron job](/docs/backend/cron-jobs/). Uma view materializada pode ter seus próprios `indexes` (consulte [Índices](/docs/backend/indexes/)), construídos sobre suas linhas armazenadas; uma view simples lê os índices de suas tabelas.
+`concurrently` continua servindo as linhas antigas enquanto as novas são computadas. Ele requer o índice exclusivo que o Corabase cria nas colunas `.primaryKey()`, portanto elas devem ser exclusivas no resultado da consulta. Para atualizar de forma agendada, chame `refresh()` a partir de um [cron job](/docs/backend/cron-jobs/). Uma view materializada pode ter seus próprios `indexes` (consulte [Índices](/docs/backend/indexes/)), construídos sobre suas linhas armazenadas; uma view simples lê os índices de suas tabelas.
 
 ## O que uma view não pode ter
 

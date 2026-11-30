@@ -1,5 +1,5 @@
 ---
-sourceHash: 20aec4c8317aa338
+sourceHash: e3ab7a7f88ba7f91
 title: Autorizzazione dello storage
 sidebar_label: Autorizzazione dello storage
 description: Decidi chi può leggere, scrivere, eliminare o elencare ciascun oggetto dello storage con storagePolicies e l'hook storageAuthorize, e quali scope di storage sono necessari per una chiave API.
@@ -51,7 +51,7 @@ fa fallire l'avvio anziché il primo caricamento.
 ### Sotto forma di dati: `STORAGE_POLICIES`
 
 Il runtime gestito non può leggere un predicato dal tuo codice, e un progetto sul
-backend predefinito di Rebase Cloud non ha codice da leggere. Pertanto le stesse regole possono essere impostate
+backend predefinito di Corabase Cloud non ha codice da leggere. Pertanto le stesse regole possono essere impostate
 come JSON nella variabile di ambiente `STORAGE_POLICIES`, con i due predicati
 scritti da quasi ogni app specificati per nome anziché tramite codice:
 
@@ -73,7 +73,7 @@ STORAGE_POLICIES='[
 Vengono compilate in `storagePolicies`, quindi la corrispondenza, l'ordine e il fallback a
 `storageAuthorize` corrispondono a quelli del codice: una chiave non coperta da alcuna regola viene demandata
 all'hook se il progetto ne ha uno, e rifiutata altrimenti. Un valore che non sia un elenco
-valido impedisce l'avvio, segnalando ciascun problema; Rebase Cloud rifiuta di salvarne uno non valido,
+valido impedisce l'avvio, segnalando ciascun problema; Corabase Cloud rifiuta di salvarne uno non valido,
 e la sua console modifica l'elenco in **File storage → Access rules**.
 
 ## L'hook

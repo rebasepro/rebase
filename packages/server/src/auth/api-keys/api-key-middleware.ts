@@ -34,7 +34,7 @@ import { refuseSimulatedWrite } from "../simulation-read-only";
 import { httpMethodToOperation } from "./http-operation";
 
 /**
- * Check whether a token looks like a Rebase API key.
+ * Check whether a token looks like a Corabase API key.
  */
 export function isApiKeyToken(token: string): boolean {
     return token.startsWith("rk_");

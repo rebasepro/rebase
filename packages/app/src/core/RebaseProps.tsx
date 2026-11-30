@@ -34,7 +34,7 @@ export type RebaseStorageSource = StorageSourceDefinition & {
     /**
      * The client-side StorageSource for this backend. Required for `direct`
      * transport (e.g. Firebase Storage via `@firebase/storage`); omit for
-     * `server` transport (proxied by the Rebase backend).
+     * `server` transport (proxied by the Corabase backend).
      */
     source?: StorageSource;
 };
@@ -160,7 +160,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * Register the **direct** (e.g. Firestore, talking straight to its backend)
      * and **custom** sources here. Server-mediated sources (Postgres) do *not*
      * need an entry — they ride the `client` and are routed by the
-     * Rebase backend.
+     * Corabase backend.
      *
      * An entry keyed `"(default)"` with a driver **replaces** `client.data`
      * as the default data source (this is how a fully client-side app, e.g.
@@ -174,7 +174,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      *
      * @example
      * ```tsx
-     * // Postgres via the Rebase client (default) + a direct Firestore source.
+     * // Postgres via the Corabase client (default) + a direct Firestore source.
      * <Rebase
      *     client={rebaseClient}
      *     dataSources={[
@@ -212,7 +212,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      *
      * Register **direct** (e.g. Firebase Storage, talking straight to the
      * cloud) sources here. Server-mediated sources (S3, GCS proxied by the
-     * Rebase backend) do *not* need an entry — they are routed by
+     * Corabase backend) do *not* need an entry — they are routed by
      * `storageId` query parameter on the REST API.
      *
      * Collection properties opt in via `storage.storageSource: "key"`.
@@ -311,7 +311,7 @@ export type RebaseProps<USER extends User, DB = unknown> = {
      * Without it, `<Rebase>` owns the page's theme: it puts the `dark` class on
      * `<html>`, follows `prefers-color-scheme`, remembers the user's pick in
      * localStorage, and takes its class away when it unmounts. Pass one when
-     * your app already has a theme — Rebase then reads `mode` from it, calls
+     * your app already has a theme — Corabase then reads `mode` from it, calls
      * its `setMode` from its own theme toggle, and touches none of the above.
      *
      * @example
@@ -334,11 +334,11 @@ export type RebaseProps<USER extends User, DB = unknown> = {
     theme?: RebaseThemeConfig;
 
     /**
-     * Override or extend any Rebase UI string, keyed by locale.
+     * Override or extend any Corabase UI string, keyed by locale.
      *
      * A locale's table can be a loader instead, fetched the first time that
      * language is shown — so an app's own languages cost nothing before the
-     * first paint, like the ones Rebase ships:
+     * first paint, like the ones Corabase ships:
      *
      * @example
      * ```tsx

@@ -1,5 +1,5 @@
 ---
-sourceHash: 3d4b52d18b1c74bf
+sourceHash: 672544756a4dc974
 title: Aggregati e ricerca
 sidebar_label: Aggregati e ricerca
 description: "Conta, somma e raggruppa con l'SDK, filtra all'interno delle colonne JSON ed esegui ricerche full-text e vettoriali dal client."
@@ -294,7 +294,7 @@ restituisce le righe più vicine che soddisfano anche il filtro, non le righe pi
 a posteriori. Sull'indice HNSW questo comportamento è supportato a partire da pgvector 0.8.0 (vedi
 [Filtri su un indice approssimato](/docs/backend/vector-search/#filters-on-an-approximate-index));
 su una versione precedente di pgvector, un filtro superato da poche delle righe più vicine restituisce una
-pagina ridotta. La generazione di `queryVector` è a tuo carico: Rebase memorizza ed esegue ricerche sugli
+pagina ridotta. La generazione di `queryVector` è a tuo carico: Corabase memorizza ed esegue ricerche sugli
 embedding, non li calcola.
 
 L'SDK invia una
@@ -312,7 +312,7 @@ per ogni riga della tabella. Esegui la paginazione con `meta.hasMore`, che riman
 ### Cosa devi fornire
 
 - **pgvector.** Una proprietà `vector` compila in una colonna `VECTOR(n)`, e tale
-  tipo proviene dall'estensione `vector`. Rebase la installerà al posto tuo, ma
+  tipo proviene dall'estensione `vector`. Corabase la installerà al posto tuo, ma
   solo laddove specifichi che può farlo:
 
   ```ts
@@ -320,15 +320,15 @@ per ogni riga della tabella. Esegui la paginazione con `meta.hasMore`, che riman
   export const main = database({ extensions: ["vector"] });
   ```
 
-  Quella riga rappresenta un'autorizzazione piuttosto che una richiesta: Rebase esegue
+  Quella riga rappresenta un'autorizzazione piuttosto che una richiesta: Corabase esegue
   `CREATE EXTENSION IF NOT EXISTS vector` solo quando un elemento del tuo schema
   ne ha bisogno. È un meccanismo di consenso esplicito poiché l'installazione di un'estensione dipende da fattori
-  che Rebase non può verificare dall'interno della connessione: l'immagine deve includere la
+  che Corabase non può verificare dall'interno della connessione: l'immagine deve includere la
   libreria (quella di scaffolding `pgvector/pgvector:pg18` la include, un `postgres:18` standard
   no), il ruolo deve disporre dei permessi per installarla e un provider gestito
   deve averla inclusa nella propria allow-list.
 
-  Se non specifichi nulla, Rebase non installerà nulla — puoi procedere a installarla manualmente una volta sola.
+  Se non specifichi nulla, Corabase non installerà nulla — puoi procedere a installarla manualmente una volta sola.
   In entrambi i casi la colonna viene creata, e Postgres la rifiuta con
   `type "vector" does not exist` su un database sprovvisto di entrambi i requisiti, indicando
   entrambe le soluzioni possibili.

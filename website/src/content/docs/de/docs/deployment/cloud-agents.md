@@ -1,11 +1,11 @@
 ---
-sourceHash: b4a48b328135ef8c
+sourceHash: e1095739be9c51fd
 title: CI, Agenten und beanspruchbare Backends
 sidebar_label: CI und Agenten
-description: Bereitstellung auf Rebase Cloud über CI oder einen Agenten mit einem bereichsbezogenen Token statt eines Passworts, und lassen Sie einen Agenten ein Live-Backend ohne Konto bereitstellen, das später von einer Person beansprucht werden kann.
+description: Bereitstellung auf Corabase Cloud über CI oder einen Agenten mit einem bereichsbezogenen Token statt eines Passworts, und lassen Sie einen Agenten ein Live-Backend ohne Konto bereitstellen, das später von einer Person beansprucht werden kann.
 ---
 
-Ein [Rebase Cloud](/docs/deployment/cloud/)-Projekt benötigt keine Person am
+Ein [Corabase Cloud](/docs/deployment/cloud/)-Projekt benötigt keine Person am
 Terminal, um bereitgestellt zu werden. Ein CI-Job oder ein Agent agiert mit einem
 Token, das auf wenige Aktionen für ein einzelnes Projekt beschränkt ist, und ein
 Agent kann ein Projekt erstellen, bevor irgendjemand ein Konto besitzt, und dann
@@ -120,7 +120,7 @@ einen Link übergeben, um es zu behalten:
 rebase cloud init --claim
 ```
 
-Dadurch wird ein Projekt auf Rebase Cloud bereitgestellt, `REBASE_BASE_URL` in der
+Dadurch wird ein Projekt auf Corabase Cloud bereitgestellt, `REBASE_BASE_URL` in der
 `.env` auf dessen Live-Adresse gesetzt, das Verzeichnis verknüpft und die lokalen
 Tabellen mit `rebase cloud deploy --bundle` bereitgestellt. Der Befehl gibt die
 Live-URL, die Admin-Panel-URL und eine **Claim-URL** aus. Wer auch immer die
@@ -131,7 +131,7 @@ Claim-URL öffnet und sich anmeldet, kann das Projekt in eine seiner Organisatio
 und `--open` öffnet sie. Das Tool `rebase_cloud_provision` des MCP-Servers führt
 denselben Befehl aus und gibt dieselben URLs zurück; die anderen Cloud-Tools des
 MCP-Servers können das Projekt anschließend ohne Login überprüfen, bereitstellen,
-Logs lesen, Variablen setzen und zurückrollen (siehe [MCP-Server](/docs/ai/mcp#rebase-cloud)).
+Logs lesen, Variablen setzen und zurückrollen (siehe [MCP-Server](/docs/ai/mcp#corabase-cloud)).
 
 `REBASE_BASE_URL` in der `.env` ist auch der Ort, an den `rebase api-keys`,
 `rebase storage` und `rebase auth reset-password` den lokalen Service-Key senden,

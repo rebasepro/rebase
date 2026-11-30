@@ -148,7 +148,7 @@ Keep the order: in each theme, frame, sheet and card should step away from each 
 
 By default the admin follows the operating system, shows a theme toggle, and remembers the person's choice.
 
-To ship a single theme, own the mode yourself. Hand `<Rebase>` a `modeController` whose `setMode` ignores the toggle, and put the matching class on `<html>` — with your own controller, Rebase leaves the page's classes alone:
+To ship a single theme, own the mode yourself. Hand `<Rebase>` a `modeController` whose `setMode` ignores the toggle, and put the matching class on `<html>` — with your own controller, Corabase leaves the page's classes alone:
 
 ```tsx
 import type { ModeController } from "@rebasepro/app";

@@ -45,7 +45,7 @@ function write(relative: string, content: string): string {
  * TypeScript emits import specifiers untouched, so a project written with
  * `moduleResolution: "bundler"` produces JavaScript that Node cannot load:
  * extensionless paths and directory imports are both rejected by the ESM
- * loader. Nothing bundles a Rebase bundle, so the build has to finish the job.
+ * loader. Nothing bundles a Corabase bundle, so the build has to finish the job.
  */
 describe("normalizeEsmSpecifiers", () => {
     it("adds the extension to a relative import", () => {
@@ -229,7 +229,7 @@ describe("normalizeEsmSpecifiers", () => {
     it("does not mistake a URL in a string for a comment", () => {
         write("dep.js", "export default {};");
         const file = write("a.js", [
-            'export const docs = "https://rebase.pro/docs";',
+            'export const docs = "https://corabase.dev/docs";',
             'import dep from "./dep";'
         ].join("\n"));
 

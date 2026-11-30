@@ -435,7 +435,7 @@ describe("a client whose token comes from the host's own auth", () => {
     });
 
     /**
-     * The Rebase console borrows its own session for a tenant client by
+     * The Corabase console borrows its own session for a tenant client by
      * declaring `token` as a getter on the options, so a token refreshed in the
      * background is the one handed over. It has to be read when a request or a
      * socket needs it, not once when the client is built.

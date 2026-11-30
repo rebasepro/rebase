@@ -26,7 +26,7 @@ export default defineConfig(() => ({
                 index: path.resolve(__dirname, "src/index.ts"),
                 "migrate/index": path.resolve(__dirname, "src/migrate/index.ts")
             },
-            name: "Rebase Util",
+            name: "Corabase Util",
             // One file per source module (`preserveModules` below), so the
             // entry is `index.es.js` — the path package.json's `exports` names
             // — and `src/objects.ts` becomes `objects.es.js`.

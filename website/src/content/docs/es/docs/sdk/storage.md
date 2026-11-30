@@ -1,8 +1,8 @@
 ---
-sourceHash: 14cb375a352ba487
+sourceHash: 16a76ee38e2288d4
 title: Almacenamiento y Archivos
 sidebar_label: Almacenamiento
-description: Sube, descarga, lista y elimina archivos utilizando el módulo de almacenamiento del SDK tipado de Rebase.
+description: Sube, descarga, lista y elimina archivos utilizando el módulo de almacenamiento del SDK tipado de Corabase.
 ---
 
 ## Visión general

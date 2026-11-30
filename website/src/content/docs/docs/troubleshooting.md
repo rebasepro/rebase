@@ -1,10 +1,10 @@
 ---
 slug: docs/troubleshooting
 title: Troubleshooting
-description: The failures that stop a Rebase backend from starting or serving — an unreachable database, wrong credentials, a missing extension, an RLS refusal, schema drift, a busy port, a function that will not load — and what each one looks like.
+description: The failures that stop a Corabase backend from starting or serving — an unreachable database, wrong credentials, a missing extension, an RLS refusal, schema drift, a busy port, a function that will not load — and what each one looks like.
 ---
 
-The failures that stop a Rebase backend from starting or serving, what each one
+The failures that stop a Corabase backend from starting or serving, what each one
 actually looks like on screen, and what to do about it.
 
 Boot fails loudly and completely. If the database is unreachable, the
@@ -58,7 +58,7 @@ anything there.
 Nothing is listening on that address. Start the database:
 
 ```bash
-docker compose up -d db       # the service a Rebase scaffold ships
+docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
@@ -101,11 +101,11 @@ nothing reads any more: the runtime, every CLI command and a format-2 bundle
 are refused with `rebase migrate collections-to-tables` in the message. Run it
 on a clean git tree; it rewrites the project as `backend/schema` and
 `frontend/src/cms`, proves the generated SQL unchanged, and prints the steps
-left to you. See [Upgrading 0.30 to 0.31](https://rebase.pro/docs/upgrading/0-30-to-0-31/).
+left to you. See [Upgrading 0.30 to 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
-pgvector is a server extension, so Rebase installs it only where a project says
+pgvector is a server extension, so Corabase installs it only where a project says
 it may. Declare it in `backend/resources.ts`:
 
 ```ts

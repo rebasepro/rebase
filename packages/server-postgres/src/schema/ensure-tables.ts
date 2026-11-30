@@ -91,7 +91,7 @@ export interface Queryable {
 
 export interface EnsureOptions extends DiffOptions {
     /**
-     * Server extensions the project's databases gave Rebase leave to install —
+     * Server extensions the project's databases gave Corabase leave to install —
      * `declaredDatabaseExtensions()`. Absent means none, which is a refusal and
      * is the right default for a planner given no configuration at all.
      *
@@ -341,7 +341,7 @@ export async function readExistingSchema(
     // The names come from `pg_class`, not from the configuration, so on an
     // adopted database they include tables nobody declared — `2024_archive`,
     // `order-items`, `Sales Data`. Those are quoted, not refused: refusing a
-    // name here refuses the boot over a table Rebase will never touch.
+    // name here refuses the boot over a table Corabase will never touch.
     if (realTables.length > 0) {
         const probes = realTables.map(row =>
             `SELECT ${quoteSqlLiteral(`${row.schema}.${row.name}`)} AS key, ` +
@@ -532,7 +532,7 @@ function searchDriftMessage(drift: SearchColumnDrift[]): string {
     return (
         "The `search` block changed after its generated column was created, and Postgres cannot alter a " +
         "generated expression in place.\n" +
-        "Rebase will not rebuild it for you: dropping and re-adding a STORED generated column rewrites the whole " +
+        "Corabase will not rebuild it for you: dropping and re-adding a STORED generated column rewrites the whole " +
         "table under an ACCESS EXCLUSIVE lock and rebuilds its GIN index, which is an outage this unattended path " +
         "may not schedule on your behalf.\n" +
         "Until it is rebuilt the column keeps indexing the previous fields, weights and language — searches for " +
@@ -633,7 +633,7 @@ export async function ensureTables(
     for (const legacy of plan.legacyForeignKeys) {
         const message =
             `Renaming "${legacy.table}"."${legacy.legacy}" to "${legacy.expected}". The old name is ` +
-            "the one Rebase derived for this relation before it singularized properly; the column " +
+            "the one Corabase derived for this relation before it singularized properly; the column " +
             "keeps its data, indexes and constraints. To keep the old name instead, set " +
             `\`localKey: "${legacy.legacy}"\` on the relation and this will stop.`;
         logger.info(`[schema] ${message}`);

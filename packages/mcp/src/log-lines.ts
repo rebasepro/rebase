@@ -1,9 +1,9 @@
 /**
  * Log lines as a model reads them.
  *
- * A Rebase runtime prints one JSON record per line —
+ * A Corabase runtime prints one JSON record per line —
  * `{"severity":"INFO","message":"…","timestamp":"…","component":"http",…fields}`
- * — and Rebase Cloud renders each as `<kubelet RFC3339Nano> [<pod>] <record>`.
+ * — and Corabase Cloud renders each as `<kubelet RFC3339Nano> [<pod>] <record>`.
  * Handed over as that, every line pays for two timestamps, a pod name it
  * shares with every other line, and the quoting of every key. Compact, it is
  *
@@ -125,7 +125,7 @@ export function compactRecord(text: string, opts: { fallbackTime?: string | null
 }
 
 /**
- * Rendered log lines (`<ts> [<pod>] <text>`, from Rebase Cloud) compact, one
+ * Rendered log lines (`<ts> [<pod>] <text>`, from Corabase Cloud) compact, one
  * per line. The pod is named by its short name, and only when the lines come
  * from more than one.
  */

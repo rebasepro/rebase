@@ -66,7 +66,7 @@ export async function getAuthToken(): Promise<string> {
         res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: "demo@rebase.pro", password: "DemoRebase2026!" })
+            body: JSON.stringify({ email: "demo@corabase.dev", password: "DemoRebase2026!" })
         });
     } catch (err) {
         throw new Error(`Could not reach ${url} to sign in: ${(err as Error).message}`);

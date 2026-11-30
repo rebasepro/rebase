@@ -769,7 +769,7 @@ describe("the availability probe", () => {
 
     it("contacts the host once, however many forms are opened", async () => {
         // The provider is form-scoped. Uncached, this is one request to the
-        // host — by default one Rebase runs — every time any record is opened,
+        // host — by default one Corabase runs — every time any record is opened,
         // whether or not anyone ever clicks Autofill.
         mockService(() => streamingResponse([AUTOFILL_BODY]));
 

@@ -1,13 +1,13 @@
 ---
-sourceHash: 315afbb57bc87ff8
+sourceHash: c7041e851067e9d3
 title: Runtime e Bundles
 sidebar_label: Runtime & Bundles
-description: Como um projeto Rebase se divide em um bundle de projeto e um runtime versionado, e por que essa separação é o que torna possíveis atualizações, aplicativos multi-repo e hospedagem gerenciada.
+description: Como um projeto Corabase se divide em um bundle de projeto e um runtime versionado, e por que essa separação é o que torna possíveis atualizações, aplicativos multi-repo e hospedagem gerenciada.
 ---
 
 ## As duas metades de um deployment
 
-Um deployment do Rebase é composto por duas coisas, não apenas uma:
+Um deployment do Corabase é composto por duas coisas, não apenas uma:
 
 - **O bundle** — o seu projeto. Tabelas compiladas, hooks, funções e cron
   jobs, além de um manifesto gerado descrevendo o que eles precisam.
@@ -28,7 +28,7 @@ recompilar nada do que você escreveu.
   rebase.json                     dist-bundle/manifest.json
 ```
 
-O runtime que você auto-hospeda é o mesmo runtime que o Rebase Cloud executa. Não
+O runtime que você auto-hospeda é o mesmo runtime que o Corabase Cloud executa. Não
 há uma versão separada de "plataforma", e nada sobre o plano gerenciado está
 indisponível para alguém executando `docker compose up`.
 
@@ -121,7 +121,7 @@ bundle validado continua sendo válido. Versões de patch e minor são compatív
 diretamente (drop-in); uma versão major não é, e o runtime recusará um bundle de
 uma versão diferente em vez de iniciar e apresentar comportamento incorreto depois.
 
-É por isso que atualizar o Rebase em um deployment auto-hospedado se resume a alterar uma tag:
+É por isso que atualizar o Corabase em um deployment auto-hospedado se resume a alterar uma tag:
 
 ```yaml
 image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched

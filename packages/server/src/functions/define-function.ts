@@ -7,7 +7,7 @@ import { isHonoLike } from "./hono-like";
 /**
  * Typed context injected into a function authored with {@link defineFunction}.
  *
- * Surfaces the app-scoped Rebase singleton so handlers don't need to reach
+ * Surfaces the app-scoped Corabase singleton so handlers don't need to reach
  * for the global `rebase` import. Request-scoped values (the authenticated
  * `user`, the RLS-scoped `driver`, the `apiKey`, the `requestId`) are typed
  * on the Hono context via {@link HonoEnv} — read them with `c.get("user")`
@@ -15,7 +15,7 @@ import { isHonoLike } from "./hono-like";
  */
 export interface RebaseFunctionContext<DB = RegisteredDatabase> {
     /**
-     * The server-side Rebase client (`dataAsAdmin`, `auth`, `storage`,
+     * The server-side Corabase client (`dataAsAdmin`, `auth`, `storage`,
      * `email`, `sql`) of the backend serving the request — the same object
      * the imported `rebase` is there.
      *

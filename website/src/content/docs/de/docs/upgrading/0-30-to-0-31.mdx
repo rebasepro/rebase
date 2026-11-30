@@ -1,5 +1,5 @@
 ---
-sourceHash: 1bff6da8f98d2753
+sourceHash: 2f1691908366f3a7
 slug: de/docs/upgrading/0-30-to-0-31
 title: Upgrade von 0.30 auf 0.31
 sidebar_label: 0.30 → 0.31
@@ -97,7 +97,7 @@ Er übernimmt auch Dinge, die früher manuelle Arbeit erforderten:
 
 Was nicht exakt übertragen werden kann, wird unter Angabe von Datei und Zeile abgelehnt und es wird nichts geschrieben: eine Collection, die durch Aufruf einer Funktion erstellt wurde, ein Spread oder Accessor, der nicht durchleuchtet werden kann, eine andere Engine als Postgres oder Firestore, eine Ausgabedatei, die bereits mit anderem Inhalt existiert (beiseite schieben oder `--force` nutzen). Ein unsauberer Git-Tree oder ein Projekt außerhalb von Git wird ebenfalls abgelehnt, damit die Migration ein einziges, überprüfbares Diff darstellt. `--json` gibt den vollständigen Bericht für ein Skript oder einen Agenten aus. Siehe [`rebase migrate`](/docs/cli/schema/#rebase-migrate) und [Tabellen](/docs/schema/).
 
-Die generierten Tabellen definieren ihre Spalten so, wie es Drizzles `pg-core` tut – `col.varchar({ length: 160 })`, `col.timestamp({ withTimezone: true })`, `col.text().array()`, `pgEnum(...)`, `` .default(sql`…`) ``, `.generatedByDefaultAsIdentity()` – sodass die Ausgabe keine weiteren Anpassungen benötigt; siehe [Spalten](/docs/schema/columns/). Eine manuell gegen ein 0.31-Pre-Release in der früheren Schreibweise verfasste Tabelle (`col.timestamptz()`, `col.varchar(160)`, `col.array(col.text())`, `col.enum(values, { name })`, `.defaultSql()`, `.identity()`, `.column("…")`) kompiliert nicht mehr: `tooling/scripts/drizzle-sweep.mts` im Rebase-Repository konvertiert sie, indem es nur die Builder-Chains umschreibt, und beweist mit `--verify`, dass jede konvertierte Tabelle zum selben Deskriptor kompiliert (`npx tsx drizzle-sweep.mts --verify backend/schema`).
+Die generierten Tabellen definieren ihre Spalten so, wie es Drizzles `pg-core` tut – `col.varchar({ length: 160 })`, `col.timestamp({ withTimezone: true })`, `col.text().array()`, `pgEnum(...)`, `` .default(sql`…`) ``, `.generatedByDefaultAsIdentity()` – sodass die Ausgabe keine weiteren Anpassungen benötigt; siehe [Spalten](/docs/schema/columns/). Eine manuell gegen ein 0.31-Pre-Release in der früheren Schreibweise verfasste Tabelle (`col.timestamptz()`, `col.varchar(160)`, `col.array(col.text())`, `col.enum(values, { name })`, `.defaultSql()`, `.identity()`, `.column("…")`) kompiliert nicht mehr: `tooling/scripts/drizzle-sweep.mts` im Corabase-Repository konvertiert sie, indem es nur die Builder-Chains umschreibt, und beweist mit `--verify`, dass jede konvertierte Tabelle zum selben Deskriptor kompiliert (`npx tsx drizzle-sweep.mts --verify backend/schema`).
 
 Der darauffolgende Durchlauf `sdk-calls` schreibt auch Regelquellen um: `existsIn({ collection })` und `membership: { collection }` werden zu `table` (Abschnitt 123); `--skip-sdk-calls` überspringt auch das. Was noch manuell zu tun ist, wird als nummerierte manuelle Schritte ausgegeben, und wenn das Projekt installierte Agent-Skills enthält, ist der letzte Schritt die `rebase skills install`-Zeile, die diese aktualisiert (Abschnitt 128). Ein einfaches `rebase migrate` gibt die Hilfe für beide Unterbefehle aus.
 
@@ -105,7 +105,7 @@ Der darauffolgende Durchlauf `sdk-calls` schreibt auch Regelquellen um: `existsI
 
 **Wen dies betrifft:** jedes Projekt – `config/` war ein eigener Workspace.
 
-0.31 liest `config/collections` nicht mehr; es verbietet `config/` jedoch nicht. Der Codemod entfernt, was Rebase gelesen hat – die Collection-Dateien und die Verdrahtung, die nach `backend/` verschoben wird (`resources.ts`, `storage.ts`, `generated/register.ts` und deren Re-Exporte in `config/index.ts`) – und belässt Ihre eigenen Module in `config/` an Ort und Stelle, importierbar wie zuvor: `config/` bleibt ein Workspace-Paket, und das Backend kompiliert weiterhin `../config/**/*`. Nur Importe von Elementen, die entfallen, werden umgeschrieben: Eine von Backend-Code importierte Collection-Datei verweist auf das Tabellenmodul (ein Schritt listet Verwendungen auf, die sie als Objekt lesen); wird sie von Frontend-Code importiert, wird sie zu einem reinen Typ-Import der Tabelle, sofern sie nur als Typ verwendet wird, oder zu einem Schritt, der die Anpassung benennt; ein Helper innerhalb von `config/collections` wird neben den Code kopiert, der ihn benötigt.
+0.31 liest `config/collections` nicht mehr; es verbietet `config/` jedoch nicht. Der Codemod entfernt, was Corabase gelesen hat – die Collection-Dateien und die Verdrahtung, die nach `backend/` verschoben wird (`resources.ts`, `storage.ts`, `generated/register.ts` und deren Re-Exporte in `config/index.ts`) – und belässt Ihre eigenen Module in `config/` an Ort und Stelle, importierbar wie zuvor: `config/` bleibt ein Workspace-Paket, und das Backend kompiliert weiterhin `../config/**/*`. Nur Importe von Elementen, die entfallen, werden umgeschrieben: Eine von Backend-Code importierte Collection-Datei verweist auf das Tabellenmodul (ein Schritt listet Verwendungen auf, die sie als Objekt lesen); wird sie von Frontend-Code importiert, wird sie zu einem reinen Typ-Import der Tabelle, sofern sie nur als Typ verwendet wird, oder zu einem Schritt, der die Anpassung benennt; ein Helper innerhalb von `config/collections` wird neben den Code kopiert, der ihn benötigt.
 
 **Was sich geändert hat:** Was neben den Collections lag, wandert nach `backend/`:
 
@@ -171,13 +171,13 @@ Siehe [Skripte](/docs/backend/scripts/#openrebase). Siehe [Backend-Übersicht](/
 
 ## 112. Bundle format 3; format-2 bundles are refused
 
-**Wen dies betrifft:** jedes Deployment eines gebauten Bundles – selbst gehostet mit dem Runtime-Image oder auf Rebase Cloud.
+**Wen dies betrifft:** jedes Deployment eines gebauten Bundles – selbst gehostet mit dem Runtime-Image oder auf Corabase Cloud.
 
 **Was sich geändert hat:** Das Schema eines Bundles ist `entry.tables`, neben `entry.resources`, `entry.storage` und `entry.hooks`; `bundleFormat` ist 3 und der Runtime-Vertrag 2. Ein Format-1- oder Format-2-Bundle enthält `config/collections`, wofür eine 0.31-Runtime keine Leselogik mehr besitzt. Daher verweigert sie den Start mit dem Hinweis auf den Codemod in der Fehlermeldung, anstatt die Datenbank zu introspektieren und eine abweichende API bereitzustellen.
 
-**Was zu tun ist:** Migrieren Sie den Quellcode, führen Sie dann `rebase build` aus und deployen Sie. Auf Rebase Cloud baut das Deployment des migrierten Repositorys dieses neu. Siehe [Runtime und Bundles](/docs/architecture/runtime-and-bundles/).
+**Was zu tun ist:** Migrieren Sie den Quellcode, führen Sie dann `rebase build` aus und deployen Sie. Auf Corabase Cloud baut das Deployment des migrierten Repositorys dieses neu. Siehe [Runtime und Bundles](/docs/architecture/runtime-and-bundles/).
 
-**Auf Rebase Cloud läuft ein Projekt auf 0.30 weiter, kann jedoch nicht deployt werden.** Die Plattform liefert weiterhin das vorhandene Bundle aus, und ihre Runtime-Updates stoppen dort (die Konsole weist darauf hin), sie akzeptiert jedoch nur noch Format 3: Ein Deploy über eine 0.30-CLI lädt das gesamte Bundle hoch und wird dann mit `BUNDLE_FORMAT_TOO_OLD` abgelehnt. Der Weg nach vorn besteht bei jedem Projekt aus denselben drei Befehlen:
+**Auf Corabase Cloud läuft ein Projekt auf 0.30 weiter, kann jedoch nicht deployt werden.** Die Plattform liefert weiterhin das vorhandene Bundle aus, und ihre Runtime-Updates stoppen dort (die Konsole weist darauf hin), sie akzeptiert jedoch nur noch Format 3: Ein Deploy über eine 0.30-CLI lädt das gesamte Bundle hoch und wird dann mit `BUNDLE_FORMAT_TOO_OLD` abgelehnt. Der Weg nach vorn besteht bei jedem Projekt aus denselben drei Befehlen:
 
 ```bash
 pnpm exec rebase upgrade --to latest
@@ -277,7 +277,7 @@ Die Studio-Bridge folgt diesem Schema: `StudioSchemaEditing.updateCollection` he
 
 **Was sich geändert hat:** Das Paket wurde entfernt, ebenso wie die Mongo-Collection-Typen und der Rest des Mongo-Modells. Postgres ist die einzige Server-Engine: Eine Server-Transportquelle auf einer anderen Engine verweigert den Start unter Nennung der Engine.
 
-**Was zu tun ist:** Migrieren Sie die Daten nach Postgres. Es gibt keinen migrationsinternen Pfad innerhalb von Rebase.
+**Was zu tun ist:** Migrieren Sie die Daten nach Postgres. Es gibt keinen migrationsinternen Pfad innerhalb von Corabase.
 
 ## 121. Firestore collections live in the frontend
 

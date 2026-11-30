@@ -1,13 +1,13 @@
 ---
-sourceHash: 315afbb57bc87ff8
+sourceHash: c7041e851067e9d3
 title: Runtime und Bundles
 sidebar_label: Runtime & Bundles
-description: Wie ein Rebase-Projekt in ein Projekt-Bundle und eine versionierte Runtime aufgeteilt wird und warum diese Trennung Upgrades, Multi-Repo-Apps und Managed Hosting ermöglicht.
+description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versionierte Runtime aufgeteilt wird und warum diese Trennung Upgrades, Multi-Repo-Apps und Managed Hosting ermöglicht.
 ---
 
 ## Die zwei Hälften eines Deployments
 
-Ein Rebase-Deployment besteht aus zwei Dingen, nicht nur einem:
+Ein Corabase-Deployment besteht aus zwei Dingen, nicht nur einem:
 
 - **Das Bundle** — Ihr Projekt. Kompilierte Tabellen, Hooks, Funktionen und Cron-Jobs sowie ein generiertes Manifest, das beschreibt, was diese benötigen.
 - **Die Runtime** — die Engine. `@rebasepro/server`, ausgeliefert als veröffentlichtes `rebasepro/server`-Container-Image.
@@ -22,7 +22,7 @@ Sie werden separat gebaut, versioniert und ausgeliefert. Genau aus dieser Entsch
   rebase.json                     dist-bundle/manifest.json
 ```
 
-Die Runtime, die Sie selbst hosten, ist dieselbe Runtime, die Rebase Cloud ausführt. Es gibt keinen separaten „Platform“-Build, und nichts aus dem Managed-Angebot bleibt jemandem vorenthalten, der `docker compose up` ausführt.
+Die Runtime, die Sie selbst hosten, ist dieselbe Runtime, die Corabase Cloud ausführt. Es gibt keinen separaten „Platform“-Build, und nichts aus dem Managed-Angebot bleibt jemandem vorenthalten, der `docker compose up` ausführt.
 
 ## Ein Bundle bauen
 
@@ -85,7 +85,7 @@ Zwei Versionsnummern bestimmen, ob ein Bundle und eine Runtime zusammenarbeiten 
 
 **`runtime.contract`** ist die Schnittstelle zwischen einem Bundle und der Engine; mit Version 0.31 wurde diese auf `2` geändert. Innerhalb einer Major-Version des Contracts bleibt jedes Bundle, das validiert wurde, weiterhin gültig. Patches und Minor-Versionen sind Drop-in-kompatibel; eine Major-Version ist es nicht, und eine Runtime verweigert ein Bundle aus einer anderen Major-Version, anstatt zu starten und sich später fehlerhaft zu verhalten.
 
-Aus diesem Grund ist ein Upgrade von Rebase in einem selbst gehosteten Deployment lediglich eine Änderung des Tags:
+Aus diesem Grund ist ein Upgrade von Corabase in einem selbst gehosteten Deployment lediglich eine Änderung des Tags:
 
 ```yaml
 image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched

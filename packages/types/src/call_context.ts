@@ -7,7 +7,7 @@ import type { Register, RegisteredDatabase } from "./types/register";
 import type { CallerCredential } from "./types/api_keys";
 
 /**
- * The client a collection callback is handed as `context.client`: the Rebase
+ * The client a collection callback is handed as `context.client`: the Corabase
  * client **without `data`**.
  *
  * A callback's queries go through {@link RebaseCallContext.data}. This client
@@ -61,7 +61,7 @@ export type RebaseCallbackClient<DB = RegisteredDatabase> = Omit<RebaseClient<DB
 export type RebaseCallContext<USER extends User = User, DB = RegisteredDatabase> = {
 
     /**
-     * The Rebase client instance.
+     * The Corabase client instance.
      * Available in all entity callbacks (beforeSave, afterSave, afterRead,
      * beforeDelete, afterDelete) and in CollectionActionsProps via context.
      * Use it to call backend functions, access storage, send email, etc.

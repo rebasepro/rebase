@@ -117,7 +117,7 @@ expression in place — so adding a field, moving a weight, changing the languag
 or turning `unaccent` on is **not** something `ADD COLUMN IF NOT EXISTS` can
 apply to a column that already exists.
 
-Rebase records a fingerprint of the expression on the column when it creates it,
+Corabase records a fingerprint of the expression on the column when it creates it,
 and compares it on every boot and every `db push`. A change is refused, loudly,
 with the two statements that apply it — a `DROP COLUMN` and an `ADD COLUMN`,
 which rewrite the table and rebuild the GIN index. Run them at a time you

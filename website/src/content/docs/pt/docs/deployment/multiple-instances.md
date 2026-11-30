@@ -1,13 +1,13 @@
 ---
-sourceHash: 469c61a13898157e
+sourceHash: 1f366d80a819f849
 title: Executando mais de uma instância
 sidebar_label: Mais de uma instância
-description: Cada parte do estado que um processo do Rebase mantém para si e a configuração que a compartilha — o que configurar antes que uma segunda réplica, um rolling deploy ou uma implantação dividida receba tráfego.
+description: Cada parte do estado que um processo do Corabase mantém para si e a configuração que a compartilha — o que configurar antes que uma segunda réplica, um rolling deploy ou uma implantação dividida receba tráfego.
 ---
 
 ## Visão Geral
 
-A maior parte de uma implantação do Rebase já reside no banco de dados: linhas, usuários e sessões, chaves de API, a fila de jobs, reivindicações de cron, chaves de idempotência, histórico de registros, os tokens do servidor OAuth MCP. Um segundo processo apontado para o mesmo banco de dados vê tudo isso.
+A maior parte de uma implantação do Corabase já reside no banco de dados: linhas, usuários e sessões, chaves de API, a fila de jobs, reivindicações de cron, chaves de idempotência, histórico de registros, os tokens do servidor OAuth MCP. Um segundo processo apontado para o mesmo banco de dados vê tudo isso.
 
 Algumas coisas não. Cada uma delas é mantida por processo por padrão, porque um processo é a implantação padrão e o compartilhamento tem um custo — uma tabela, uma gravação em bucket, uma conexão de banco de dados. Executar dois processos atrás de um balanceador de carga, escalar automaticamente além de um ou um rolling deploy que executa brevemente o antigo e o novo lado a lado colocam você nesta página. O mesmo vale para uma [implantação dividida](/docs/deployment/split-processes/), que é composta por vários processos por definição.
 

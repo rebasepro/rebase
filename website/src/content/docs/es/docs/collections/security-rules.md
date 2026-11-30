@@ -2,10 +2,10 @@
 sourceHash: 2ae2a242ddb74b52
 title: Seguridad a nivel de fila
 sidebar_label: Seguridad a nivel de fila
-description: "Cada tabla declara su postura de rls — admin-only, inherit o una lista de reglas — y Rebase la compila en políticas de seguridad a nivel de fila de Postgres. Formas de reglas, condiciones abreviadas, defaultRls y qué falla de forma cerrada."
+description: "Cada tabla declara su postura de rls — admin-only, inherit o una lista de reglas — y Corabase la compila en políticas de seguridad a nivel de fila de Postgres. Formas de reglas, condiciones abreviadas, defaultRls y qué falla de forma cerrada."
 ---
 
-Cada tabla indica quién puede acceder a sus filas mediante su clave `rls`. Rebase compila esto
+Cada tabla indica quién puede acceder a sus filas mediante su clave `rls`. Corabase compila esto
 en seguridad a nivel de fila de Postgres: `ENABLE ROW LEVEL SECURITY` en la tabla y
 un `CREATE POLICY` por cada regla y operación. Luego, Postgres filtra cada
 sentencia en cada ruta — REST, realtime, MCP, el CMS y SQL ejecutado como el
@@ -137,7 +137,7 @@ Cada forma también acepta las claves compartidas:
 | `name` | derivado | El nombre de la política. Sin él, el nombre se deriva de la tabla, la operación y un hash de la regla, por lo que editar una regla renombra su política. |
 | `pgRoles` | `["public"]` | Roles nativos de Postgres: la cláusula `TO` de `CREATE POLICY`. No es lo mismo que `roles`. |
 
-Los `roles` son roles de aplicación de Rebase, almacenados en la columna `roles` de
+Los `roles` son roles de aplicación de Corabase, almacenados en la columna `roles` de
 la tabla de usuarios y leídos dentro de una política a través de `rebase.roles()`. No son roles
 de Postgres: nombres como `anon` o `authenticated` pertenecen a `pgRoles`, y en `roles`
 producen una condición que ningún usuario cumple. Prácticamente todos los proyectos necesitan `roles`.
@@ -326,7 +326,7 @@ subconsulta una vez por sentencia en lugar de una vez por fila, y planifica como
 comprobación pasara la mitad de la tabla en lugar del 1.5% de ella, lo que mantiene las páginas profundas de una
 tabla grande en su índice. Quién puede leer o escribir qué permanece sin cambios, con una excepción que se explica abajo.
 
-El SQL sin formato recibe el mismo tratamiento cuando Rebase puede interpretar su estructura
+El SQL sin formato recibe el mismo tratamiento cuando Corabase puede interpretar su estructura
 (`owner_id = rebase.uid()` lo hace). Cualquier otra cosa se inserta tal como se escribió, por lo que
 debes envolver las llamadas tú mismo: `(SELECT rebase.uid())`.
 

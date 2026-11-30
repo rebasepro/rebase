@@ -1,13 +1,13 @@
 ---
-sourceHash: 02aa0ee46111d905
+sourceHash: e7695316012aae04
 title: Slots
 sidebar_label: Slots
-description: Référence pour tous les slots de points d'extension d'interface utilisateur disponibles dans Rebase — des emplacements nommés où vous pouvez injecter des composants personnalisés.
+description: Référence pour tous les slots de points d'extension d'interface utilisateur disponibles dans Corabase — des emplacements nommés où vous pouvez injecter des composants personnalisés.
 ---
 
 ## Vue d'ensemble
 
-Les slots sont des points d'extension d'interface utilisateur nommés où vous pouvez injecter des composants React personnalisés. Chaque slot dispose de props typées spécifiques à son emplacement dans l'interface utilisateur. Rebase intègre 27 slots natifs couvrant la page d'accueil, la navigation, les vues de collection, les formulaires d'entité, la barre d'application et bien plus encore.
+Les slots sont des points d'extension d'interface utilisateur nommés où vous pouvez injecter des composants React personnalisés. Chaque slot dispose de props typées spécifiques à son emplacement dans l'interface utilisateur. Corabase intègre 27 slots natifs couvrant la page d'accueil, la navigation, les vues de collection, les formulaires d'entité, la barre d'application et bien plus encore.
 
 Chaque slot du tableau ci-dessous est rendu. Si vous enregistrez un composant pour l'un d'eux et que rien ne s'affiche, le problème provient de votre composant ou de ses props, et non du slot — `UNRENDERED_SLOTS` dans `@rebasepro/cms-types` est vide, et un test déduit cette liste en analysant les sites de rendu, un slot ne peut donc pas être déclaré ici sans être rendu.
 
@@ -131,5 +131,5 @@ Chaque type de props donne accès au contexte pertinent pour l'emplacement du sl
 ## Voir aussi
 
 - [Remplacement de composants (Swizzling)](/docs/frontend/component-overrides/) — lorsqu'un slot ne suffit pas
-- [Étendre Rebase](/docs/frontend/extending/) — les autres fonctionnalités d'extension
+- [Étendre Corabase](/docs/frontend/extending/) — les autres fonctionnalités d'extension
 - [Plugins](/docs/plugins/) — distribuer le contenu d'un slot sous forme de plugin

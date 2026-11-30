@@ -34,7 +34,7 @@ import {
  */
 jest.setTimeout(60_000);
 
-const AUTHOR = { name: "Panel", email: "panel@rebase.pro" };
+const AUTHOR = { name: "Panel", email: "panel@corabase.dev" };
 
 function makeRepo(): string {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-git-"));
@@ -151,7 +151,7 @@ describe("createLocalGitRepository", () => {
 
         expect(sha).toMatch(/^[0-9a-f]{40}$/);
         expect(show(root, "log", "-1", "--pretty=%s")).toBe("feat(schema): add x");
-        expect(show(root, "log", "-1", "--pretty=%an <%ae>")).toBe("Panel <panel@rebase.pro>");
+        expect(show(root, "log", "-1", "--pretty=%an <%ae>")).toBe("Panel <panel@corabase.dev>");
         expect(show(root, "show", "--name-only", "--pretty=", "HEAD")).toBe("drizzle/schema.sql");
     });
 

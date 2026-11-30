@@ -1,7 +1,7 @@
 /**
  * CLI command: rebase start
  *
- * Runs a built bundle through the Rebase runtime — the same path the official
+ * Runs a built bundle through the Corabase runtime — the same path the official
  * container image takes, so what you test locally is what a deployment runs.
  *
  * When there is no bundle (an ejected backend, or a project that has not adopted
@@ -163,7 +163,7 @@ export function missingDatabaseUrl(
         `    ${chalk.cyan(`DATABASE_URL="$(${rebase(["db", "url"])})" ${rebase(["start"])}`)}`,
         "",
         chalk.gray("  For a deployment, set DATABASE_URL in the environment or in .env."),
-        chalk.gray("  See https://rebase.pro/docs/deployment/self-hosting/ for the variables a deployment needs.")
+        chalk.gray("  See https://corabase.dev/docs/deployment/self-hosting/ for the variables a deployment needs.")
     ];
 }
 
@@ -250,7 +250,7 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
             console.error(chalk.gray("  Set DATABASE_URL in the environment or .env, or run `rebase dev` to start a local managed PostgreSQL."));
             process.exit(1);
         }
-        console.log(`${chalk.bold("Rebase")} — starting in zero-code BaaS mode (no project bundle)\n`);
+        console.log(`${chalk.bold("Corabase")} — starting in zero-code BaaS mode (no project bundle)\n`);
         try {
             const { runFromBundle } = await import("@rebasepro/server");
             await runFromBundle({ zeroCode: true });
@@ -289,7 +289,7 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
 
     ensureBundleDependencies(projectRoot, bundleDir);
 
-    console.log(`${chalk.bold("Rebase")} — starting runtime from ${chalk.cyan(path.relative(projectRoot, bundleDir))}/\n`);
+    console.log(`${chalk.bold("Corabase")} — starting runtime from ${chalk.cyan(path.relative(projectRoot, bundleDir))}/\n`);
 
     // Loaded in-process rather than spawned: the runtime is a library here, so
     // signals, exit codes and stdio need no forwarding, and there is one less
@@ -414,7 +414,7 @@ async function startWorkspaceBackend(projectRoot: string, env: Record<string, st
     const cmds = getPMCommands(pm);
     const startCmd = cmds.runWorkspace("backend", "start");
 
-    console.log(`${chalk.bold("Rebase")} — Starting backend server...\n`);
+    console.log(`${chalk.bold("Corabase")} — Starting backend server...\n`);
 
     try {
         await execa(startCmd[0], startCmd.slice(1), {

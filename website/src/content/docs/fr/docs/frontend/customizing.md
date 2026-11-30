@@ -1,8 +1,8 @@
 ---
-sourceHash: 2564e6bc51f454da
+sourceHash: dc366d3a64025ba2
 title: Personnaliser l'administration
 sidebar_label: Personnaliser l'administration
-description: Comment personnaliser l'administration Rebase — blocs de construction, hooks et emplacements, avec des recettes testées pour les singletons, les paramètres par utilisateur, les actions groupées, les vues calendrier, les tableaux de bord et les écrans de connexion personnalisés.
+description: Comment personnaliser l'administration Corabase — blocs de construction, hooks et emplacements, avec des recettes testées pour les singletons, les paramètres par utilisateur, les actions groupées, les vues calendrier, les tableaux de bord et les écrans de connexion personnalisés.
 ---
 
 L'interface d'administration est construite à partir d'éléments que vous pouvez vous-même utiliser. Pour la personnaliser, vous écrivez un composant React classique et vous le placez à un endroit spécifique. C'est tout le modèle :

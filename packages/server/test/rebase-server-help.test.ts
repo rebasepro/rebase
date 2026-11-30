@@ -25,8 +25,8 @@ const SELF_HOSTING_DOC = path.join(
 
 const help = (() => {
     const source = fs.readFileSync(BIN, "utf8");
-    const start = source.indexOf("rebase-server — run a built Rebase project bundle");
-    const end = source.indexOf("Docs: https://rebase.pro", start);
+    const start = source.indexOf("rebase-server — run a built Corabase project bundle");
+    const end = source.indexOf("Docs: https://corabase.dev", start);
     return source.slice(start, end);
 })();
 

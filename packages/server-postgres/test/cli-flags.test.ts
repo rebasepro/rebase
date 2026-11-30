@@ -7,7 +7,7 @@
  * mentioned:
  *
  *  - `rebase db push --alow-destructive` pushed with the destructive gate still
- *    shut, and the refusal that followed read as Rebase ignoring the flag the
+ *    shut, and the refusal that followed read as Corabase ignoring the flag the
  *    developer had just typed.
  *  - `rebase schema generate --ouput src/schema.ts` wrote the default path and
  *    said nothing, so the next build compiled a schema nobody had regenerated.

@@ -32,7 +32,7 @@ export interface InsightSourceContext {
 }
 
 /**
- * Fetches one record of figures. Use the Rebase client, call a backend
+ * Fetches one record of figures. Use the Corabase client, call a backend
  * function, hit any API: the plugin only reads the fields its insights name.
  *
  * A source is fetched once per signed-in user however many insights read it,

@@ -1,6 +1,6 @@
 # BaaS typecheck fixture
 
-Proves that a **BaaS-only** Rebase project typechecks with React absent.
+Proves that a **BaaS-only** Corabase project typechecks with React absent.
 
 This is the test whose absence let the type surface rot. The runtime guard
 (`pnpm check:headless`) proved the backend never *executes* React, and it passed

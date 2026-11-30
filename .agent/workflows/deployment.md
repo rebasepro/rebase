@@ -1,5 +1,5 @@
 ---
-description: Deployment rules and restrictions for the Rebase backend and all services
+description: Deployment rules and restrictions for the Corabase backend and all services
 ---
 
 # ⛔ CRITICAL: DO NOT DEPLOY UNLESS I EXPLICITLY ASK YOU ⛔
@@ -50,7 +50,7 @@ each check means, and how to add one, is in `tooling/scripts/harness/README.md`.
 
 ## Releasing: never without explicit consent
 
-**Never publish, release or tag any Rebase package without the user's explicit,
+**Never publish, release or tag any Corabase package without the user's explicit,
 in-the-moment consent for that specific release.** This rule is absolute. None of
 these satisfy it:
 

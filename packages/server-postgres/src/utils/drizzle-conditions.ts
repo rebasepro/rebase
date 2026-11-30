@@ -533,7 +533,7 @@ export interface DrizzleDynamicQuery {
  * Unified condition builder for Drizzle/PostgreSQL queries.
  *
  * This class uses static methods and satisfies the ConditionBuilderStatic<SQL> type.
- * It translates Rebase filter conditions to Drizzle SQL conditions.
+ * It translates Corabase filter conditions to Drizzle SQL conditions.
  *
  * @example
  * const builder: ConditionBuilderStatic<SQL> = DrizzleConditionBuilder;
@@ -1379,7 +1379,7 @@ export class DrizzleConditionBuilder {
      * of them. That is not a leak — the outer table's own policies still decide
      * which rows exist at all, and the positive direction correctly returns
      * nothing — but it over-reports, and the cause is a missing junction policy
-     * rather than anything here. Rebase derives one for a declared many-to-many;
+     * rather than anything here. Corabase derives one for a declared many-to-many;
      * a hand-written schema has to supply it.
      *
      * `in`/`not-in` against a *null value* mean the same thing, rather than
@@ -2857,7 +2857,7 @@ whereConditions };
      * so `_`, `getSQL` and every other property of a drizzle table stop looking
      * like candidates. The type check is on the *physical* column
      * (`vector(1536)`) rather than on the declared property, so it holds for an
-     * introspected collection too, where the property carries no Rebase type.
+     * introspected collection too, where the property carries no Corabase type.
      *
      * The answer for a name that is not a column lists no private column;
      * the REST check answers a private one with the same function, so the two

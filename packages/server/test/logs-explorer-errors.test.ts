@@ -180,7 +180,7 @@ describe("sourceForMessage", () => {
     });
 
     it("falls back to system rather than guessing", () => {
-        expect(sourceForMessage("Failed to start the Rebase runtime")).toBe("system");
+        expect(sourceForMessage("Failed to start the Corabase runtime")).toBe("system");
         expect(sourceForMessage("[schema] could not add foreign key")).toBe("system");
     });
 });

@@ -239,7 +239,7 @@ describe("isLosslessTypeChange", () => {
         ["text[]", "text[]"],
         ["character varying(20)[]", "text[]"],
         ["\"public\".\"posts_status\"", "\"public\".\"posts_status\""],
-        // A Supabase user-id column moving to text, as Rebase's user ids are.
+        // A Supabase user-id column moving to text, as Corabase's user ids are.
         ["uuid", "text"],
         ["uuid", "character varying(36)"]
     ])("%s → %s keeps every value", (from, to) => {

@@ -1,7 +1,7 @@
 /**
  * Background work that survives a restart.
  *
- * Rebase already had two ways to run something later, and neither is this one.
+ * Corabase already had two ways to run something later, and neither is this one.
  * Cron runs work on a *schedule*, coordinated across instances by a claims
  * table. The webhook dispatcher runs work *soon*, from an array in memory — and
  * says so in its own docblock: "the queue is in-process and in-memory. A

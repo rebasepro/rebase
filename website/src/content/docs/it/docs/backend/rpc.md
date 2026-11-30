@@ -1,5 +1,5 @@
 ---
-sourceHash: 690d0ebb30684b40
+sourceHash: 76f16feb23d6dc82
 title: Funzioni SQL come RPC
 sidebar_label: Funzioni SQL (RPC)
 description: "Esponi una funzione Postgres su POST /api/rpc/<name> con defineRpc: dichiarata per funzione, argomenti convalidati, eseguita come chiamante sotto row-level security, funzioni pubbliche con rate limiting."
@@ -170,7 +170,7 @@ riportando quel messaggio, insieme a `details.sqlState`, `detail` e `hint`.
 `RAISE SQLSTATE 'PT404'` risponde con lo stato successivo a `PT`, come in PostgREST.
 Tutti i codici RPC sono elencati nella sezione [Errori](/docs/backend/errors/#sql-functions-as-rpc).
 
-## Sul runtime gestito e Rebase Cloud
+## Sul runtime gestito e Corabase Cloud
 
 Non c'è nulla da configurare: le dichiarazioni fanno parte di `backend/schema`, che
 `rebase build` include nel bundle, e il runtime le legge dove legge

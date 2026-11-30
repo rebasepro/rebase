@@ -1,5 +1,5 @@
 /**
- * Records the clips the film uses, from the live demo at demo.rebase.pro.
+ * Records the clips the film uses, from the live demo at demo.corabase.dev.
  *
  * Why capture rather than reuse `website/public/img/*`: those assets are cut
  * for the marketing site, several are light-mode, and their aspect ratios vary
@@ -50,7 +50,7 @@ if (!stateFile || !outDir) {
 fs.mkdirSync(outDir, { recursive: true });
 
 const SIZE = { width: 1280, height: 800 };
-const BASE = "https://demo.rebase.pro";
+const BASE = "https://demo.corabase.dev";
 
 async function clip(name, url, drive, { settleChars = 1500 } = {}) {
     const browser = await chromium.launch({ headless: true });

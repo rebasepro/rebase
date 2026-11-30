@@ -8,11 +8,11 @@ import { fakeClient, fakeStorageSource } from "./helpers/fakes";
  * `<Rebase>` always built its own theme controller: it put `dark` on `<html>`,
  * listened to `prefers-color-scheme`, wrote localStorage — and left the class
  * behind when it unmounted. A host app with a theme of its own had two writers
- * fighting over one class, and an app that mounted Rebase on one page kept its
+ * fighting over one class, and an app that mounted Corabase on one page kept its
  * dark mode on every other page after leaving it.
  *
- * Now the host can hand Rebase its own controller, and Rebase then touches none
- * of those; when Rebase owns the theme, it takes its class away with it.
+ * Now the host can hand Corabase its own controller, and Corabase then touches none
+ * of those; when Corabase owns the theme, it takes its class away with it.
  */
 
 const storageSource = fakeStorageSource();

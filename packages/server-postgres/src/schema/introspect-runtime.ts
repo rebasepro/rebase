@@ -196,7 +196,7 @@ function withoutRelationsInto(descriptor: TableDescriptor, removed: ReadonlySet<
  *
  * Each descriptor is kept as introspected, beside the definition that states
  * it (`compileDescribedTables`). The definitions carry `rls: "admin-only"`:
- * Rebase generates no policy for a table it did not declare, and the
+ * Corabase generates no policy for a table it did not declare, and the
  * request-time code reads none — the database's own policies decide every
  * row, as they always have. The descriptors keep stating those policies for
  * `GET /api/schema/tables`.

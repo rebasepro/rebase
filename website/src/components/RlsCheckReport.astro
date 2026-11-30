@@ -63,7 +63,7 @@ const rule = "─".repeat(88);
           <span class="text-emerald-400">ALTER VIEW "public"."billing_overview" SET (security_invoker = true);</span>
           <span class="text-emerald-400">-- Callers then need their own SELECT privilege on "public"."ledger", and the</span>
           <span class="text-emerald-400">-- policies there apply to them.</span>
-      <span class="text-tone-600">Docs    https://rebase.pro/docs/rls-check#view-bypasses-rls</span>
+      <span class="text-tone-600">Docs    https://corabase.dev/docs/rls-check#view-bypasses-rls</span>
 
   <span class="text-rose-400">[critical]</span> <span class="text-tone-max">policy-always-true</span>  <span class="text-cyan-300">public.documents · policy "documents_read"</span>
       Policy "documents_read" on public.documents is USING (true) for app_reader
@@ -80,7 +80,7 @@ const rule = "─".repeat(88);
           <span class="text-emerald-400">-- or, if unconditional access really is intended, drop the policy and say so</span>
           <span class="text-emerald-400">-- with an explicit grant instead:</span>
           <span class="text-emerald-400">-- DROP POLICY "documents_read" ON "public"."documents";</span>
-      <span class="text-tone-600">Docs    https://rebase.pro/docs/rls-check#policy-always-true</span>
+      <span class="text-tone-600">Docs    https://corabase.dev/docs/rls-check#policy-always-true</span>
 
   <span class="text-rose-400">[critical]</span> <span class="text-tone-max">rls-disabled</span>  <span class="text-cyan-300">public.invoices</span>
       public.invoices has row-level security disabled and is granted to app_reader
@@ -97,7 +97,7 @@ const rule = "─".repeat(88);
           <span class="text-emerald-400">-- so add the policy you intend in the same migration, for example:</span>
           <span class="text-emerald-400">-- CREATE POLICY "invoices_owner_select" ON "public"."invoices"</span>
           <span class="text-emerald-400">--     FOR SELECT TO "app_reader" USING (user_id = auth.uid());</span>
-      <span class="text-tone-600">Docs    https://rebase.pro/docs/rls-check#rls-disabled</span>
+      <span class="text-tone-600">Docs    https://corabase.dev/docs/rls-check#rls-disabled</span>
 
 <span class="text-tone-700">{rule}</span>
 <span class="text-tone-max">Summary</span>
@@ -109,7 +109,7 @@ const rule = "─".repeat(88);
   <span class="text-tone-max">Exit code 1</span> <span class="text-tone-600">— at least one finding is "high" or worse (--fail-on high).</span>
   <span class="text-tone-600">Scanned 2026-11-25T17:34:44.580Z · read-only, and nothing left this machine.</span>
 
-<span class="text-tone-600">rls-check is free and maintained by the team behind Rebase — https://rebase.pro</span>
+<span class="text-tone-600">rls-check is free and maintained by the team behind Corabase — https://corabase.dev</span>
 </pre>
     </div>
 </div>

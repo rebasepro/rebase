@@ -1,8 +1,8 @@
 ---
-sourceHash: e7800b2dc469e7de
+sourceHash: 37529ca70076b6a4
 title: "Autenticazione a più fattori (MFA)"
 sidebar_label: "Autenticazione a più fattori (MFA)"
-description: "Fattori TOTP con l'SDK di Rebase: registrarne uno, il secondo passo di un accesso, i codici di recupero e la rimozione di un fattore."
+description: "Fattori TOTP con l'SDK di Corabase: registrarne uno, il secondo passo di un accesso, i codici di recupero e la rimozione di un fattore."
 ---
 
 Fattori TOTP — un'app di autenticazione — più la richiesta di verifica (challenge) che eleva una sessione da `aal1` a `aal2`.

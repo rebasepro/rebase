@@ -2,19 +2,19 @@
  * The guard that keeps a project's tables in its collections.
  *
  * `rebase.sql()` runs on the owner connection, so nothing in the database stops
- * it creating a table — and an AI agent that does not know Rebase reaches for
+ * it creating a table — and an AI agent that does not know Corabase reaches for
  * exactly that: `CREATE TABLE IF NOT EXISTS` inside a function, then raw reads
  * and writes against it. Such a table has no collection, so no validation, no
  * callbacks, no security rules, no admin view and no SDK type, and every later
  * agent copies the pattern it finds. The project's instruction files say all of
  * this, but they are files an agent may never open: one started at the root of
- * a repository whose Rebase project sits in a subfolder never loads them. What
+ * a repository whose Corabase project sits in a subfolder never loads them. What
  * every agent does read is what its own code prints when it runs, so the rule
  * is said there.
  *
  * A statement that creates, alters or drops a table, or indexes one, is logged
  * once per table with the way to do it instead, and then runs: raw SQL is never
- * blocked. Temporary tables and Rebase's own schemas are left alone.
+ * blocked. Temporary tables and Corabase's own schemas are left alone.
  */
 
 import { REBASE_INTERNAL_SCHEMAS, isRebaseInternalTable } from "../table-classification";
@@ -132,7 +132,7 @@ export function tableDdlMessage(ddl: TableDdl): string {
     const ran = "The statement ran. See ai-instructions.md.";
     if (ddl.statement === "alter table") {
         return [
-            `rebase.sql() ran \`ALTER TABLE ${qualified}\`: in a Rebase project every application table is declared in backend/schema.`,
+            `rebase.sql() ran \`ALTER TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`,
             `Change ${declaration} and let the migration do it: ${migrations}.`,
             introspect,
             ran
@@ -140,14 +140,14 @@ export function tableDdlMessage(ddl: TableDdl): string {
     }
     if (ddl.statement === "drop table") {
         return [
-            `rebase.sql() ran \`DROP TABLE ${qualified}\`: in a Rebase project every application table is declared in backend/schema.`,
+            `rebase.sql() ran \`DROP TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`,
             `Remove ${declaration} instead, and leave dropping the table to a person, who can see what it holds first.`,
             ran
         ].join("\n");
     }
     const what = ddl.statement === "create index"
         ? `\`CREATE INDEX\` on ${qualified}: an index belongs in the table's \`indexes\`, which boot creates.`
-        : `\`CREATE TABLE ${qualified}\`: in a Rebase project every application table is declared in backend/schema.`;
+        : `\`CREATE TABLE ${qualified}\`: in a Corabase project every application table is declared in backend/schema.`;
     return [
         `rebase.sql() ran ${what}`,
         `Declare it in backend/schema/${file}.ts with defineTable("${ddl.table}", { columns, rls, indexes }).` +

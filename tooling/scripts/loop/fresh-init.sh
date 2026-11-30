@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The documented first run of a new Rebase project, timed step by step.
+# The documented first run of a new Corabase project, timed step by step.
 #
 #   tooling/scripts/loop/fresh-init.sh <scratch-dir> [options]
 #
@@ -117,7 +117,7 @@ set -m
 echo $! > "$PIDFILE"
 set +m
 for _ in $(seq 180); do
-    grep -q "Rebase is ready" "$LOGS/dev.log" && break
+    grep -q "Corabase is ready" "$LOGS/dev.log" && break
     kill -0 "$(cat "$PIDFILE")" 2>/dev/null || break
     sleep 1
 done

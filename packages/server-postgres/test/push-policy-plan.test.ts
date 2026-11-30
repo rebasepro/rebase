@@ -185,10 +185,10 @@ describe("the push's row-level security plan", () => {
         expect(plan.enableRls).toEqual(["public.tags"]);
         expect(keys(plan.replace.map(r => r.policy))).toEqual(["public.docs.docs_read", "public.items.items_read", "public.memos.memos_hand"]);
         expect(plan.replace.find(r => r.policy.name === "docs_read")?.why.join(" ")).toMatch(/command: expected SELECT, database has ALL/);
-        expect(plan.replace.find(r => r.policy.name === "items_read")?.why.join(" ")).toMatch(/has changed since Rebase wrote it/);
+        expect(plan.replace.find(r => r.policy.name === "items_read")?.why.join(" ")).toMatch(/has changed since Corabase wrote it/);
         // Unstamped, and its rule stores something else: a replacement, said so.
         expect(plan.replace.find(r => r.policy.name === "memos_hand")?.why.join(" "))
-            .toBe("it carries no stamp of Rebase's, and its rule defines it otherwise");
+            .toBe("it carries no stamp of Corabase's, and its rule defines it otherwise");
         expect(keys(plan.keep)).toEqual(["public.legacy.legacy_read"]);
 
         const printed = formatPolicyPushPlan(plan);

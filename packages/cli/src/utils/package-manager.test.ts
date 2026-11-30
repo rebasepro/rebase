@@ -94,7 +94,7 @@ describe("detectPackageManager", () => {
             delete process.env.npm_config_user_agent;
             fs.writeFileSync(path.join(tmpDir, "package-lock.json"), "{}");
             fs.writeFileSync(path.join(tmpDir, "pnpm-lock.yaml"), "lockfileVersion: '6.0'");
-            // pnpm is checked first — Rebase's recommended PM wins a tie.
+            // pnpm is checked first — Corabase's recommended PM wins a tie.
             expect(detectPackageManager(tmpDir)).toBe("pnpm");
         });
     });
@@ -136,7 +136,7 @@ describe("detectPackageManager", () => {
     describe("default behavior", () => {
         it("defaults to pnpm when installed and no lock file is present", () => {
             delete process.env.npm_config_user_agent;
-            // Test runs in the pnpm-based Rebase monorepo, so pnpm is available.
+            // Test runs in the pnpm-based Corabase monorepo, so pnpm is available.
             expect(detectPackageManager(tmpDir, {})).toBe("pnpm");
         });
 

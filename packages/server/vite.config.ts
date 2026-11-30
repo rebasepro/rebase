@@ -84,7 +84,7 @@ export default defineConfig(() => ({
     build: {
         lib: {
             entry: path.resolve(__dirname, "src/index.ts"),
-            name: "Rebase Backend",
+            name: "Corabase Backend",
             // ESM only: the output banner injects `import`/`import.meta.url`,
             // which a UMD build cannot parse as CommonJS.
             formats: ["es"],

@@ -126,7 +126,7 @@ Mantén el orden: en cada tema, frame, sheet y card deben distanciarse entre sí
 
 Por defecto, el panel de administración sigue la preferencia del sistema operativo, muestra un selector de tema y recuerda la elección del usuario.
 
-Para ofrecer un único tema, gestiona el modo tú mismo. Pasa a `<Rebase>` un `modeController` cuyo `setMode` ignore el selector, y coloca la clase correspondiente en `<html>` — con tu propio controlador, Rebase no modificará las clases de la página:
+Para ofrecer un único tema, gestiona el modo tú mismo. Pasa a `<Rebase>` un `modeController` cuyo `setMode` ignore el selector, y coloca la clase correspondiente en `<html>` — con tu propio controlador, Corabase no modificará las clases de la página:
 
 ```tsx
 import type { ModeController } from "@rebasepro/app";

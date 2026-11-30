@@ -1,15 +1,15 @@
 ---
-sourceHash: 571b6448756b487e
+sourceHash: bb773efde0ceaefa
 title: Tâches Cron
 sidebar_label: Tâches Cron
-description: Planifiez des tâches d'arrière-plan récurrentes avec le système de tâches cron intégré de Rebase. Définissez des tâches sous forme de fichiers TypeScript, surveillez-les dans Studio et gérez-les via l'API REST.
+description: Planifiez des tâches d'arrière-plan récurrentes avec le système de tâches cron intégré de Corabase. Définissez des tâches sous forme de fichiers TypeScript, surveillez-les dans Studio et gérez-les via l'API REST.
 ---
 
 ## Vue d'ensemble
 
-Rebase intègre un **planificateur de tâches cron** pour exécuter des tâches d'arrière-plan récurrentes — nettoyage de données, génération de rapports, vérifications de santé, synchronisations d'API externes, et plus encore.
+Corabase intègre un **planificateur de tâches cron** pour exécuter des tâches d'arrière-plan récurrentes — nettoyage de données, génération de rapports, vérifications de santé, synchronisations d'API externes, et plus encore.
 
-Les tâches cron suivent le même modèle de **découverte basée sur les fichiers** que les fonctions personnalisées : déposez un fichier TypeScript dans votre répertoire `crons/`, et Rebase l'enregistre et le planifie automatiquement.
+Les tâches cron suivent le même modèle de **découverte basée sur les fichiers** que les fonctions personnalisées : déposez un fichier TypeScript dans votre répertoire `crons/`, et Corabase l'enregistre et le planifie automatiquement.
 
 - **Zéro dépendance** — Aucune bibliothèque externe de planification requise
 - **API Admin** — Points de terminaison REST pour lister, déclencher, activer/désactiver et consulter les logs
@@ -76,7 +76,7 @@ const instance = await initializeRebaseBackend({
 });
 ```
 
-C'est tout. Rebase va :
+C'est tout. Corabase va :
 
 1. Scanner le répertoire à la recherche de fichiers `.ts` / `.js`
 2. Enregistrer chaque export par défaut comme une tâche cron
@@ -174,7 +174,7 @@ interface CronJobDefinition {
 
 ## Contexte du handler
 
-Chaque handler reçoit un `CronJobContext` contenant des méthodes utilitaires et l'instance du client Rebase :
+Chaque handler reçoit un `CronJobContext` contenant des méthodes utilitaires et l'instance du client Corabase :
 
 ```typescript no-verify
 interface CronJobContext {
@@ -192,14 +192,14 @@ interface CronJobContext {
     // wait for it runs out
     signal: AbortSignal;
 
-    // The server-side Rebase singleton — the same object `import { rebase }
+    // The server-side Corabase singleton — the same object `import { rebase }
     // from "@rebasepro/server"` returns, and the same one `defineFunction`
     // hands its callback.
     rebase: RebaseServerClient;
 }
 ```
 
-Utilisez `ctx.log()` pour émettre une sortie structurée. Ces lignes sont capturées dans le log d'exécution et visibles dans Studio ainsi que via l'API REST. Chaque ligne est également écrite dans le log du serveur au niveau `info` avec un champ `cron` contenant l'ID de la tâche, de sorte qu'elle apparaît partout où la sortie de votre conteneur est collectée, y compris dans les logs de débogage de Rebase Cloud. Cette copie est expurgée de la même manière que les lignes de log propres au serveur : les valeurs de clés telles que `password` ou `apiKey`, ainsi que le SQL et les paramètres d'une requête échouée, sont remplacés. Le log d'exécution conserve la ligne sans cette expuration.
+Utilisez `ctx.log()` pour émettre une sortie structurée. Ces lignes sont capturées dans le log d'exécution et visibles dans Studio ainsi que via l'API REST. Chaque ligne est également écrite dans le log du serveur au niveau `info` avec un champ `cron` contenant l'ID de la tâche, de sorte qu'elle apparaît partout où la sortie de votre conteneur est collectée, y compris dans les logs de débogage de Corabase Cloud. Cette copie est expurgée de la même manière que les lignes de log propres au serveur : les valeurs de clés telles que `password` ou `apiKey`, ainsi que le SQL et les paramètres d'une requête échouée, sont remplacés. Le log d'exécution conserve la ligne sans cette expuration.
 
 Le log d'exécution conserve les 500 premières lignes ou 64 Ko d'une exécution, selon la première limite atteinte, puis une ligne indiquant combien d'autres lignes n'ont pas été gardées : `… 9500 more lines not kept — see the server log`. Le log du serveur reçoit chaque ligne. Une tâche qui consigne une ligne par élément traité doit s'attendre à ce que son historique ne montre que le début de l'exécution.
 
@@ -273,7 +273,7 @@ export default defineCron({
                 status: "disabled"
             });
             
-            // Send email notification using the Rebase email service
+            // Send email notification using the Corabase email service
             await ctx.rebase.email.send({
                 to: user.email,
                 subject: "Your trial has expired",
@@ -294,7 +294,7 @@ La liste, le déclenchement, la mise en pause et la reprise des tâches via HTTP
 
 ## Tableau de bord Studio
 
-Lorsque les tâches cron sont configurées, un outil **Tâches planifiées** apparaît dans Rebase Studio sous **Calcul**, à côté de la console JS. Le tableau de bord fournit :
+Lorsque les tâches cron sont configurées, un outil **Tâches planifiées** apparaît dans Corabase Studio sous **Calcul**, à côté de la console JS. Le tableau de bord fournit :
 
 - **Liste des tâches** — Toutes les tâches enregistrées avec des indicateurs de statut en direct
 - **Panneau de détails** — Planification, prochaine/dernière exécution, durée et informations sur les erreurs
@@ -312,18 +312,18 @@ Les compteurs sont cumulés depuis le début ; l'historique couvre les 30 dernie
 
 ## Validation de la planification et analyse AST
 
-À l'initialisation du backend, Rebase analyse toutes les planifications cron enregistrées à l'aide d'un expanseur cron basé sur JS sans dépendance :
+À l'initialisation du backend, Corabase analyse toutes les planifications cron enregistrées à l'aide d'un expanseur cron basé sur JS sans dépendance :
 - **Vérification de la syntaxe** : Vérifie que la chaîne contient exactement 5 champs séparés par des espaces (`minute`, `hour`, `day of month`, `month`, `day of week`).
 - **Expansion des plages** : Décompose les pas (`*/15`), les plages (`9-17`) et les listes séparées par des virgules (`0,30`) en tableaux explicites d'entiers valides associés à leurs bornes respectives (par exemple, minutes `0-59`, heures `0-23`, mois `1-12`).
 - **Tokens entiers** : Chaque nombre, borne de plage et pas doit être un nombre entier : `5abc`, `*/5x` et `1.5` sont refusés, tout comme une plage inversée (`5-1`).
-- Si une expression cron échoue à la validation, Rebase rejette la définition, consigne une erreur de démarrage et refuse d'enregistrer la tâche pour éviter les échecs d'exécution au runtime.
+- Si une expression cron échoue à la validation, Corabase rejette la définition, consigne une erreur de démarrage et refuse d'enregistrer la tâche pour éviter les échecs d'exécution au runtime.
 
 ---
 
 ## Sous le capot : correction de la dérive de l'horloge
 
-Les planificateurs standards basés sur des intervalles (tels que `setInterval`) dérivent avec le temps et provoquent des pics d'utilisation CPU importants en raison des retards d'ordonnancement de la boucle d'événements au niveau de l'OS. Pour garantir la précision de l'exécution, Rebase implémente une **boucle de calcul dynamique de l'heure cible** :
-1. **Calcul du candidat** : Dès qu'une tâche est terminée ou que le planificateur démarre, Rebase calcule l'horodatage exact de la *prochaine* minute candidate correspondante.
+Les planificateurs standards basés sur des intervalles (tels que `setInterval`) dérivent avec le temps et provoquent des pics d'utilisation CPU importants en raison des retards d'ordonnancement de la boucle d'événements au niveau de l'OS. Pour garantir la précision de l'exécution, Corabase implémente une **boucle de calcul dynamique de l'heure cible** :
+1. **Calcul du candidat** : Dès qu'une tâche est terminée ou que le planificateur démarre, Corabase calcule l'horodatage exact de la *prochaine* minute candidate correspondante.
 2. **Sommeil dynamique** : Il calcule la différence en millisecondes (`nextRun.getTime() - now.getTime()`) et planifie un unique `setTimeout`.
 3. **Seuil de sécurité contre la dérive** : Un tampon de sommeil minimal (`MIN_SCHEDULE_INTERVAL_MS`) de **5 000 ms** est appliqué. Si un cycle du planificateur se termine extrêmement rapidement, ce seuil empêche un double déclenchement quasi instantané.
 4. **Adapté à l'arrêt propre** : Les descripteurs de timers sont explicitement détachés de la boucle d'événements Node.js à l'aide de `timer.unref()`, garantissant que les planificateurs cron en arrière-plan ne bloquent pas les arrêts propres des processus lors des déploiements.
@@ -343,13 +343,13 @@ Chaque processus dont le planificateur est activé arme les mêmes timers ; la b
   L'interruption est la partie qui arrête le *travail* ; le rejet n'arrête que l'attente du planificateur. Un handler qui ignore `ctx.signal` continue de s'exécuter au-delà de sa propre exécution.
 - **Arrêt du serveur** : `backend.shutdown()` attend une exécution en cours, dans la limite du même budget alloué à la file d'attente des tâches (deux tiers du délai d'arrêt). Une exécution toujours en cours lorsque le délai est écoulé voit son `ctx.signal` interrompu et est enregistrée comme ayant échoué, avec la raison. Son créneau reste réservé, afin qu'aucune autre instance ne la réexécute.
 - **Try/Catch à toute épreuve** : Chaque handler de tâche s'exécute dans un wrapper isolé. Toutes les exceptions non interceptées sont interceptées, consignant le message de l'erreur (expurgé) sous forme de chaîne, définissant le statut de la tâche sur `"error"` et incrémentant le compteur d'échecs de la tâche. Un crash au sein d'une seule tâche cron ne fera jamais planter la boucle du planificateur ni le serveur web HTTP Hono principal.
-- **Mémoire tampon circulaire en mémoire** : Le planificateur maintient une mémoire tampon circulaire contenant les **50 dernières exécutions** par tâche. Cette mémoire tampon est conservée en mémoire pour permettre des lectures quasi instantanées depuis Rebase Studio.
+- **Mémoire tampon circulaire en mémoire** : Le planificateur maintient une mémoire tampon circulaire contenant les **50 dernières exécutions** par tâche. Cette mémoire tampon est conservée en mémoire pour permettre des lectures quasi instantanées depuis Corabase Studio.
 
 ---
 
 ## Schéma de persistance en base de données
 
-Lorsque des adaptateurs de base de données prenant en charge SQL (par ex. PostgreSQL) sont actifs, Rebase provisionne la table `rebase.cron_logs` :
+Lorsque des adaptateurs de base de données prenant en charge SQL (par ex. PostgreSQL) sont actifs, Corabase provisionne la table `rebase.cron_logs` :
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS rebase;

@@ -1,13 +1,13 @@
 ---
-sourceHash: 0dcbce5cfcf3e2de
-title: Collega Claude a Rebase
-sidebar_label: Connettore Rebase
-description: Un unico connettore MCP per tutti i tuoi progetti Rebase, su Rebase Cloud o self-hosted — aggiungilo una sola volta in Claude, accedi con il tuo account Rebase e leggi, distribuisci e modifica i tuoi progetti con gli accessi che hai nella console, con ogni modifica confermata preventivamente.
+sourceHash: ac69ac2fc8ec14ff
+title: Collega Claude a Corabase
+sidebar_label: Connettore Corabase
+description: Un unico connettore MCP per tutti i tuoi progetti Corabase, su Corabase Cloud o self-hosted — aggiungilo una sola volta in Claude, accedi con il tuo account Corabase e leggi, distribuisci e modifica i tuoi progetti con gli accessi che hai nella console, con ogni modifica confermata preventivamente.
 ---
 
-Il connettore Rebase è un unico server MCP per ogni progetto Rebase che esegui: su
-Rebase Cloud e sui tuoi server. Lo aggiungi una sola volta in Claude, accedi con
-il tuo account Rebase e Claude potrà vedere i tuoi progetti, leggere i loro log,
+Il connettore Corabase è un unico server MCP per ogni progetto Corabase che esegui: su
+Corabase Cloud e sui tuoi server. Lo aggiungi una sola volta in Claude, accedi con
+il tuo account Corabase e Claude potrà vedere i tuoi progetti, leggere i loro log,
 distribuirli ed eseguirne il rollback, impostare le loro variabili d'ambiente e
 leggere e modificare i loro dati. Funziona in Claude sul web, nell'app desktop e su mobile.
 
@@ -20,15 +20,15 @@ e l'accesso ai dati fornito dallo Studio della console. Non possiede alcuna chia
 In Claude, apri **Settings → Connectors → Add custom connector** e inserisci:
 
 ```text
-https://app.rebase.pro/mcp
+https://app.corabase.dev/mcp
 ```
 
-Claude apre la schermata di consenso di Rebase. Se hai già effettuato l'accesso alla console
+Claude apre la schermata di consenso di Corabase. Se hai già effettuato l'accesso alla console
 nello stesso browser, ti proporrà quell'account: premi **Allow**. In caso contrario,
 accedi da lì. La schermata elenca le autorizzazioni concesse; puoi riconnetterti in
 seguito per concederne di meno.
 
-I tuoi progetti Rebase Cloud sono già disponibili. Questa è l'intera configurazione necessaria per essi.
+I tuoi progetti Corabase Cloud sono già disponibili. Questa è l'intera configurazione necessaria per essi.
 
 ## Aggiungi le tue istanze self-hosted
 
@@ -38,7 +38,7 @@ Esegui questo comando una volta per ogni server che ospiti autonomamente:
 rebase cloud connect https://admin.example.com
 ```
 
-Aggiunge l'istanza al tuo account Rebase e stampa due variabili. Impostale
+Aggiunge l'istanza al tuo account Corabase e stampa due variabili. Impostale
 su quel server e riavvialo; il comando attende finché il server non risponde,
 quindi segnala che è connesso. All'interno della cartella del progetto ti proporrà
 di scriverle nel file `.env` per te.
@@ -53,14 +53,14 @@ e potrai indicarla allo stesso modo: "mostrami gli ordini su admin.example.com".
 un'istanza self-hosted il connettore legge e modifica i dati, ne legge lo schema ed
 esegue i suoi cron job. Deploy, variabili d'ambiente e log rimangono sul tuo server.
 
-- **Il server richiede Rebase 0.28.1 o successivo**, raggiungibile via HTTPS a un
-  indirizzo pubblico. Rebase Cloud effettua chiamate verso di esso, quindi un server
+- **Il server richiede Corabase 0.28.1 o successivo**, raggiungibile via HTTPS a un
+  indirizzo pubblico. Corabase Cloud effettua chiamate verso di esso, quindi un server
   presente solo su una rete privata non può essere connesso.
-- **Le variabili non contengono segreti.** La chiave è la chiave pubblica di Rebase Cloud;
+- **Le variabili non contengono segreti.** La chiave è la chiave pubblica di Corabase Cloud;
   l'audience identifica questa istanza. Grazie a esse il server accetta token di
-  breve durata che Rebase Cloud firma esclusivamente per questa istanza, concedendo al
+  breve durata che Corabase Cloud firma esclusivamente per questa istanza, concedendo al
   massimo ciò che concederebbe Studio: dati, soggetti alla row-level security, e cron.
-- **Le chiamate passano attraverso Rebase Cloud.** Claude comunica con il connettore
+- **Le chiamate passano attraverso Corabase Cloud.** Claude comunica con il connettore
   e il connettore con il tuo server. Un server che non connetti mai mantiene il proprio
   [remote MCP endpoint](/docs/ai/remote-mcp/), senza nulla nel mezzo.
 - **Per disconnetterne uno**, esegui `rebase cloud connect --remove https://admin.example.com`,
@@ -104,7 +104,7 @@ la generazione dello schema e i branch del database.
 
 ## Skill
 
-Il connettore fornisce inoltre le 24 [skill dell'agente Rebase](/docs/ai/skills/),
+Il connettore fornisce inoltre le 24 [skill dell'agente Corabase](/docs/ai/skills/),
 le stesse che `rebase skills install` copia all'interno di un progetto. Claude ne carica una
 quando l'attività lo richiede: come definire una tabella, scrivere un hook, configurare l'autenticazione,
 distribuire. Non è necessario installare alcunché. Claude Code le elenca come
@@ -138,7 +138,7 @@ passa comunque attraverso la conversazione.
   un owner o admin dell'organizzazione, su un progetto per il quale l'accesso a Studio è
   abilitato, o su un'istanza self-hosted connessa dall'organizzazione. Le chiamate vengono eseguite
   all'interno del progetto, sotto la sua row-level security, con il ruolo di admin proprio di Studio.
-  I file vengono letti attraverso le sorgenti di storage del progetto stesso (Rebase storage
+  I file vengono letti attraverso le sorgenti di storage del progetto stesso (Corabase storage
   o il bucket configurato dalle sue variabili `S3_*`) in base alle relative regole di archiviazione,
   e non vengono mai scritti né eliminati. Disabilitare l'accesso a Studio per un progetto
   disabilita anche questo.
@@ -154,9 +154,9 @@ tali strumenti lo segnaleranno.
 ## Disconnessione
 
 Rimuovi il connettore nelle impostazioni di Claude. Il suo token di accesso smette di
-funzionare entro un'ora. L'eliminazione del tuo account Rebase o la disconnessione
+funzionare entro un'ora. L'eliminazione del tuo account Corabase o la disconnessione
 da tutte le sessioni lo blocca alla chiamata successiva.
 
-Il connettore è pensato per chi sviluppa su Rebase. Per consentire a chi
+Il connettore è pensato per chi sviluppa su Corabase. Per consentire a chi
 **utilizza** la tua app di connettere Claude identificandosi con il proprio account, esponi il
 [remote MCP endpoint](/docs/ai/remote-mcp/) dal tuo backend.

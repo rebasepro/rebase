@@ -1,4 +1,4 @@
-# Contributing to Rebase
+# Contributing to Corabase
 
 Thank you for your interest in contributing! Whether it's a bug fix, new feature, or documentation improvement, we appreciate your help.
 
@@ -112,7 +112,7 @@ file you have never been told exists, and the fix is usually to re-bank it
 the surface moved.
 
 `pnpm-workspace.yaml` also lists `saas/*`, and the root `saas` and `saas:prod`
-scripts point there. That is Rebase Cloud's control plane, a private repository
+scripts point there. That is Corabase Cloud's control plane, a private repository
 checked out at `saas/`. It is absent from a public clone; pnpm ignores a pattern
 that matches nothing, so the install is unaffected and those two scripts are the
 only things that will not run.
@@ -312,10 +312,10 @@ fails when a suite either runs is named in neither this list nor that file.
 
 ## Compatibility
 
-Rebase is `0.x`, so breaking changes to the authored TypeScript API are allowed
+Corabase is `0.x`, so breaking changes to the authored TypeScript API are allowed
 in a minor and belong in the changelog. A small number of contracts are *not*
 in that category: they are stamped into built bundles and into live databases,
-and Rebase Cloud reads them to decide what may run where.
+and Corabase Cloud reads them to decide what may run where.
 
 If your change touches the bundle format, the bundle↔runtime contract, the auth
 schema version, or the schema version hash, read

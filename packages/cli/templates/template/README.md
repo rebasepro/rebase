@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}}
 
-A [Rebase](https://rebase.pro) project with a PostgreSQL backend.
+A [Corabase](https://corabase.dev) project with a PostgreSQL backend.
 
 ## Quick Start
 
@@ -43,7 +43,7 @@ register becomes the admin. `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` in
 is shut — see [Self-hosting](#self-hosting).
 
 Ports are **derived from this project's path**, not fixed at 3001/5173, so
-several Rebase projects can run at once without colliding. That is why the URL
+several Corabase projects can run at once without colliding. That is why the URL
 in your terminal is the one to trust — and why the `PORT` and `VITE_API_URL` in
 `.env` are ignored by `rebase dev` (they apply to `rebase start`, which runs the
 built bundle). Pin a port with `rebase dev --port 3001` if you need a stable one.
@@ -55,7 +55,7 @@ changes. A `DATABASE_URL` that is already set is never touched.
 
 The migration commands work on either database. They plan changes with Atlas,
 which needs a second empty database to compare against: beside your own
-database Rebase makes one, and on the managed one, which serves exactly one,
+database Corabase makes one, and on the managed one, which serves exactly one,
 the command starts a throwaway in-memory PGlite:
 
 ```bash
@@ -86,7 +86,7 @@ docker compose up -d db
 │   └── src/cms/        # customizeTable(...): how a table looks in the admin panel
 ├── scripts/            # Scripts that call the API, e.g. example.ts
 ├── rebase.json         # Which apps this repository contains
-├── docker-compose.yml  # Self-hosting stack (Postgres + the Rebase runtime)
+├── docker-compose.yml  # Self-hosting stack (Postgres + the Corabase runtime)
 ├── .env.example        # Environment variable reference
 ├── tsconfig.json       # Typechecks scripts/ only
 └── package.json        # Root workspace config
@@ -99,7 +99,7 @@ Each workspace typechecks on its own, with its own `tsconfig.json`:
 There is no Dockerfile, and that is deliberate: `rebase build` produces a
 **bundle** — your compiled tables, functions, crons and admin assets — and
 the published `rebasepro/server` image boots it. The artifact you self-host is
-the artifact Rebase Cloud runs, so moving between them changes nothing in this
+the artifact Corabase Cloud runs, so moving between them changes nothing in this
 repository.
 
 If you would rather run your own server process, `rebase eject` writes the
@@ -188,7 +188,7 @@ All configuration is managed through a single `.env` file in the project root. B
 
 ## Self-hosting
 
-Two containers: PostgreSQL, and the Rebase runtime with your built project
+Two containers: PostgreSQL, and the Corabase runtime with your built project
 mounted into it. There is no application image to build.
 
 ```bash
@@ -225,7 +225,7 @@ own the deployment. The runtime creates that one account while the user table is
 empty and never again. Change the email to yours before the first boot, and
 change the password after signing in.
 
-To upgrade Rebase, set `REBASE_VERSION` in `.env` and restart. Your bundle is
+To upgrade Corabase, set `REBASE_VERSION` in `.env` and restart. Your bundle is
 untouched.
 
 > `docker compose` reads the generated `.env` as-is. Set production values
@@ -233,9 +233,9 @@ untouched.
 > editing `.env` directly — see `.env.example` for the full list. Do not
 > `cp .env.example .env`; that discards the values `init` generated.
 
-## Rebase Cloud
+## Corabase Cloud
 
-`rebase cloud deploy` deploys this project to the Rebase Cloud project this
+`rebase cloud deploy` deploys this project to the Corabase Cloud project this
 directory is linked to. For that project's database, with nothing installed
 but the CLI (an organization owner or admin only):
 
@@ -252,7 +252,7 @@ A new Cloud project has no bucket, so uploads are refused with
 container's disk, which every deploy replaces. Pick one, then deploy again:
 
 ```bash
-rebase cloud storage create            # a bucket Rebase runs for you (the console's Storage page does the same)
+rebase cloud storage create            # a bucket Corabase runs for you (the console's Storage page does the same)
 rebase cloud storage attach --bucket <name> --access-key-id <id> --secret-access-key <secret> [--endpoint <url>]
                                        # your own S3-compatible bucket: AWS, R2, B2, MinIO…
 rebase cloud deploy                    # the tenant picks the bucket up on its next deploy
@@ -274,5 +274,5 @@ rebase cloud link --project <slug>   # `rebase cloud projects list` names the sl
 
 ## Documentation
 
-- [Rebase Docs](https://rebase.pro/docs)
+- [Corabase Docs](https://corabase.dev/docs)
 - [GitHub](https://github.com/rebasepro/rebase)

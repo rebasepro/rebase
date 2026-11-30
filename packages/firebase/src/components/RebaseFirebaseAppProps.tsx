@@ -27,7 +27,7 @@ export type RebaseFirebaseAppProps = {
 
     /**
      * Logo to be displayed in the drawer of the CMS.
-     * If not specified, the Rebase logo will be used
+     * If not specified, the Corabase logo will be used
      */
     logo?: string;
 

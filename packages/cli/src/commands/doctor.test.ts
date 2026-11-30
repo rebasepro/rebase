@@ -95,7 +95,7 @@ describe("findLibpqUrlProblems", () => {
 
 describe("hasDeclaredTables", () => {
     const manifest = {
-        $schema: "https://rebase.pro/schemas/rebase.json",
+        $schema: "https://corabase.dev/schemas/rebase.json",
         rebase: "^1",
         apps: { backend: { type: "backend", runtime: "managed" } }
     };

@@ -1,5 +1,5 @@
 ---
-sourceHash: c6b95df3140b1b02
+sourceHash: 5a1b0eaf68fab44e
 slug: pt/docs/upgrading/0-21-to-0-23
 title: Atualizando da versão 0.21 para a 0.23
 sidebar_label: 0.21 → 0.23
@@ -75,7 +75,7 @@ grep -rnE "(EXPIRES_IN|ExpiresIn)" .env* config
 ## 36. Um repositório de autenticação customizado precisa de `unlinkUserIdentity`, ou alguns logins são recusados
 
 Na primeira vez que alguém comprova o endereço de uma conta não verificada, por magic link,
-código por e-mail ou redefinição de senha, o Rebase remove toda identidade de login vinculada cujo
+código por e-mail ou redefinição de senha, o Corabase remove toda identidade de login vinculada cujo
 provedor não verificou esse endereço ([37](#37-uma-conta-não-verificada-perde-o-que-ninguém-comprovou-na-primeira-vez-que-o-endereço-é-comprovado)).
 Ele faz isso por meio do novo `unlinkUserIdentity` opcional do repositório. Um
 repositório sem ele responde a esse login com `409 UNVERIFIED_IDENTITIES`

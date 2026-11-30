@@ -7,7 +7,7 @@ description: Web Push to your users' browsers — Chrome, Firefox, Edge and Safa
 ## Overview
 
 Web Push puts a notification on a user's lock screen or desktop while your app
-is closed. Rebase takes care of the server side: it stores each browser's
+is closed. Corabase takes care of the server side: it stores each browser's
 subscription, signs messages with your VAPID keys, encrypts them so only that
 browser can read them, and removes browsers that unsubscribed.
 
@@ -232,7 +232,7 @@ it before sending if your code can carry on without push.
 
 ## Your own data per browser
 
-Rebase stores what it needs to deliver a message and nothing else. For your own
+Corabase stores what it needs to deliver a message and nothing else. For your own
 settings per browser, such as a reminder hour, keep a table keyed by the
 subscription id. `subscribe()` returns that id in the browser, and
 `subscriptionsOf()` returns it on the server.

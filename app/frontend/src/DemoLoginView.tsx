@@ -3,19 +3,19 @@ import { LoginView } from "@rebasepro/app";
 import { Button, Checkbox, Typography } from "@rebasepro/ui";
 import type { RebaseAuthController } from "@rebasepro/app";
 
-const DEMO_EMAIL = "demo@rebase.pro";
+const DEMO_EMAIL = "demo@corabase.dev";
 const DEMO_PASSWORD = "DemoRebase2026!";
 
 /**
- * Subscriptions are recorded on the Rebase Cloud control plane (same store the
+ * Subscriptions are recorded on the Corabase Cloud control plane (same store the
  * console login uses), not on the demo backend — the demo database is wiped
  * routinely. Fire-and-forget: a hiccup here must never surface at login.
  * The shared demo account is filtered out — nearly everyone signs in with the
- * pre-filled credentials, and subscribing demo@rebase.pro would be noise.
+ * pre-filled credentials, and subscribing demo@corabase.dev would be noise.
  */
 function subscribeToNewsletter(email: string) {
     if (email.trim().toLowerCase() === DEMO_EMAIL) return;
-    fetch("https://app.rebase.pro/api/functions/newsletter", {
+    fetch("https://app.corabase.dev/api/functions/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, source: "demo" })
@@ -27,7 +27,7 @@ export interface DemoLoginViewProps {
     googleClientId?: string;
 }
 
-const PRIVACY_POLICY_URL = "https://rebase.pro/policy/privacy_policy/";
+const PRIVACY_POLICY_URL = "https://corabase.dev/policy/privacy_policy/";
 
 function PrivacyPolicyLink() {
     return (
@@ -46,7 +46,7 @@ function PrivacyPolicyLink() {
  * The standard LoginView with a one-click way into the shared demo account on
  * top.
  *
- * "Try the demo" is the primary button on every rebase.pro page, and it used to
+ * "Try the demo" is the primary button on every corabase.dev page, and it used to
  * land here on a form: tick the privacy box, then press "Sign in with email" on
  * pre-filled credentials — two steps before a visitor saw anything. The shared
  * account holds no personal data, so it opens in one click under a notice.

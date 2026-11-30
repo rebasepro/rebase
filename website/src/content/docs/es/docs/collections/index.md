@@ -1,5 +1,5 @@
 ---
-sourceHash: dd9910d58ec5bf33
+sourceHash: 0d04661120aa2994
 title: Tablas en el CMS
 sidebar_label: Tablas en el CMS
 description: "Cómo muestra el CMS cada tabla de Postgres sin configuración en el frontend: etiquetas, el widget que recibe cada tipo de columna, campos obligatorios y de solo lectura, relaciones, display slots y controles de Crear, Editar y Eliminar que respetan la seguridad a nivel de fila (RLS) de la tabla."
@@ -181,7 +181,7 @@ sesión no tiene permiso para realizarlos. Lo decide evaluando la seguridad a
 nivel de fila (RLS) de la tabla en el navegador, con el mismo modelo de políticas
 que se compila para Postgres:
 
-- las reglas que declaraste en `rls`, más las políticas que Rebase añade junto a
+- las reglas que declaraste en `rls`, más las políticas que Corabase añade junto a
   ellas: la línea base de admin (a menos que `defaultPolicies: false`), el
   permiso de auto-lectura y escritura de admin de la tabla de usuarios, y la
   regla de multi-inquilino (tenancy)

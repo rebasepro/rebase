@@ -9,7 +9,7 @@
  * where that has started to matter, and points at the block that fixes it.
  *
  * A hint, not a failure: it never changes doctor's exit code, and the database
- * is not changed — Rebase does not add a search index on its own.
+ * is not changed — Corabase does not add a search index on its own.
  *
  * Lives beside `doctor-cli.ts` rather than inside it because that file runs
  * `main()` on import.
@@ -103,7 +103,7 @@ export function formatUnindexedSearches(findings: (IlikeSearchedTable & { rows: 
     }
     lines.push(chalk.gray(
         "    Each search reads every row, and its count reads them again. A `search` block indexes it\n" +
-        "    (full-text, or `mode: \"hybrid\"` for substrings too): https://rebase.pro/docs/backend/search"
+        "    (full-text, or `mode: \"hybrid\"` for substrings too): https://corabase.dev/docs/backend/search"
     ));
     return lines;
 }

@@ -14,7 +14,7 @@ switched to, `DATABASE_URL` in `.env`, `--docker`, and otherwise the managed
 development database `rebase dev` starts. `rebase db url` prints which one that
 is.
 
-`request-role` and `provision` are for a database Rebase does not own outright;
+`request-role` and `provision` are for a database Corabase does not own outright;
 see [Running on an existing or shared database](/docs/deployment/existing-database/).
 `push`, `generate` and `migrate` are described in depth on
 [Schema Generation](/docs/cli/schema/), and every other command is in the
@@ -177,7 +177,7 @@ and any other value is refused.
 `pg_dump` strips privileges, so the copy would arrive with the source's RLS
 policies and none of the grants behind them — every read as `rebase_user` failing
 with `permission denied`. The pull re-provisions the app role afterwards, using
-the same routine boot and `rebase db push` use, so Rebase's internal tables stay
+the same routine boot and `rebase db push` use, so Corabase's internal tables stay
 revoked as they should be.
 
 The target is always this project's local development database and cannot be
@@ -314,7 +314,7 @@ the usual "anything else" is your own `rebase dev`. `create` and `delete` name
 what is holding the database open; `--force` disconnects those sessions first.
 
 Every branch is a full copy on disk, so they need clearing out. `prune` removes
-three things: an entry whose database was dropped outside Rebase, a branch
+three things: an entry whose database was dropped outside Corabase, a branch
 database whose entry was never written, and — only with `--older-than` — branches
 past an age you name. It asks before removing anything unless you pass `--yes`.
 With no terminal to ask on, such as in CI, it removes nothing, says to
@@ -354,7 +354,7 @@ on the managed database each of them starts a second, throwaway PGlite in memory
 for Atlas, and stops it when the command ends. That is how a column is dropped,
 renamed or narrowed there: `rebase dev` only ever adds. The destructive gate is the
 same as everywhere. To have Atlas plan against an empty database of your own
-instead, set `REBASE_ATLAS_DEV_URL` to it; Rebase neither creates nor drops a
+instead, set `REBASE_ATLAS_DEV_URL` to it; Corabase neither creates nor drops a
 database named that way.
 
 `branch` is refused there. `CREATE DATABASE ... TEMPLATE`

@@ -158,7 +158,7 @@ describe("the derived name", () => {
         expect(name).toMatch(/_ix_[0-9a-f]{7}$/);
     });
 
-    it("is recognised as Rebase's, and no other producer's name is", () => {
+    it("is recognised as Corabase's, and no other producer's name is", () => {
         expect(isRebaseIndexName(nameOf([{ on: ["status"], reason: "r" }]))).toBe(true);
         for (const foreign of [
             "posts_author_id_fkey",

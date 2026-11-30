@@ -1,8 +1,8 @@
 ---
-sourceHash: 671a77965d97ae81
+sourceHash: 9f8f877657d6fea4
 title: Autenticazione
 sidebar_label: Autenticazione
-description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella degli utenti sul backend di Rebase.
+description: Configura l'autenticazione JWT, i provider OAuth, le email SMTP, la protezione dai bot e la tabella degli utenti sul backend di Corabase.
 ---
 
 L'autenticazione è suddivisa in tre pagine, poiché svolge tre compiti distinti. Questa pagina è dedicata alla **configurazione**: cosa inserire nel blocco `auth` e nelle variabili d'ambiente.
@@ -12,7 +12,7 @@ L'autenticazione è suddivisa in tre pagine, poiché svolge tre compiti distinti
 
 ## Panoramica
 
-Rebase include un sistema completo di autenticazione backend:
+Corabase include un sistema completo di autenticazione backend:
 
 - **Token JWT** — Flusso di access e refresh token con scadenza configurabile
 - **Provider OAuth** — Google, LinkedIn, GitHub, Microsoft, Apple e altri
@@ -340,9 +340,9 @@ non mostreranno alcun logo, evitando di mostrare un'immagine non funzionante. `a
 garantendo la visibilità del nome anche con il caricamento delle immagini disattivato.
 
 Il comportamento di fallback è asimmetrico: `appName` ricade sul valore `Rebase`, mentre
-il logo mostra il simbolo di Rebase solo se l'installazione **non** ha modificato
+il logo mostra il simbolo di Corabase solo se l'installazione **non** ha modificato
 il proprio nome. Se `appName` viene impostato su un valore differente, nessun logo verrà mostrato fino alla definizione
-esplicita di `logoUrl` — evitando così che gli utenti di Acme ricevano comunicazioni con il logo di Rebase da un indirizzo del dominio Acme.
+esplicita di `logoUrl` — evitando così che gli utenti di Acme ricevano comunicazioni con il logo di Corabase da un indirizzo del dominio Acme.
 
 Se decidi di sostituire un template tramite `email.templates`, queste considerazioni non si applicano: la
 tua funzione gestirà l'intero contenuto del messaggio. `templates.emailChange(confirmUrl, user, newEmail)`
@@ -390,7 +390,7 @@ di verificare la corretta acquisizione della coppia di valori.
 
 Google può essere configurato indicando unicamente `GOOGLE_CLIENT_ID`: il suo flusso basato su ID token non richiede un secret, rendendo `GOOGLE_CLIENT_SECRET` facoltativo.
 
-Apple non adotta un client secret convenzionale: Rebase firma un token JWT ES256 per ciascuna richiesta. Richiede `APPLE_TEAM_ID`,
+Apple non adotta un client secret convenzionale: Corabase firma un token JWT ES256 per ciascuna richiesta. Richiede `APPLE_TEAM_ID`,
 `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY` (il contenuto del file `.p8`, inclusi i ritorni a capo),
 unitamente ad `APPLE_CLIENT_ID` (il Services ID per il web), `APPLE_BUNDLE_IDS`
 (elenco separato da virgole degli identificatori per app iOS e macOS native), oppure entrambi. Il Services ID
@@ -430,7 +430,7 @@ si basa su origine e percorso; parametri di query, frammenti e barre finali (`/`
 ### Collegamento degli account tra diversi metodi di autenticazione
 
 Cosa succede se un utente si registra con email/password come `ada@example.com`,
-e in seguito seleziona "Accedi con Google" associato al medesimo indirizzo? Rebase
+e in seguito seleziona "Accedi con Google" associato al medesimo indirizzo? Corabase
 **collega i due accessi a un unico account**, ma solo nel caso in cui il provider
 attesti l'indirizzo email come verificato. Il sistema non creerà mai in modo silente un secondo account
 per la stessa email.
@@ -450,7 +450,7 @@ Con `POST /api/auth/<provider>`, l'ordine di risoluzione è il seguente:
 
 Il punto 3 rappresenta un presidio di sicurezza essenziale. Se per il collegamento fosse sufficiente
 un'email non verificata fornita dal provider, chiunque riuscisse a farsi rilasciare da un provider
-un indirizzo non proprio potrebbe appropriarsi dell'account Rebase corrispondente. Dal momento che Google garantisce
+un indirizzo non proprio potrebbe appropriarsi dell'account Corabase corrispondente. Dal momento che Google garantisce
 sempre `email_verified` per gli account effettivi, il punto 2 rappresenta il percorso tipico per
 l'accesso con Google; il punto 3 intercetta principalmente provider che consentono agli utenti di specificare un indirizzo
 arbitrario privo di conferma.
@@ -492,7 +492,7 @@ avvenga solo dopo la conferma. Consulta [Verifica dell'email](/docs/backend/emai
 
 ## Tabelle create automaticamente
 
-Al primo avvio, Rebase crea automaticamente lo schema `rebase` e le seguenti tabelle all'interno del database:
+Al primo avvio, Corabase crea automaticamente lo schema `rebase` e le seguenti tabelle all'interno del database:
 
 - **`rebase.users`** — Account utente con email, hash della password, metadati e una colonna `roles` di tipo text[] (i ruoli sono memorizzati come array di testo inline per ottimizzare le query evitando join).
 - **`rebase.user_identities`** — Le identità OAuth collegate a ciascun account, con una riga per ogni identità del provider.

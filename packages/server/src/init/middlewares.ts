@@ -23,7 +23,7 @@ import { formatByteSize } from "../utils/byte-size";
  * and could not know the token to put there anyway. Such a request was
  * refused anyway whenever it had no body and no `Origin` (a CLI's `DELETE`, a
  * script's bare `POST`), because `hono/csrf` reads a missing content type as a
- * form post. That broke `rebase users delete` through the Rebase Cloud
+ * form post. That broke `rebase users delete` through the Corabase Cloud
  * control plane.
  */
 export function csrfDoesNotApply(authorization: string | undefined): boolean {

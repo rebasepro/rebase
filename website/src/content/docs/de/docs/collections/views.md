@@ -1,5 +1,5 @@
 ---
-sourceHash: d3c645c7930945a3
+sourceHash: d7d60763f8e00f1b
 title: Views
 sidebar_label: Views
 description: "Einen SQL-View oder einen Materialized View mit defineView schreibgeschützt bereitstellen: security_invoker-Views, gesteuert durch die gelesenen Tabellen, Materialized Views rollenabhängig beschränkt, bei Bedarf aktualisiert, erstellt via db push."
@@ -24,7 +24,7 @@ export const artistStats = defineView("artist_stats", {
 
 Exportieren Sie ihn wie eine Tabelle aus `backend/schema/index.ts`. Er lässt sich wie jede Tabelle lesen – `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-search/), `listen`, die REST-Routen, MCP und das CMS – und wird niemals beschrieben: Jeder Schreibvorgang führt zu einem `405 TABLE_READ_ONLY`. Schreiben Sie in die Tabellen, die der View liest.
 
-`rebase db push` erstellt den View nach den Tabellen, `rebase db generate` hängt ihn an die Migration an, und ein verwalteter Start erstellt ihn in seinem Schema-Schritt. Ein View, dessen Abfrage sich nicht geändert hat, bleibt unberührt; einer, dessen Abfrage geändert wurde, wird gelöscht und neu erstellt, zusammen mit allen Ihren Views, die ihn lesen. Rebase weigert sich, eine Tabelle oder einen nicht von Rebase erstellten View zu ersetzen, der bereits diesen Namen trägt.
+`rebase db push` erstellt den View nach den Tabellen, `rebase db generate` hängt ihn an die Migration an, und ein verwalteter Start erstellt ihn in seinem Schema-Schritt. Ein View, dessen Abfrage sich nicht geändert hat, bleibt unberührt; einer, dessen Abfrage geändert wurde, wird gelöscht und neu erstellt, zusammen mit allen Ihren Views, die ihn lesen. Corabase weigert sich, eine Tabelle oder einen nicht von Corabase erstellten View zu ersetzen, der bereits diesen Namen trägt.
 
 ## Optionen
 
@@ -69,7 +69,7 @@ export const langs = defineView("langs", {
 });
 ```
 
-Postgres wendet keine Row-Level Security auf einen Materialized View an: Wer ihn lesen darf, liest alles. Daher stellt Rebase ihn nur Aufrufern bereit, die eine der `roles` besitzen (`["admin"]`, wenn nicht angegeben, was `dataAsAdmin` besitzt), und weist alle anderen mit `403 VIEW_NOT_READABLE` ab. Speichern Sie nichts darin, was seine Leser nicht sehen dürfen.
+Postgres wendet keine Row-Level Security auf einen Materialized View an: Wer ihn lesen darf, liest alles. Daher stellt Corabase ihn nur Aufrufern bereit, die eine der `roles` besitzen (`["admin"]`, wenn nicht angegeben, was `dataAsAdmin` besitzt), und weist alle anderen mit `403 VIEW_NOT_READABLE` ab. Speichern Sie nichts darin, was seine Leser nicht sehen dürfen.
 
 Diese Regel wird auch in der Datenbank durchgesetzt, sodass [als Aufrufer ausgeführtes SQL](/docs/backend/custom-functions/#3-getsqlc--sql-as-the-caller) sie ebenfalls erfüllt. Die Zeilen werden unter `<view>_rebase_rows` gespeichert, was nur der Datenbank-Owner lesen darf, und der Name des Views selbst ist ein View darüber, der Zeilen nur an Aufrufer mit einer der `roles` sowie an den Server selbst (`rebase.sql()`, Cron-Jobs) zurückgibt. Fragen Sie immer den Namen des Views ab, niemals die gespeicherten Zeilen.
 
@@ -85,7 +85,7 @@ POST /api/data/langs/refresh
 { "concurrently": true }
 ```
 
-`concurrently` liefert weiterhin die alten Zeilen aus, während die neuen berechnet werden. Dies erfordert den Unique Index, den Rebase auf den `.primaryKey()`-Spalten erstellt, sodass diese im Ergebnis der Abfrage eindeutig sein müssen. Um nach einem Zeitplan zu aktualisieren, rufen Sie `refresh()` aus einem [Cron-Job](/docs/backend/cron-jobs/) auf. Ein Materialized View kann eigene `indexes` besitzen (siehe [Indizes](/docs/backend/indexes/)), die auf seinen gespeicherten Zeilen aufbauen; ein regulärer View nutzt die Indizes seiner Tabellen.
+`concurrently` liefert weiterhin die alten Zeilen aus, während die neuen berechnet werden. Dies erfordert den Unique Index, den Corabase auf den `.primaryKey()`-Spalten erstellt, sodass diese im Ergebnis der Abfrage eindeutig sein müssen. Um nach einem Zeitplan zu aktualisieren, rufen Sie `refresh()` aus einem [Cron-Job](/docs/backend/cron-jobs/) auf. Ein Materialized View kann eigene `indexes` besitzen (siehe [Indizes](/docs/backend/indexes/)), die auf seinen gespeicherten Zeilen aufbauen; ein regulärer View nutzt die Indizes seiner Tabellen.
 
 ## Was ein View nicht haben kann
 

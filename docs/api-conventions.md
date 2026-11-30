@@ -144,7 +144,7 @@ sitting in a CI environment variable.
 So machines plan and do not apply. `liveSchema.allowMachineApply` (or
 `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`) turns it on for a deployment that
 genuinely wants an automated schema change, and the commit is then attributed to
-the credential by name — `Rebase API key (7c3f)` — so that reading `git log` a
+the credential by name — `Corabase API key (7c3f)` — so that reading `git log` a
 month later still distinguishes a change somebody made from one a pipeline made.
 
 **A surface with capabilities reports them on `/status`**, per caller, not just

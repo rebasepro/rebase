@@ -1,5 +1,5 @@
 ---
-sourceHash: 3e450f0960514c50
+sourceHash: c2791c1efd808695
 title: "API des tâches cron"
 sidebar_label: "API des tâches cron"
 description: "Lister, déclencher, suspendre et reprendre les tâches cron via l'API REST, ou avec client.cron du SDK typé."
@@ -82,7 +82,7 @@ compteur : l'échec s'est produit avant qu'il n'y ait une tâche à nommer, la r
 les journaux du serveur.
 
 L'entrée la plus fréquente ici est celle ci-dessus — six champs, issus d'une expression
-copiée depuis un outil qui prend en charge les secondes. Rebase en accepte cinq ; supprimez le premier
+copiée depuis un outil qui prend en charge les secondes. Corabase en accepte cinq ; supprimez le premier
 champ. Un `timeoutSeconds` égal à zéro, négatif ou `NaN` y figure aussi.
 
 ### Exemple : Déclencher une tâche manuellement
@@ -128,7 +128,7 @@ passe quand l'une d'elles ne le peut pas, est décrit dans
 
 ## SDK typé
 
-Le SDK typé de Rebase expose un espace de noms `cron` pour toutes les opérations :
+Le SDK typé de Corabase expose un espace de noms `cron` pour toutes les opérations :
 
 ```typescript
 import { createRebaseClient } from "@rebasepro/client";

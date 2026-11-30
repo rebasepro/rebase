@@ -1,13 +1,13 @@
 ---
-sourceHash: c12502ed91092e5c
-title: Eseguire il deploy di Rebase su Railway
-description: Esegui il deploy di Rebase su Railway a partire dall'immagine runtime pubblicata e dal bundle del tuo progetto. Mantieni la conformità europea.
+sourceHash: bc8544d05692f345
+title: Eseguire il deploy di Corabase su Railway
+description: Esegui il deploy di Corabase su Railway a partire dall'immagine runtime pubblicata e dal bundle del tuo progetto. Mantieni la conformità europea.
 sidebar_label: Railway
 ---
 
 Railway è un PaaS moderno che elimina le complessità del DevOps e supporta le regioni di deploy europee (Amsterdam), consentendoti di mantenere la conformità con l'hosting regionale.
 
-Nulla in questa pagina riguarda il tuo progetto in modo specifico per Railway. Un deploy di Rebase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `rebase build` — e lo stesso bundle viene eseguito con Docker Compose su un laptop, su Rebase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
+Nulla in questa pagina riguarda il tuo progetto in modo specifico per Railway. Un deploy di Corabase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `rebase build` — e lo stesso bundle viene eseguito con Docker Compose su un laptop, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
 
 ## 1. Creare un progetto e una regione UE
 
@@ -38,7 +38,7 @@ FROM rebasepro/server:0.38.1
 COPY dist-bundle /bundle
 ```
 
-Compila il bundle nella CI ed effettua il commit o caricalo come parte della release, oppure esegui `rebase build` prima di effettuare il push. In entrambi i casi, l'immagine creata da Railway non contiene alcuna toolchain né codice sorgente: aggiornare Rebase in futuro consisterà solo nel modificare quella riga `FROM`, lasciando intatto il bundle.
+Compila il bundle nella CI ed effettua il commit o caricalo come parte della release, oppure esegui `rebase build` prima di effettuare il push. In entrambi i casi, l'immagine creata da Railway non contiene alcuna toolchain né codice sorgente: aggiornare Corabase in futuro consisterà solo nel modificare quella riga `FROM`, lasciando intatto il bundle.
 
 Quindi: **New → GitHub Repo**, seleziona il tuo repository e lascia che Railway rilevi il Dockerfile nella root.
 

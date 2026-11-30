@@ -47,7 +47,7 @@ export async function schemaCommand(subcommand: string | undefined, rawArgs: str
     // generator* — overwriting `src/schema.generated.ts` — for a flag whose
     // entire job is to print text. Worse, the first thing it hit outside a
     // project was `requireProjectRoot`, so `rebase schema introspect --help` in
-    // an empty directory exited 1 with "Could not find a Rebase project root":
+    // an empty directory exited 1 with "Could not find a Corabase project root":
     // help you cannot read until you already have a project is help for nobody.
     if (!subcommand || subcommand === "--help" || wantsHelp(rawArgs)) {
         printSchemaHelp(subcommand === "--help" ? undefined : subcommand);
@@ -77,7 +77,7 @@ export async function schemaCommand(subcommand: string | undefined, rawArgs: str
 
     const projectRoot = requireProjectRoot();
 
-    // Talks to the running backend, not the driver: on Rebase Cloud the
+    // Talks to the running backend, not the driver: on Corabase Cloud the
     // backend is the only thing that reaches the database.
     if (subcommand === "reconcile") {
         void recordEvent("cli.schema", { subcommand }, { projectRoot });
@@ -214,7 +214,7 @@ const SCHEMA_ACTION_HELP: Record<string, { usage: string; summary: string; notes
             "Plans on the running backend (the one `.env` and the cloud link point at), prints the plan, and applies it once you type yes.",
             "A column is dropped only when named: --drop voice_cache.wav. Each drop shows how many rows hold a value.",
             "--yes skips the prompt, for a plan already read. Sends REBASE_SERVICE_KEY from .env by default.",
-            "Target flags: --url <server>, --project <slug> (Rebase Cloud), --cloud, --token <bearer>, --session, --anon, --json."
+            "Target flags: --url <server>, --project <slug> (Corabase Cloud), --cloud, --token <bearer>, --session, --anon, --json."
         ]
     },
     show: {
@@ -223,7 +223,7 @@ const SCHEMA_ACTION_HELP: Record<string, { usage: string; summary: string; notes
         notes: [
             "Reads backend/schema by default (--schema-dir <dir> names another directory).",
             "--remote asks the running server instead (GET /api/schema/tables): what the API describes to this credential.",
-            "Target flags imply --remote: --project <slug> (Rebase Cloud), --cloud (the linked project), --url <server>,",
+            "Target flags imply --remote: --project <slug> (Corabase Cloud), --cloud (the linked project), --url <server>,",
             "--token <bearer>, --session (after `rebase auth login`), --anon. --json prints the descriptors; --yes is accepted and unused."
         ]
     },
@@ -280,7 +280,7 @@ ${chalk.green.bold("introspect Options")}
   ${chalk.blue("--data-inference")}   Sample rows to detect formats and constraints ${chalk.gray("(asked when omitted)")}
   ${chalk.blue("--no-data-inference")} Read the structure only, without asking
   ${chalk.blue("--users")}            Also write backend/schema/users.ts for rebase.users
-  ${chalk.blue("--from supabase")}    Translate Supabase's auth.uid(), auth.users and anon/authenticated for a Rebase database
+  ${chalk.blue("--from supabase")}    Translate Supabase's auth.uid(), auth.users and anon/authenticated for a Corabase database
 
 ${chalk.green.bold("stale Options")}
   ${chalk.blue("--fix")}              Regenerate the stale files instead of only reporting them

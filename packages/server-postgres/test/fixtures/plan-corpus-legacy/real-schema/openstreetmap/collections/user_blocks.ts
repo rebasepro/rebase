@@ -7,7 +7,7 @@ import usersCollection from "./users";
 //   - "ends_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
-//   - "reason_format" uses the enum type "format_enum", which other columns share; Rebase gives each column its own type (<table>_<column>), so a push would plan "user_blocks_reason_format" and a conversion Postgres cannot cast.
+//   - "reason_format" uses the enum type "format_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "user_blocks_reason_format" and a conversion Postgres cannot cast.
 //   - "deactivates_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 
 const userBlocksCollection = defineCollection({

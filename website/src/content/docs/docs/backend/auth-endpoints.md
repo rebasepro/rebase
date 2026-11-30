@@ -1,7 +1,7 @@
 ---
 title: Auth endpoints and tokens
 sidebar_label: Auth endpoints
-description: The authentication routes the Rebase backend mounts, their response shapes, multi-factor authentication, the database context a policy sees, JWKS and service keys.
+description: The authentication routes the Corabase backend mounts, their response shapes, multi-factor authentication, the database context a policy sees, JWKS and service keys.
 ---
 
 The routes [the `auth` block](/docs/backend/authentication/) mounts, and the tokens they hand back.
@@ -119,7 +119,7 @@ With password hashes:
   `"bcrypt"` (`$2a$`, `$2b$` or `$2y$`): what Supabase keeps in
   `auth.users.encrypted_password`, and what Auth0, Clerk and most Rails,
   Laravel and Django-bcrypt apps store. The account then signs in with the
-  password it had, and its first sign-in replaces the hash with Rebase's own
+  password it had, and its first sign-in replaces the hash with Corabase's own
   scrypt, without ending other sessions. A hash with no `passwordHashAlgorithm`,
   or one that is not that format, fails that account (`INVALID_INPUT`,
   `INVALID_PASSWORD_HASH`); the hash is never echoed back. A project with its
@@ -338,7 +338,7 @@ accounts; enable it only when your invite UX needs it.
 
 ## Row-Level Security (RLS) Database Context
 
-Rebase bridges request authentication directly down to PostgreSQL Row-Level Security (RLS). Every database query executed through a user-scoped driver runs inside a database transaction (`db.transaction()`) that configures transaction-local configuration parameters:
+Corabase bridges request authentication directly down to PostgreSQL Row-Level Security (RLS). Every database query executed through a user-scoped driver runs inside a database transaction (`db.transaction()`) that configures transaction-local configuration parameters:
 
 *   `app.uid` — The authenticated user's unique ID (`uid`). Defaults to `'anonymous'` for unauthenticated requests. The pre-rename `app.user_id` is still written alongside it, for policies compiled before the rename.
 *   `app.user_roles` — A comma-separated string listing the user's assigned roles.
@@ -357,7 +357,7 @@ SELECT
 
 ### PostgreSQL Policy Helper Functions
 
-To make writing Row-Level Security policies simple, Rebase creates helper functions under the `rebase` schema during database bootstrapping:
+To make writing Row-Level Security policies simple, Corabase creates helper functions under the `rebase` schema during database bootstrapping:
 
 *   **`rebase.uid()`** — Returns the authenticated user's ID as `text`, or `NULL` if not set:
     ```sql
@@ -397,7 +397,7 @@ means anything that needs to *verify* a token has to hold the key that *mints*
 one — so a gateway or an edge worker checking a session can also forge one — and
 changing the secret signs every user out at once.
 
-Configure a signing key and Rebase signs access tokens asymmetrically instead,
+Configure a signing key and Corabase signs access tokens asymmetrically instead,
 publishing the public half at **`/.well-known/jwks.json`** for anyone to verify
 against:
 
@@ -478,13 +478,13 @@ Clients authenticate with the `Authorization: Bearer <service-key>` header.
 
 ### Internal Per-Boot Key
 
-If `REBASE_SERVICE_KEY` is not provided in your configuration, Rebase automatically generates a random **internal per-boot key**. 
+If `REBASE_SERVICE_KEY` is not provided in your configuration, Corabase automatically generates a random **internal per-boot key**. 
 
 This key is never logged and never leaves the process. It is used by the `rebase` singleton to authenticate against the server's own control-plane APIs (auth, storage, etc.). This ensures that administrative tasks (like sending a welcome email or generating a storage URL) always function out-of-the-box in development and production without requiring manual key management.
 
 ### Timing-Attack Protection & Key Requirements
 
-To prevent timing attacks, Rebase validates both the user-configured service key and the internal key using constant-time string comparison (`safeCompare`). The user-configured service key **must be at least 32 characters long**; if a key shorter than 32 characters is configured, Rebase will throw a configuration error on startup and fail-closed.
+To prevent timing attacks, Corabase validates both the user-configured service key and the internal key using constant-time string comparison (`safeCompare`). The user-configured service key **must be at least 32 characters long**; if a key shorter than 32 characters is configured, Corabase will throw a configuration error on startup and fail-closed.
 
 ## Next Steps
 

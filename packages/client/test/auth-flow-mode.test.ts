@@ -6,7 +6,7 @@ import { AUTH_FLOW_HEADER } from "@rebasepro/types";
 /**
  * Signed out about an hour after signing in.
  *
- * A backend run by the Rebase runtime always keeps the refresh token in an
+ * A backend run by the Corabase runtime always keeps the refresh token in an
  * HttpOnly cookie and answers the body's with `""`. The client defaulted to
  * json mode, so a browser app that did not set `authFlowMode` held nothing to
  * renew with: once the access token expired the session was dropped, without

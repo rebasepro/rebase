@@ -1,7 +1,7 @@
 ---
 title: Endpoint index
 sidebar_label: Endpoint index
-description: Every HTTP route a Rebase backend mounts — data, auth, storage, admin, meta — with the gate on each one and the page that explains it.
+description: Every HTTP route a Corabase backend mounts — data, auth, storage, admin, meta — with the gate on each one and the page that explains it.
 ---
 
 Every route the server mounts, in one table, with what it takes to reach it.

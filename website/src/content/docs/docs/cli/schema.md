@@ -1,12 +1,12 @@
 ---
 title: Schema Generation
 sidebar_label: Schema Generation
-description: Generate Drizzle ORM schemas from the tables in backend/schema, create SQL migrations, introspect an existing database into defineTable files, and keep your database in sync with the Rebase CLI.
+description: Generate Drizzle ORM schemas from the tables in backend/schema, create SQL migrations, introspect an existing database into defineTable files, and keep your database in sync with the Corabase CLI.
 ---
 
 ## Overview
 
-Rebase uses a **schema-as-code** pipeline where the tables you declare with
+Corabase uses a **schema-as-code** pipeline where the tables you declare with
 `defineTable` in `backend/schema/` are the single source of truth. The CLI
 transforms them through a deterministic pipeline:
 
@@ -24,7 +24,7 @@ A table change reaches PostgreSQL three ways:
 - **`rebase db push`, in development.** It syncs the schema straight to the database, drops and renames included, behind its [destructive-change gate](#rebase-db-push). Use it on a database you do not migrate.
 - **`rebase db generate` + `rebase db migrate`, in production.** Each change is a reviewed SQL file in version control, applied in order.
 
-Moving a database boot or `db push` has already set up onto migrations takes one baseline, because it already holds the tables the first migration creates. `rebase db migrate` reads that before it runs anything, stops, and prints the `rebase db migrate --baseline <version>` to run with the version filled in; see [Baselining a database Rebase has already booted](#baselining-a-database-rebase-has-already-booted). The other way round, `db push` on a database that records migrations says so in one line: the next migration that makes the same change stops on `already exists`.
+Moving a database boot or `db push` has already set up onto migrations takes one baseline, because it already holds the tables the first migration creates. `rebase db migrate` reads that before it runs anything, stops, and prints the `rebase db migrate --baseline <version>` to run with the version filled in; see [Baselining a database Corabase has already booted](#baselining-a-database-corabase-has-already-booted). The other way round, `db push` on a database that records migrations says so in one line: the next migration that makes the same change stops on `already exists`.
 
 ## The Pipeline
 
@@ -109,7 +109,7 @@ rebase schema reconcile --drop voice_cache.wav  # and drop a column no table dec
 ```
 
 **What it does:**
-- Asks the running backend to plan against its own database. That's the backend `.env` and the cloud link point at, so it works on Rebase Cloud, where nothing else reaches the database.
+- Asks the running backend to plan against its own database. That's the backend `.env` and the cloud link point at, so it works on Corabase Cloud, where nothing else reaches the database.
 - Plans `DROP NOT NULL` for every column a table declares nullable that the database still requires.
 - Lists every column no table declares. One that is `NOT NULL` with no default blocks every insert, so it is relaxed too, and its data stays. It drops only the columns you name with `--drop <table>.<column>`, and shows how many rows hold a value in each.
 - Applies once you type `yes`. The server runs the plan only on the digest of the one you read, so if the database or the tables changed in between, it refuses and you review again. `--yes` skips the prompt.
@@ -135,7 +135,7 @@ rebase schema introspect
   (a `pgEnum` when the type is shared), an array as `<item>.array()`,
   `col.vector({ dimensions })`, identity and serial keys, defaults — spelled as
   Drizzle spells them. A type no builder names becomes
-  `col.custom({ dataType: "<sql type>" })`, which Rebase serves as the
+  `col.custom({ dataType: "<sql type>" })`, which Corabase serves as the
   driver returns it; `db generate` and `db push` refuse it until the planner
   can plan it
 - Declares the foreign-key column, the `belongsTo` on it and the reverse
@@ -143,7 +143,7 @@ rebase schema introspect
   columns the `pivot`
 - Reads each table's row-level security policies into its `rls`: name,
   command, mode, `TO` list, `USING` and `WITH CHECK`. The `<table>_default_*`
-  policies Rebase adds itself are left out, so the `db push` after it recreates
+  policies Corabase adds itself are left out, so the `db push` after it recreates
   every policy as it was. A table with row-level security on and no policy is
   written `rls: "admin-only"`
 - Reads every expression (a policy's `USING`, a CHECK, a column default) under
@@ -151,7 +151,7 @@ rebase schema introspect
   schema is written `rebase.roles()`
 - Turns a CHECK it can read (`total >= 0`) into the column's `.validate()`, and leaves the constraint itself in the database, where the push after it keeps it. Every CHECK is also listed under "Not carried over" with its SQL: a push into a *new* database creates the validation, not the constraint
 - Declares each plain index (columns only, btree, gin or brin, no predicate) in the table's `indexes`. An index on a foreign-key column alone is left to the relation, which creates one
-- With `--from supabase`, translates Supabase's conventions for a database you are leaving: a column default of `auth.uid()` becomes `.onCreateUser()` (the server writes the caller's id), a column holding a Supabase user id (that default, or a foreign key to `auth.users`) becomes `col.text().userId()`, as `rebase.users.id` and `rebase.uid()` are text, and a policy `TO authenticated` / `TO anon` loses the role (a Rebase database has neither) and requires a signed-in / signed-out caller instead; a policy only for `service_role` is dropped. Each change is noted at the top of the table's file. Without the flag these are left as they are (Rebase running on the same database beside Supabase still needs them), and the run says when it saw them
+- With `--from supabase`, translates Supabase's conventions for a database you are leaving: a column default of `auth.uid()` becomes `.onCreateUser()` (the server writes the caller's id), a column holding a Supabase user id (that default, or a foreign key to `auth.users`) becomes `col.text().userId()`, as `rebase.users.id` and `rebase.uid()` are text, and a policy `TO authenticated` / `TO anon` loses the role (a Corabase database has neither) and requires a signed-in / signed-out caller instead; a policy only for `service_role` is dropped. Each change is noted at the top of the table's file. Without the flag these are left as they are (Corabase running on the same database beside Supabase still needs them), and the run says when it saw them
 - Ends with what it did **not** carry over: functions, triggers, extensions, CHECKs, indexes `indexes` cannot spell, foreign keys over several columns or into another schema. The SQL that recreates each one Postgres can print is written to `backend/sql/_introspected-left-behind.sql`, a draft: review it, make it safe to run again, and rename it without the leading `_`, and `rebase db push` and every deploy apply it whenever it changed
 - Reminds you that `DATABASE_URL` still names the database it read: in a migration that is the source, and a `db push` now would write into it
 - In a headless project, replaces the scaffold's `ai-instructions.md` ("the database is the schema") with the backend-only schema-in-code rules while the file is exactly as the scaffold wrote it; an edited one is left alone, and the command says which of its rules no longer hold
@@ -173,11 +173,11 @@ rebase schema introspect
 | `--force, -f` | Overwrite table files that already exist; without it, an existing file is skipped |
 | `--database-url` | Read this database instead of the project's own |
 | `--docker` | Read the compose database, starting it if needed |
-| `--from supabase` | Translate Supabase's conventions (`auth.uid()` defaults, `auth.users` foreign keys, `TO anon` / `TO authenticated`) for a Rebase database. Leave it off when Rebase runs on the same database beside Supabase |
+| `--from supabase` | Translate Supabase's conventions (`auth.uid()` defaults, `auth.users` foreign keys, `TO anon` / `TO authenticated`) for a Corabase database. Leave it off when Corabase runs on the same database beside Supabase |
 | `--data-inference` / `--no-data-inference` | Sample up to 100 rows per table to detect formats, constraints and panel settings, or read the structure only. Without either it asks, and without a terminal it reads the structure only |
 | `--users` | Also write `users.ts` for `rebase.users`, as a `defineAuthTable` that matches the table auth created: the file to add columns, roles and hooks to the users table. Without it, `rebase.users` is served as the users table as it is |
 
-This is useful when adopting Rebase on an existing database — introspect
+This is useful when adopting Corabase on an existing database — introspect
 first, then edit the generated tables. A table with row-level security off is
 written like any other, with its `rls`; the push switches RLS on, and the dry
 run says so. A backend that runs with no `backend/schema` at all serves the
@@ -223,7 +223,7 @@ rebase db push
   name of everything it leaves alone exactly, a `.`, `[`, `]` or `*` in it
   included
 - Builds any
-  [foreign-key index Rebase derives](/docs/backend/indexes#foreign-keys-are-indexed-for-you)
+  [foreign-key index Corabase derives](/docs/backend/indexes#foreign-keys-are-indexed-for-you)
   that an existing table is missing **before** planning, with
   `CREATE INDEX CONCURRENTLY`, so writes to the table go on during the build;
   Atlas then finds it in place. `--dry-run` names these and builds nothing
@@ -379,9 +379,9 @@ A migration that rebuilds a search column drops it first, so this flag refuses
 that migration too. Read the list it prints, then run `rebase db migrate`
 without the flag to apply it.
 
-#### Baselining a database Rebase has already booted
+#### Baselining a database Corabase has already booted
 
-Every Rebase boot ensures the schema, and `rebase db push` applies it directly. So a database that has ever run either one already has the tables and types the first migration would create. On such a database with no migration history, `rebase db migrate` runs nothing: it names the tables already there and the command to run, with the newest migration's version filled in. It does not record the baseline itself.
+Every Corabase boot ensures the schema, and `rebase db push` applies it directly. So a database that has ever run either one already has the tables and types the first migration would create. On such a database with no migration history, `rebase db migrate` runs nothing: it names the tables already there and the command to run, with the newest migration's version filled in. It does not record the baseline itself.
 
 Nothing is wrong with the migration — the database was provisioned another way. Record where it already is, once; the same command runs the migrations after it, and every later `rebase db migrate` is an ordinary one:
 
@@ -570,8 +570,8 @@ rebase db generate
 git add backend/drizzle/migrations/
 
 # 6. Apply in production
-#    A database Rebase has already booted needs a baseline the first time —
-#    see "Baselining a database Rebase has already booted" above.
+#    A database Corabase has already booted needs a baseline the first time —
+#    see "Baselining a database Corabase has already booted" above.
 rebase db migrate
 ```
 

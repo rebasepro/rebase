@@ -249,7 +249,7 @@ export function trackPoolDemand(
  * schema this framework chose rather than to one Postgres inferred.
  *
  * Postgres defaults `search_path` to `"$user", public`: the *first* candidate
- * is a schema named after the connecting role. Rebase creates a schema called
+ * is a schema named after the connecting role. Corabase creates a schema called
  * `rebase` (auth, history, api keys), and every template, compose file and
  * deployment doc names the database role `rebase` too — so `$user` resolves to
  * a schema that exists, and every unqualified statement lands there instead of

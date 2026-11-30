@@ -49,7 +49,7 @@ export function createGitHubProvider(config: { clientId: string; clientSecret: s
                     headers: {
                         "Authorization": `Bearer ${accessToken}`,
                         "Accept": "application/vnd.github+json",
-                        "User-Agent": "Rebase-Auth"
+                        "User-Agent": "Corabase-Auth"
                     }
                 });
 
@@ -80,7 +80,7 @@ export function createGitHubProvider(config: { clientId: string; clientSecret: s
                     headers: {
                         "Authorization": `Bearer ${accessToken}`,
                         "Accept": "application/vnd.github+json",
-                        "User-Agent": "Rebase-Auth"
+                        "User-Agent": "Corabase-Auth"
                     }
                 });
 

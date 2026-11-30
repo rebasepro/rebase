@@ -1,13 +1,13 @@
 ---
-sourceHash: aebeca7e285691df
+sourceHash: da994a38996e0659
 title: Referência de Hooks
 sidebar_label: Hooks
-description: Hooks do React fornecidos pelo Rebase para acessar autenticação, dados, navegação, painéis laterais, armazenamento e estado da UI.
+description: Hooks do React fornecidos pelo Corabase para acessar autenticação, dados, navegação, painéis laterais, armazenamento e estado da UI.
 ---
 
 ## Visão Geral
 
-O Rebase fornece hooks do React para acessar as funcionalidades do framework a partir de qualquer componente dentro da árvore de provedores `<Rebase>`.
+O Corabase fornece hooks do React para acessar as funcionalidades do framework a partir de qualquer componente dentro da árvore de provedores `<Rebase>`.
 
 ## `useRebaseContext`
 

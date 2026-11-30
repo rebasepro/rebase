@@ -265,7 +265,7 @@ export function mountMfaRoutes(opts: MfaRoutesConfig): void {
 
         const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
         const friendlyName = typeof body.friendlyName === "string" ? body.friendlyName : undefined;
-        const issuer = typeof body.issuer === "string" ? body.issuer : emailConfig?.appName || "Rebase";
+        const issuer = typeof body.issuer === "string" ? body.issuer : emailConfig?.appName || "Corabase";
 
         // Get user for account name
         const user = await authRepo.getUserById(userCtx.uid);

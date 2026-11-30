@@ -17,7 +17,7 @@ const row = (name: string, daysAgo: number): BranchRow => ({
 });
 
 describe("planPrune", () => {
-    it("finds a row whose database was dropped outside Rebase", () => {
+    it("finds a row whose database was dropped outside Corabase", () => {
         // `list` reads the rows, so such a branch is reported forever, and
         // `switch`/`info` then fail against a database nothing can find.
         const plan = planPrune({

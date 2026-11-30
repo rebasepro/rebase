@@ -1,5 +1,5 @@
 /**
- * @rebasepro/cms-types — the React-flavoured half of the Rebase type surface.
+ * @rebasepro/cms-types — the React-flavoured half of the Corabase type surface.
  *
  * Everything here describes the admin panel: what a collection looks like on
  * screen, the controllers the panel runs on, the props a custom field or view

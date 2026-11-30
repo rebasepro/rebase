@@ -409,7 +409,7 @@ export interface BaseProperty<CustomProps = unknown> {
      * its shape — and a write naming a field their roles cannot write is a 400
      * (`FIELD_NOT_WRITABLE`), never a silently dropped key.
      *
-     * Roles are Rebase application roles, the same ones `policy.rolesOverlap`
+     * Roles are Corabase application roles, the same ones `policy.rolesOverlap`
      * compiles against and the same list `rebase.roles()` reads inside a policy:
      * whatever the call context carries as `user.roles`. `admin` satisfies any
      * non-empty list, mirroring the `rolesOverlap(['admin'])` arm every baseline
@@ -495,7 +495,7 @@ export interface BaseProperty<CustomProps = unknown> {
 
     /**
      * Arbitrary key-value metadata for external consumers.
-     * Not interpreted by Rebase — passed through serialization unchanged.
+     * Not interpreted by Corabase — passed through serialization unchanged.
      * Used by domain apps to store custom per-property config
      * (e.g. CRM visibility flags, display hints).
      */
@@ -540,7 +540,7 @@ export interface StringProperty extends BaseProperty {
      * the SQL is written. The function has to exist: nothing here creates it.
      *
      * `"cuid"` is **refused on Postgres**, at config load. It emitted
-     * `DEFAULT cuid()` against a function Rebase has never created — not by a
+     * `DEFAULT cuid()` against a function Corabase has never created — not by a
      * generator, not at boot, not in a migration — so the column has never had a
      * working default and the first insert relying on it failed with
      * `function cuid() does not exist`. Use `"uuid"`, or supply your own SQL

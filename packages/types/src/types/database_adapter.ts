@@ -1,7 +1,7 @@
 /**
  * @module DatabaseAdapter
  *
- * Pluggable database abstraction for Rebase.
+ * Pluggable database abstraction for Corabase.
  *
  *
  * A `DatabaseAdapter` focuses purely on data persistence and related concerns (realtime, history).
@@ -33,7 +33,7 @@ import type {
 import type { HistoryConfig } from "../controllers/client";
 
 /**
- * A `DatabaseAdapter` provides data persistence for Rebase.
+ * A `DatabaseAdapter` provides data persistence for Corabase.
  *
  * @group Backend
  */

@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c1d614961675bb5
+sourceHash: 776516fd0baa7e40
 title: Tenancy
 sidebar_label: Tenancy
 description: Isolez chaque ligne d'une table à un site, une organisation ou un espace de travail avec une seule déclaration de tenant, appliquée par la sécurité au niveau des lignes (RLS) de Postgres.
@@ -9,7 +9,7 @@ description: Isolez chaque ligne d'une table à un site, une organisation ou un 
 
 Sur une table, `tenant` désigne la colonne qui contient le tenant auquel
 appartient une ligne (un site, une organisation, un espace de travail) et indique d'où
-provient le tenant de l'appelant. À partir de cette unique déclaration, Rebase génère :
+provient le tenant de l'appelant. À partir de cette unique déclaration, Corabase génère :
 
 - **Une politique RLS restrictive**, `<table>_tenant_scope`. Les politiques
   restrictives sont combinées par un opérateur ET (AND) avec toutes les autres politiques

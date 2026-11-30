@@ -60,7 +60,7 @@ export interface DaemonState {
      *
      * Without it, "is the daemon alive?" degrades to "is something listening on
      * that port?", which is a different question and answers yes for whatever
-     * process happened to take the port after a reboot. Rebase would then send
+     * process happened to take the port after a reboot. Corabase would then send
      * migrations to a stranger.
      */
     token: string;

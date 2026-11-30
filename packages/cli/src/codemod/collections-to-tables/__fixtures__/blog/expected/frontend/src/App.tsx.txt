@@ -1,4 +1,4 @@
-import { Rebase } from "@rebasepro/app";
+import { Corabase } from "@rebasepro/app";
 import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
 import { tableCustomizations } from "./cms";
 // How the collection editor laid out the tables in development (labels, columns, views).
@@ -11,7 +11,7 @@ export function App() {
                 tableCustomizations={tableCustomizations}
                 uiConfig={uiConfig}
             />
-            <RebaseShell title="Rebase"/>
+            <RebaseShell title="Corabase"/>
         </Rebase>
     );
 }

@@ -1,11 +1,11 @@
 ---
-sourceHash: b4a48b328135ef8c
+sourceHash: e1095739be9c51fd
 title: CI, agents et backends revendiquables
 sidebar_label: CI et agents
-description: Déployez sur Rebase Cloud depuis une CI ou un agent avec un jeton restreint plutôt qu'un mot de passe, et laissez un agent provisionner un backend actif sans compte qu'une personne pourra revendiquer plus tard.
+description: Déployez sur Corabase Cloud depuis une CI ou un agent avec un jeton restreint plutôt qu'un mot de passe, et laissez un agent provisionner un backend actif sans compte qu'une personne pourra revendiquer plus tard.
 ---
 
-Un projet [Rebase Cloud](/docs/deployment/cloud/) n'a pas besoin d'une personne devant un
+Un projet [Corabase Cloud](/docs/deployment/cloud/) n'a pas besoin d'une personne devant un
 terminal pour être déployé. Un job de CI ou un agent peut agir avec un jeton restreint à quelques
 actions sur un seul projet, et un agent peut créer un projet avant même que quiconque ne possède un
 compte, puis transmettre un lien pour le revendiquer.
@@ -111,7 +111,7 @@ ne se soit inscrit, et transmettre à la personne pour qui il travaille un lien 
 rebase cloud init --claim
 ```
 
-Cela provisionne un projet sur Rebase Cloud, définit `REBASE_BASE_URL` dans `.env` avec
+Cela provisionne un projet sur Corabase Cloud, définit `REBASE_BASE_URL` dans `.env` avec
 son adresse en direct, associe le répertoire et déploie les tables locales avec
 `rebase cloud deploy --bundle`. La commande affiche l'URL de production, l'URL du panneau d'administration et une
 **URL de revendication**. Toute personne qui ouvre l'URL de revendication et se connecte peut déplacer le projet dans
@@ -120,7 +120,7 @@ l'une de ses organisations. Le lien ne fonctionne qu'une seule fois. Un projet q
 de nouveau l'URL de revendication avec le temps restant, et `--open` l'ouvre directement. L'outil
 `rebase_cloud_provision` du serveur MCP exécute la même commande et renvoie les mêmes URLs ;
 ses autres outils cloud permettent ensuite de vérifier, déployer, lire les logs, définir des variables et restaurer
-le projet sans avoir besoin d'être connecté (voir [MCP server](/docs/ai/mcp#rebase-cloud)).
+le projet sans avoir besoin d'être connecté (voir [MCP server](/docs/ai/mcp#corabase-cloud)).
 
 `REBASE_BASE_URL` dans `.env` est également l'adresse à laquelle `rebase api-keys`, `rebase storage`
 et `rebase auth reset-password` envoient la clé de service locale ; après `init

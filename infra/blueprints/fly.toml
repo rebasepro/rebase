@@ -1,4 +1,4 @@
-# Fly.io configuration for a Rebase project.
+# Fly.io configuration for a Corabase project.
 #
 # Copy to the repository root as `fly.toml`, then:
 #
@@ -26,7 +26,7 @@ primary_region = "cdg"
   PORT = "8080"
   # ─── The first account ─────────────────────────────────────────────────
   #
-  # A fresh Rebase database has no users, and the registration policy admits
+  # A fresh Corabase database has no users, and the registration policy admits
   # the first registration and makes it an admin — otherwise an empty database
   # is a dead end, because bootstrapping an admin needs a caller who is already
   # signed in. Fly gives the app a public hostname the moment it deploys, which

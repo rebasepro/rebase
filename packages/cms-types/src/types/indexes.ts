@@ -1,7 +1,7 @@
 /**
  * Ordinary indexes, declared on a collection.
  *
- * Distinct from the two index-shaped things Rebase already builds. A `search`
+ * Distinct from the two index-shaped things Corabase already builds. A `search`
  * block builds a GIN index over a generated `tsvector`, and a `vector`
  * property builds an ANN index over an embedding; both are structures the
  * *feature* owns and neither is a query the developer wrote. This is the plain
@@ -106,7 +106,7 @@ interface BaseCollectionIndex<Keys extends string = string> {
      * Why this index exists, in one line. Required, and the only required
      * field carrying no SQL.
      *
-     * An index is the only thing a Rebase config can declare that costs money
+     * An index is the only thing a Corabase config can declare that costs money
      * forever and whose benefit is invisible from the config. `rebase doctor`
      * prints this beside "0 scans in 34 days, 412 MB", which is the one moment
      * anyone is in a position to decide whether to delete it. Without it
@@ -128,7 +128,7 @@ export interface BtreeIndex<Keys extends string = string> extends BaseCollection
      * Single-column uniqueness is `validation.unique` on the property, and
      * declaring it here is refused rather than accepted as a synonym.
      * `validation.unique` compiles to an inline `UNIQUE` whose backing index
-     * Postgres — not Rebase — names `<table>_<column>_key`. That name is in
+     * Postgres — not Corabase — names `<table>_<column>_key`. That name is in
      * every deployed database, appears in no contract file, and no release can
      * reach in and rename it.
      */

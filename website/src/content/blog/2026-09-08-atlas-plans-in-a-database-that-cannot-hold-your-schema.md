@@ -5,7 +5,7 @@ pubDate: 2026-09-08
 authors: francesco
 ---
 
-Declare a `{ type: "vector" }` property in Rebase and, until last week, `rebase db push` was not slow or unreliable. It was impossible:
+Declare a `{ type: "vector" }` property in Corabase and, until last week, `rebase db push` was not slow or unreliable. It was impossible:
 
 ```
 pq: type "vector" does not exist
@@ -13,7 +13,7 @@ pq: type "vector" does not exist
 
 Permanently, for every project, for the framework's own embedding property. Nothing a user could write got past it.
 
-The reason is worth knowing whether or not you have ever heard of Rebase, because it is a property of [Atlas](https://atlasgo.io) — and, in one form or another, of every declarative schema tool that works by diffing.
+The reason is worth knowing whether or not you have ever heard of Corabase, because it is a property of [Atlas](https://atlasgo.io) — and, in one form or another, of every declarative schema tool that works by diffing.
 
 ## The dev database is not your database
 
@@ -47,7 +47,7 @@ Vector took the same shape:
 
 - The column, its `hnsw`/`ivfflat` indexes and `CREATE EXTENSION vector` are generated into `drizzle/vector.sql` instead of `schema.sql`.
 - Atlas is given `--exclude` patterns for each of those objects, so it does not plan a drop for the things it can no longer see.
-- Rebase applies `vector.sql` itself, after `schema apply`, and appends it to the migration Atlas just wrote.
+- Corabase applies `vector.sql` itself, after `schema apply`, and appends it to the migration Atlas just wrote.
 
 One measurement made this much smaller than expected, and it contradicted a docstring we had been carrying for weeks: **excluding a column really does keep it out of Atlas's dev-database replay.** A target holding `vector(3) NOT NULL UNIQUE`, against a `schema.sql` holding neither the column nor the extension, reports "Schema is synced" on both 1.2.3 and 1.3.2. The `NOT NULL` and the `UNIQUE` are properties *of* the column and go with it. Only the column and index names need excluding — the elaborate dev-database seeding we had written for search was dead code the whole time, and is now deleted.
 
@@ -101,4 +101,4 @@ Everything above was measured on Atlas 1.2.3 and 1.3.2 against Postgres 18.4, on
 
 ---
 
-Rebase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.
+Corabase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.

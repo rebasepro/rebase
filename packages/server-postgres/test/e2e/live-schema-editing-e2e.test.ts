@@ -115,7 +115,7 @@ describe("live schema editing, end to end", () => {
             plan,
             repository: createLocalGitRepository({
                 root: repoRoot,
-                author: { name: "Panel", email: "panel@rebase.pro" }
+                author: { name: "Panel", email: "panel@corabase.dev" }
             }),
             apply: async (statements) => {
                 for (const statement of statements) await admin.query(statement);

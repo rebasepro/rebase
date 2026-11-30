@@ -9,7 +9,7 @@ password into one is the thing to avoid. Device sign-in hands the work to a
 browser where the person is already signed in: the device shows a short code
 and a link, the person approves it there, and the device is answered with a
 session. It follows RFC 8628, the OAuth 2.0 device authorization grant; it is
-how `rebase cloud login` signs in to Rebase Cloud.
+how `rebase cloud login` signs in to Corabase Cloud.
 
 ```ts
 auth: {

@@ -2,8 +2,8 @@
 
 <!-- impeccable:product-schema 1 -->
 
-`@rebasepro/ui` — the Rebase design system. Inherits
-[`/PRODUCT.md`](../../docs/PRODUCT.md) for shared Rebase truth. This file records only
+`@rebasepro/ui` — the Corabase design system. Inherits
+[`/PRODUCT.md`](../../docs/PRODUCT.md) for shared Corabase truth. This file records only
 what is specific to the library.
 
 ## Platform
@@ -14,9 +14,9 @@ web
 
 1. **Third-party developers building custom fields and views.** Confirmed as a
    primary audience: this is the library their custom fields are meant to be
-   built with, and `rebase.pro/ui` is its public gallery. They are strangers to
+   built with, and `corabase.dev/ui` is its public gallery. They are strangers to
    the monorepo and read the exports, not the source.
-2. **Rebase's own packages** — `@rebasepro/cms`, `@rebasepro/studio`, the
+2. **Corabase's own packages** — `@rebasepro/cms`, `@rebasepro/studio`, the
    console, and the marketing site — which consume it as a workspace dependency
    and are its highest-volume caller.
 
@@ -25,7 +25,7 @@ stranger's build is not recoverable and refactoring an internal caller is.
 
 ## Product Purpose
 
-Be the one place a Rebase interface gets its primitives, so that the admin panel,
+Be the one place a Corabase interface gets its primitives, so that the admin panel,
 Studio, the console, and a developer's own custom field all read as one product
 without any of them re-deciding what a button is.
 
@@ -41,7 +41,7 @@ one system decides, not each view).
 
 ## Operating Context
 
-- Wraps **Radix UI** primitives with Rebase tokens and **Tailwind CSS v4**
+- Wraps **Radix UI** primitives with Corabase tokens and **Tailwind CSS v4**
   styling, and re-exports **lucide-react** icons so consumers need no direct icon
   dependency.
 - Two stylesheets, and the split is load-bearing: `theme.css` must be imported
@@ -62,7 +62,7 @@ one system decides, not each view).
   `0.21.x` line, MIT.
 - Peer deps: `react` and `react-dom` `^19.2.7`. Node `>=22.22.0`.
 - The token file (`src/theme.css`) is the single source of fonts, type scale,
-  tracking tiers, control heights, and colour for *every* Rebase surface —
+  tracking tiers, control heights, and colour for *every* Corabase surface —
   including ones outside this repo. Tokens are a published API surface; add
   before you change, and never fork them into a consumer's own `@theme`.
 - **Control heights resolve to one scale** so a Button, TextField, and Select at
@@ -75,12 +75,12 @@ one system decides, not each view).
 
 Inherits the root record. Library-specific: this package *is* the design
 language's implementation. Its tokens are the authority other surfaces defer to,
-so a change here is a change to every Rebase interface and is never a local
+so a change here is a change to every Corabase interface and is never a local
 decision.
 
 ## Evidence on Hand
 
-- Public gallery at `rebase.pro/ui`, reachable from `/cms` and `/developers`.
+- Public gallery at `corabase.dev/ui`, reachable from `/cms` and `/developers`.
 - The package README enumerates the actual exports and is current.
 - Every consumer in this monorepo is a live integration test of the API surface.
 - Per-component reference: 85 generated pages under

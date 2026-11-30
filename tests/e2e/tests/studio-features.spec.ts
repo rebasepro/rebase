@@ -5,7 +5,7 @@ import { AUTH_STATE, freshSession } from "../auth";
 test.use({ storageState: AUTH_STATE });
 test.beforeEach(({ context }) => freshSession(context));
 
-test.describe("Rebase Studio Features E2E", () => {
+test.describe("Corabase Studio Features E2E", () => {
   test.beforeEach(async ({ page }) => {
     // Fail on any console error
     page.on("console", msg => {

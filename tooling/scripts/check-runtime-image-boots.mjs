@@ -235,7 +235,7 @@ check("mode=url", !/No bundle found at/.test(fetched),
 check("mode=url", !/dist-bundle|No manifest\.json found/.test(fetched),
     "the runtime looked for a bundle on disk instead of fetching — either REBASE_BUNDLE is " +
     `still set in the image, or the entrypoint passed bundleDir:\n${fetched.slice(-1200)}`);
-check("mode=url", !/not a Rebase bundle|unpacked without a/.test(fetched),
+check("mode=url", !/not a Corabase bundle|unpacked without a/.test(fetched),
     `the bundle downloaded but was not recognised — the marker filename disagrees:\n${fetched.slice(-1200)}`);
 check("mode=url", /listening on port/i.test(fetched),
     `never started serving:\n${fetched.slice(-1500)}`);
@@ -301,7 +301,7 @@ const zeroCode = bootLogs("rebase-boot-zero-code", []);
 check("zero-code mode", /listening on port/i.test(zeroCode),
     `failed to boot in zero-code BaaS mode with no bundle and no URL:\n${zeroCode.slice(-1200)}`);
 const studioCheck = docker(["exec", "rebase-boot-zero-code", "node", "-e",
-    "fetch('http://127.0.0.1:8080/_studio').then(async r => { const t = await r.text(); if (!r.ok || !t.includes('Rebase Studio')) { console.error(r.status, t.slice(0, 200)); process.exit(1); } })"]);
+    "fetch('http://127.0.0.1:8080/_studio').then(async r => { const t = await r.text(); if (!r.ok || !t.includes('Corabase Studio')) { console.error(r.status, t.slice(0, 200)); process.exit(1); } })"]);
 check("zero-code studio", studioCheck.status === 0,
     `GET /_studio did not serve the built-in Studio console:\n${studioCheck.stderr || studioCheck.stdout}`);
 

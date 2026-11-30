@@ -168,8 +168,8 @@ export interface PostgresDriverConfig {
     unknownFilterFields?: UnknownFilterFieldsMode;
     /**
      * The request role and everything around it — which role requests run as,
-     * whether Rebase creates it, what it grants, whom policies target, which
-     * session settings carry the caller. Every default is what Rebase did
+     * whether Corabase creates it, what it grants, whom policies target, which
+     * session settings carry the caller. Every default is what Corabase did
      * before the setting existed; see {@link PostgresRlsConfig}. The
      * `REBASE_RLS_*` variables win over it at boot.
      */
@@ -384,7 +384,7 @@ export function pooledWithoutDirectUrlError(sourceKey: string): Error {
  * was the only WARN a brand-new project ever saw and it was about a decision
  * the tool had made for the developer.
  *
- * The scaffold now connects as a non-superuser owner, as Rebase Cloud does
+ * The scaffold now connects as a non-superuser owner, as Corabase Cloud does
  * (`templates/template/docker/postgres/init-roles.sh`). That was once rejected
  * on the belief that such an owner cannot `CREATE EXTENSION` for search — but
  * `pg_trgm` and `unaccent` are trusted extensions, which a database owner
@@ -1175,7 +1175,7 @@ export async function openPostgresDriver(
     // The `rls` escape hatches, decided once: the database declaration, the
     // driver's own block over it, and the environment over both (folded into
     // the driver's block by `postgresDriverConfigFromEnv`). Every default is
-    // what Rebase did before.
+    // what Corabase did before.
     const rls = resolveRlsSettings({ ...declaredDatabaseRls(sourceKey), ...pgConfig.rls });
     // The two policy settings change the SQL `rebase db generate` writes, and
     // the CLI sees the declaration and the environment but never the driver's
@@ -1215,7 +1215,7 @@ export async function openPostgresDriver(
             .map(({ descriptor }) => declaredSchemaOf(descriptor))
             .filter((s): s is string => typeof s === "string");
         // `auth` is deliberately absent: the RLS helpers moved into
-        // `rebase`, and granting USAGE on a schema Rebase does not
+        // `rebase`, and granting USAGE on a schema Corabase does not
         // own would, on a Supabase database, hand the end-user role
         // access to theirs.
         const managedSchemas = ["public", "rebase", ...collectionSchemas];
@@ -1500,7 +1500,7 @@ export async function openPostgresDriver(
 
     // Database-level Change Data Capture. When active, realtime events are
     // emitted for EVERY committed write — including ones that bypass the
-    // Rebase API (psql, another service's cron, raw SQL, the Studio SQL
+    // Corabase API (psql, another service's cron, raw SQL, the Studio SQL
     // editor) — matching Supabase Realtime's WAL-tailing model. CDC also
     // becomes the cross-instance channel, so the legacy per-mutation
     // LISTEN/NOTIFY is not started alongside it.

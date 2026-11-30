@@ -99,7 +99,7 @@ const driver: DataDriver = {
 };
 
 const authController = {
-    user: { uid: "u1", email: "u1@rebase.pro", displayName: "u1", photoURL: null, providerId: "password", isAnonymous: false, roles: ["admin"] },
+    user: { uid: "u1", email: "u1@corabase.dev", displayName: "u1", photoURL: null, providerId: "password", isAnonymous: false, roles: ["admin"] },
     initialLoading: false,
     authLoading: false,
     loginSkipped: false,

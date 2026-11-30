@@ -716,7 +716,7 @@ These cannot be settled by reading files, and none was executed.
    `saas-storage.tf:1-9` implies control-plane-only; not verified.
 6. **What does `pg_restore` do with a dump whose extensions are absent on the
    target?** `--exit-on-error` should make it loud, which is the right behaviour,
-   but Rebase's search path installs `pg_trgm` and `unaccent` and the vector
+   but Corabase's search path installs `pg_trgm` and `unaccent` and the vector
    features install `vector` — so a restore onto a stock Postgres image fails at
    `CREATE EXTENSION`, and nothing in `docs/backups.md` prepares the operator for
    that message.

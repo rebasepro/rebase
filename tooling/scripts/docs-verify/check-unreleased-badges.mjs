@@ -2,7 +2,7 @@
  * Every unreleased feature the docs describe carries a "Since" badge.
  *
  * The website publishes from `main`. A feature merged this morning is on
- * rebase.pro this afternoon, months before the release that carries it — so a
+ * corabase.dev this afternoon, months before the release that carries it — so a
  * reader on the installed version follows a page for `rebase status`, gets
  * "unknown command", and has no way to tell which half of the page applies to
  * them. Four of the six features this check now covers shipped their docs that

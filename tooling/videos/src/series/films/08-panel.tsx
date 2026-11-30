@@ -24,11 +24,11 @@ const GREEN = "#34D399";
 
 const SCRIPT = lines([
     ["hook", "Some projects need an admin panel. Plenty of them never will."],
-    ["headless", "So Rebase can start without one. With one flag, you get an API over your database and no UI at all."],
+    ["headless", "So Corabase can start without one. With one flag, you get an API over your database and no UI at all."],
     ["add", "When you do want a panel, it's a React app that sits on top of the same backend."],
     ["same", "Its data goes through the same API as your app, under the same policies."],
     ["views", "It gives you tables, cards, kanban boards, and views you write yourself in React."],
-    ["close", "Rebase is open source. Add the panel, or skip it. Your API doesn't change either way."],
+    ["close", "Corabase is open source. Add the panel, or skip it. Your API doesn't change either way."],
 ]);
 
 /* ── the switch ─────────────────────────────────────────────────────── */
@@ -131,7 +131,7 @@ const Headless: React.FC = () => {
 const TREE = `<Rebase client={rebaseClient} authController={authController}>
     <RebaseAuth />
     <RebaseCMS collections={collections} />
-    <RebaseShell title="Rebase" />
+    <RebaseShell title="Corabase" />
 </Rebase>`;
 
 const Add: React.FC = () => {

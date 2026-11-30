@@ -108,7 +108,7 @@ const FINAL: View = { x: -1145, y: -108, zoom: 0.235 };
 
 /** The view that holds the terminal: half a cell below the hook, so the
  *  agent's own window and the scan stay in frame above it. Visited twice —
- *  once to point Rebase at the database, once to push and re-run the scan —
+ *  once to point Corabase at the database, once to push and re-run the scan —
  *  and the return is the story: back to the terminal, next command. */
 const TERMINAL: View = { x: 0, y: 420, zoom: 1 };
 
@@ -116,7 +116,7 @@ const TERMINAL: View = { x: 0, y: 420, zoom: 1 };
  * THE ORDER IS CAUSAL. Each beat is what the previous one made happen:
  *
  *   hook    an agent's backend, three ways in
- *   init    so point Rebase at the same database — it writes a file per table
+ *   init    so point Corabase at the same database — it writes a file per table
  *   rule    the rule goes in that file, and compiles to a policy
  *   push    push it; the same scan runs again and finds nothing; run it
  *   users   the API on :3001 answers two people differently

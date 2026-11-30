@@ -2041,7 +2041,7 @@ settled };
             const doc = { __type: "date", value: "2025-06-15T12:00:00.000Z" };
             ws.onmessage!({ data: JSON.stringify({ requestId: msg.requestId, payload: { rows: [{ id: "1", doc }] } }) });
             const result = await promise;
-            // A Rebase server sends no view-model envelopes: a jsonb document
+            // A Corabase server sends no view-model envelopes: a jsonb document
             // that happens to hold a `__type` key is a document, not a Date.
             expect(result[0].doc).toEqual(doc);
             expect(result[0].doc).not.toBeInstanceOf(Date);

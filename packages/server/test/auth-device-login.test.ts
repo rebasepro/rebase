@@ -166,7 +166,7 @@ async function setup(options: { cookieAuth?: boolean } = {}) {
         return (await res.json() as { tokens: { accessToken: string } }).tokens.accessToken;
     };
 
-    const start = async (clientName = "Rebase CLI on laptop") => {
+    const start = async (clientName = "Corabase CLI on laptop") => {
         const res = await request("POST", "/device", { clientName }, undefined, { "user-agent": "rebase-cli/0.30.0" });
         expect(res.status).toBe(200);
         return await res.json() as {
@@ -356,14 +356,14 @@ describe("device sign-in", () => {
 
     it("describes the sign-in to the approval page: code, device and where it asked from", async () => {
         const { start, signIn, request } = await setup();
-        const { userCode } = await start("Rebase CLI on laptop\n\u001b[2Kfake line");
+        const { userCode } = await start("Corabase CLI on laptop\n\u001b[2Kfake line");
         const browser = await signIn();
 
         const res = await request("GET", `/device/${userCode.replace("-", "").toLowerCase()}`, undefined, browser);
         expect(res.status).toBe(200);
         const body = await res.json() as { userCode: string; clientName: string; requestUserAgent: string; status: string };
         expect(body.userCode).toBe(userCode);
-        expect(body.clientName).toBe("Rebase CLI on laptop [2Kfake line");
+        expect(body.clientName).toBe("Corabase CLI on laptop [2Kfake line");
         expect(body.requestUserAgent).toBe("rebase-cli/0.30.0");
         expect(body.status).toBe("pending");
 

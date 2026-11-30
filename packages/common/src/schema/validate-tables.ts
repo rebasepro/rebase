@@ -234,13 +234,13 @@ export function arrayElementProblem(of: ColumnType, elementSemantic?: ColumnDef[
     if (elementSemantic !== "geopoint" && !NON_ELEMENT_KINDS.has(of.kind)) return undefined;
     if (of.kind === "other") {
         return (
-            `\`.array()\` of \`col.custom({ dataType: ${JSON.stringify(of.sqlType)} })\` is not an array column Rebase plans. ` +
+            `\`.array()\` of \`col.custom({ dataType: ${JSON.stringify(of.sqlType)} })\` is not an array column Corabase plans. ` +
             `Name the list type itself: \`col.custom({ dataType: ${JSON.stringify(`${of.sqlType}[]`)} })\`.`
         );
     }
     const items = elementSemantic === "geopoint" ? "geopoints" : `\`${columnTypeLabel(of)}\` values`;
     return (
-        `an array (\`.array()\`) of ${items} is not a Postgres array column Rebase reads and writes. An array ` +
+        `an array (\`.array()\`) of ${items} is not a Postgres array column Corabase reads and writes. An array ` +
         "column holds scalars — text, uuid, numbers, booleans, dates, enums; a list of documents, points or " +
         "vectors is `col.jsonb(json.array(…))`."
     );

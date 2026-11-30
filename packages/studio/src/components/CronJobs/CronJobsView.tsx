@@ -342,7 +342,7 @@ message: e instanceof Error ? e.message : String(e) });
                 </>
             )}
             <a
-                href="https://rebase.pro/docs/backend/cron-jobs"
+                href="https://corabase.dev/docs/backend/cron-jobs"
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary text-sm underline"

@@ -1,7 +1,7 @@
 {
     "name": "{{PROJECT_NAME}}",
     "version": "1.0.0",
-    "description": "Rebase application with PostgreSQL backend",
+    "description": "Corabase application with PostgreSQL backend",
     "private": true,
     "type": "module",
     "workspaces": [

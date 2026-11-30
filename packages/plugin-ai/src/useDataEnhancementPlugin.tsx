@@ -24,7 +24,7 @@ export interface DataEnhancementPluginProps {
     /**
      * Base URL of the AI service.
      *
-     * Defaults to the one Rebase hosts, which is free to use and needs no
+     * Defaults to the one Corabase hosts, which is free to use and needs no
      * configuration. Point it at your own deployment to keep generation inside
      * your infrastructure — the wire format is documented in `src/api.ts`, and
      * the reference implementation is `saas/backend/functions/ai.ts`.

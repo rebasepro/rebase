@@ -6,7 +6,7 @@ description: Auto-generated REST API endpoints for every table, with filtering, 
 
 ## Overview
 
-Rebase automatically generates a complete API from your tables:
+Corabase automatically generates a complete API from your tables:
 
 - **REST API** — CRUD endpoints for every table at `/api/data/:slug`
 - **OpenAPI spec** — Machine-readable spec at `/api/docs`, served to each signed-in caller for the tables they may see
@@ -49,7 +49,7 @@ DELETE /api/data/authors/42/posts/7       → delete the post
 
 #### Routing Mechanics & Segment Parsing
 
-To handle arbitrary nesting depths, Rebase routes incoming requests using Hono's `:rest{.+}` parameter regex. The internal segment parsing engine analyzes paths by counting slash-separated segments:
+To handle arbitrary nesting depths, Corabase routes incoming requests using Hono's `:rest{.+}` parameter regex. The internal segment parsing engine analyzes paths by counting slash-separated segments:
 - **Odd segment count** (e.g., `authors/42/posts` -> 3 segments) represents a list request on the related table.
 - **Even segment count** (e.g., `authors/42/posts/7` -> 4 segments) represents an operation on a specific row id. The last segment is popped as the target id.
 

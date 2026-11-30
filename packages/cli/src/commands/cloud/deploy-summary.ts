@@ -370,7 +370,7 @@ export function deploySummaryLines(input: DeploySummaryInput): string[] {
 /**
  * Where an owner signs in to the deployed admin: the project's page in the
  * console, opened with `?open=admin`. That is the address a tenant's own
- * "Continue with Rebase Cloud" button opens (`REBASE_PLATFORM_SIGNIN_URL`):
+ * "Continue with Corabase Cloud" button opens (`REBASE_PLATFORM_SIGNIN_URL`):
  * the console looks the project up, and signs its owner into the admin with
  * a one-minute token. The deployed login says owners sign in "from the
  * project's page in the console", with no password to type, and a deploy that

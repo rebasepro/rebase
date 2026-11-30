@@ -78,7 +78,7 @@ interface ErrorEnvelope {
 }
 
 /**
- * A 404 that is about the route, not the project: the JSON envelope a Rebase
+ * A 404 that is about the route, not the project: the JSON envelope a Corabase
  * backend answers for an unmatched path, or the bare one a router answers
  * before that handler exists.
  */

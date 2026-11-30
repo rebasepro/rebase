@@ -1,5 +1,5 @@
 /**
- * How each AI client is pointed at a Rebase app's MCP endpoint (`/mcp`).
+ * How each AI client is pointed at a Corabase app's MCP endpoint (`/mcp`).
  *
  * One copy, read by `rebase mcp connect` in the CLI and by the admin's
  * "Connect AI" panel, so the two hand out the same command and the same
@@ -7,7 +7,7 @@
  * `TextEncoder`, which both have.
  */
 
-/** The clients a Rebase app offers to connect, in the order they are listed. */
+/** The clients a Corabase app offers to connect, in the order they are listed. */
 export const MCP_CLIENT_KEYS = ["claude-code", "cursor", "vscode", "claude", "chatgpt"] as const;
 export type McpClientKey = typeof MCP_CLIENT_KEYS[number];
 
@@ -21,7 +21,7 @@ export const MCP_REMOTE_ONLY_CLIENTS: ReadonlySet<McpClientKey> = new Set(["clau
 /** Where Claude's connector settings are. */
 export const CLAUDE_CONNECTORS_URL = "https://claude.ai/settings/connectors";
 
-/** Where a Rebase server publishes what `/mcp` is (RFC 9728), relative to its origin. */
+/** Where a Corabase server publishes what `/mcp` is (RFC 9728), relative to its origin. */
 export const MCP_METADATA_PATH = "/.well-known/oauth-protected-resource/mcp";
 
 /** localhost, *.localhost, 127.0.0.0/8, ::1 and 0.0.0.0: the addresses a vendor's servers cannot reach. */

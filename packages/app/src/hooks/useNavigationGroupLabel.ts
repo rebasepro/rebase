@@ -12,7 +12,7 @@ import { useTranslation } from "./useTranslation";
  * exactly what happened the first time the Studio tool list was translated.
  *
  * So the name stays English and the *label* is translated here, at the one
- * place it is drawn. A group Rebase does not ship — anything an app declares
+ * place it is drawn. A group Corabase does not ship — anything an app declares
  * itself — has no key and is rendered as written.
  *
  * @group Hooks and utilities

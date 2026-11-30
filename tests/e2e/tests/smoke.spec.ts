@@ -5,7 +5,7 @@ test("App loads and shows login view", async ({ page }) => {
   await page.goto("/");
 
   // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Rebase/);
+  await expect(page).toHaveTitle(/Corabase/);
 
   // The login view: the email form itself, or the button in front of it when
   // the backend offers another way in.

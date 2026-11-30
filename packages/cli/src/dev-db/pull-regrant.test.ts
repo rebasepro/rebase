@@ -1,7 +1,7 @@
 /**
  * `rebase db pull` gives the restored copy back the grants `pg_dump` stripped,
  * through the grant tier boot runs — and, like boot and `rebase db push`, with
- * the project's declared tables, so a table named like one of Rebase's own
+ * the project's declared tables, so a table named like one of Corabase's own
  * (`public.jobs`, served with `rls: "unmanaged"`) is granted, not withheld.
  * When the declared tables cannot be read (or there are none yet: a pull
  * before `schema introspect`), nothing outside `rebase` is taken back.
@@ -56,7 +56,7 @@ describe("the pull's re-grant", () => {
         expect(await declaredTablesFor(root, ALIASES)).toEqual([{ schema: "public", table: "jobs" }]);
     });
 
-    it("grants a declared table named like a Rebase table, and still withholds Rebase's", async () => {
+    it("grants a declared table named like a Corabase table, and still withholds Corabase's", async () => {
         scaffoldProject({ root, backendDependencies: false, tables: [jobs] });
         await regrantRequestRoles(run, ["public", "rebase"], settings, await declaredTablesFor(root, ALIASES));
         expect(await canSelect("public.jobs")).toBe(true);

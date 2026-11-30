@@ -8,14 +8,14 @@ import type { RebasePlugin, RebaseContext } from "@rebasepro/cms-types";
  * - Calls `lifecycle.onMount(context)` once, the first time auth is ready.
  * - Calls `lifecycle.onAuthStateChange(user)` on every change of user after
  *   that — `null` on sign-out, the new user on the next sign-in.
- * - Calls `lifecycle.onUnmount()` when the Rebase tree unmounts.
+ * - Calls `lifecycle.onUnmount()` when the Corabase tree unmounts.
  *
  * Mounted for as long as there are plugins, signed in or not. It used to be
  * mounted only while a user was signed in, so a sign-out unmounted it and the
  * next sign-in mounted a fresh one — `onAuthStateChange` could never see the
  * user change, and never fired.
  *
- * Mount this component inside the Rebase tree, below PluginProviderStack,
+ * Mount this component inside the Corabase tree, below PluginProviderStack,
  * so that the RebaseContext is fully available.
  *
  * @internal
@@ -46,11 +46,11 @@ export function PluginLifecycleManager({
                     const result = plugin.lifecycle.onMount(context);
                     if (result instanceof Promise) {
                         result.catch((err) =>
-                            console.error(`[Rebase] Plugin "${plugin.key}" onMount error:`, err)
+                            console.error(`[Corabase] Plugin "${plugin.key}" onMount error:`, err)
                         );
                     }
                 } catch (err) {
-                    console.error(`[Rebase] Plugin "${plugin.key}" onMount error:`, err);
+                    console.error(`[Corabase] Plugin "${plugin.key}" onMount error:`, err);
                 }
             }
         }
@@ -67,7 +67,7 @@ export function PluginLifecycleManager({
                     try {
                         plugin.lifecycle.onUnmount();
                     } catch (err) {
-                        console.error(`[Rebase] Plugin "${plugin.key}" onUnmount error:`, err);
+                        console.error(`[Corabase] Plugin "${plugin.key}" onUnmount error:`, err);
                     }
                 }
             }
@@ -91,7 +91,7 @@ export function PluginLifecycleManager({
                     plugin.lifecycle.onAuthStateChange(currentUser);
                 } catch (err) {
                     console.error(
-                        `[Rebase] Plugin "${plugin.key}" onAuthStateChange error:`,
+                        `[Corabase] Plugin "${plugin.key}" onAuthStateChange error:`,
                         err
                     );
                 }

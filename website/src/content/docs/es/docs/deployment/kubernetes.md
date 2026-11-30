@@ -1,15 +1,15 @@
 ---
-sourceHash: 51abd249a5639803
+sourceHash: 55704eebc8373155
 title: Kubernetes
 sidebar_label: Kubernetes
-description: Despliega Rebase en un clúster de Kubernetes con el chart oficial de Helm — un Deployment o varios, un Job de migración que gestiona el esquema y aplicaciones estáticas en el mismo host.
+description: Despliega Corabase en un clúster de Kubernetes con el chart oficial de Helm — un Deployment o varios, un Job de migración que gestiona el esquema y aplicaciones estáticas en el mismo host.
 ---
 
 ## Descripción general
 
 El chart oficial es la contraparte en Kubernetes de la configuración de autoalojamiento
 con Docker Compose. Misma idea, misma imagen, mismo bundle: **el runtime es la
-imagen, tu proyecto es el bundle y actualizar Rebase es un cambio de etiqueta (tag).**
+imagen, tu proyecto es el bundle y actualizar Corabase es un cambio de etiqueta (tag).**
 
 Se publica como un artefacto OCI junto a la imagen del runtime, y ambos llevan
 la misma versión: el chart que despliega el runtime `0.17.3` *es* el chart `0.17.3`,

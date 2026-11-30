@@ -68,14 +68,14 @@ const CARDS = [
     {
         slug: "docs",
         eyebrow: "Documentation",
-        title: "Build on Rebase",
+        title: "Build on Corabase",
         sub: "Quickstart, tables, row-level security, deployment — in six languages."
     },
     {
         slug: "pricing",
         eyebrow: "Pricing",
         title: "Free and open source. Always.",
-        sub: "MIT-licensed and self-hostable. Rebase Cloud runs it for you."
+        sub: "MIT-licensed and self-hostable. Corabase Cloud runs it for you."
     },
     {
         slug: "rls-check",
@@ -97,13 +97,13 @@ const CARDS = [
     {
         slug: "compare",
         eyebrow: "Compare",
-        title: "Rebase vs the alternatives",
+        title: "Corabase vs the alternatives",
         sub: "Where it fits against Supabase, Firebase, Payload, Directus and Hasura."
     },
     {
         slug: "blog",
         eyebrow: "Blog",
-        title: "Notes from building Rebase",
+        title: "Notes from building Corabase",
         sub: "What we shipped, what broke, and what it taught us."
     },
     {
@@ -126,13 +126,13 @@ const CARDS = [
     },
     {
         slug: "cms",
-        eyebrow: "Rebase CMS",
+        eyebrow: "Corabase CMS",
         title: "The same definition, rendered for people.",
         sub: "Spreadsheet editing, media, relations and roles, generated from your tables."
     },
     {
         slug: "studio",
-        eyebrow: "Rebase Studio",
+        eyebrow: "Corabase Studio",
         title: "Run your database from the same panel.",
         sub: "SQL editor, schema builder, RLS policies, branches and logs."
     },
@@ -170,12 +170,12 @@ const CARDS = [
         slug: "about",
         eyebrow: "About",
         title: "Authorization belongs in the database.",
-        sub: "Why Rebase exists, and what is next on the roadmap."
+        sub: "Why Corabase exists, and what is next on the roadmap."
     },
     {
         slug: "manifesto",
         eyebrow: "Manifesto",
-        title: "Why we're building Rebase",
+        title: "Why we're building Corabase",
         sub: "Your schema stays yours, and the database enforces the rules."
     },
     {
@@ -200,60 +200,60 @@ const CARDS = [
         slug: "kit-digital",
         eyebrow: "Kit Digital",
         title: "Kit Digital programme",
-        sub: "Rebase is a registered digitalising agent in Spain."
+        sub: "Corabase is a registered digitalising agent in Spain."
     },
     {
         slug: "rebase-vs-supabase",
         eyebrow: "Compare",
-        title: "Rebase vs Supabase",
+        title: "Corabase vs Supabase",
         sub: "Both run on Postgres. Where the access rules live, and the local developer loop."
     },
     {
         slug: "rebase-vs-firebase",
         eyebrow: "Compare",
-        title: "Rebase vs Firebase",
+        title: "Corabase vs Firebase",
         sub: "Relational data you own, instead of documents in someone else's store."
     },
     {
         slug: "rebase-vs-appwrite",
         eyebrow: "Compare",
-        title: "Rebase vs Appwrite",
+        title: "Corabase vs Appwrite",
         sub: "A Postgres you own, or a database behind the platform's API."
     },
     {
         slug: "rebase-vs-payload",
         eyebrow: "Compare",
-        title: "Rebase vs Payload",
+        title: "Corabase vs Payload",
         sub: "A backend with an admin panel, or a headless CMS, both on Postgres."
     },
     {
         slug: "rebase-vs-directus",
         eyebrow: "Compare",
-        title: "Rebase vs Directus",
+        title: "Corabase vs Directus",
         sub: "A schema written as code, or one the admin app owns."
     },
     {
         slug: "rebase-vs-strapi",
         eyebrow: "Compare",
-        title: "Rebase vs Strapi",
+        title: "Corabase vs Strapi",
         sub: "Your Postgres introspected, or a schema the CMS owns."
     },
     {
         slug: "rebase-vs-retool",
         eyebrow: "Compare",
-        title: "Rebase vs Retool",
+        title: "Corabase vs Retool",
         sub: "An open-source admin panel generated from your schema, or screens drawn by hand."
     },
     {
         slug: "rebase-vs-hasura",
         eyebrow: "Compare",
-        title: "Rebase vs Hasura",
+        title: "Corabase vs Hasura",
         sub: "REST, a typed SDK and an admin panel, or a GraphQL API."
     },
     {
         slug: "rebase-vs-django",
         eyebrow: "Compare",
-        title: "Rebase vs Django",
+        title: "Corabase vs Django",
         sub: "A React admin panel over your Postgres, or the Django admin."
     }
 ];

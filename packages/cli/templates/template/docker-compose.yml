@@ -1,11 +1,11 @@
 # ─── Self-hosting this project ───────────────────────────────────────
 #
-# Two containers: PostgreSQL, and the Rebase runtime with your built project
+# Two containers: PostgreSQL, and the Corabase runtime with your built project
 # mounted into it. There is no application image to build here — the runtime is
-# the same published image every Rebase deployment runs, and your project
+# the same published image every Corabase deployment runs, and your project
 # travels as a bundle.
 #
-# That is the point: the artifact you self-host is the artifact Rebase Cloud
+# That is the point: the artifact you self-host is the artifact Corabase Cloud
 # runs. Nothing about this repository changes when you move between them; only
 # the destination does, and that lives in `.rebase/cloud.json`, which is not
 # committed.
@@ -25,16 +25,16 @@
 # This file is the recommended one for a scaffolded project: it is in your
 # repository, `rebase init` filled in its secrets, its first admin account and
 # its pinned runtime version, and it is booted by the framework's own acceptance
-# gate on every push. The copy in the Rebase repository
+# gate on every push. The copy in the Corabase repository
 # (`infra/docker/docker-compose.selfhost.yml`) is the reference for a deployment
 # with no scaffold behind it, and adds a pgbouncer profile and the split-process
 # shapes. The two agree on every environment variable except the database
 # password: this file reads DATABASE_PASSWORD, which `rebase init` also embeds
 # in the DATABASE_URL in your .env; that one reads POSTGRES_PASSWORD, generated
 # by its own quickstart script. This file also connects the runtime as a
-# non-superuser (see the `db` service), as Rebase Cloud does.
+# non-superuser (see the `db` service), as Corabase Cloud does.
 #
-# To upgrade Rebase, change REBASE_VERSION and restart. Your bundle is untouched.
+# To upgrade Corabase, change REBASE_VERSION and restart. Your bundle is untouched.
 # To run your OWN server code instead, `rebase eject` — it writes the entrypoint,
 # a Dockerfile and a compose file that builds them.
 # ─────────────────────────────────────────────────────────────────────
@@ -56,7 +56,7 @@ services:
     image: pgvector/pgvector:pg18
     restart: unless-stopped
     # The runtime connects as `rebase_app`, a non-superuser that owns the
-    # `rebase` database — the shape Rebase Cloud gives it. A superuser passes
+    # `rebase` database — the shape Corabase Cloud gives it. A superuser passes
     # every privilege check, so a project that only boots because of one boots
     # here and fails on Cloud. ./docker/postgres/init-roles.sh creates the role,
     # the database, the `vector` extension and the row-level-security roles on
@@ -106,7 +106,7 @@ services:
       - "-c"
       - "log_min_duration_statement=1000"
 
-  # ── The Rebase runtime, booting your bundle ──────────────────────────
+  # ── The Corabase runtime, booting your bundle ──────────────────────────
   api:
     image: rebasepro/server:${REBASE_VERSION:-latest}
     restart: unless-stopped

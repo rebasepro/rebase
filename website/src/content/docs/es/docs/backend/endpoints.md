@@ -1,8 +1,8 @@
 ---
-sourceHash: b2a9f06096fbd45b
+sourceHash: e99254b334523a38
 title: Índice de endpoints
 sidebar_label: Índice de endpoints
-description: Cada ruta HTTP que monta un backend de Rebase — datos, autenticación, almacenamiento, administración, meta — con el control de acceso en cada una y la página que la explica.
+description: Cada ruta HTTP que monta un backend de Corabase — datos, autenticación, almacenamiento, administración, meta — con el control de acceso en cada una y la página que la explica.
 ---
 
 Cada ruta que monta el servidor, en una sola tabla, con lo necesario para acceder a ella.

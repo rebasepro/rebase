@@ -381,7 +381,7 @@ const ROW_ADDRESS_LOST = "every row's id changes, so anything that refers to a r
  * What an `ALTER TABLE` does to the table's primary key, in a sentence — or
  * `undefined` when it leaves the key alone.
  *
- * The key is a row's address: Rebase reads, links and routes every row by it.
+ * The key is a row's address: Corabase reads, links and routes every row by it.
  * Atlas plans a key change as `DROP CONSTRAINT "<table>_pkey", ADD PRIMARY KEY
  * (…)` — one routine-looking statement that names no DROP of data — so moving
  * a collection from `(id)` to `(id, locale)` re-keyed a populated table with
@@ -581,7 +581,7 @@ export function isLosslessTypeChange(from: string, to: string): boolean {
     if (a.base === "varchar" && b.base === "text") return true;
     if (a.base === "text" && b.base === "varchar") return b.args === undefined;
     // A uuid has one exact text form, 36 characters: Supabase's user-id
-    // columns move to text this way, because Rebase's user ids are text.
+    // columns move to text this way, because Corabase's user ids are text.
     if (a.base === "uuid") return b.base === "text" || (b.base === "varchar" && (b.args === undefined || b.args[0] >= 36));
     return false;
 }

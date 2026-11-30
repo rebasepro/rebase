@@ -1,5 +1,5 @@
 /**
- * Connection-string rewrites for the tools Rebase shells out to.
+ * Connection-string rewrites for the tools Corabase shells out to.
  *
  * Pure and dependency-free: `pg-tools` builds argument vectors without a live
  * server, and these have to be usable from there.

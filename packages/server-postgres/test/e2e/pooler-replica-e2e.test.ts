@@ -1,6 +1,6 @@
 /**
  * E2E: the runtime behind PgBouncer in transaction mode, with a hot standby
- * serving reads — the database a Rebase Cloud tenant gets once its app can run
+ * serving reads — the database a Corabase Cloud tenant gets once its app can run
  * more than one instance.
  *
  * `fixtures/pooler-replica/docker-compose.yml` is a primary, a standby

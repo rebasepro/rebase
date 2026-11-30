@@ -15,7 +15,7 @@
  * local fact — "this driver does not implement collection-table creation" —
  * which is exactly what a schemaless driver looks like. But a driver that is
  * merely *older than the runtime asking* looks identical, and the two want
- * opposite responses: one is "this database is not managed by Rebase, carry on",
+ * opposite responses: one is "this database is not managed by Corabase, carry on",
  * the other is "your tables were never created and every data route is about to
  * 500". Naming the versions is what separates them, so these helpers exist to
  * put both numbers in front of whoever reads the log.

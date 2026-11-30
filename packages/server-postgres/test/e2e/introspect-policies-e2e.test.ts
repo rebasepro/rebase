@@ -12,7 +12,7 @@
  * - every `db push` warned "Drop them by hand if they are stale" about the
  *   policies that were the table's whole access model;
  * - and a policy whose name has the shape an unnamed rule compiles to —
- *   `<table>_<op>_<hash>`, which is every rule on a database Rebase built —
+ *   `<table>_<op>_<hash>`, which is every rule on a database Corabase built —
  *   was DROPPED by that push as superseded, taking its grant with it.
  *
  * It also read a referenced three-row table whose rows each belong to one
@@ -60,7 +60,7 @@ CREATE POLICY customers_owner ON public.customers FOR ALL
 CREATE POLICY orders_owner ON public.orders FOR ALL
   USING (owner_id = current_setting('app.uid', true))
   WITH CHECK (owner_id = current_setting('app.uid', true));
--- The shape an unnamed rule compiles to, as on a database Rebase built.
+-- The shape an unnamed rule compiles to, as on a database Corabase built.
 CREATE POLICY orders_select_1a2b3c4 ON public.orders FOR SELECT
   USING (total < 1000);
 INSERT INTO public.customers (name, email, owner_id) VALUES

@@ -1,12 +1,12 @@
 ---
-title: Extending Rebase
-sidebar_label: Extending Rebase
+title: Extending Corabase
+sidebar_label: Extending Corabase
 description: A decision guide for choosing the right extension mechanism — plugins, slots, component overrides, entity views, actions, and more.
 ---
 
 ## Overview
 
-Rebase offers roughly a dozen extension mechanisms — plugins, slots, component overrides, entity views, actions, custom fields, and more. Each one targets a different scope (app-wide, per-collection, per-entity, per-property) and a different part of the UI.
+Corabase offers roughly a dozen extension mechanisms — plugins, slots, component overrides, entity views, actions, custom fields, and more. Each one targets a different scope (app-wide, per-collection, per-entity, per-property) and a different part of the UI.
 
 This guide helps you pick the right mechanism for your use case, then links to the detailed reference for each.
 
@@ -16,7 +16,7 @@ Every mechanism below is the same thing underneath: a React component put in a p
 
 Everything here is the **admin panel**. For the server — narrowing a read,
 adding a route, embedding the driver in your own process, `rebase eject` — see
-[Rebase doesn't do X](/docs/backend/extending), which is the same kind of table
+[Corabase doesn't do X](/docs/backend/extending), which is the same kind of table
 for the backend.
 
 ## Decision Table
@@ -261,7 +261,7 @@ panel shows, this is the wrong page. The server has its own ladder:
 | Make search find substrings *and* fold accents | `search.mode: "hybrid"` | [Search](/docs/backend/search) |
 | Own the server process | custom server, then `rebase eject` | [Extending the server](/docs/backend/extending) |
 
-→ [Rebase doesn't do X](/docs/backend/extending)
+→ [Corabase doesn't do X](/docs/backend/extending)
 
 ## Precedence Summary
 

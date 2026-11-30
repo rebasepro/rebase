@@ -1,11 +1,11 @@
 ---
-sourceHash: 512b1a9970d23a5b
+sourceHash: db41989b813b4ed5
 title: Realtime y WebSocket
 sidebar_label: Realtime
 description: Sincronización de datos en tiempo real, canales de difusión y seguimiento de presencia mediante WebSocket.
 ---
 
-Rebase incluye un motor en tiempo real integrado que envía cambios de datos a los clientes conectados a través de WebSocket.
+Corabase incluye un motor en tiempo real integrado que envía cambios de datos a los clientes conectados a través de WebSocket.
 Cuando cualquier registro se crea, actualiza o elimina, cada suscriptor que esté observando esa tabla o entidad recibe la actualización al instante, sin necesidad de sondeo (polling).
 
 ## Cómo funciona
@@ -13,21 +13,21 @@ Cuando cualquier registro se crea, actualiza o elimina, cada suscriptor que est�
 La canalización en tiempo real consta de tres etapas:
 
 1. **Disparador en base de datos** — Una mutación llega a la base de datos PostgreSQL (mediante API REST, SDK o Studio).
-2. **Distribución en el servidor (fan-out)** — El servidor de Rebase detecta el cambio y lo distribuye a cada suscripción WebSocket activa que coincida con la tabla o entidad afectada.
+2. **Distribución en el servidor (fan-out)** — El servidor de Corabase detecta el cambio y lo distribuye a cada suscripción WebSocket activa que coincida con la tabla o entidad afectada.
 3. **Callback del cliente** — El SDK tipado dispara tu callback `onUpdate` con los datos actualizados.
 
 ```
 ┌──────────────┐      ┌────────────────────┐      ┌──────────────┐
-│  PostgreSQL   │─────▶│  Rebase Server     │─────▶│  Client SDK  │
+│  PostgreSQL   │─────▶│  Corabase Server     │─────▶│  Client SDK  │
 │  LISTEN/NOTIFY│      │  RealtimeService   │      │  WebSocket   │
 └──────────────┘      └────────────────────┘      └──────────────┘
 ```
 
-Para implementaciones de múltiples instancias, Rebase utiliza `LISTEN/NOTIFY` de PostgreSQL para transportar los cambios entre las instancias del servidor. Esto se maneja automáticamente. Con la [captura de cambios a nivel de base de datos](/docs/backend/realtime-cdc/) activada (el valor predeterminado siempre que el rol de la base de datos pueda crear triggers), cada instancia escucha en el canal `rebase_cdc` al que publican los disparadores de captura, de modo que se registra una escritura sin importar qué proceso o herramienta la haya realizado. Sin la captura, cada instancia anuncia sus propias escrituras en el canal `rebase_entity_changes`, y una conexión dedicada en cada otra instancia las retransmite a sus suscriptores locales.
+Para implementaciones de múltiples instancias, Corabase utiliza `LISTEN/NOTIFY` de PostgreSQL para transportar los cambios entre las instancias del servidor. Esto se maneja automáticamente. Con la [captura de cambios a nivel de base de datos](/docs/backend/realtime-cdc/) activada (el valor predeterminado siempre que el rol de la base de datos pueda crear triggers), cada instancia escucha en el canal `rebase_cdc` al que publican los disparadores de captura, de modo que se registra una escritura sin importar qué proceso o herramienta la haya realizado. Sin la captura, cada instancia anuncia sus propias escrituras en el canal `rebase_entity_changes`, y una conexión dedicada en cada otra instancia las retransmite a sus suscriptores locales.
 
 ### Cero configuración
 
-El tiempo real está habilitado de forma predeterminada. No hay ninguna bandera que activar ni servicio que iniciar: si tu servidor Rebase se está ejecutando, el endpoint de WebSocket está disponible.
+El tiempo real está habilitado de forma predeterminada. No hay ninguna bandera que activar ni servicio que iniciar: si tu servidor Corabase se está ejecutando, el endpoint de WebSocket está disponible.
 
 ### A qué ruta responde el socket
 
@@ -35,11 +35,11 @@ El socket responde a las actualizaciones (upgrades) en una sola ruta: la ruta ba
 
 En un [servidor personalizado](/docs/backend/custom-server/), `backend.attachRealtime(server, { path })` define la ruta, y la opción `realtime.path` del adaptador de Postgres sobrescribe la que el servidor derivó.
 
-> De forma predeterminada, Rebase también emite eventos en tiempo real para escrituras realizadas **fuera** de la API (mediante `psql`, otro servicio o el editor SQL de Studio) siempre que la conexión a la base de datos lo admita; consulta [captura de cambios a nivel de base de datos](/docs/backend/realtime-cdc/).
+> De forma predeterminada, Corabase también emite eventos en tiempo real para escrituras realizadas **fuera** de la API (mediante `psql`, otro servicio o el editor SQL de Studio) siempre que la conexión a la base de datos lo admita; consulta [captura de cambios a nivel de base de datos](/docs/backend/realtime-cdc/).
 
 ## Suscripciones con el SDK tipado
 
-El SDK tipado de Rebase expone dos métodos de suscripción en el descriptor de acceso de cada tabla:
+El SDK tipado de Corabase expone dos métodos de suscripción en el descriptor de acceso de cada tabla:
 
 - **`listen()`** — Suscríbete a una tabla completa (con filtros opcionales).
 - **`listenById()`** — Suscríbete a una sola entidad por su ID.
@@ -415,7 +415,7 @@ if (ws) {
 }
 ```
 
-El panel de administración de Rebase muestra un banner propio mientras el estado es `disconnected`, y conserva las filas y registros que ya están en pantalla en lugar de reemplazarlos por un error.
+El panel de administración de Corabase muestra un banner propio mientras el estado es `disconnected`, y conserva las filas y registros que ya están en pantalla en lugar de reemplazarlos por un error.
 
 ## Autenticación y RLS
 
@@ -474,4 +474,4 @@ Si no se adjunta ningún controlador, estos se registran como advertencias. Ante
 
 - [SDK tipado](/docs/sdk) — Referencia completa del SDK, incluidos los descriptores de acceso de tablas tipados.
 - [Autenticación](/docs/backend/authentication) — Configura la autenticación JWT y las políticas RLS.
-- [Arquitectura del backend](/docs/backend) — Información general sobre la arquitectura del servidor Rebase.
+- [Arquitectura del backend](/docs/backend) — Información general sobre la arquitectura del servidor Corabase.

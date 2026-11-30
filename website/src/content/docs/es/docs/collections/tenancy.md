@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c1d614961675bb5
+sourceHash: 776516fd0baa7e40
 title: Tenancy
 sidebar_label: Tenancy
 description: Delimita cada fila de una tabla a un sitio, organización o espacio de trabajo con una sola declaración de tenant, aplicada mediante la seguridad a nivel de fila de Postgres.
@@ -7,7 +7,7 @@ description: Delimita cada fila de una tabla a un sitio, organización o espacio
 
 ## Qué hace
 
-`tenant` en una tabla especifica la columna que contiene el tenant al que pertenece una fila (un sitio, una organización, un espacio de trabajo) e indica de dónde proviene el tenant de quien realiza la llamada. A partir de esa única declaración, Rebase genera:
+`tenant` en una tabla especifica la columna que contiene el tenant al que pertenece una fila (un sitio, una organización, un espacio de trabajo) e indica de dónde proviene el tenant de quien realiza la llamada. A partir de esa única declaración, Corabase genera:
 
 - **Una política RLS restrictiva**, `<table>_tenant_scope`. Las políticas restrictivas se combinan mediante un operador lógico AND con todas las demás políticas de la tabla, por lo que la tenencia (tenancy) restringe lo que permite el `rls` de la tabla y nunca lo amplía. Una regla `access: "public"` en otra parte del archivo no puede anular este límite.
 - **Una columna `NOT NULL` e indexada.** Una fila sin tenant no pertenecería a nadie, y una columna de tenant no indexada convertiría cada lectura en un escaneo secuencial (sequential scan).

@@ -7,7 +7,7 @@ import { Button } from "@rebasepro/ui";
  * Hook to retrieve the SnackbarContext.
  *
  * Consider that in order to use this hook you need to have a parent
- * `Rebase`
+ * `Corabase`
  *
  * @see SnackbarController
  * @group Hooks and utilities

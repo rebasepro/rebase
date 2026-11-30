@@ -1,7 +1,7 @@
 import { defineFirestoreCollection } from "@rebasepro/firebase";
 
 /**
- * Users collection – mirrors the Rebase demo `users` Firestore collection.
+ * Users collection – mirrors the Corabase demo `users` Firestore collection.
  *
  * Schema includes:
  * - Basic profile fields (first_name, last_name, email, phone)

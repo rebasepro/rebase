@@ -807,7 +807,7 @@ export class RealtimeService extends EventEmitter implements RealtimeProvider {
     private cdcTableMap?: Map<string, RuntimeTable>;
     /**
      * Short-lived record of `path/id` keys this instance just fanned out via the
-     * app path (a Rebase-API mutation). When CDC echoes the same committed change
+     * app path (a Corabase-API mutation). When CDC echoes the same committed change
      * back to *this* instance, we suppress the duplicate — the change was already
      * delivered locally. Other instances have no such record, so they still
      * deliver the CDC event. External writes (psql, cron, SQL editor) never match
@@ -2002,7 +2002,7 @@ export class RealtimeService extends EventEmitter implements RealtimeProvider {
      * @param broadcast When true (default), also sends a pg_notify so other instances
      *                  pick up the change. Set to false when handling an incoming
      *                  cross-instance notification to avoid infinite loops.
-     * @param origin `"app"` (default) — a Rebase-API mutation on this instance;
+     * @param origin `"app"` (default) — a Corabase-API mutation on this instance;
      *               `"cdc"` — a database-level change observed via CDC (any writer,
      *               any instance). The origin drives de-duplication: an app emit
      *               records the change so this instance can suppress the matching
@@ -2017,7 +2017,7 @@ export class RealtimeService extends EventEmitter implements RealtimeProvider {
         this.debugLog("🔔 [RealtimeService] notifyUpdate called for path:", path, "id:", id, "isDelete:", row === null, "origin:", origin);
 
         // De-duplicate against database-level CDC. The app path (a mutation made
-        // through the Rebase API) fans out locally AND, once CDC is active, the
+        // through the Corabase API) fans out locally AND, once CDC is active, the
         // same committed change is echoed back to this instance via the WAL /
         // trigger stream. Record app emits so we can drop that echo here; deliver
         // any CDC event we did not originate (external writes, other instances).

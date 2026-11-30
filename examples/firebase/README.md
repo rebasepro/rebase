@@ -8,8 +8,8 @@ a `FirebaseAccessGate`, and four collections (`blog`, `demo`, `products`,
 
 This example is used for development purposes.
 
-IMPORTANT: If you want to get started using Rebase it is advisable to check the
-[docs](https://rebase.pro/docs)
+IMPORTANT: If you want to get started using Corabase it is advisable to check the
+[docs](https://corabase.dev/docs)
 
 The Firebase project it points at comes from the environment. Copy
 `.env.example` to `.env` and fill in your own project's web config — Project

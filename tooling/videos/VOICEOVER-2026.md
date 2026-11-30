@@ -1,6 +1,6 @@
-# Rebase & Rebase Cloud (2026 Series) — Agent Build Spec & Voice-Over Scripts
+# Corabase & Corabase Cloud (2026 Series) — Agent Build Spec & Voice-Over Scripts
 
-Ten short films built for **2026**, where coding agents write the app before lunch, runtime agents touch production data all day, and teams choose **Rebase** (MIT open source) and **Rebase Cloud** (private beta, opened in batches) so neither agents nor cloud vendors wreck production.
+Ten short films built for **2026**, where coding agents write the app before lunch, runtime agents touch production data all day, and teams choose **Corabase** (MIT open source) and **Corabase Cloud** (private beta, opened in batches) so neither agents nor cloud vendors wreck production.
 
 None of these ten films repeat the old boilerplate-era explainers ("look, TypeScript autocomplete!", "look, `init` creates a folder!", "look, a function is a file!"). Every film starts from an acute 2026 failure mode and proves the answer with **real, shipped capabilities in this monorepo**.
 
@@ -14,8 +14,8 @@ Read these files in `tooling/videos` before writing any scene code:
 2. **`src/series/films/03-agents.tsx` & `04-own.tsx` & `10-existing.tsx`** — reference patterns for `lines([...])`, `Frame`, `Code`, `Terminal`, `CHROMA`, `SURFACE`, `INK`, `FONT`, `ramp`, `ENTER`.
 3. **`src/live/words.ts` & `src/live/follow.ts`** — how the live teleprompter (`pnpm live`) tracks spoken words. Do **not** alter the `SCRIPT` strings below without re-running `pnpm lint:film <id>`: every script below has already been verified clean against `banned`, `repeat-word` (within 12 words), `repeat-run` (3-word runs), and `same-start` (two-word sentence openings), with zero CLI punctuation (`--flags`) inside spoken words.
 4. **Product & naming rules (`docs/PRODUCT.md`, `website/SITE-STORY.md`):**
-   - Product names: **Rebase Backend**, **Rebase CMS**, **Rebase Studio**; together CMS + Studio are **the admin panel** (lowercase). Never call the panel "optional" or a "separate product".
-   - **Rebase Cloud** is in **private beta** (live today with real tenants, opened in batches, priced per resource, requested at `rebase.pro/pricing` — never presented as self-serve GA or per-seat).
+   - Product names: **Corabase Backend**, **Corabase CMS**, **Corabase Studio**; together CMS + Studio are **the admin panel** (lowercase). Never call the panel "optional" or a "separate product".
+   - **Corabase Cloud** is in **private beta** (live today with real tenants, opened in batches, priced per resource, requested at `corabase.dev/pricing` — never presented as self-serve GA or per-seat).
    - **No TypeScript `any` and no structural casts.**
    - **Every command, JSON payload, log line, and code snippet on screen must match the repo sources listed under `Proof & Repo Sources` for each film.** Never invent flags or output lines.
 
@@ -43,16 +43,16 @@ Then inspect `tooling/videos/out/audit/<id>/wide/sheet.png`, `wide/cuts.png`, `t
 
 | # | `id` | Episode Title | Core Capability | Product Focus | `endCommand` |
 |---|---|---|---|---|---|
-| 01 | `claim` | Zero-Account Agent Provisioning | `rebase cloud init --claim` + one-click claim & key rotation | Rebase Cloud | `"rebase cloud init --claim"` |
-| 02 | `review-queue` | Agents Propose, Humans Approve | `@rebasepro/plugin-review` (`rebase.staged_changes` + cell diff) | Rebase + Cloud | `"pnpm add @rebasepro/plugin-review"` |
-| 03 | `claude-panel` | Your Admin Panel Inside Claude | `https://app.rebase.pro/mcp` + `@rebasepro/mcp-apps` (`show_collection`, `show_app`) | Cloud + OSS | `"rebase cloud connect <url>"` |
-| 04 | `db-branch` | Sub-Second Database Branches | `rebase db branch create`, `diff`, `merge` (`CREATE DATABASE … TEMPLATE`) | Rebase CLI | `"rebase db branch create experiment"` |
-| 05 | `time-machine` | Built-In Row Undo | `history: true` + `rebase data history` & `rebase data revert` | Rebase + Cloud | `"rebase data revert orders <id>"` |
-| 06 | `rls-simulate` | Prove Permissions Before Prod | `rebase rls simulate` + `<Rebase simulateAccess>` + `rls-policy-recursion` | Rebase Studio + CLI | `"rebase rls simulate"` |
-| 07 | `leave-supabase` | One-Command Supabase Escape | `rebase schema introspect --from supabase` + `rebase cloud db query` | Rebase + Cloud | `"rebase schema introspect --from supabase"` |
-| 08 | `safe-previews` | Agent Previews That Cannot Touch Prod | `rebase cloud deploy --preview-name` (isolated pod + empty Postgres) | Rebase Cloud | `"rebase cloud deploy --preview"` |
-| 09 | `one-cli` | One Agent-Safe CLI for Everything | `rebase data/logs/cron/storage` + `--project` Studio proxy + `--can` tokens | Rebase CLI + Cloud | `"pnpm dlx @rebasepro/cli init"` |
-| 10 | `honest-cloud` | Billed for Physics, Fireable Before Lunch | Resource dials, dedicated Postgres, `Open CMS` SSO, region warning, `rebase eject` | Rebase Cloud + OSS | `null` *(rebase.pro · Request beta access)* |
+| 01 | `claim` | Zero-Account Agent Provisioning | `rebase cloud init --claim` + one-click claim & key rotation | Corabase Cloud | `"rebase cloud init --claim"` |
+| 02 | `review-queue` | Agents Propose, Humans Approve | `@rebasepro/plugin-review` (`rebase.staged_changes` + cell diff) | Corabase + Cloud | `"pnpm add @rebasepro/plugin-review"` |
+| 03 | `claude-panel` | Your Admin Panel Inside Claude | `https://app.corabase.dev/mcp` + `@rebasepro/mcp-apps` (`show_collection`, `show_app`) | Cloud + OSS | `"rebase cloud connect <url>"` |
+| 04 | `db-branch` | Sub-Second Database Branches | `rebase db branch create`, `diff`, `merge` (`CREATE DATABASE … TEMPLATE`) | Corabase CLI | `"rebase db branch create experiment"` |
+| 05 | `time-machine` | Built-In Row Undo | `history: true` + `rebase data history` & `rebase data revert` | Corabase + Cloud | `"rebase data revert orders <id>"` |
+| 06 | `rls-simulate` | Prove Permissions Before Prod | `rebase rls simulate` + `<Rebase simulateAccess>` + `rls-policy-recursion` | Corabase Studio + CLI | `"rebase rls simulate"` |
+| 07 | `leave-supabase` | One-Command Supabase Escape | `rebase schema introspect --from supabase` + `rebase cloud db query` | Corabase + Cloud | `"rebase schema introspect --from supabase"` |
+| 08 | `safe-previews` | Agent Previews That Cannot Touch Prod | `rebase cloud deploy --preview-name` (isolated pod + empty Postgres) | Corabase Cloud | `"rebase cloud deploy --preview"` |
+| 09 | `one-cli` | One Agent-Safe CLI for Everything | `rebase data/logs/cron/storage` + `--project` Studio proxy + `--can` tokens | Corabase CLI + Cloud | `"pnpm dlx @rebasepro/cli init"` |
+| 10 | `honest-cloud` | Billed for Physics, Fireable Before Lunch | Resource dials, dedicated Postgres, `Open CMS` SSO, region warning, `rebase eject` | Corabase Cloud + OSS | `null` *(corabase.dev · Request beta access)* |
 
 ---
 
@@ -68,11 +68,11 @@ Then inspect `tooling/videos/out/audit/<id>/wide/sheet.png`, `wide/cuts.png`, `t
 ```ts
 const SCRIPT = lines([
     ["hook", "My coding agent just deployed a live production backend, and I haven't even created an account yet."],
-    ["run", "One Rebase Cloud command spins up Postgres, pushes the schema, and puts the API on a real public address."],
+    ["run", "One Corabase Cloud command spins up Postgres, pushes the schema, and puts the API on a real public address."],
     ["locked", "Until a human claims the project, mail ports remain shut, secrets stay hidden, and the whole stack self-destructs after seventy-two hours."],
     ["handover", "When the app works, my agent hands me a single-use link. I click it, drop the backend into my org, and keep shipping."],
     ["rotate", "Claiming revokes the agent's bootstrap token and rotates the service key behind its back with one clean restart."],
-    ["close", "Let agents build at full speed, then take the keys away on Rebase Cloud."],
+    ["close", "Let agents build at full speed, then take the keys away on Corabase Cloud."],
 ]);
 ```
 
@@ -104,11 +104,11 @@ const SCRIPT = lines([
 ```ts
 const SCRIPT = lines([
     ["hook", "Giving a support agent direct write access to your orders table is how you wake up to four hundred accidental refunds."],
-    ["stage", "With the Rebase review plugin, agents never hold write scopes. Instead, their key can only propose changes."],
+    ["stage", "With the Corabase review plugin, agents never hold write scopes. Instead, their key can only propose changes."],
     ["hold", "Every insert, update, or delete lands in a staged table that regular users cannot even see."],
     ["diff", "Your ops team opens the admin panel, checks a cell-level diff of what the bot wants to edit, and clicks approve."],
     ["apply", "Postgres runs that mutation inside one transaction under the human reviewer's own row-level security."],
-    ["close", "Agents do the legwork, people make the call, on self-hosted Rebase or Rebase Cloud."],
+    ["close", "Agents do the legwork, people make the call, on self-hosted Corabase or Corabase Cloud."],
 ]);
 ```
 
@@ -116,7 +116,7 @@ const SCRIPT = lines([
 
 - **`stage`:** Split credential card: `data:write:orders` crossed out in coral; `functions:invoke:review` lit up, alongside the 4-line `ReviewConfig` from `packages/plugin-review/README.md`.
 - **`hold`:** Flow diagram: `support-agent (rk_live_…)` sends an update (`status: "paid" → "refunded"`) → routed into `rebase.staged_changes` while live `public.orders` stays untouched.
-- **`diff`:** Rebase CMS Review Queue row showing the actor badge, operation (`UPDATE`), struck-through old value vs. proposed value (`diffStagedChange`), and the **Approve** button.
+- **`diff`:** Corabase CMS Review Queue row showing the actor badge, operation (`UPDATE`), struck-through old value vs. proposed value (`diffStagedChange`), and the **Approve** button.
 - **`apply`:** Single transaction box: `BEGIN → SET LOCAL role rebase_user (ops reviewer) → UPDATE orders → mark staged_changes approved → COMMIT`.
 
 ### Proof & Repo Sources
@@ -141,16 +141,16 @@ const SCRIPT = lines([
 const SCRIPT = lines([
     ["hook", "Stop vibe-coding fifty throwaway internal dashboards that break the next time somebody renames a column."],
     ["blind", "And definitely stop letting Claude edit production database rows blind in plain text."],
-    ["open", "Connect Rebase to Claude, ask for your orders, and your real admin table opens inside the chat with live search, filters, and forms."],
+    ["open", "Connect Corabase to Claude, ask for your orders, and your real admin table opens inside the chat with live search, filters, and forms."],
     ["app", "Need a custom view? Ask Claude to sketch an interactive app over those records and run it right there."],
     ["confirm", "Every edit, deploy, rollback, or cron trigger shows the exact plan first and waits for your click, signed in as your own account."],
-    ["close", "Use it on Rebase Cloud from your laptop or phone, or link any self-hosted server in seconds."],
+    ["close", "Use it on Corabase Cloud from your laptop or phone, or link any self-hosted server in seconds."],
 ]);
 ```
 
 ### Visual Device & Scenes
 
-- **`blind`:** Left side shows raw JSON text mutation hazard vs. clean connector URL `https://app.rebase.pro/mcp` (`OAuth 2.1 · your Rebase account`).
+- **`blind`:** Left side shows raw JSON text mutation hazard vs. clean connector URL `https://app.corabase.dev/mcp` (`OAuth 2.1 · your Corabase account`).
 - **`open`:** Use the real screenshot assets in `docs/claude-directory/screenshots/1-table.png` (or faithfully render `show_collection` / `show_record` MCP App frame inside a conversation card, with search, filter chips, switches, and paging).
 - **`app`:** `show_app` tool badge rendering a live custom React micro-app preloaded with the table's first page.
 - **`confirm`:** Two-step confirmation card (`docs/claude-directory/screenshots/2-edit-plan.png` / `write`, `deploy`, `env`, `cron` annotated `destructiveHint: true` → Plan preview → **Confirm & Save** button, plus badge `Acts as you · RLS enforced · no service key`).
@@ -158,7 +158,7 @@ const SCRIPT = lines([
 ### Proof & Repo Sources
 
 - Read `docs/claude-directory/SUBMISSION.md`, `docs/hosted-mcp-connector.md`, `website/dist/ai.md`, and `packages/mcp-apps/`:
-  - Connector URL: `https://app.rebase.pro/mcp`.
+  - Connector URL: `https://app.corabase.dev/mcp`.
   - Tools: `projects`, `project_status`, `logs`, `schema`, `query`, `show_collection` (or `show_table`), `show_record`, `show_app`, `write`, `deploy`, `env`, `cron`.
   - Self-hosted bridge command: `rebase cloud connect <url>`.
 
@@ -177,7 +177,7 @@ const SCRIPT = lines([
 const SCRIPT = lines([
     ["hook", "Before you let an agent run a risky migration or backfill ten thousand rows, clone the database."],
     ["clone", "One CLI command gives you a full copy in under a second, including every table, index, row, and security policy."],
-    ["how", "Postgres copies the underlying files straight on disk through native templates right after Rebase evicts idle connection pools."],
+    ["how", "Postgres copies the underlying files straight on disk through native templates right after Corabase evicts idle connection pools."],
     ["wild", "Point your coding agent at that isolated copy and let it go wild while production feels nothing."],
     ["merge", "Inspect every changed record in the terminal diff, then merge back only the row updates that look right."],
     ["close", "Instant database branches without moving your Postgres to a proprietary vendor."],
@@ -212,7 +212,7 @@ const SCRIPT = lines([
 ```ts
 const SCRIPT = lines([
     ["hook", "Sooner or later, an agent script with a bad filter is going to wipe out the wrong customer records."],
-    ["on", "In Rebase, entity history is switched on out of the box. Every create, update, and delete snapshots what changed, who did it, and what sat there before."],
+    ["on", "In Corabase, entity history is switched on out of the box. Every create, update, and delete snapshots what changed, who did it, and what sat there before."],
     ["privacy", "Viewing an audit trail checks the exact policy protecting that record, and never leaks columns from related tables."],
     ["cli", "Open your terminal, pull the timeline for that broken order, and compare every version in seconds."],
     ["revert", "One revert command writes the previous values back through the API with all hooks and permissions intact."],
@@ -249,7 +249,7 @@ const SCRIPT = lines([
 const SCRIPT = lines([
     ["hook", "Nobody actually tests row-level security across five roles and fifteen tables, because doing it by hand is miserable."],
     ["guess", "Teams eyeball the SQL, push to production, and pray one buyer cannot read someone else's invoices."],
-    ["sim", "With Rebase, you run the simulator from your terminal or switch on Simulate Access inside Studio."],
+    ["sim", "With Corabase, you run the simulator from your terminal or switch on Simulate Access inside Studio."],
     ["matrix", "Pick any person, role, or scoped agent key, and see across every table what Postgres serves and what comes back forbidden."],
     ["loop", "Before you even deploy, our verifier catches policies referencing each other in a loop, stopping infinite recursion crashes cold."],
     ["close", "Quit guessing what your database rules allow, and prove them before launch."],
@@ -271,7 +271,7 @@ const SCRIPT = lines([
 
 ## 07 · One-Command Supabase Escape — `leave-supabase`
 
-- **Accent:** `#34D399` (clean translation table from Supabase SQL → Rebase TypeScript)
+- **Accent:** `#34D399` (clean translation table from Supabase SQL → Corabase TypeScript)
 - **`endCommand`:** `"rebase schema introspect --from supabase"`
 - **`toCorner`:** `{ line: "why", word: "Your" }`
 - **`close`:** `{ line: "close", word: "Preserve" }`
@@ -282,9 +282,9 @@ const SCRIPT = lines([
 const SCRIPT = lines([
     ["hook", "Try moving off Supabase by hand, and your first migration dies on proprietary auth functions before a single table loads."],
     ["why", "Your schemas get tangled up with custom Postgres roles, UUID user links, and service-role shortcuts."],
-    ["cmd", "Point the Rebase schema introspector at your live Supabase connection string with one flag."],
+    ["cmd", "Point the Corabase schema introspector at your live Supabase connection string with one flag."],
     ["translate", "It rewrites user defaults into server hooks, converts authenticated and anon rules into clean policies, and drops service-role backdoors."],
-    ["honest", "Anything outside your tables, like triggers, custom SQL functions, and check constraints, gets saved into a file you can run straight on Rebase Cloud."],
+    ["honest", "Anything outside your tables, like triggers, custom SQL functions, and check constraints, gets saved into a file you can run straight on Corabase Cloud."],
     ["close", "Preserve every user ID, own your stack, and leave lock-in behind."],
 ]);
 ```
@@ -318,11 +318,11 @@ const SCRIPT = lines([
 ```ts
 const SCRIPT = lines([
     ["hook", "When four coding agents open backend pull requests before lunch, a shared staging server turns into a crime scene."],
-    ["deploy", "On Rebase Cloud, pass a preview name when you deploy, and that branch gets its own live address in seconds."],
+    ["deploy", "On Corabase Cloud, pass a preview name when you deploy, and that branch gets its own live address in seconds."],
     ["isolated", "Every backend preview boots inside an isolated pod on a fresh, empty Postgres instance with a separate service key."],
     ["why", "Production tables stay untouched, live security policies never get overwritten, and scheduled jobs cannot fire against real users."],
     ["guard", "Even the upload route is fail-safe: hit an older control plane by mistake, and it returns four-oh-four rather than touching live traffic."],
-    ["close", "Ship ten agent branches at once with Rebase Cloud and stop sweating production."],
+    ["close", "Ship ten agent branches at once with Corabase Cloud and stop sweating production."],
 ]);
 ```
 
@@ -351,7 +351,7 @@ const SCRIPT = lines([
 ```ts
 const SCRIPT = lines([
     ["hook", "Agents are incredible in a terminal right up until a piped script misreads a flag and deletes production."],
-    ["reach", "The Rebase CLI drives your whole running app: query rows as JSON or CSV, tail logs, run crons, upload files, or run remote SQL directly."],
+    ["reach", "The Corabase CLI drives your whole running app: query rows as JSON or CSV, tail logs, run crons, upload files, or run remote SQL directly."],
     ["proxy", "Target any Cloud project by slug, and requests route through our Studio proxy so your live service key never enters local memory."],
     ["guard", "Pipe a destructive command with no terminal attached, and it stops cold with confirmation-required unless you explicitly approve."],
     ["token", "For CI and background bots, mint a ninety-day token narrowed to deploys and logs, unable to create new keys or overwrite live backups."],
@@ -379,7 +379,7 @@ const SCRIPT = lines([
 ## 10 · Billed for Physics, Fireable Before Lunch — `honest-cloud`
 
 - **Accent:** `CHROMA.coral` (`#34D399` on zero-seat CMS & same-day `rebase eject`)
-- **`endCommand`:** `null` *(end card shows `rebase.pro` — Rebase Cloud is private beta by request)*
+- **`endCommand`:** `null` *(end card shows `corabase.dev` — Corabase Cloud is private beta by request)*
 - **`toCorner`:** `{ line: "physics", word: "Postgres" }`
 - **`close`:** `{ line: "close", word: "And" }`
 
@@ -388,8 +388,8 @@ const SCRIPT = lines([
 ```ts
 const SCRIPT = lines([
     ["hook", "Two habits in cloud pricing need to die: charging thirty dollars a seat for an admin panel, and selling fake reserved compute on pooled databases."],
-    ["physics", "Postgres has zero per-tenant CPU quotas, so multi-tenant clusters cannot reserve anything. On Rebase Cloud, every project gets a dedicated engine."],
-    ["dials", "Turn three dials for app, database, and storage, read the itemized price, and invite fifty teammates to Rebase CMS for nothing extra."],
+    ["physics", "Postgres has zero per-tenant CPU quotas, so multi-tenant clusters cannot reserve anything. On Corabase Cloud, every project gets a dedicated engine."],
+    ["dials", "Turn three dials for app, database, and storage, read the itemized price, and invite fifty teammates to Corabase CMS for nothing extra."],
     ["signin", "Owners click Open CMS in the console and land inside their panel already signed in, with zero bootstrap passwords to wire up."],
     ["region", "Place an app in Germany and an external Postgres in Belgium, and the form warns you up front about latency and double egress."],
     ["close", "And because Cloud runs our exact MIT image, a standard dump plus eject moves everything onto your own box the same day."],
@@ -398,15 +398,15 @@ const SCRIPT = lines([
 
 ### Visual Device & Scenes
 
-- **`physics`:** Left card (`Shared Postgres "Reserved" Tier` crossed out: `PostgreSQL has no per-database CPU/RAM quota`) vs. right card (`Rebase Cloud: Dedicated CNPG Instance per project, or BYODB`).
-- **`dials`:** The Rebase Cloud create-project resource dials (`App` · `Database (10 GiB+)` · `Storage`) with live itemized monthly figure + badge `50 CMS seats → +€0.00`.
-- **`signin`:** Rebase Cloud project header showing the **Open CMS** button → mints 1-minute single-use token → lands straight inside Rebase CMS signed in as `admin`.
+- **`physics`:** Left card (`Shared Postgres "Reserved" Tier` crossed out: `PostgreSQL has no per-database CPU/RAM quota`) vs. right card (`Corabase Cloud: Dedicated CNPG Instance per project, or BYODB`).
+- **`dials`:** The Corabase Cloud create-project resource dials (`App` · `Database (10 GiB+)` · `Storage`) with live itemized monthly figure + badge `50 CMS seats → +€0.00`.
+- **`signin`:** Corabase Cloud project header showing the **Open CMS** button → mints 1-minute single-use token → lands straight inside Corabase CMS signed in as `admin`.
 - **`region`:** Placement warning callout (`App: Falkenstein · DB: Belgium` → `crossBoundaryWarning`: *"Every query will cross the public internet… expect tens of milliseconds per round trip and egress billed on both sides"*).
-- **`close`:** presenter grows back beside `rebase db backup` (`pg_dump`) + `rebase eject` (`Dockerfile`, `docker-compose.yml`, `rebasepro/server` MIT image) + `Private beta · Request access at rebase.pro`.
+- **`close`:** presenter grows back beside `rebase db backup` (`pg_dump`) + `rebase eject` (`Dockerfile`, `docker-compose.yml`, `rebasepro/server` MIT image) + `Private beta · Request access at corabase.dev`.
 
 ### Proof & Repo Sources
 
-- Read `saas/OFFERING.md` (lines 10–69), `saas` commit `2c1b0b3` (`the create form sizes a project with dials and itemises its price`) & `d913586` (`10 GiB` default), `CHANGELOG.md` (`0.34.0` line 44: `Open CMS` / `Continue with Rebase Cloud` via `POST /api/auth/platform-signin`), `website/src/i18n/en.ts` (`cloud.status`, `pricing.cloud.*`), and `packages/cli/src/commands/eject.ts`.
+- Read `saas/OFFERING.md` (lines 10–69), `saas` commit `2c1b0b3` (`the create form sizes a project with dials and itemises its price`) & `d913586` (`10 GiB` default), `CHANGELOG.md` (`0.34.0` line 44: `Open CMS` / `Continue with Corabase Cloud` via `POST /api/auth/platform-signin`), `website/src/i18n/en.ts` (`cloud.status`, `pricing.cloud.*`), and `packages/cli/src/commands/eject.ts`.
 
 ---
 

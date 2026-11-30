@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The Rebase runtime entrypoint.
+ * The Corabase runtime entrypoint.
  *
  * Runs a built project bundle. This is what the official `rebasepro/server`
  * container image executes, and what a self-hosted deployment runs directly:
@@ -18,7 +18,7 @@ const args = process.argv.slice(2);
 
 if (args[0] === "--help" || args[0] === "-h") {
     console.log(`
-rebase-server — run a built Rebase project bundle
+rebase-server — run a built Corabase project bundle
 
 Usage:
   rebase-server [bundle-dir]
@@ -54,7 +54,7 @@ Key environment variables:
 Additional databases and buckets are configured by suffixing the variable with
 the source key, e.g. DATABASE_URL__ANALYTICS or S3_BUCKET__MEDIA.
 
-Docs: https://rebase.pro/docs/deployment/self-hosting/
+Docs: https://corabase.dev/docs/deployment/self-hosting/
 `.trim());
     process.exit(0);
 }

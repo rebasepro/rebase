@@ -134,7 +134,7 @@ describe("the steps, per flavour", () => {
             "  #    backend/schema/index.ts. dev creates it and regenerates the typed SDK.",
             "  # 2. Choose how it looks in the admin in frontend/src/cms/<table>.tsx.",
             "  # 3. Call the API from a script: pnpm run example (scripts/example.ts).",
-            "  # 4. Ship it to Rebase Cloud, or self-host it with docker compose (README.md):",
+            "  # 4. Ship it to Corabase Cloud, or self-host it with docker compose (README.md):",
             "  pnpm run deploy",
           ]
         `);
@@ -146,7 +146,7 @@ describe("the steps, per flavour", () => {
             "  cd my-app",
             "",
             "  # Your custom database is configured in .env.",
-            "  # If the database is empty, push the Rebase schema to initialize it:",
+            "  # If the database is empty, push the Corabase schema to initialize it:",
             "  pnpm run db:push",
             "",
             "  # Then start the development server:",
@@ -161,7 +161,7 @@ describe("the steps, per flavour", () => {
             "  #    backend/schema/index.ts. dev creates it and regenerates the typed SDK.",
             "  # 2. Choose how it looks in the admin in frontend/src/cms/<table>.tsx.",
             "  # 3. Call the API from a script: pnpm run example (scripts/example.ts).",
-            "  # 4. Ship it to Rebase Cloud, or self-host it with docker compose (README.md):",
+            "  # 4. Ship it to Corabase Cloud, or self-host it with docker compose (README.md):",
             "  pnpm run deploy",
           ]
         `);
@@ -189,7 +189,7 @@ describe("the steps, per flavour", () => {
             "  #    backend/schema/index.ts. dev creates it and regenerates the typed SDK.",
             "  # 2. Choose how it looks in the admin in frontend/src/cms/<table>.tsx.",
             "  # 3. Call the API from a script: pnpm run example (scripts/example.ts).",
-            "  # 4. Ship it to Rebase Cloud, or self-host it with docker compose (README.md):",
+            "  # 4. Ship it to Corabase Cloud, or self-host it with docker compose (README.md):",
             "  pnpm run deploy",
           ]
         `);
@@ -225,7 +225,7 @@ describe("the steps, per flavour", () => {
             "",
             "  # 1. Open the URL dev prints. Ports come from the project's path, so trust the terminal.",
             "  # 2. Every table with row-level security and a policy is served at /api/data/<table>.",
-            "  # 3. Ship it to Rebase Cloud:",
+            "  # 3. Ship it to Corabase Cloud:",
             "  pnpm run deploy",
             "  #    or self-host it with Docker. README.md has both.",
           ]
@@ -260,7 +260,7 @@ describe("the steps, per flavour", () => {
             "",
             "  # 1. Open the URL dev prints. Ports come from the project's path, so trust the terminal.",
             "  # 2. Every table with row-level security and a policy is served at /api/data/<table>.",
-            "  # 3. Ship it to Rebase Cloud:",
+            "  # 3. Ship it to Corabase Cloud:",
             "  pnpm run deploy",
             "  #    or self-host it with Docker. README.md has both.",
           ]
@@ -286,7 +286,7 @@ describe("the steps, per flavour", () => {
             "",
             "  # 1. Open the URL dev prints. Ports come from the project's path, so trust the terminal.",
             "  # 2. Every table with row-level security and a policy is served at /api/data/<table>.",
-            "  # 3. Ship it to Rebase Cloud:",
+            "  # 3. Ship it to Corabase Cloud:",
             "  pnpm run deploy",
             "  #    or self-host it with Docker. README.md has both.",
           ]

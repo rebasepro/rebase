@@ -2,7 +2,7 @@ import { User as FirebaseUser } from "firebase/auth";
 import { FirestoreTextSearchController, FirestoreTextSearchControllerBuilder } from "../types";
 import { CollectionConfig } from "@rebasepro/cms-types";
 
-const DEFAULT_SERVER = "https://api.rebase.pro";
+const DEFAULT_SERVER = "https://api.corabase.dev";
 
 /**
  * Utility function to perform a text search in an algolia index,

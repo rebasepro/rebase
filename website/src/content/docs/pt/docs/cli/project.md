@@ -1,11 +1,11 @@
 ---
-sourceHash: f6e7c705c409b9aa
+sourceHash: a825cbb103ab0de7
 title: Um app em execução
 sidebar_label: Um app em execução
-description: Comandos da CLI que atuam em um app Rebase em execução por meio de sua API — linhas, usuários, cron, logs, funções, arquivos, o simulador de RLS — no rebase dev, em um servidor especificado ou em um projeto Rebase Cloud.
+description: Comandos da CLI que atuam em um app Corabase em execução por meio de sua API — linhas, usuários, cron, logs, funções, arquivos, o simulador de RLS — no rebase dev, em um servidor especificado ou em um projeto Corabase Cloud.
 ---
 
-Esses comandos comunicam-se com um app em execução por meio de sua própria API, portanto, a segurança em nível de linha (RLS), o acesso a campos, hooks e políticas de armazenamento decidem o que eles podem fazer, assim como fazem para o SDK. Eles alcançam o `rebase dev` local, um servidor especificado por você ou um projeto do Rebase Cloud, com as mesmas flags em qualquer lugar.
+Esses comandos comunicam-se com um app em execução por meio de sua própria API, portanto, a segurança em nível de linha (RLS), o acesso a campos, hooks e políticas de armazenamento decidem o que eles podem fazer, assim como fazem para o SDK. Eles alcançam o `rebase dev` local, um servidor especificado por você ou um projeto do Corabase Cloud, com as mesmas flags em qualquer lugar.
 
 ## Escolhendo o servidor e a credencial
 
@@ -13,8 +13,8 @@ Esses comandos comunicam-se com um app em execução por meio de sua própria AP
 |---|---|
 | *(nenhuma)* | `REBASE_BASE_URL` (shell, depois `.env`), caso contrário, o `rebase dev` que este checkout está executando; com a chave de serviço do `.env` |
 | `--url <server>` | Esse servidor, com a chave de serviço do `.env` |
-| `--project <slug>` | Um projeto do Rebase Cloud, por meio do proxy do Studio no console: você faz login com `rebase cloud login`, e o plano de controle anexa a chave do app do lado dele, para que nenhuma chave chegue à sua máquina. Proprietários e administradores da organização, em um projeto com o acesso ao Studio ativado (`rebase cloud settings set --studio on`) |
-| `--cloud` | O projeto do Rebase Cloud ao qual este diretório está vinculado |
+| `--project <slug>` | Um projeto do Corabase Cloud, por meio do proxy do Studio no console: você faz login com `rebase cloud login`, e o plano de controle anexa a chave do app do lado dele, para que nenhuma chave chegue à sua máquina. Proprietários e administradores da organização, em um projeto com o acesso ao Studio ativado (`rebase cloud settings set --studio on`) |
+| `--cloud` | O projeto do Corabase Cloud ao qual este diretório está vinculado |
 | `--token <bearer>` | Envia este bearer em vez disso: uma chave `rk_` ou o token de acesso de um usuário. Em um projeto Cloud, vai para o próprio endereço do app |
 | `--session` | Envia a sessão de pessoa que o `rebase auth login` armazenou para aquele servidor |
 | `--anon` | Não envia nada: o que um visitante recebe |
@@ -111,7 +111,7 @@ rebase users guests prune --older-than 30d --yes
 | `roles` | `editor;viewer`, entre aspas `"editor,viewer"`, ou um array Postgres `{editor,viewer}` |
 | `password_hash` / `encrypted_password` | O hash que o outro sistema armazenou. Lido apenas com `--password-hashes bcrypt`; sem a flag, um arquivo que contenha esta coluna é recusado antes de qualquer envio |
 
-Nenhum e-mail é enviado. Com `--password-hashes bcrypt`, uma conta cuja linha possua um hash faz login com a senha que tinha anteriormente, e seu primeiro login substitui o hash pelo hash nativo do Rebase. Qualquer outra conta importada faz login por magic link, código por e-mail, um provedor ou redefinição de senha. Uma senha em texto puro nunca é importada. Uma conta cujo id ou email já esteja em uso é reportada como ignorada (skipped) e mantida como está, nunca atualizada, para que o arquivo possa ser executado novamente. Cada conta é reportada como criada, ignorada ou com falha, com o respectivo motivo; o comando encerra com código 1 se houver alguma falha. `--dry-run` verifica cada conta sem gravar nada. A CLI envia 100 contas por requisição (`POST /api/admin/users/import`), funcionando da mesma forma no `rebase dev`, em um servidor ou em um projeto Rebase Cloud.
+Nenhum e-mail é enviado. Com `--password-hashes bcrypt`, uma conta cuja linha possua um hash faz login com a senha que tinha anteriormente, e seu primeiro login substitui o hash pelo hash nativo do Corabase. Qualquer outra conta importada faz login por magic link, código por e-mail, um provedor ou redefinição de senha. Uma senha em texto puro nunca é importada. Uma conta cujo id ou email já esteja em uso é reportada como ignorada (skipped) e mantida como está, nunca atualizada, para que o arquivo possa ser executado novamente. Cada conta é reportada como criada, ignorada ou com falha, com o respectivo motivo; o comando encerra com código 1 se houver alguma falha. `--dry-run` verifica cada conta sem gravar nada. A CLI envia 100 contas por requisição (`POST /api/admin/users/import`), funcionando da mesma forma no `rebase dev`, em um servidor ou em um projeto Corabase Cloud.
 
 A partir do Supabase:
 
@@ -221,7 +221,7 @@ rebase mcp url                            # the endpoint's URL
 | `--name <name>` | O nome sob o qual registrar o servidor. Padrão: o nome do projeto, com `-local` para um servidor de desenvolvimento |
 | `--print` | Imprime a URL, o comando do Claude Code e os links de instalação, sem alterar nada |
 | `--url <server>` | O backend neste endereço. Padrão: `REBASE_BASE_URL`, caso contrário o `rebase dev` em execução |
-| `--cloud` | O projeto do Rebase Cloud ao qual este diretório está vinculado |
+| `--cloud` | O projeto do Corabase Cloud ao qual este diretório está vinculado |
 | `--json` | Saída legível por máquina |
 
 `rebase mcp url` aceita `--url`, `--cloud` e `--json`. O que cada cliente faz com a URL está em [Conectando um cliente](/docs/ai/remote-mcp/#connecting-a-client). Este não é o servidor MCP de desenvolvimento em `.mcp.json`, configurado por `rebase skills install --mcp`.
@@ -230,5 +230,5 @@ rebase mcp url                            # the endpoint's URL
 
 - [Índice de endpoints](/docs/backend/endpoints/) — todas as rotas alcançadas por esses comandos e o escopo necessário para cada uma
 - [API REST](/docs/backend/api/) — a sintaxe de filtro, ordenação e paginação repassada pelo `rebase data`
-- [rebase cloud](/docs/cli/cloud/) — o próprio projeto no Rebase Cloud: deploys, ambiente, backups, acesso ao Studio
+- [rebase cloud](/docs/cli/cloud/) — o próprio projeto no Corabase Cloud: deploys, ambiente, backups, acesso ao Studio
 - [Referência da CLI](/docs/cli/) — todos os outros comandos

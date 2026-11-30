@@ -3,12 +3,12 @@
  * `storage_head` and `storage_get`.
  *
  * Served on the platform's MCP endpoint (`platform-mcp.ts`) only, for a
- * platform token holding `storage:read`, so the hosted Rebase connector can
+ * platform token holding `storage:read`, so the hosted Corabase connector can
  * answer "is the file this row points at in the bucket?" the way it answers
  * "what is in this row?". The public `/mcp` does not offer them.
  *
  * The tools read through the app's own storage sources — the controllers its
- * routes serve, whichever store backs them (Rebase Cloud's managed storage, an
+ * routes serve, whichever store backs them (Corabase Cloud's managed storage, an
  * `S3_*` bucket, GCS, local disk) — and hold every call to what `GET
  * /storage/list` and `GET /storage/metadata/*` hold a request to:
  *

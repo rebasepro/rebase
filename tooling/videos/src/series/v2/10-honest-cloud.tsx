@@ -7,7 +7,7 @@ import { Body, checkFilm, Headline, lines, useBodyFor, useCue, type FilmSpec } f
 /**
  * 10 — BILLED FOR PHYSICS, FIREABLE BEFORE LUNCH.
  *
- * Rebase Cloud (private beta by request at rebase.pro) refuses two dishonest
+ * Corabase Cloud (private beta by request at corabase.dev) refuses two dishonest
  * cloud conventions: fake "reserved" tiers on pooled Postgres (the engine has
  * no per-database CPU/RAM quota) and per-seat admin taxes. Every project gets
  * a dedicated CNPG instance (or BYODB), resource dials with itemized pricing
@@ -23,8 +23,8 @@ const CYAN = CHROMA.cyan;
 
 const SCRIPT = lines([
     ["hook", "Two habits in cloud pricing need to end: thirty dollars a seat for an admin panel, and reserved compute on databases that can't reserve anything."],
-    ["physics", "Postgres has no per-tenant CPU quotas, so a shared cluster can't guarantee you anything. On Rebase Cloud, every project gets a dedicated engine."],
-    ["dials", "Set three dials for app, database, and storage, read the itemized price, and invite fifty teammates to Rebase CMS at no extra cost."],
+    ["physics", "Postgres has no per-tenant CPU quotas, so a shared cluster can't guarantee you anything. On Corabase Cloud, every project gets a dedicated engine."],
+    ["dials", "Set three dials for app, database, and storage, read the itemized price, and invite fifty teammates to Corabase CMS at no extra cost."],
     ["signin", "Owners click Open CMS in the console and land in their panel already signed in, with no bootstrap passwords to set up."],
     ["region", "Put an app in Germany and an external Postgres in Belgium, and the form warns you about latency and double egress up front."],
     ["close", "Because Cloud runs our exact MIT image, a standard dump plus eject moves everything onto your own server the same day."],
@@ -243,7 +243,7 @@ const Physics: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Right card: Rebase Cloud · Dedicated CNPG Instance */}
+                    {/* Right card: Corabase Cloud · Dedicated CNPG Instance */}
                     <div
                         style={{
                             padding: tall ? "20px 22px" : "26px 28px",
@@ -268,7 +268,7 @@ const Physics: React.FC = () => {
                                         color: EMERALD,
                                     }}
                                 >
-                                    REBASE CLOUD
+                                    CORABASE CLOUD
                                 </span>
                                 <span
                                     style={{
@@ -454,7 +454,7 @@ const Dials: React.FC = () => {
                                 Create Project
                             </span>
                             <span style={{ fontFamily: FONT.mono, fontSize: tall ? 14 : 15, color: INK.muted }}>
-                                · Rebase Cloud
+                                · Corabase Cloud
                             </span>
                         </div>
                         <span
@@ -605,7 +605,7 @@ const Dials: React.FC = () => {
                                             fontSize: tall ? 16 : 18,
                                         }}
                                     >
-                                        <span style={{ color: EMERALD }}>Rebase CMS &amp; Studio</span>
+                                        <span style={{ color: EMERALD }}>Corabase CMS &amp; Studio</span>
                                         <span style={{ color: EMERALD, fontWeight: 600 }}>€0.00 / seat</span>
                                     </div>
                                 </div>
@@ -668,7 +668,7 @@ const SignIn: React.FC = () => {
         <>
             <Headline text={headline} at={0} accent={CYAN} mark={["One", "click"]} />
             <Body x={x} y={y} w={w}>
-                {/* 1. Rebase Cloud console project top bar (quiet monochrome chrome) */}
+                {/* 1. Corabase Cloud console project top bar (quiet monochrome chrome) */}
                 <div
                     style={{
                         borderRadius: FRAME.radius,
@@ -697,7 +697,7 @@ const SignIn: React.FC = () => {
                                 acme / shop
                             </div>
                             <div style={{ fontFamily: FONT.mono, fontSize: 14, color: INK.muted, marginTop: 2 }}>
-                                app.rebase.pro · owner@acme.dev
+                                app.corabase.dev · owner@acme.dev
                             </div>
                         </div>
                     </div>
@@ -771,7 +771,7 @@ const SignIn: React.FC = () => {
                     </div>
                 </div>
 
-                {/* 3. Rebase CMS window signed in as admin (quiet monochrome chrome) */}
+                {/* 3. Corabase CMS window signed in as admin (quiet monochrome chrome) */}
                 <div
                     style={{
                         borderRadius: FRAME.radius,
@@ -796,7 +796,7 @@ const SignIn: React.FC = () => {
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                             <span style={{ width: 6, height: 6, borderRadius: 99, background: EMERALD, flexShrink: 0 }} />
                             <span style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: tall ? 17 : 18, color: INK.high }}>
-                                Rebase CMS
+                                Corabase CMS
                             </span>
                             <span style={{ fontFamily: FONT.mono, fontSize: 14, color: INK.muted }}>
                                 shop.rebase.website/admin
@@ -1117,7 +1117,7 @@ const Region: React.FC = () => {
                             <span style={{ color: CYAN }}>rebase eject</span> → MIT image on your own box
                         </div>
                         <div style={{ fontFamily: FONT.body, fontSize: tall ? 15 : 17, color: INK.copy, marginTop: 4 }}>
-                            Same-day exit · Rebase Cloud private beta by request at rebase.pro
+                            Same-day exit · Corabase Cloud private beta by request at corabase.dev
                         </div>
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

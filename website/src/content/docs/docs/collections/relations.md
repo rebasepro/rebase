@@ -194,7 +194,7 @@ rows cannot say which one a related row belongs to. A row whose `sourceKey` is
 
 ## manyToMany — through a junction
 
-`manyToMany` links rows through a junction table that Rebase creates, with
+`manyToMany` links rows through a junction table that Corabase creates, with
 row-level security of its own. Removing a link deletes the junction row, never
 the target.
 

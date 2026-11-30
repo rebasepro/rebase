@@ -1,13 +1,13 @@
 ---
-sourceHash: 76cb1578ad9289ff
+sourceHash: 97983758c6c22159
 title: "Receta: Migración desde Supabase"
 sidebar_label: Migración desde Supabase
-description: "Mueve un proyecto de Supabase a Rebase: introspecciona el esquema, aplica los objetos SQL que no son tablas, copia los datos manteniendo los ID de usuario, migra las edge functions y despliega, todo desde la CLI."
+description: "Mueve un proyecto de Supabase a Corabase: introspecciona el esquema, aplica los objetos SQL que no son tablas, copia los datos manteniendo los ID de usuario, migra las edge functions y despliega, todo desde la CLI."
 ---
 
 ## Descripción general
 
-Esto traslada un proyecto de Supabase (tablas, seguridad a nivel de fila, funciones SQL y disparadores, usuarios, un bucket de almacenamiento, edge functions) a un proyecto de Rebase, primero localmente y luego en [Rebase Cloud](/docs/deployment/cloud/). Todo se realiza mediante comandos de CLI. Para seguir ejecutando la aplicación sobre la base de datos de Supabase en lugar de abandonarla, consulta [Supabase](/docs/deployment/existing-database/#supabase) en la página de bases de datos existentes.
+Esto traslada un proyecto de Supabase (tablas, seguridad a nivel de fila, funciones SQL y disparadores, usuarios, un bucket de almacenamiento, edge functions) a un proyecto de Corabase, primero localmente y luego en [Corabase Cloud](/docs/deployment/cloud/). Todo se realiza mediante comandos de CLI. Para seguir ejecutando la aplicación sobre la base de datos de Supabase en lugar de abandonarla, consulta [Supabase](/docs/deployment/existing-database/#supabase) en la página de bases de datos existentes.
 
 El orden importa: genera las tablas desde el **origen** y luego apunta el proyecto al **destino** antes de que se realice cualquier escritura.
 
@@ -20,7 +20,7 @@ SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5
 rebase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 ```
 
-`--from supabase` traduce lo que una base de datos de Rebase no tiene:
+`--from supabase` traduce lo que una base de datos de Corabase no tiene:
 
 | En Supabase | Escrito como |
 |---|---|
@@ -75,7 +75,7 @@ Solo las funciones declaradas son invocables, y cada función `public` tiene lí
 
 ## 4. Copiar los datos manteniendo los ID de usuario
 
-Conserva los ID de usuario de Supabase para que cada `owner_id` continúe apuntando a su usuario: importa primero los usuarios con sus ID y luego las tablas de la aplicación. `rebase users import` crea las cuentas con los ID que tenían, incluyendo sus hashes de contraseña de Supabase al pasar `--password-hashes bcrypt`, no envía correos y omite aquellos cuyo ID o correo ya exista, por lo que se puede volver a ejecutar. Llega a Rebase Cloud como cualquier otro comando de `rebase users` (`--project <slug>`, o `--cloud` en un directorio vinculado).
+Conserva los ID de usuario de Supabase para que cada `owner_id` continúe apuntando a su usuario: importa primero los usuarios con sus ID y luego las tablas de la aplicación. `rebase users import` crea las cuentas con los ID que tenían, incluyendo sus hashes de contraseña de Supabase al pasar `--password-hashes bcrypt`, no envía correos y omite aquellos cuyo ID o correo ya exista, por lo que se puede volver a ejecutar. Llega a Corabase Cloud como cualquier otro comando de `rebase users` (`--project <slug>`, o `--cloud` en un directorio vinculado).
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
@@ -87,16 +87,16 @@ rm users.csv
 
 Informa de cada cuenta como creada, omitida o fallida junto con la causa, y sale con código 1 si alguna falla. Consulta [Importación de cuentas](/docs/cli/project/#importing-accounts) para ver las columnas que lee (`display_name` y `roles` también).
 
-Luego, traslada las tablas de la aplicación utilizando `pg_dump` contra el origen y el destino. `TARGET_URL` es la cadena de conexión de la nueva base de datos: tu `DATABASE_URL` o, en Rebase Cloud, el `connectionString` que `rebase cloud db connect --reveal` imprime durante su ejecución.
+Luego, traslada las tablas de la aplicación utilizando `pg_dump` contra el origen y el destino. `TARGET_URL` es la cadena de conexión de la nueva base de datos: tu `DATABASE_URL` o, en Corabase Cloud, el `connectionString` que `rebase cloud db connect --reveal` imprime durante su ejecución.
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
-TARGET_URL="postgresql://…"   # the new database: your DATABASE_URL, or the tunnel's URL on Rebase Cloud
+TARGET_URL="postgresql://…"   # the new database: your DATABASE_URL, or the tunnel's URL on Corabase Cloud
 pg_dump "$SUPABASE_DB_URL" --data-only --schema=public --no-owner > data.sql
 psql "$TARGET_URL" -f data.sql
 ```
 
-Las contraseñas se transfieren como sus hashes. Supabase almacena bcrypt en `auth.users.encrypted_password`, por lo que cada usuario inicia sesión con la contraseña que ya tiene, bajo el mismo ID de antes, y su primer inicio de sesión reemplaza el hash por el propio de Rebase. Una cuenta que no tenía contraseña (magic link, un proveedor) tendrá un `encrypted_password` vacío e iniciará sesión de la misma forma que lo hacía. Omite la columna y el flag para importar sin contraseñas: esos usuarios iniciarán sesión con un enlace mágico, un código por correo o un restablecimiento de contraseña.
+Las contraseñas se transfieren como sus hashes. Supabase almacena bcrypt en `auth.users.encrypted_password`, por lo que cada usuario inicia sesión con la contraseña que ya tiene, bajo el mismo ID de antes, y su primer inicio de sesión reemplaza el hash por el propio de Corabase. Una cuenta que no tenía contraseña (magic link, un proveedor) tendrá un `encrypted_password` vacío e iniciará sesión de la misma forma que lo hacía. Omite la columna y el flag para importar sin contraseñas: esos usuarios iniciarán sesión con un enlace mágico, un código por correo o un restablecimiento de contraseña.
 
 ## 5. Almacenamiento
 
@@ -106,7 +106,7 @@ Un bucket público de Supabase se asigna a un origen de [almacenamiento](/docs/b
 
 Una edge function de Deno se convierte en una [función personalizada](/docs/backend/custom-functions/) en `backend/functions/`. Las sustituciones habituales:
 
-| Supabase | Rebase |
+| Supabase | Corabase |
 |---|---|
 | `Deno.serve(handler)` | `defineFunction((app) => app.post("/", handler))` |
 | `Deno.env.get("X")` | `requireEnv(c, "X")` dentro del handler |
@@ -114,7 +114,7 @@ Una edge function de Deno se convierte en una [función personalizada](/docs/bac
 | un cliente con el JWT del usuario | `getSql(c)`: SQL como el invocador, bajo seguridad a nivel de fila |
 | `EdgeRuntime.waitUntil(p)` | `waitUntil(c, p)` ([trabajo en segundo plano](/docs/backend/background-work/)) |
 
-Supabase permite que una edge function se ejecute durante 150 s; el valor predeterminado de Rebase es 30 s. Una función que llame a un LLM debe declarar su propio tiempo de espera, el cual el servidor limita a `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` (300 s por defecto):
+Supabase permite que una edge function se ejecute durante 150 s; el valor predeterminado de Corabase es 30 s. Una función que llame a un LLM debe declarar su propio tiempo de espera, el cual el servidor limita a `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` (300 s por defecto):
 
 ```ts
 export default defineFunction((app) => {

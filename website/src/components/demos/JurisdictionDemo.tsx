@@ -36,7 +36,7 @@ const EN: Record<string, string> = {
     "jd.cloud.exit": "pg_dump, and the same image runs on your own box the same day",
     "jd.cloud.note": "We run it, so there is a second party, and it is us. FireCMS S.L. is a Spanish company with no US parent — that is the row that moves. Today the machines underneath are Google Cloud's in Belgium, which makes Google a sub-processor; moving Cloud onto a European host is work we have committed to, and until it is done this row says so.",
     "jd.cloud.note.fsn1": "We run it, so there is a second party, and it is us. FireCMS S.L. is a Spanish company with no US parent — that is the row that moves. The machines underneath are Hetzner's in Germany, a German company, which makes Hetzner a sub-processor. No company outside the EU is in the chain.",
-    "jd.self.label": "Rebase, self-hosted",
+    "jd.self.label": "Corabase, self-hosted",
     "jd.self.region": "Wherever you rented the box",
     "jd.self.seat": "seated in your own jurisdiction",
     "jd.self.exit": "There is no exit — you already have the database and the source",
@@ -125,7 +125,7 @@ const VENDORS: Vendor[] = [
     },
     {
         id: "rebase-cloud",
-        label: "Rebase Cloud",
+        label: "Corabase Cloud",
         // Follows src/data/cloud-flags.ts: where new projects run today.
         region: CLOUD_FLAGS.region === "fsn1" ? "Falkenstein · Germany" : "europe-west1 · Belgium",
         operator: "FireCMS S.L.",

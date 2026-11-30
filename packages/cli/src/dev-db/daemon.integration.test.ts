@@ -471,7 +471,7 @@ describe("a daemon an older CLI started", () => {
         expect(second.pid).toBe(first.pid);
         expect(third.pid).toBe(first.pid);
         expect(notices).toHaveLength(1);
-        expect(notices[0]).toContain("an earlier Rebase CLI");
+        expect(notices[0]).toContain("an earlier Corabase CLI");
         expect(notices[0]).toContain("rebase db stop");
         expect((await pool.query<{ n: number }>("select 2 as n")).rows[0].n).toBe(2);
     });

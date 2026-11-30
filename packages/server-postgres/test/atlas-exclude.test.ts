@@ -129,7 +129,7 @@ describe("each exclude list, for a name that is not a glob as it stands", () => 
         ["search", searchExcludePatterns],
         ["vector", vectorExcludePatterns],
         ["trigger", triggerExcludePatterns]
-    ] as const)("Rebase's own %s objects", (_kind, patternsOf) => {
+    ] as const)("Corabase's own %s objects", (_kind, patternsOf) => {
         const patterns = patternsOf(compileSet([oddTable]));
         expect(patterns.length).toBeGreaterThan(0);
         for (const pattern of patterns) {
@@ -159,7 +159,7 @@ describe("the code that reads those patterns back", () => {
         expect(sql).toContain(`ADD COLUMN "note"`);
     });
 
-    it("the generated-column ownership check finds Rebase's column", () => {
+    it("the generated-column ownership check finds Corabase's column", () => {
         const conflict = { schema: "public", table: "orders", column: ODD, blocking: [{ column: "title", kind: "type" as const }] };
         const { managed, foreign } = partitionByOwnership([conflict], [pattern]);
         expect(managed).toHaveLength(1);

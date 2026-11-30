@@ -77,7 +77,7 @@ export function createSchema(transport: Transport): SchemaAPI {
         if (!Array.isArray(body) || !body.every(isTableDescriptor)) {
             throw new RebaseApiError(
                 `GET ${transport.apiPath}${TABLES_PATH} answered something other than a list of tables. ` +
-                "Check that the client's baseUrl points at the Rebase backend.",
+                "Check that the client's baseUrl points at the Corabase backend.",
                 { status: meta.status, code: "INVALID_RESPONSE" }
             );
         }

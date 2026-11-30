@@ -3,7 +3,7 @@
  * account, and a link that hands it to a person.
  *
  * The command an agent runs when it has built an app and needs somewhere to
- * put it. The control plane provisions an ordinary project on Rebase Cloud in
+ * put it. The control plane provisions an ordinary project on Corabase Cloud in
  * an organization nobody owns yet, this command pushes the local tables to
  * it with a normal managed deploy, and what comes back is the live URL and a
  * claim link. The person the agent works for opens the link, signs in, and the

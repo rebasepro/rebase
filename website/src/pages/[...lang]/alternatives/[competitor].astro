@@ -31,9 +31,9 @@ const currentLang = lang || defaultLang;
 const t = useTranslations(currentLang as keyof typeof languages);
 
 const breadcrumbs = [
-    { name: "Home", url: "https://rebase.pro" },
-    { name: "Compare", url: "https://rebase.pro/compare" },
-    { name: `${page.name} alternatives`, url: `https://rebase.pro/alternatives/${page.slug}` }
+    { name: "Home", url: "https://corabase.dev" },
+    { name: "Compare", url: "https://corabase.dev/compare" },
+    { name: `${page.name} alternatives`, url: `https://corabase.dev/alternatives/${page.slug}` }
 ];
 ---
 <Layout title={t(page.title)} description={t(page.description)} breadcrumbs={breadcrumbs}>

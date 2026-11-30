@@ -4,7 +4,7 @@ import type { PendingMutation } from "./offline-store";
  * Rows and queued writes through the offline store.
  *
  * Both persistence backends move values by structured clone. What goes in is
- * wire values — the row a Rebase server serves, and the values a write sends
+ * wire values — the row a Corabase server serves, and the values a write sends
  * (the admin converts its view model before it hands a write to the client) —
  * so a clone gives back exactly what went in, `Date` included. The one thing
  * a structured clone gets wrong is a key named `__proto__`, so rows are

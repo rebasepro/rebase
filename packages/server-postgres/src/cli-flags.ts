@@ -6,7 +6,7 @@
  * mean "be lenient" — it means **an undeclared flag becomes a positional**. So
  * `rebase db push --alow-destructive` did not fail: the typo landed in `_`, the
  * push ran with the destructive gate still closed, and the developer read the
- * refusal as Rebase ignoring the flag they had just typed. `rebase schema
+ * refusal as Corabase ignoring the flag they had just typed. `rebase schema
  * generate --ouput src/schema.ts` was worse — it wrote the default path and
  * said nothing, so the next build compiled a file nobody had regenerated.
  *
@@ -94,7 +94,7 @@ export const DRIVER_FLAG_SPECS: Record<string, arg.Spec> = {
     // an optional amount; flags do not, apart from `--baseline`.
     //
     // `--baseline <version>` is the escape hatch for the normal case, not an
-    // exotic one: every Rebase boot ensures the schema, so a production
+    // exotic one: every Corabase boot ensures the schema, so a production
     // database has the tables before its first migration ever runs, and
     // `migrate apply` then dies on `type "…" already exists (42710)`. It maps
     // onto Atlas's own `migrate apply --baseline`, which writes the revision

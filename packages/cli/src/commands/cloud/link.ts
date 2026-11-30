@@ -47,7 +47,7 @@ export interface ProjectRow {
 /**
  * Link this checkout straight at a running backend.
  *
- * No control plane, no authentication, no project id — just the URL of a Rebase
+ * No control plane, no authentication, no project id — just the URL of a Corabase
  * API. This is what makes the multi-repo workflow available to self-hosters: a
  * frontend repository links to `https://api.example.com` and then generates its
  * typed SDK from that project exactly as a cloud-linked repository would.
@@ -90,7 +90,7 @@ async function linkDirect(target: string, rawArgs: string[]): Promise<void> {
         // whatever a caller was parsing.
         warn(
             `Could not reach ${probe}${detail ? ` (${detail})` : ""}.`,
-            "Linking anyway — the server may not be running yet. It must be a Rebase backend of version 0.11 or newer."
+            "Linking anyway — the server may not be running yet. It must be a Corabase backend of version 0.11 or newer."
         );
     }
 
@@ -248,7 +248,7 @@ export async function resolveDeployProjectRef(rawArgs: string[]): Promise<string
 
     const { client, url } = await requireClient(rawArgs);
     const urlFlag = arg({ "--url": String }, { argv: rawArgs.slice(2), permissive: true })["--url"];
-    note(chalk.gray("This directory is not linked to a Rebase Cloud project yet."));
+    note(chalk.gray("This directory is not linked to a Corabase Cloud project yet."));
     try {
         const picked = await pickProjectOrCreate(
             client,
@@ -458,7 +458,7 @@ slug: chosen.slug ?? null }
     }
 }
 
-/** Open the Rebase Cloud dashboard (or the linked project) in a browser. */
+/** Open the Corabase Cloud dashboard (or the linked project) in a browser. */
 export function openCommand(rawArgs: string[]): void {
     parseCloudArgs({ spec: {},
 rawArgs,

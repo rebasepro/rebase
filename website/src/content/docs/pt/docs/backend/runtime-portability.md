@@ -1,5 +1,5 @@
 ---
-sourceHash: 78888eb91334da42
+sourceHash: f33085abd8f990ad
 title: Portabilidade de runtime
 sidebar_label: Portabilidade de runtime
 description: O que uma custom function importa decide se ela pode ser executada fora de um processo Node — o que é portátil, o que é exclusivo do Node e como o rebase build e o rebase doctor relatam isso.
@@ -7,7 +7,7 @@ description: O que uma custom function importa decide se ela pode ser executada 
 
 Uma custom function é um app Hono, e o Hono roda em qualquer runtime JavaScript de servidor. Se a *sua* função pode rodar em outro lugar além de um processo Node depende, portanto, do que o próprio arquivo dela importa e acessa.
 
-Nada aqui é uma restrição ao que você pode escrever hoje. Toda implantação do Rebase é um processo Node, uma função que lê um arquivo ou abre um socket é uma função perfeitamente válida, e nenhum build ou deploy falha por causa disso. Isso está documentado para que a resposta seja conhecida agora, em vez de descoberta arquivo por arquivo mais tarde.
+Nada aqui é uma restrição ao que você pode escrever hoje. Toda implantação do Corabase é um processo Node, uma função que lê um arquivo ou abre um socket é uma função perfeitamente válida, e nenhum build ou deploy falha por causa disso. Isso está documentado para que a resposta seja conhecida agora, em vez de descoberta arquivo por arquivo mais tarde.
 
 **Portátil — funciona em qualquer runtime:**
 

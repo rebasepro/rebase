@@ -1,15 +1,15 @@
 ---
-sourceHash: 571b6448756b487e
+sourceHash: bb773efde0ceaefa
 title: Tarefas Cron
 sidebar_label: Tarefas Cron
-description: Agende tarefas recorrentes em segundo plano com o sistema de cron jobs integrado do Rebase. Defina tarefas como arquivos TypeScript, monitore-as no Studio e gerencie-as por meio da API REST.
+description: Agende tarefas recorrentes em segundo plano com o sistema de cron jobs integrado do Corabase. Defina tarefas como arquivos TypeScript, monitore-as no Studio e gerencie-as por meio da API REST.
 ---
 
 ## Visão Geral
 
-O Rebase inclui um **agendador de tarefas cron integrado** para executar tarefas recorrentes em segundo plano — limpeza de dados, geração de relatórios, verificações de integridade (health checks), sincronizações de APIs externas e muito mais.
+O Corabase inclui um **agendador de tarefas cron integrado** para executar tarefas recorrentes em segundo plano — limpeza de dados, geração de relatórios, verificações de integridade (health checks), sincronizações de APIs externas e muito mais.
 
-Os cron jobs seguem o mesmo padrão de **descoberta baseada em arquivos** das funções personalizadas: adicione um arquivo TypeScript no seu diretório `crons/`, e o Rebase o registra e o agenda automaticamente.
+Os cron jobs seguem o mesmo padrão de **descoberta baseada em arquivos** das funções personalizadas: adicione um arquivo TypeScript no seu diretório `crons/`, e o Corabase o registra e o agenda automaticamente.
 
 - **Zero dependências** — Nenhuma biblioteca externa de agendamento é necessária
 - **API de Administração** — Endpoints REST para listar, disparar, habilitar/desabilitar e visualizar logs
@@ -78,7 +78,7 @@ const instance = await initializeRebaseBackend({
 });
 ```
 
-É só isso. O Rebase irá:
+É só isso. O Corabase irá:
 
 1. Escanear o diretório em busca de arquivos `.ts` / `.js`
 2. Registrar cada exportação padrão como uma tarefa cron
@@ -180,7 +180,7 @@ interface CronJobDefinition {
 
 ## Contexto do Handler
 
-Cada handler recebe um `CronJobContext` contendo métodos utilitários e a instância do Rebase Client:
+Cada handler recebe um `CronJobContext` contendo métodos utilitários e a instância do Corabase Client:
 
 ```typescript no-verify
 interface CronJobContext {
@@ -198,14 +198,14 @@ interface CronJobContext {
     // wait for it runs out
     signal: AbortSignal;
 
-    // The server-side Rebase singleton — the same object `import { rebase }
+    // The server-side Corabase singleton — the same object `import { rebase }
     // from "@rebasepro/server"` returns, and the same one `defineFunction`
     // hands its callback.
     rebase: RebaseServerClient;
 }
 ```
 
-Use `ctx.log()` para emitir saídas estruturadas. Essas linhas são capturadas no log de execução e ficam visíveis no Studio e através da API REST. Cada linha também é gravada no log do servidor no nível `info` com um campo `cron` contendo o ID da tarefa, de modo que apareça onde a saída do seu container for coletada, incluindo os logs de depuração do Rebase Cloud. Essa cópia é redigida da mesma forma que as próprias linhas de log do servidor: os valores de chaves como `password` ou `apiKey`, e o SQL e parâmetros de uma consulta com falha, são substituídos. O log de execução armazena a linha sem essa censura.
+Use `ctx.log()` para emitir saídas estruturadas. Essas linhas são capturadas no log de execução e ficam visíveis no Studio e através da API REST. Cada linha também é gravada no log do servidor no nível `info` com um campo `cron` contendo o ID da tarefa, de modo que apareça onde a saída do seu container for coletada, incluindo os logs de depuração do Corabase Cloud. Essa cópia é redigida da mesma forma que as próprias linhas de log do servidor: os valores de chaves como `password` ou `apiKey`, e o SQL e parâmetros de uma consulta com falha, são substituídos. O log de execução armazena a linha sem essa censura.
 
 O log de execução mantém as primeiras 500 linhas ou 64 KB de uma execução, o que ocorrer primeiro, e depois uma linha informando quantas outras existiram: `… 9500 more lines not kept — see the server log`. O log do servidor recebe todas as linhas. Uma tarefa que registra uma linha por item processado deve esperar que seu histórico mostre o início da execução.
 
@@ -296,7 +296,7 @@ export default defineCron({
                 status: "disabled"
             });
             
-            // Send email notification using the Rebase email service
+            // Send email notification using the Corabase email service
             await ctx.rebase.email.send({
                 to: user.email,
                 subject: "Your trial has expired",
@@ -317,7 +317,7 @@ Listar, acionar, pausar e retomar tarefas via HTTP, bem como o `client.cron` tip
 
 ## Painel do Studio
 
-Quando tarefas cron estão configuradas, uma ferramenta de **Tarefas agendadas** aparece no Rebase Studio sob **Computação**, ao lado do console JS. O painel oferece:
+Quando tarefas cron estão configuradas, uma ferramenta de **Tarefas agendadas** aparece no Corabase Studio sob **Computação**, ao lado do console JS. O painel oferece:
 
 - **Lista de tarefas** — Todas as tarefas registradas com indicadores de status em tempo real
 - **Painel de detalhes** — Agendamento, próxima/última execução, duração e informações de erro
@@ -336,18 +336,18 @@ As contagens são históricas (de todos os tempos); o histórico refere-se aos �
 
 ## Validação de Agendamento e Análise AST
 
-Na inicialização do backend, o Rebase analisa todos os agendamentos de cron registrados usando um expandidor de cron baseado em JS com zero dependências:
+Na inicialização do backend, o Corabase analisa todos os agendamentos de cron registrados usando um expandidor de cron baseado em JS com zero dependências:
 - **Verificação de Sintaxe**: Verifica se a string contém exatamente 5 campos separados por espaço em branco (`minuto`, `hora`, `dia do mês`, `mês`, `dia da semana`).
 - **Expansão de Intervalos**: Desconstrói passos (`*/15`), intervalos (`9-17`) e listas separadas por vírgula (`0,30`) em arrays explícitos de inteiros válidos mapeados para seus respectivos limites (por exemplo, minutos `0-59`, horas `0-23`, meses `1-12`).
 - **Tokens Inteiros**: Cada número, limite de intervalo e passo deve ser um número inteiro: `5abc`, `*/5x` e `1.5` são recusados, assim como um intervalo invertido (`5-1`).
-- Se alguma expressão cron falhar na validação, o Rebase rejeita a definição, registra um erro de inicialização e se recusa a registrar a tarefa para evitar falhas de execução em tempo de execução.
+- Se alguma expressão cron falhar na validação, o Corabase rejeita a definição, registra um erro de inicialização e se recusa a registrar a tarefa para evitar falhas de execução em tempo de execução.
 
 ---
 
 ## Por Baixo dos Panos: Correção de Desvio de Relógio (Clock-Drift)
 
-Agendadores padrão baseados em intervalo (como `setInterval`) sofrem desvio ao longo do tempo e causam picos significativos de CPU devido a atrasos de agendamento no event loop do sistema operacional. Para garantir a precisão da execução, o Rebase implementa um **loop de cálculo dinâmico de tempo-alvo**:
-1. **Cálculo de Candidato**: Ao concluir uma tarefa ou iniciar o agendador, o Rebase calcula o timestamp exato do *próximo* minuto candidato correspondente.
+Agendadores padrão baseados em intervalo (como `setInterval`) sofrem desvio ao longo do tempo e causam picos significativos de CPU devido a atrasos de agendamento no event loop do sistema operacional. Para garantir a precisão da execução, o Corabase implementa um **loop de cálculo dinâmico de tempo-alvo**:
+1. **Cálculo de Candidato**: Ao concluir uma tarefa ou iniciar o agendador, o Corabase calcula o timestamp exato do *próximo* minuto candidato correspondente.
 2. **Espera Dinâmica (Sleep)**: Ele calcula a diferença em milissegundos (`nextRun.getTime() - now.getTime()`) e agenda um único `setTimeout`.
 3. **Limite Seguro contra Desvios**: Um buffer mínimo de espera (`MIN_SCHEDULE_INTERVAL_MS`) de **5.000ms** é imposto. Se um ciclo do agendador for concluído extremamente rápido, esse limite impede disparos duplos quase instantâneos.
 4. **Encerramento Amigável**: Os identificadores de timer são explicitamente desvinculados do event loop do Node.js usando `timer.unref()`, garantindo que os agendadores de cron em segundo plano não bloqueiem encerramentos limpos de processos durante deploys.
@@ -370,13 +370,13 @@ roda ao lado de uma execução agendada estão em [Cron em várias instâncias](
   A anulação é a metade que interrompe o *trabalho*; a rejeição apenas faz o agendador parar de esperar. Um handler que ignora `ctx.signal` continua executando além de sua própria execução.
 - **Desligamento (Shutdown)**: `backend.shutdown()` aguarda uma execução em andamento, dentro do mesmo orçamento da fila de tarefas (dois terços do tempo limite de desligamento). Uma execução que ainda esteja rodando quando o tempo expira tem seu `ctx.signal` abortado e é registrada como falha, com o motivo. Seu slot continua reservado, portanto nenhuma outra instância irá reexecutá-lo.
 - **Try/Catch à Prova de Falhas**: Cada handler de tarefa roda dentro de um invólucro isolado. Quaisquer exceções não capturadas são interceptadas, gravando a mensagem do erro (redigida) como uma string, definindo o status da tarefa para `"error"` e atualizando o contador de falhas da tarefa. Uma falha dentro de uma única tarefa cron nunca causará a queda do loop do agendador ou do servidor HTTP principal do Hono.
-- **Ring Buffer em Memória**: O agendador mantém um ring buffer contendo as últimas **50 execuções** por tarefa. Esse buffer é mantido em memória para permitir leituras quase instantâneas a partir do Rebase Studio.
+- **Ring Buffer em Memória**: O agendador mantém um ring buffer contendo as últimas **50 execuções** por tarefa. Esse buffer é mantido em memória para permitir leituras quase instantâneas a partir do Corabase Studio.
 
 ---
 
 ## Esquema de Persistência no Banco de Dados
 
-Quando adaptadores de banco de dados que suportam SQL (por exemplo, PostgreSQL) estão ativos, o Rebase provisiona a tabela `rebase.cron_logs`:
+Quando adaptadores de banco de dados que suportam SQL (por exemplo, PostgreSQL) estão ativos, o Corabase provisiona a tabela `rebase.cron_logs`:
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS rebase;

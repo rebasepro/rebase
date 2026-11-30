@@ -12,7 +12,7 @@
   {
     "id": "property-matrix.str_id_cuid",
     "messagePattern": "cuid",
-    "message": "Property \"id\" of collection \"str_id_cuid\" uses `isId: \"cuid\"`, which Postgres cannot honour: the generated default calls a `cuid()` function that Rebase has never created, so every insert relying on it fails. Use `isId: \"uuid\"`, or give the strategy as SQL — ``isId: \"sql`my_id()`\"`` — and create that function in a migration."
+    "message": "Property \"id\" of collection \"str_id_cuid\" uses `isId: \"cuid\"`, which Postgres cannot honour: the generated default calls a `cuid()` function that Corabase has never created, so every insert relying on it fails. Use `isId: \"uuid\"`, or give the strategy as SQL — ``isId: \"sql`my_id()`\"`` — and create that function in a migration."
   },
   {
     "id": "property-matrix.str_id_increment",

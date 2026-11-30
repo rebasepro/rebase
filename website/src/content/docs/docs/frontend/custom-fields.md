@@ -1,7 +1,7 @@
 ---
 title: Custom Fields
 sidebar_label: Custom Fields
-description: Build custom form fields for entity editing with full access to the form context, entity values, and Rebase hooks.
+description: Build custom form fields for entity editing with full access to the form context, entity values, and Corabase hooks.
 ---
 
 <video className="intro_video" loop autoPlay muted>

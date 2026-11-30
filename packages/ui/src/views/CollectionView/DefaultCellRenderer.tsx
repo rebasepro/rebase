@@ -60,7 +60,7 @@ function isGeoPoint(value: unknown): value is { lat: number; lng: number } {
 
 /**
  * Default cell renderer for the headless CollectionView.
- * Handles all built-in property types without depending on any Rebase core types.
+ * Handles all built-in property types without depending on any Corabase core types.
  *
  * @group Preview components
  */

@@ -1,5 +1,5 @@
 ---
-sourceHash: 41940d8e882be98e
+sourceHash: 4ae915920069971c
 title: Panels auf einer eigenen Seite
 sidebar_label: Panels auf eigenen Seiten
 description: "Zeigen Sie eine Tabelle, das Formular eines Datensatzes, einen Datensatz oder einen Wert auf einer eigenen Seite an: CollectionPanel, RecordForm, RecordDetail, FieldValue und CollectionsProvider, ganz ohne Admin-Shell drumherum."
@@ -35,7 +35,7 @@ und `useUrlController().routesMounted` ist für Ihre eigenen Komponenten dort `f
 funktioniert: ein einfacher `<BrowserRouter>`, ein `<MemoryRouter>` oder ein Data-Router. Ein Router
 ist dennoch erforderlich. Ein Data-Router ermöglicht es zudem, dass ein Datensatz mit ungespeicherten
 Änderungen die In-App-Navigation stoppt; bei den anderen schützt ihn lediglich die Browser-Aufforderung
-zum Verlassen der Seite. Hüllen Sie das Panel in `<RebaseAuthGate>` ein, wenn die Seite zuerst den Rebase-Login
+zum Verlassen der Seite. Hüllen Sie das Panel in `<RebaseAuthGate>` ein, wenn die Seite zuerst den Corabase-Login
 anzeigen soll.
 
 ## Was ein Panel anzeigt

@@ -56,7 +56,7 @@ export function resolveRls(
             return {
                 ok: false,
                 message:
-                    `\`rls: "${posture}"\` with \`defaultPolicies: true\` is contradictory: "${posture}" tells Rebase ` +
+                    `\`rls: "${posture}"\` with \`defaultPolicies: true\` is contradictory: "${posture}" tells Corabase ` +
                     "not to write any policies for this table, while `defaultPolicies: true` asks it to inject the " +
                     "admin baseline. Drop `defaultPolicies: true`, or switch `rls` to `\"admin-only\"` or a list of rules."
             };

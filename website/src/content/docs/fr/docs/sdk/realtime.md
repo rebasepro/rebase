@@ -1,13 +1,13 @@
 ---
-sourceHash: eb117d132ea516de
+sourceHash: 72e7a6c714154369
 title: Abonnements en temps réel
 sidebar_label: Temps réel
-description: Abonnez-vous aux modifications de données en direct avec le SDK typé Rebase grâce aux écouteurs temps réel basés sur WebSocket.
+description: Abonnez-vous aux modifications de données en direct avec le SDK typé Corabase grâce aux écouteurs temps réel basés sur WebSocket.
 ---
 
 ## Vue d'ensemble
 
-Le SDK typé Rebase fournit des abonnements aux données en temps réel via WebSocket. Lorsque des enregistrements changent sur le serveur, vos fonctions de rappel (callbacks) abonnées se déclenchent immédiatement avec les données mises à jour.
+Le SDK typé Corabase fournit des abonnements aux données en temps réel via WebSocket. Lorsque des enregistrements changent sur le serveur, vos fonctions de rappel (callbacks) abonnées se déclenchent immédiatement avec les données mises à jour.
 
 La connexion WebSocket est établie automatiquement lorsqu'une `websocketUrl` est disponible (dérivée de `baseUrl` par défaut). La reconnexion et le rafraîchissement du jeton sont gérés pour vous. Une panne durant plus d'environ 15 secondes est signalée une seule fois à chaque `onError` d'abonnement sous le code `CONNECTION_LOST` — voir [Authentification et reconnexion](#authentification-et-reconnexion).
 
@@ -293,7 +293,7 @@ await client.realtime.channel(roomCode).join(); // opens with the key
 
 La clé est ajoutée à l'adresse du socket sous la forme `?affinity=`, et elle remplace celle qui se trouverait déjà dans une `websocketUrl` que vous avez définie. `setAffinity(null)` la réinitialise.
 
-- **Il s'agit d'une optimisation.** Rebase Cloud l'utilise pour le routage lorsqu'un projet exécute plusieurs instances. En auto-hébergement, ou derrière un proxy qui n'effectue pas de hachage dessus, cela n'a aucun effet et les canaux fonctionnent à l'identique : le bus transporte toujours tout ce qui transite entre les instances, y compris un groupe divisé suite à une montée en charge (scale-up).
+- **Il s'agit d'une optimisation.** Corabase Cloud l'utilise pour le routage lorsqu'un projet exécute plusieurs instances. En auto-hébergement, ou derrière un proxy qui n'effectue pas de hachage dessus, cela n'a aucun effet et les canaux fonctionnent à l'identique : le bus transporte toujours tout ce qui transite entre les instances, y compris un groupe divisé suite à une montée en charge (scale-up).
 - **Elle prend effet lors de la connexion du socket.** Un socket déjà ouvert reste là où il est, et utilisera la nouvelle clé lors de sa prochaine connexion. Pour déplacer un client qui est connecté, créez-en un nouveau, ou définissez la clé avant son premier `join()` ou `listen()`.
 - **Elle détermine où le socket atterrit, et non ce à quoi il a le droit d'accéder.** L'accès à un canal n'en dépend pas, et l'adresse se retrouve dans les journaux d'accès (logs) ; utilisez donc un code plutôt qu'un secret ou une information personnelle.
 

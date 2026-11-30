@@ -1,5 +1,5 @@
 /**
- * `rebase doctor --database`: whether this database can host Rebase's request
+ * `rebase doctor --database`: whether this database can host Corabase's request
  * role(s) under the project's `rls` settings, read from the catalogue without
  * changing anything.
  *
@@ -15,7 +15,7 @@ import type { RlsSettings } from "../security/rls-settings";
 import type { PolicyCheckStatus } from "./doctor-policy-checks";
 
 /**
- * The tables Rebase serves, as the server would list them: every declared
+ * The tables Corabase serves, as the server would list them: every declared
  * table in its schema (`public` by default), and every junction
  * table a many-to-many declares.
  */
@@ -27,14 +27,14 @@ export function managedTablesOf(descriptors: readonly TableDescriptor[]): Manage
     return [...tables.values()];
 }
 
-/** The schemas Rebase writes to: `public`, `rebase`, and every schema a table names. */
+/** The schemas Corabase writes to: `public`, `rebase`, and every schema a table names. */
 export function preflightSchemasOf(descriptors: readonly TableDescriptor[]): string[] {
     return Array.from(new Set(["public", "rebase", ...descriptors.map((d) => d.schema)]));
 }
 
 const LEVEL_ORDER: PreflightFinding["level"][] = ["fail", "warn", "ok"];
 const LEVEL_TITLE: Record<PreflightFinding["level"], string> = {
-    fail: "Needs fixing before Rebase can serve requests here",
+    fail: "Needs fixing before Corabase can serve requests here",
     warn: "Worth a look",
     ok: "Fine"
 };
@@ -47,7 +47,7 @@ const LEVEL_MARK: Record<PreflightFinding["level"], string> = {
 /**
  * The report, grouped by level, failures first. Each finding that is not fine
  * shows the SQL to run as an administrator in gray, and the `rls` setting that
- * would fit Rebase to the database instead.
+ * would fit Corabase to the database instead.
  */
 export function renderPreflightFindings(
     findings: readonly PreflightFinding[],

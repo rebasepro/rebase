@@ -17,7 +17,7 @@ export const COMMAND_OPTIONS: PolicyCommand[] = ["ALL", "SELECT", "INSERT", "UPD
  * The roles a policy's `TO` list can name when nothing better is known.
  *
  * Not `authenticated` / `anon` / `admin`, which is what this list used to be.
- * The first two are Supabase's role names and Rebase never creates them, so
+ * The first two are Supabase's role names and Corabase never creates them, so
  * `CREATE POLICY ... TO authenticated` — which is literally what the editor
  * builds and executes — fails with `role "authenticated" does not exist`. The
  * driver's `validatePolicyPgRoles` rejects the same three names in

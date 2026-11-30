@@ -1,15 +1,15 @@
 ---
-sourceHash: 8db3310038827635
-title: Déployer Rebase sur Microsoft Azure
-description: Déployez votre instance Rebase en toute sécurité sur Azure à l'aide d'Azure Database pour PostgreSQL et d'Azure Container Apps.
+sourceHash: 5357b4e1a5e8e5f0
+title: Déployer Corabase sur Microsoft Azure
+description: Déployez votre instance Corabase en toute sécurité sur Azure à l'aide d'Azure Database pour PostgreSQL et d'Azure Container Apps.
 sidebar_label: Azure
 ---
 
-Microsoft Azure offre des intégrations étroites et une conformité d'entreprise. L'architecture optimale pour exécuter Rebase sur Azure utilise **Azure Database pour PostgreSQL – Serveur flexible** pour la couche de données et **Azure Container Apps** pour le runtime.
+Microsoft Azure offre des intégrations étroites et une conformité d'entreprise. L'architecture optimale pour exécuter Corabase sur Azure utilise **Azure Database pour PostgreSQL – Serveur flexible** pour la couche de données et **Azure Container Apps** pour le runtime.
 
 Pour respecter la conformité des données européennes et garantir des temps de réponse locaux rapides, provisionnez vos ressources dans des régions telles que **West Europe (Amsterdam)**, **North Europe (Irlande)** ou **France Central (Paris)**.
 
-Rien sur cette page n'est spécifique à Azure concernant votre projet. Un déploiement Rebase se compose de deux parties distinctes — l'image runtime publiée, et le **bundle** produit par `rebase build` — et le même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Rebase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) et ici.
+Rien sur cette page n'est spécifique à Azure concernant votre projet. Un déploiement Corabase se compose de deux parties distinctes — l'image runtime publiée, et le **bundle** produit par `rebase build` — et le même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) et ici.
 
 ## 1. Provisionner un serveur flexible PostgreSQL
 
@@ -50,7 +50,7 @@ COPY dist-bundle /bundle
    docker push yourregistryname.azurecr.io/rebase-backend:latest
    ```
 
-Pour mettre à niveau Rebase ultérieurement, il suffit de modifier cette ligne `FROM`. Votre bundle reste inchangé.
+Pour mettre à niveau Corabase ultérieurement, il suffit de modifier cette ligne `FROM`. Votre bundle reste inchangé.
 
 ## 3. Déployer la Container App
 

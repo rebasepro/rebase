@@ -1115,7 +1115,7 @@ export function commentSpans(source: string): Array<[number, number]> {
  * TypeScript deliberately does not touch specifiers: `moduleResolution: "bundler"`
  * lets a project write `from "./posts"` or `from "./schema"`, and TypeScript
  * emits them unchanged on the assumption that a bundler will finish the job.
- * Nothing bundles a Rebase bundle — the runtime imports these files directly with
+ * Nothing bundles a Corabase bundle — the runtime imports these files directly with
  * Node's ESM loader, which requires a full path with an extension and refuses
  * directory imports outright.
  *
@@ -2132,7 +2132,7 @@ export function foldStaticIntoBundle(options: {
     host?: string;
     /** Serve `index.html` for unmatched paths under `path`. */
     spa: boolean;
-    /** Where this app mounts the Rebase CMS, if it does. */
+    /** Where this app mounts the Corabase CMS, if it does. */
     cms?: string;
     /** Paths a custom function answers instead of the build. */
     routes?: RebaseStaticRoute[];
@@ -2241,7 +2241,7 @@ export function buildStaticBundle(options: {
     host?: string;
     /** Serve `index.html` for unmatched paths. Default `true`. */
     spa?: boolean;
-    /** Where this app mounts the Rebase CMS, if it does. */
+    /** Where this app mounts the Corabase CMS, if it does. */
     cms?: string;
     /**
      * Paths a custom function answers instead of the build. Carried so the

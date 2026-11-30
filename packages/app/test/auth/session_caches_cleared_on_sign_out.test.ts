@@ -35,7 +35,7 @@ type Listener = (event: AuthChangeEvent, session: RebaseSession | null) => void;
 function user(uid: string): User {
     return {
         uid,
-        email: `${uid}@rebase.pro`,
+        email: `${uid}@corabase.dev`,
         displayName: uid,
         photoURL: null,
         providerId: "password",

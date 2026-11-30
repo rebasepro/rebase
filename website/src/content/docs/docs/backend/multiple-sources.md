@@ -188,7 +188,7 @@ DB_POOL_MAX__ANALYTICS=5
 REBASE_DRIVER__ANALYTICS=@rebasepro/server-postgres
 ```
 
-The driver is chosen from the declared `engine` — `postgres` is the one Rebase
+The driver is chosen from the declared `engine` — `postgres` is the one Corabase
 ships a server driver for, and the only one a table can be routed to — and
 `REBASE_DRIVER__<KEY>` overrides it for a driver of your own. A Firestore
 database is not a backend resource: the CMS reads it from the browser, through
@@ -205,7 +205,7 @@ Tables and row-level-security policies are provisioned **per source**: a
 table routed to `analytics` gets its table, and its policies, in the
 analytics database.
 
-On Rebase Cloud you set none of this either: see [On Rebase Cloud](#on-rebase-cloud).
+On Corabase Cloud you set none of this either: see [On Corabase Cloud](#on-corabase-cloud).
 
 ### Storage
 
@@ -412,9 +412,9 @@ stays unbound and answers 501.
 - [Storage Configuration](/docs/backend/storage/) — the same shape for buckets
 - [Environment & Configuration](/docs/getting-started/configuration/) — the `__SUFFIX` convention that binds a source to its variables
 
-## On Rebase Cloud
+## On Corabase Cloud
 
-A project's managed PostgreSQL on [Rebase Cloud](/docs/deployment/cloud/) is a
+A project's managed PostgreSQL on [Corabase Cloud](/docs/deployment/cloud/) is a
 **database server**, and it holds every database the project declares. On the
 next deploy after `export const analytics = database("analytics")`, the platform
 creates a database named `analytics` on that server and binds it to your app as
@@ -443,7 +443,7 @@ brings its own database server gets no databases created on it; set a
 `DATABASE_URL__<KEY>` for each one instead.
 
 Buckets work the same way. Once the project's default bucket runs on
-[Rebase Storage](/docs/deployment/rebase-storage/), every `bucket("media")` gets
+[Corabase Storage](/docs/deployment/rebase-storage/), every `bucket("media")` gets
 a bucket and key of its own on the next deploy, bound as `S3_BUCKET__MEDIA` and
 the rest of its `__MEDIA` variables. Stored bytes are measured per project,
 across all of its buckets. With buckets of your own, attach each with

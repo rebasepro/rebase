@@ -1,5 +1,5 @@
 ---
-sourceHash: 25f7a68655385605
+sourceHash: 94bbd2e48f24d766
 title: Le temps réel entre instances
 sidebar_label: Temps réel entre instances
 description: "Comment les canaux de diffusion et la présence fonctionnent à travers plusieurs processus serveur : le bus LISTEN/NOTIFY, les responsabilités de chaque instance et l'écriture de votre propre transport."
@@ -7,7 +7,7 @@ description: "Comment les canaux de diffusion et la présence fonctionnent à tr
 
 ## Diffusion inter-instances et architecture LISTEN/NOTIFY
 
-Pour les environnements de cluster multi-instances (par ex., s'exécutant dans des conteneurs Kubernetes ou Docker derrière un équilibreur de charge), Rebase s'appuie sur le mécanisme `LISTEN/NOTIFY` de PostgreSQL pour synchroniser les **modifications de lignes** entre les instances. Les abonnements aux tables et aux entités s'étendent donc à toutes les instances sans aucune configuration — c'est ce que décrit cette section.
+Pour les environnements de cluster multi-instances (par ex., s'exécutant dans des conteneurs Kubernetes ou Docker derrière un équilibreur de charge), Corabase s'appuie sur le mécanisme `LISTEN/NOTIFY` de PostgreSQL pour synchroniser les **modifications de lignes** entre les instances. Les abonnements aux tables et aux entités s'étendent donc à toutes les instances sans aucune configuration — c'est ce que décrit cette section.
 
 **Les canaux de diffusion et la présence sont distincts**, et fonctionnent par instance tant que vous n'activez pas un bus de canal. Voir [Canaux et présence entre instances](#canaux-et-présence-entre-instances) ci-dessous.
 
@@ -80,7 +80,7 @@ valeur non reconnue bascule vers ce qui a été configuré plutôt que vers memo
 
 ### Pourquoi il n'y a pas d'option Redis intégrée
 
-Rebase se déploie sous la forme Postgres + backend + frontend. Un bus nécessitant un courtier de messages ajouterait un second service avec état dans chaque `docker-compose.yml` généré par la CLI, pour une fonctionnalité que la plupart des applications n'utilisent jamais — la condition pour en ajouter un est donc que la base de données ne puisse réellement pas supporter la charge.
+Corabase se déploie sous la forme Postgres + backend + frontend. Un bus nécessitant un courtier de messages ajouterait un second service avec état dans chaque `docker-compose.yml` généré par la CLI, pour une fonctionnalité que la plupart des applications n'utilisent jamais — la condition pour en ajouter un est donc que la base de données ne puisse réellement pas supporter la charge.
 
 Elle le peut. Mesuré sur deux instances backend reliées à un unique conteneur Postgres, le bus Postgres a délivré **~10 000 messages inter-instances par seconde sans aucune perte**, et est resté stable jusqu'à **huit instances** (14 000 distributions, aucune perte). Vingt personnes déplaçant leur curseur à 60 ips génèrent environ 1 200 messages par seconde — soit environ un huitième de ce volume.
 
@@ -104,7 +104,7 @@ Avec `REBASE_METRICS=true`, chaque instance rapporte ce qu'elle transporte sur `
 | `rebase_realtime_bus_frames_skipped_total` | counter | Diffusions et changements de présence non envoyés car aucune autre instance n'avait de membres dans le canal |
 | `rebase_realtime_socket_opens_total` | counter | Sockets ouverts sur cette instance |
 | `rebase_realtime_socket_closes_total` | counter | Sockets fermés, par `closed_by` : `client` (une trame de fermeture), `client_watchdog` (le SDK a abandonné un socket silencieux, code 4003), `network` (disparu sans trame de fermeture, 1006), `no_pong` et `backlog` (ce serveur l'a lâché), `session`, `ceiling`, `shutdown`, `oversized_frame`, `server` |
-| `rebase_realtime_socket_close_codes_total` | counter | Sockets fermés, par `code` de fermeture (`other` pour un code applicatif que Rebase n'utilise pas) |
+| `rebase_realtime_socket_close_codes_total` | counter | Sockets fermés, par `code` de fermeture (`other` pour un code applicatif que Corabase n'utilise pas) |
 | `rebase_realtime_frames_in_total` / `rebase_realtime_bytes_in_total` | counter | Trames reçues des clients, et leurs octets |
 | `rebase_realtime_frames_out_total` / `rebase_realtime_bytes_out_total` | counter | Trames envoyées par le service temps réel (diffusions, présence, mises à jour d'abonnements), et leurs octets |
 | `rebase_realtime_frames_refused_total` | counter | Trames refusées, par `code` : `RATE_LIMITED`, `CHANNEL_FORBIDDEN`, `CHANNEL_BUS_PAYLOAD_TOO_LARGE`, `FRAME_TOO_LARGE`, `AUTH_UNAVAILABLE` (le magasin d'authentification n'a pas pu revérifier l'identité), `UNAUTHORIZED` |
@@ -113,7 +113,7 @@ Chaque ouverture et fermeture de socket est aussi une ligne info : `[WebSocket S
 
 Les compteurs partent de zéro au démarrage d'une instance, et comptent les frames, le bus pouvant en regrouper plusieurs au sein d'une seule notification. Les messages persistés (retained) voyagent toujours, ils ne sont donc jamais ignorés. Sur le bus `memory` par défaut, les deux restent à zéro.
 
-Effectuez le scraping sur chaque instance plutôt que sur un équilibreur de charge placé devant elles : les chiffres sont par processus. Un groupe qui reste sur une seule instance se traduira par une hausse de `skipped` tandis que `broadcast` et `presence_diff` restent stables, et les sockets sont répartis entre les instances. Des diffusions qui augmentent sur chaque instance signifient que les canaux s'étendent sur celles-ci. Sur Rebase Cloud, `rebase cloud metrics` affiche les mêmes totaux par instance.
+Effectuez le scraping sur chaque instance plutôt que sur un équilibreur de charge placé devant elles : les chiffres sont par processus. Un groupe qui reste sur une seule instance se traduira par une hausse de `skipped` tandis que `broadcast` et `presence_diff` restent stables, et les sockets sont répartis entre les instances. Des diffusions qui augmentent sur chaque instance signifient que les canaux s'étendent sur celles-ci. Sur Corabase Cloud, `rebase cloud metrics` affiche les mêmes totaux par instance.
 
 ### Fusion (Coalescing)
 
@@ -185,7 +185,7 @@ La distribution aux clients locaux n'est pas de votre ressort — le service tem
 
 ### La limite de 8 Ko sur le bus Postgres
 
-`pg_notify` refuse une charge utile de 8000 octets ou plus. Les curseurs et la présence s'y logent largement ; un instantané (snapshot) de document, non. Rebase gère cela de la même manière qu'il gère les modifications d'entités volumineuses — en envoyant une adresse au lieu d'un corps :
+`pg_notify` refuse une charge utile de 8000 octets ou plus. Les curseurs et la présence s'y logent largement ; un instantané (snapshot) de document, non. Corabase gère cela de la même manière qu'il gère les modifications d'entités volumineuses — en envoyant une adresse au lieu d'un corps :
 
 - **Sur un canal persisté** (voir [Rétention de canal](/docs/backend/realtime#channel-retention)), le message est déjà stocké avec un numéro de séquence, de sorte que la notification ne transporte que `(channel, seq)` et chaque instance réceptrice relit le corps. Il n'y a aucune limite de taille. Cela vaut pour chaque message persisté, petit ou grand : n'importe quelle connexion à la base de données peut faire un `LISTEN`, de sorte que le corps ne transite jamais dans la notification. Cela coûte une lecture par clé primaire par message sur chaque instance ayant un membre sur le canal.
 - **Les diffusions éphémères et la présence** voyagent toujours dans la notification elle-même, de sorte que tout utilisateur connecté à la base de données peut les lire. Placez tout ce qui ne doit pas être lisible de cette manière sur un canal persisté.
@@ -195,7 +195,7 @@ Un canal qui diffuse souvent de gros messages reste moins coûteux avec une règ
 
 ### La présence est un état partagé, pas seulement une diffusion
 
-`presence_state` doit pouvoir répondre à "qui est dans ce canal ?" pour l'ensemble du cluster, ce que la mémoire par instance ne peut pas faire. Lorsqu'un bus est actif, Rebase conserve la liste des membres dans `rebase.channel_presence` (créée automatiquement) et répond aux requêtes de présence à partir de celle-ci.
+`presence_state` doit pouvoir répondre à "qui est dans ce canal ?" pour l'ensemble du cluster, ce que la mémoire par instance ne peut pas faire. Lorsqu'un bus est actif, Corabase conserve la liste des membres dans `rebase.channel_presence` (créée automatiquement) et répond aux requêtes de présence à partir de celle-ci.
 
 | Colonne       | Contenu                                        |
 |---------------|------------------------------------------------|
@@ -208,7 +208,7 @@ Un canal qui diffuse souvent de gros messages reste moins coûteux avec une règ
 Le SDK envoie un heartbeat de présence toutes les ~20 secondes face à un délai d'expiration de 30 secondes. Les lignes qui cessent d'être actualisées sont purgées, et les départs sont annoncés à chaque instance — ce qui sert également de récupération après crash : un pod qui s'arrête brutalement laisse des lignes qui, après une fenêtre de délai d'expiration, ressemblent exactement à tout autre client devenu silencieux. Un arrêt propre supprime ses propres lignes immédiatement, de sorte qu'un déploiement progressif n'affiche aucune période de fantômes.
 
 :::caution[La connexion LISTEN doit contourner votre gestionnaire de pool]
-`LISTEN` étant lié à l'état de session, le bus Postgres nécessite une connexion directe — et non pgBouncer ou un gestionnaire de pool en mode transaction. Rebase utilise `DATABASE_DIRECT_URL` lorsqu'elle est définie ; derrière un pooler, faites-la pointer directement vers le service de base de données. Sans URL directe utilisable, le bus consigne un avertissement et reste en mode mémoire.
+`LISTEN` étant lié à l'état de session, le bus Postgres nécessite une connexion directe — et non pgBouncer ou un gestionnaire de pool en mode transaction. Corabase utilise `DATABASE_DIRECT_URL` lorsqu'elle est définie ; derrière un pooler, faites-la pointer directement vers le service de base de données. Sans URL directe utilisable, le bus consigne un avertissement et reste en mode mémoire.
 :::
 
 ## Prochaines étapes

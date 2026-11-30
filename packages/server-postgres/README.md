@@ -1,6 +1,6 @@
 # @rebasepro/server-postgres
 
-PostgreSQL driver for [Rebase](https://rebase.pro), the open-source Postgres BaaS, built on Drizzle ORM.
+PostgreSQL driver for [Corabase](https://corabase.dev), the open-source Postgres BaaS, built on Drizzle ORM.
 
 ## Installation
 
@@ -42,7 +42,7 @@ not installed, installed with its script blocked, and on disk with only the
 
 ## What This Package Does
 
-Implements the Rebase `DatabaseAdapter` / `BackendBootstrapper` interfaces for PostgreSQL. It provides connection pooling, a Drizzle-based data driver, Postgres LISTEN/NOTIFY realtime, auth table management, entity history, schema generation, branching, read replicas, and WebSocket support. Plug it into `@rebasepro/server` via `createPostgresAdapter()` or `createPostgresBootstrapper()`.
+Implements the Corabase `DatabaseAdapter` / `BackendBootstrapper` interfaces for PostgreSQL. It provides connection pooling, a Drizzle-based data driver, Postgres LISTEN/NOTIFY realtime, auth table management, entity history, schema generation, branching, read replicas, and WebSocket support. Plug it into `@rebasepro/server` via `createPostgresAdapter()` or `createPostgresBootstrapper()`.
 
 ## Key Exports
 
@@ -115,7 +115,7 @@ const ada = await rebase.withAuth({ uid: "ada", roles: ["user"] });   // what Ad
 await rebase.close();
 ```
 
-See [Scripts and the Console](https://rebase.pro/docs/backend/scripts).
+See [Scripts and the Console](https://corabase.dev/docs/backend/scripts).
 
 ## Connection Pool Defaults
 

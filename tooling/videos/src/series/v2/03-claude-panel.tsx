@@ -9,14 +9,14 @@ import { Body, checkFilm, Headline, Label, lines, useBodyFor, useCue, type FilmS
  * 03 — YOUR ADMIN PANEL INSIDE CLAUDE.
  *
  * Stop vibe-coding disposable internal dashboards and stop letting Claude
- * mutate production rows blind in plain text. Connect Rebase's hosted MCP
- * connector (`https://app.rebase.pro/mcp`), open your live admin table right
+ * mutate production rows blind in plain text. Connect Corabase's hosted MCP
+ * connector (`https://app.corabase.dev/mcp`), open your live admin table right
  * inside the chat (`show_collection`), let Claude sketch custom interactive
  * views over live rows (`show_app`), and review every write plan before
- * clicking Confirm — acting as your own Rebase account with RLS enforced.
+ * clicking Confirm — acting as your own Corabase account with RLS enforced.
  *
  * Real product assets: `public/claude/1-table.png`, `2-edit-plan.png`, and
- * `3-switches-and-stats.png` captured live in Claude against Rebase Cloud.
+ * `3-switches-and-stats.png` captured live in Claude against Corabase Cloud.
  */
 
 const ACCENT = CHROMA.cyan;
@@ -27,10 +27,10 @@ const AMBER = "#F59E0B";
 const SCRIPT = lines([
     ["hook", "Internal dashboards: teams vibe-code dozens of them, and they break the next time somebody renames a column."],
     ["blind", "Meanwhile, AI assistants edit production rows blind, in plain text."],
-    ["open", "Connect Rebase to Claude, ask for your orders, and your real admin table opens inside the chat, with live search, filters, and forms."],
+    ["open", "Connect Corabase to Claude, ask for your orders, and your real admin table opens inside the chat, with live search, filters, and forms."],
     ["app", "Need a custom view? Ask Claude to build an interactive app over those records and run it right there."],
     ["confirm", "Every edit, deploy, rollback, or cron trigger shows the exact plan first and waits for your click, signed in as your own account."],
-    ["close", "Use it on Rebase Cloud from a laptop or a phone, or link any self-hosted server in seconds."],
+    ["close", "Use it on Corabase Cloud from a laptop or a phone, or link any self-hosted server in seconds."],
 ]);
 
 /* ── inline icons (no emojis) ───────────────────────────────────────── */
@@ -58,7 +58,7 @@ const SparkIcon: React.FC<{ color: string; size?: number }> = ({ color, size = 1
 
 /* ── scenes ─────────────────────────────────────────────────────────── */
 
-/** Split hazard vs. fix card: blind plain-text mutations vs. the hosted Rebase MCP connector. */
+/** Split hazard vs. fix card: blind plain-text mutations vs. the hosted Corabase MCP connector. */
 const Blind: React.FC = () => {
     const frame = useCurrentFrame();
     const H = "Never edit prod blind.";
@@ -159,7 +159,7 @@ const Blind: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Right: Hosted Rebase MCP Connector */}
+                    {/* Right: Hosted Corabase MCP Connector */}
                     <div
                         style={{
                             ...cardStyle,
@@ -202,7 +202,7 @@ const Blind: React.FC = () => {
                             >
                                 <LockIcon color={ACCENT} size={tall ? 20 : 22} />
                                 <span style={{ fontFamily: FONT.mono, fontSize: tall ? 22 : 25, fontWeight: 600, color: INK.high }}>
-                                    https://app.rebase.pro/mcp
+                                    https://app.corabase.dev/mcp
                                 </span>
                             </div>
 
@@ -268,7 +268,7 @@ const Blind: React.FC = () => {
     );
 };
 
-/** Real Rebase admin table rendered inside Claude via `show_collection` MCP App. */
+/** Real Corabase admin table rendered inside Claude via `show_collection` MCP App. */
 const Open: React.FC = () => {
     const frame = useCurrentFrame();
     const H = "Your real table in Claude.";
@@ -385,7 +385,7 @@ const Open: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Real Rebase MCP App screenshot viewport */}
+                    {/* Real Corabase MCP App screenshot viewport */}
                     <div
                         style={{
                             position: "relative",

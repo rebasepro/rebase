@@ -1,7 +1,7 @@
 {
     "name": "{{PROJECT_NAME}}",
     "version": "1.0.0",
-    "description": "Rebase BaaS — headless PostgreSQL API",
+    "description": "Corabase BaaS — headless PostgreSQL API",
     "private": true,
     "type": "module",
     "workspaces": [

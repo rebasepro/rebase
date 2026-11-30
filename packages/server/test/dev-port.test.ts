@@ -220,7 +220,7 @@ describe("listenWithPortRetry", () => {
      * A port that was typed binds or fails; only a derived one walks.
      *
      * Dev ports are derived per project, so the number a developer types into
-     * `--port` is very often another Rebase backend. Walking past it announced
+     * `--port` is very often another Corabase backend. Walking past it announced
      * one port, served on another, and left the typed address answering 200
      * from the wrong project — which reads exactly like the right one.
      */

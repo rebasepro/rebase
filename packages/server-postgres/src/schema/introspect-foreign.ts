@@ -7,7 +7,7 @@
  * Introspecting a Supabase schema used to rewrite the policies to
  * `rebase.uid()` and leave the rest as it was: a column default of
  * `auth.uid()` that fails the first push (`schema "auth" does not exist`),
- * policies `TO authenticated` / `TO anon` for roles a Rebase database does not
+ * policies `TO authenticated` / `TO anon` for roles a Corabase database does not
  * have, a foreign key to `auth.users` dropped without a word, indexes dropped,
  * and seven functions and two triggers never mentioned. Silence read as
  * "everything came across".
@@ -31,7 +31,7 @@ export function isAuthUsersReference(fk: Pick<ForeignKeyRow, "foreign_schema" | 
     return fk.foreign_schema === "auth" && fk.foreign_table_name === "users";
 }
 
-/** Supabase's database roles, which a Rebase database does not have. */
+/** Supabase's database roles, which a Corabase database does not have. */
 const SUPABASE_ROLES = new Set(["anon", "authenticated", "service_role"]);
 
 /** The SQL `policy.authenticated()` compiles to: a signed-in caller, guests included, as Supabase's `authenticated`. */
@@ -52,8 +52,8 @@ const OWNER_EQUALITY = /^\(*\s*"?\w+"?\s*=\s*\(*\s*(?:SELECT\s+)?rebase\.uid\(\)
 
 /**
  * A rule read back from a policy, with Supabase's `TO` roles translated into
- * what Rebase means by them, or `null` when the policy only served a role
- * Rebase has no use for (`service_role`, which the server's own context
+ * what Corabase means by them, or `null` when the policy only served a role
+ * Corabase has no use for (`service_role`, which the server's own context
  * replaces).
  *
  * - `TO authenticated` → the role is dropped and the rule requires a signed-in
@@ -70,7 +70,7 @@ export function translateSupabaseRoles(rule: SecurityRule): { rule: SecurityRule
     const authenticated = pgRoles.includes("authenticated");
     const name = rule.name ?? "a policy";
     if (!anon && !authenticated && kept.length === 0) {
-        return { rule: null, note: `policy "${name}" was only for Supabase's service_role, which a Rebase server replaces with its own context; it is not carried over.` };
+        return { rule: null, note: `policy "${name}" was only for Supabase's service_role, which a Corabase server replaces with its own context; it is not carried over.` };
     }
     const base: SecurityRuleBase = {
         ...(rule.name !== undefined ? { name: rule.name } : {}),
@@ -93,7 +93,7 @@ export function translateSupabaseRoles(rule: SecurityRule): { rule: SecurityRule
         : rebuilt(using !== undefined ? and(using, clause) : undefined, withCheck !== undefined ? and(withCheck, clause) : undefined);
     return {
         rule: out,
-        note: `policy "${name}" was TO ${authenticated ? "authenticated" : "anon"}; Rebase has no such database role, so the rule now requires a ${authenticated ? "signed-in" : "signed-out"} caller instead.`
+        note: `policy "${name}" was TO ${authenticated ? "authenticated" : "anon"}; Corabase has no such database role, so the rule now requires a ${authenticated ? "signed-in" : "signed-out"} caller instead.`
     };
 }
 
@@ -158,7 +158,7 @@ export function objectsLeftBehind(objects: readonly DatabaseObjectRow[]): LeftBe
         ...(object.table_name ? { table: object.table_name } : {}),
         why: object.kind === "extension"
             ? "an extension of the database; enable it on the new one (`CREATE EXTENSION`) if the app uses it"
-            : `a ${object.kind} is not part of a table definition; apply its SQL after \`db push\` (\`rebase cloud db query --file\` on Rebase Cloud)`,
+            : `a ${object.kind} is not part of a table definition; apply its SQL after \`db push\` (\`rebase cloud db query --file\` on Corabase Cloud)`,
         ...(object.definition ? { sql: object.definition } : {})
     }));
 }

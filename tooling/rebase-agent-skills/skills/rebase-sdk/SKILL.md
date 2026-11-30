@@ -1,11 +1,11 @@
 ---
 name: rebase-sdk
-description: Guide for using the Rebase generated TypeScript SDK and client library. Use this skill when the user needs to interact with a Rebase backend from client-side or server-side code, including CRUD operations, filtering, text and vector search, authentication, realtime subscriptions, live queries, offline support and local-first sync, file storage, custom functions, or admin operations.
+description: Guide for using the Corabase generated TypeScript SDK and client library. Use this skill when the user needs to interact with a Corabase backend from client-side or server-side code, including CRUD operations, filtering, text and vector search, authentication, realtime subscriptions, live queries, offline support and local-first sync, file storage, custom functions, or admin operations.
 ---
 
-# Rebase SDK
+# Corabase SDK
 
-The Rebase SDK consists of two packages that work together to provide end-to-end type-safe access to a Rebase backend:
+The Corabase SDK consists of two packages that work together to provide end-to-end type-safe access to a Corabase backend:
 
 - **`@rebasepro/client`** — The runtime client with CRUD, auth, realtime, storage, and more
 - **SDK Generator** — Generates TypeScript types from the tables in `backend/schema` (via CLI or MCP tool)
@@ -549,7 +549,7 @@ const { data } = await client.data.docs
 ```
 
 Rows come back closest-first with a `_distance`. `where` filters *before* the
-ordering. Rebase does not compute embeddings — the caller supplies `queryVector`
+ordering. Corabase does not compute embeddings — the caller supplies `queryVector`
 from whatever model produced the stored ones.
 
 ## Authentication
@@ -857,7 +857,7 @@ try {
 - **Replay is at-least-once.** Prefer idempotent writes (`createMany` with `upsert`) where a duplicate would matter.
 - **Do not enable `offline` in a server-side script.** It is for interactive clients; a one-shot script wants `realtime: false` and a plain client.
 
-Full reference: [rebase.pro/docs/sdk/offline](https://rebase.pro/docs/sdk/offline).
+Full reference: [corabase.dev/docs/sdk/offline](https://corabase.dev/docs/sdk/offline).
 
 ## File Storage
 
@@ -912,7 +912,7 @@ const firebaseStorageSource = useFirebaseStorageSource({ firebaseApp });
 </Rebase>
 ```
 
-The system resolves the correct source per-field via `StorageSourcesContext` (mirroring `DataSourcesContext`). Fields bound to a `direct` storage source bypass the Rebase backend and upload/download directly to the provider (e.g. Firebase Storage), while `server` sources route through the Rebase API with a `?storageId` query parameter for backend routing.
+The system resolves the correct source per-field via `StorageSourcesContext` (mirroring `DataSourcesContext`). Fields bound to a `direct` storage source bypass the Corabase backend and upload/download directly to the provider (e.g. Firebase Storage), while `server` sources route through the Corabase API with a `?storageId` query parameter for backend routing.
 
 ## Custom Functions
 
@@ -1082,7 +1082,7 @@ export function useAuth() {
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
 - **Client package source:** `packages/client/src/`
 - **SDK generator source:** `packages/codegen/src/`

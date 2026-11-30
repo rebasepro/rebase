@@ -311,7 +311,7 @@ export async function backupCommand(rawArgs: string[]): Promise<void> {
     const dest = parseBackupDestination(out);
 
     print("");
-    print(chalk.bold("  💾 Rebase DB Backup"));
+    print(chalk.bold("  💾 Corabase DB Backup"));
     print(chalk.gray(`  Database:    ${dbName}`));
     print(chalk.gray(`  Destination: ${out}`));
     print("");
@@ -580,7 +580,7 @@ export async function restoreCommand(rawArgs: string[]): Promise<void> {
         : baseConnection;
 
     print("");
-    print(chalk.bold("  ♻️  Rebase DB Restore"));
+    print(chalk.bold("  ♻️  Corabase DB Restore"));
     print(chalk.gray(`  Source:  ${backupArg}`));
     print(chalk.gray(`  Target:  ${targetDb ?? "(from DATABASE_URL)"}`));
     print("");
@@ -929,7 +929,7 @@ ${chalk.green.bold("Row-level security")}
     ERROR: query would be affected by row-level security policy for table "..."
 
   That refusal is the safe behaviour. --enable-row-security replaces it by
-  reading as an admin subject: Rebase sets app.uid/app.user_roles so the
+  reading as an admin subject: Corabase sets app.uid/app.user_roles so the
   generated admin_full_access policy admits the dump. The dump then contains
   exactly what those policies admit ${chalk.red("and no error is raised for what they do not")} —
   a table whose policies lack an admin rule comes out short, silently.

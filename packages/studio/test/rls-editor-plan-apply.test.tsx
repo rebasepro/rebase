@@ -527,7 +527,7 @@ describe("editing a policy in the database", () => {
  *
  * The edit found its rule by `rule.name === policy name`. An unnamed rule's
  * policy is `<table>_<op>_<hash>`, a rule over several operations names its
- * policies `<name>_<op>`, and the admin baseline Rebase adds is declared by no
+ * policies `<name>_<op>`, and the admin baseline Corabase adds is declared by no
  * rule at all — so none of them matched, the unchanged rules were saved, and
  * the editor said "Policy saved successfully".
  */
@@ -580,7 +580,7 @@ describe("editing a policy declared in code", () => {
         expect(applyTablePatches).not.toHaveBeenCalled();
     });
 
-    it("refuses a policy of the baseline Rebase generates", async () => {
+    it("refuses a policy of the baseline Corabase generates", async () => {
         await editAndSave("authors_default_admin_read", "admins_read");
 
         await waitFor(() => expect(errors()).toHaveLength(1));

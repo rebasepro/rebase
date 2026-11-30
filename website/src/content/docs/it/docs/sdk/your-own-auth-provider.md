@@ -1,8 +1,8 @@
 ---
-sourceHash: 07ccdb7d3bcc566d
+sourceHash: a8b85fb92057e104
 title: Il tuo provider di autenticazione
 sidebar_label: Il tuo provider di autenticazione
-description: "Autenticazione dell'SDK Rebase con un provider personalizzato — Clerk, Firebase Auth o una sessione esistente — tramite un getter di token, su HTTP e sul socket realtime."
+description: "Autenticazione dell'SDK Corabase con un provider personalizzato — Clerk, Firebase Auth o una sessione esistente — tramite un getter di token, su HTTP e sul socket realtime."
 ---
 
 Quando gli utenti accedono con un provider personalizzato (Clerk, Firebase Auth o

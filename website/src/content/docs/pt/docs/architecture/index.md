@@ -1,18 +1,18 @@
 ---
-sourceHash: 9053234803842e2e
+sourceHash: 70d509f25f21ee2b
 title: Visão Geral da Arquitetura
 sidebar_label: Arquitetura
-description: Entenda como o backend, frontend, SDK tipado e banco de dados do Rebase se integram para formar um Backend-as-a-Service completo.
+description: Entenda como o backend, frontend, SDK tipado e banco de dados do Corabase se integram para formar um Backend-as-a-Service completo.
 ---
 
 ## Arquitetura do Sistema
 
-O Rebase é uma plataforma full-stack com quatro camadas:
+O Corabase é uma plataforma full-stack com quatro camadas:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Frontend Layer                           │
-│  Rebase CMS + Studio  •  Custom Views  •  Plugins  •  Your App │
+│  Corabase CMS + Studio  •  Custom Views  •  Plugins  •  Your App │
 │  @rebasepro/app  •  @rebasepro/ui  •  @rebasepro/studio       │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ HTTP + WebSocket
@@ -93,7 +93,7 @@ Assim como os drivers, os backends de armazenamento são registrados em um catá
 ## Fluxo de Dados
 
 ### Fluxo de Leitura
-1. O usuário abre uma tabela no Rebase CMS
+1. O usuário abre uma tabela no Corabase CMS
 2. O SDK tipado envia `GET /api/data/:slug` e abre uma assinatura WebSocket
 3. O backend consulta o PostgreSQL via Drizzle ORM
 4. A resposta retorna as linhas fornecidas pela API; o painel monta os valores do formulário com base nos registros e no descritor da tabela

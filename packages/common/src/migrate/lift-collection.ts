@@ -851,7 +851,7 @@ class CollectionLift {
         const databaseDefault = property.databaseDefault;
         if (typeof isId === "string" && isId !== "manual") {
             if (isId === "cuid") {
-                this.refuse(key, "uses `isId: \"cuid\"`, which Postgres cannot honour: the generated default calls a `cuid()` function Rebase has never created. Use `isId: \"uuid\"`, or give the strategy as SQL and create the function in a migration.");
+                this.refuse(key, "uses `isId: \"cuid\"`, which Postgres cannot honour: the generated default calls a `cuid()` function Corabase has never created. Use `isId: \"uuid\"`, or give the strategy as SQL and create the function in a migration.");
             }
             if (isId === "uuid" && property.type !== "string") {
                 this.refuse(key, `is a ${property.type} property, and \`isId: "uuid"\` needs a string property.`);
@@ -1606,7 +1606,7 @@ function stringColumnType(key: string, property: Extract<LegacyProperty, { type:
     if (property.columnType === "char") return { kind: "char", length };
     if (property.columnType === "varchar") return { kind: "varchar", length };
     if (property.columnType !== undefined && !STRING_COLUMN_TYPES.has(property.columnType)) {
-        throw new LiftProblem(slug, key, `declares \`columnType: "${String(property.columnType)}"\`, which is not a Postgres string type Rebase emits. Use one of: text, varchar, char, uuid.`);
+        throw new LiftProblem(slug, key, `declares \`columnType: "${String(property.columnType)}"\`, which is not a Postgres string type Corabase emits. Use one of: text, varchar, char, uuid.`);
     }
     return { kind: "text" };
 }
@@ -1635,7 +1635,7 @@ function numberColumnType(key: string, property: Extract<LegacyProperty, { type:
         if (property.columnType === "numeric") return numeric();
         const mapped = NUMBER_COLUMN_TYPES[property.columnType];
         if (!mapped) {
-            throw new LiftProblem(slug, key, `declares \`columnType: "${String(property.columnType)}"\`, which is not a Postgres numeric type Rebase emits.`);
+            throw new LiftProblem(slug, key, `declares \`columnType: "${String(property.columnType)}"\`, which is not a Postgres numeric type Corabase emits.`);
         }
         return mapped;
     }

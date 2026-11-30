@@ -2,10 +2,10 @@
  * CSRF protection stays on everywhere except OAuth's back channel.
  *
  * Claude's token exchange is a form POST from claude.ai's servers carrying
- * `Origin: https://claude.ai`. With `csrf` configured — the Rebase Cloud
+ * `Origin: https://claude.ai`. With `csrf` configured — the Corabase Cloud
  * control plane configures it in production — the check refused it, the
  * authorization code was never redeemed, and Claude said "Authorization with
- * Rebase failed" on every connect (2026-11-07).
+ * Corabase failed" on every connect (2026-11-07).
  */
 import { Hono } from "hono";
 import { configureMiddlewares } from "../src/init/middlewares";
@@ -49,7 +49,7 @@ describe("CSRF and OAuth's back channel", () => {
  * CSRF is an attack on ambient (cookie) credentials, and a request carrying
  * its own `Authorization` is not one a page on another origin can forge. Such
  * a request was refused whenever it had no body and no `Origin` — a CLI's
- * `DELETE`: `rebase users delete` through the Rebase Cloud control plane
+ * `DELETE`: `rebase users delete` through the Corabase Cloud control plane
  * answered 500 (2026-11-18), then 403 — and the refusal itself went out as a
  * 500, because `hono/csrf` throws an `HTTPException` whose status the error
  * handler did not read.

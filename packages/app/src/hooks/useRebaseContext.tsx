@@ -21,7 +21,7 @@ import { DatabaseAdminContext } from "../contexts/DatabaseAdminContext";
  * Hook to retrieve the {@link RebaseContext}.
  *
  * Consider that in order to use this hook you need to have a parent
- * `Rebase` component.
+ * `Corabase` component.
  *
  * @see RebaseContext
  * @group Hooks and utilities

@@ -57,7 +57,7 @@ describe("redactConnectionPasswords", () => {
     });
 
     it("leaves text with no password unchanged", () => {
-        for (const text of ["postgres://u@h/db", "see https://rebase.pro/docs", "write to a@b.c"]) {
+        for (const text of ["postgres://u@h/db", "see https://corabase.dev/docs", "write to a@b.c"]) {
             expect(redactConnectionPasswords(text)).toBe(text);
         }
     });

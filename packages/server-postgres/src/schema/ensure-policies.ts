@@ -321,7 +321,7 @@ const policiesAreCurrent = (plan: TablePolicyPlan, present: Map<string, LivePoli
 };
 
 /**
- * What its stamp says of a declared policy the database has: written by Rebase
+ * What its stamp says of a declared policy the database has: written by Corabase
  * from the statement the plan renders now and still holding that definition
  * (`current`), stamped once but changed since — the rule's SQL, or the policy
  * by hand (`stale`), or carrying no stamp at all, so nothing tells whether a

@@ -20,7 +20,7 @@ export default defineConfig(() => ({
             entry: {
                 index: path.resolve(__dirname, "src/index.ts")
             },
-            name: "Rebase Admin Types",
+            name: "Corabase Admin Types",
             fileName: (format, entryName) => `${entryName}.${format}.js`
         },
         target: "ESNEXT",

@@ -6,7 +6,7 @@ description: Use table hooks to send webhooks to external services when data cha
 
 ## Overview
 
-Use the `afterSave` and `afterDelete` [table hooks](/docs/collections/callbacks/) to notify external services when data changes in Rebase.
+Use the `afterSave` and `afterDelete` [table hooks](/docs/collections/callbacks/) to notify external services when data changes in Corabase.
 
 Two things about those hooks decide how this recipe is written, and neither is optional:
 

@@ -204,7 +204,7 @@ describe("a deprecated answer", () => {
         headers: {
             "Content-Type": "application/json",
             Deprecation: "true",
-            Link: "<https://rebase.pro/docs/deployment/cloud-agents/#ci-and-agents>; rel=\"deprecation\"",
+            Link: "<https://corabase.dev/docs/deployment/cloud-agents/#ci-and-agents>; rel=\"deprecation\"",
             "X-Rebase-Deprecation": "This access token reaches billing without the \"org:billing:org_1\" scope."
         }
     });
@@ -228,7 +228,7 @@ describe("a deprecated answer", () => {
         const warnings = stderr.join("").split("\n").filter(l => l.includes("org:billing:org_1"));
         expect(warnings).toHaveLength(1);
         expect(warnings[0]).toMatch(/^warning: /);
-        expect(stderr.join("")).toContain("https://rebase.pro/docs/deployment/cloud-agents/#ci-and-agents");
+        expect(stderr.join("")).toContain("https://corabase.dev/docs/deployment/cloud-agents/#ci-and-agents");
         expect(stdout.join("")).not.toContain("org:billing");
         // Each run printed its one JSON value, untouched.
         const values = stdout.join("").trim().split(/\n(?=\{)/).map(chunk => JSON.parse(chunk) as { invoices?: unknown[] });

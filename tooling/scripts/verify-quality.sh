@@ -45,7 +45,7 @@ section() { echo -e "\n${YELLOW}━━━ $1 ━━━${NC}"; }
 error_count() { wc -l < "$ERROR_LOG" | tr -d ' '; }
 
 echo -e "${YELLOW}====================================================${NC}"
-echo -e "${YELLOW}       Rebase Code Quality Verification Suite       ${NC}"
+echo -e "${YELLOW}       Corabase Code Quality Verification Suite       ${NC}"
 echo -e "${YELLOW}====================================================${NC}"
 
 # 1. Monorepo Build Check

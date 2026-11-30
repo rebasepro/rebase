@@ -71,7 +71,7 @@ const TARGETS: Target[] = [
             { kind: "cmd", text: "docker build -t registry.example.eu/acme/api:1.4.0 ." },
             { kind: "cmd", text: "docker push registry.example.eu/acme/api:1.4.0" },
             { kind: "out", text: "1.4.0   pushed   digest sha256:9f2c…" },
-            { kind: "ok", text: "Upgrading Rebase later = change the tag. The bundle is untouched." }
+            { kind: "ok", text: "Upgrading Corabase later = change the tag. The bundle is untouched." }
         ]
     },
     {

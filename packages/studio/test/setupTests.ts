@@ -18,7 +18,7 @@ configure({ asyncUtilTimeout: 15_000 });
 /**
  * jsdom ships no `TextEncoder`, and every browser has one.
  *
- * `sha1Hex` — which the RLS editor uses to derive the policy names Rebase
+ * `sha1Hex` — which the RLS editor uses to derive the policy names Corabase
  * generates, so it can tell them from hand-written ones — calls it on the first
  * render that has a rule to name. In jsdom that threw `TextEncoder is not
  * defined` and took the whole component down, which reads as "the editor

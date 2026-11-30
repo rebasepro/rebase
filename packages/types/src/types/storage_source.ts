@@ -22,13 +22,13 @@ export const DEFAULT_STORAGE_SOURCE_KEY = "(default)";
 /**
  * How the *frontend* reaches a storage backend.
  *
- * - `"server"` — through the Rebase backend REST API (`/api/storage`).
+ * - `"server"` — through the Corabase backend REST API (`/api/storage`).
  *   The backend holds the actual `StorageController` and routes by
  *   storage-source key. This is the default and covers Local, S3, GCS,
  *   and any other server-mediated engine.
  * - `"direct"` — straight from the client to the external backend via
  *   its own SDK (e.g. Firebase Storage via `@firebase/storage`).
- *   The Rebase backend is **not** in the upload/download path.
+ *   The Corabase backend is **not** in the upload/download path.
  *
  * @group Models
  */

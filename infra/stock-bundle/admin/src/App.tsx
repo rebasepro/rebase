@@ -8,7 +8,7 @@ import { ErrorBoundary } from "@rebasepro/ui";
 import { RebaseStudio } from "@rebasepro/studio";
 import { createRebaseClient } from "@rebasepro/client";
 
-// The stock admin panel: what a Rebase Cloud project serves before anyone has
+// The stock admin panel: what a Corabase Cloud project serves before anyone has
 // deployed code to it. It knows nothing about the project. Every table comes
 // from the backend (`GET /api/schema/tables`, which an introspected backend
 // answers with every table that has row-level security on), so a table created
@@ -32,7 +32,7 @@ export function App() {
                 <RebaseAuth />
                 <RebaseCMS />
                 <RebaseStudio />
-                <RebaseShell title="Rebase" />
+                <RebaseShell title="Corabase" />
             </Rebase>
         </ErrorBoundary>
     );

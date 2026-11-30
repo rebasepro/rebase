@@ -21,7 +21,7 @@ describe("chooseRequestedTarget", () => {
             { clusterId: null,
 provider: "gcp",
 region: "europe-west1",
-label: "Rebase Cloud" }
+label: "Corabase Cloud" }
         ])).toEqual({ provider: "gcp",
 region: "europe-west1" });
     });
@@ -55,7 +55,7 @@ region: undefined });
             { clusterId: null,
 provider: "gcp",
 region: "europe-west1",
-label: "Rebase Cloud" },
+label: "Corabase Cloud" },
             { clusterId: null,
 provider: "hetzner",
 region: "fsn1",
@@ -71,7 +71,7 @@ region: "fsn1" });
         expect(chooseRequestedTarget(undefined, [
             { clusterId: null,
 provider: "gcp",
-label: "Rebase Cloud" }
+label: "Corabase Cloud" }
         ])).toEqual({ provider: "gcp",
 region: undefined });
         expect(chooseRequestedTarget(undefined, [

@@ -3,7 +3,7 @@ import { recordMountPath } from "../src/api/mount-path";
 import type { HonoEnv } from "../src/api/types";
 
 /**
- * A self-hosted app often builds its own Hono app and mounts Rebase's routers
+ * A self-hosted app often builds its own Hono app and mounts Corabase's routers
  * into it, and its `hono` need not be the same physical copy as the one the
  * server resolves (a linked checkout, an install pnpm could not dedupe). Hono's
  * `routePath(c)` helper reads the match result under a `Symbol()` private to its

@@ -5,7 +5,7 @@
  *
  * Every manifest this project ships — `app/rebase.json`, the `rebase init`
  * template, the headless overlay — opens with
- * `"$schema": "https://rebase.pro/schemas/rebase.json"`. That URL is served by
+ * `"$schema": "https://corabase.dev/schemas/rebase.json"`. That URL is served by
  * Firebase Hosting from `website/public/schemas/`, which reaches the live site
  * only when someone deploys the website. So a field can be added to the type,
  * to the CLI validator, to the schema file, pass every gate in this repository,
@@ -36,7 +36,7 @@
  *             worse than a stale one: a 404 makes an editor say nothing at all,
  *             so the contract silently stops being checked.
  *
- *   --live    Network. Asks rebase.pro what it is serving and compares it to
+ *   --live    Network. Asks corabase.dev what it is serving and compares it to
  *             the file in this repository. This can only pass after a website
  *             deploy, so it belongs with the release gates, not on every
  *             commit. `scheduled-publish.sh` runs it on the way out, which is
@@ -71,7 +71,7 @@ const SHIPPED_MANIFESTS = [
 const PUBLIC_DIR = "website/public";
 
 /** The origin `firebase.json` deploys to. */
-const SITE_ORIGIN = "https://rebase.pro";
+const SITE_ORIGIN = "https://corabase.dev";
 
 const live = process.argv.includes("--live");
 
@@ -172,7 +172,7 @@ if (!live) {
     process.exit(0);
 }
 
-// ── Live: what rebase.pro serves is what this repository has ────────────
+// ── Live: what corabase.dev serves is what this repository has ────────────
 if (failures.length > 0) {
     console.error(`${RED}✗${NC} Not asking the network — the hermetic check already fails:\n`);
     for (const failure of failures) console.error(`  ${failure}\n`);

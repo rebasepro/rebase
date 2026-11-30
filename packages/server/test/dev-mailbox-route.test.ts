@@ -107,7 +107,7 @@ function sinkWithOneMessage() {
     const sink = createDevEmailSink();
     return sink.sendEmail({
         to: "someone@example.com",
-        subject: "Sign in to Rebase",
+        subject: "Sign in to Corabase",
         html: '<a href="http://localhost:5173/magic?token=abc">Sign in</a>'
     }).then(() => sink);
 }
@@ -139,7 +139,7 @@ describe("GET /api/admin/dev/emails", () => {
         };
         expect(body.enabled).toBe(true);
         expect(body.messages).toHaveLength(1);
-        expect(body.messages[0].subject).toBe("Sign in to Rebase");
+        expect(body.messages[0].subject).toBe("Sign in to Corabase");
         expect(body.messages[0].to).toBe("someone@example.com");
         // The link is the entire reason this route exists.
         expect(body.messages[0].links).toEqual(["http://localhost:5173/magic?token=abc"]);

@@ -62,7 +62,7 @@ const PAGE_OK = [
     "| `tool_diff` | — | Diffs |",
     "| `tool_push` ⚠ | — | Pushes |",
     "",
-    "## Rebase Cloud (1)",
+    "## Corabase Cloud (1)",
     "",
     "| Tool | Required | Description |",
     "|---|---|---|",
@@ -123,10 +123,10 @@ test("a ⚠ on an ungated tool, or a missing one on a gated tool, is a finding",
 });
 
 test("a group the server registers with no section is a finding", () => {
-    const page = PAGE_OK.slice(0, PAGE_OK.indexOf("## Rebase Cloud"));
+    const page = PAGE_OK.slice(0, PAGE_OK.indexOf("## Corabase Cloud"));
     const findings = checkMcpReferencePage(fixtureRoot({ [MCP_REFERENCE_PAGE]: page }));
     assert.equal(findings.length, 1);
-    assert.match(findings[0].message, /Rebase Cloud/);
+    assert.match(findings[0].message, /Corabase Cloud/);
 });
 
 test("stale tool and group counts in prose are findings; subset counts are not", () => {

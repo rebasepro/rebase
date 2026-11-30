@@ -1,17 +1,17 @@
 ---
-sourceHash: 70d7eb76c5784603
+sourceHash: ed719fe08083de90
 title: Implantação
 sidebar_label: Visão geral
-description: Onde um projeto Rebase pode ser executado — Rebase Cloud, seu próprio servidor, Kubernetes ou uma plataforma gerenciada de contêineres — e qual guia abrir para cada um.
+description: Onde um projeto Corabase pode ser executado — Corabase Cloud, seu próprio servidor, Kubernetes ou uma plataforma gerenciada de contêineres — e qual guia abrir para cada um.
 ---
 
 ## O que você implanta
 
-Uma implantação do Rebase é composta por duas partes separáveis: a **imagem de runtime publicada**
+Uma implantação do Corabase é composta por duas partes separáveis: a **imagem de runtime publicada**
 (`rebasepro/server`) e o **bundle** que o `rebase build` produz a partir do seu
-projeto. Não há imagem de aplicativo para construir, e atualizar o Rebase é uma
+projeto. Não há imagem de aplicativo para construir, e atualizar o Corabase é uma
 simples alteração de tag em vez de uma reconstrução. O mesmo bundle roda em um laptop com Docker
-Compose, no Rebase Cloud e em todas as plataformas abaixo.
+Compose, no Corabase Cloud e em todas as plataformas abaixo.
 
 Se esta for sua primeira implantação, leia o
 [guia de implantação](/docs/getting-started/deployment/) primeiro: ele aborda o que o
@@ -20,7 +20,7 @@ administrador antes da primeira inicialização.
 
 ## Execute por mim
 
-- **[Rebase Cloud](/docs/deployment/cloud/)** — o mesmo Rebase, operado para
+- **[Corabase Cloud](/docs/deployment/cloud/)** — o mesmo Corabase, operado para
   você: `rebase cloud deploy` a partir do seu projeto, um banco de dados por projeto, backups
   e TLS incluídos.
 - **[Runtime gerenciado de backend](/docs/deployment/managed-runtime/)** — o que um

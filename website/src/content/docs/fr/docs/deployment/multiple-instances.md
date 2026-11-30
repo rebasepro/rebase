@@ -1,13 +1,13 @@
 ---
-sourceHash: 469c61a13898157e
+sourceHash: 1f366d80a819f849
 title: Exécuter plusieurs instances
 sidebar_label: Plusieurs instances
-description: Chaque élément d'état qu'un processus Rebase conserve pour lui-même, et le paramètre qui le partage — ce qu'il faut configurer avant qu'un second réplica, un déploiement progressif ou un déploiement scindé ne reçoive du trafic.
+description: Chaque élément d'état qu'un processus Corabase conserve pour lui-même, et le paramètre qui le partage — ce qu'il faut configurer avant qu'un second réplica, un déploiement progressif ou un déploiement scindé ne reçoive du trafic.
 ---
 
 ## Vue d'ensemble
 
-La majeure partie d'un déploiement Rebase réside déjà dans la base de données : lignes, utilisateurs et sessions, clés d'API, file d'attente des tâches, réservations de cron, clés d'idempotence, historique des enregistrements, jetons du serveur OAuth MCP. Un second processus pointant vers la même base de données a accès à l'ensemble de ces données.
+La majeure partie d'un déploiement Corabase réside déjà dans la base de données : lignes, utilisateurs et sessions, clés d'API, file d'attente des tâches, réservations de cron, clés d'idempotence, historique des enregistrements, jetons du serveur OAuth MCP. Un second processus pointant vers la même base de données a accès à l'ensemble de ces données.
 
 Ce n'est pas le cas de certains éléments. Chacun est propre à un processus par défaut, car un déploiement par défaut ne comporte qu'un seul processus et le partage a un coût — une table, une écriture dans un bucket, une connexion à la base de données. Exécuter deux processus derrière un équilibreur de charge, dépasser une instance via l'autoscaling ou effectuer un déploiement progressif (rolling deploy) qui exécute brièvement l'ancienne et la nouvelle version côte à côte vous amènent tous sur cette page. Il en va de même pour un [déploiement scindé](/docs/deployment/split-processes/), qui implique plusieurs processus par définition.
 

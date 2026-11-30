@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f4e506f40edca18
+sourceHash: 7d3ae3f3075d49a8
 title: Connexion d'appareil
 sidebar_label: Connexion d'appareil
 description: "Permettez à un terminal ou à un autre appareil sans navigateur de se connecter via un navigateur : un code court, un lien et une approbation par un utilisateur connecté. Le flux d'autorisation d'appareil de la RFC 8628, tel qu'utilisé par rebase cloud login."
@@ -11,7 +11,7 @@ connexion d'appareil délègue le travail à un navigateur où la personne est d
 connectée : l'appareil affiche un code court et un lien, la personne l'approuve
 à cet endroit, et l'appareil reçoit une session en réponse. Cela suit la RFC
 8628, le flux d'autorisation d'appareil OAuth 2.0 (Device Authorization Grant) ;
-c'est ainsi que `rebase cloud login` se connecte à Rebase Cloud.
+c'est ainsi que `rebase cloud login` se connecte à Corabase Cloud.
 
 ```ts
 auth: {

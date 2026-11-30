@@ -1,15 +1,15 @@
 ---
-title: Deploying Rebase on Hostman
+title: Deploying Corabase on Hostman
 description: Deploy a rebase init project on Hostman — App Platform with Managed PostgreSQL and S3 storage, or one cloud server with your project's own Compose file.
 sidebar_label: Hostman
 ---
 
-[Hostman](https://hostman.com) offers two shapes that fit a Rebase backend, with data centers in Europe and the US:
+[Hostman](https://hostman.com) offers two shapes that fit a Corabase backend, with data centers in Europe and the US:
 
 - **App Platform with Managed PostgreSQL.** Hostman builds and runs your app from a GitHub repository and operates the database. Its containers start clean on every deploy, so **file uploads need an S3-compatible bucket from day one**.
 - **One cloud server.** Postgres and the runtime on a VPS, under the `docker-compose.yml` your project already has. **Uploads can stay on the server's disk.**
 
-Nothing on this page is Hostman-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs on a laptop, on Rebase Cloud and here.
+Nothing on this page is Hostman-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs on a laptop, on Corabase Cloud and here.
 
 ## App Platform
 
@@ -27,11 +27,11 @@ The cluster comes with a user, `gen_user`, and a database, `default_db`. From th
 postgresql://gen_user:<password>@<private-ip>:5432/default_db
 ```
 
-If the cluster requires TLS, add `?sslmode=no-verify` to the end: encrypted, without checking the certificate against a public authority. A bare `sslmode=require` is read as "verify it" by the Node driver Rebase runs on, and fails on a certificate a public authority did not sign. See [Configuration](/docs/getting-started/configuration/#required).
+If the cluster requires TLS, add `?sslmode=no-verify` to the end: encrypted, without checking the certificate against a public authority. A bare `sslmode=require` is read as "verify it" by the Node driver Corabase runs on, and fails on a certificate a public authority did not sign. See [Configuration](/docs/getting-started/configuration/#required).
 
-#### Create the role Rebase switches to
+#### Create the role Corabase switches to
 
-Rebase enforces row-level security by switching each signed-in request to a restricted role, `rebase_user`. `gen_user` has to be allowed to create that role and to switch into it.
+Corabase enforces row-level security by switching each signed-in request to a restricted role, `rebase_user`. `gen_user` has to be allowed to create that role and to switch into it.
 
 1. On the cluster's **Users** tab, give `gen_user` the **CREATE ROLE** privilege. Hostman's smallest configuration (1 CPU, 1 GB RAM, 20 GB) does not allow adding users or databases. If it will not let you grant the privilege, choose the next configuration up.
 2. Connect once as `gen_user` with `psql`, before the first deploy, and run:
@@ -49,7 +49,7 @@ If your tables declare a `col.vector()` column, enable **pgvector** under **Conf
 
 ### 2. Create a bucket
 
-Create an S3-compatible bucket — Hostman's own S3 storage, or any other provider. From the bucket's settings, note the endpoint, region, access key and secret key. Keep the bucket **private**: Rebase signs every download, and `storageAuthorize` in `backend/storage.ts` decides who may read, write and list.
+Create an S3-compatible bucket — Hostman's own S3 storage, or any other provider. From the bucket's settings, note the endpoint, region, access key and secret key. Keep the bucket **private**: Corabase signs every download, and `storageAuthorize` in `backend/storage.ts` decides who may read, write and list.
 
 ### 3. Add a Dockerfile
 
@@ -71,7 +71,7 @@ Three details matter here:
 
 - **`node:22`, not `node:22-slim`.** Installing the CLI downloads the Atlas schema engine, which needs `curl` and CA certificates. The slim image has neither, and the install fails.
 - **`--chown=node:node`.** The runtime runs as `node` and links its own packages into the bundle at start. A root-owned bundle still serves, but logs a warning for every package it could not link.
-- **No source in the final image.** It holds the runtime and your compiled bundle. Upgrading Rebase later is a change to the second `FROM` line.
+- **No source in the final image.** It holds the runtime and your compiled bundle. Upgrading Corabase later is a change to the second `FROM` line.
 
 The runtime image listens on port 8080 and declares it with `EXPOSE`, which is the port App Platform routes to.
 

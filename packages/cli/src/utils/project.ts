@@ -1,5 +1,5 @@
 /**
- * Project discovery utilities for the Rebase CLI.
+ * Project discovery utilities for the Corabase CLI.
  *
  * These helpers locate the project root, backend directory, .env file,
  * and local binaries — used by all CLI command modules.
@@ -18,7 +18,7 @@ import { switchOn } from "./args";
 export const MANIFEST_FILENAME = "rebase.json";
 
 /**
- * Walk up from `startDir` to find the Rebase project root.
+ * Walk up from `startDir` to find the Corabase project root.
  *
  * A directory is the root when it holds a `rebase.json`, or when it holds a
  * `package.json` that either lists `backend` as a workspace or sits beside a
@@ -341,7 +341,7 @@ export function validateTsxInstallation(tsxBinPath: string): string | null {
  * All three mean "you have not installed yet" — `getActiveBackendPlugin` has
  * already read the driver out of `backend/package.json` by the time the first
  * one fires, so the package is declared and simply not on disk, and `tsx` is a
- * devDependency of every scaffold. But they read as *Rebase* being broken, and
+ * devDependency of every scaffold. But they read as *Corabase* being broken, and
  * they name an internal path or a binary the developer never asked for rather
  * than the command that fixes it. That is the whole of the failure someone sees
  * on a fresh clone, where `node_modules/` is the one thing a checkout does not
@@ -433,7 +433,7 @@ export function requireProjectRoot(): string {
             // stderr and nothing at all to stdout, so the agent or CI step that
             // asked for JSON got an empty parse and no reason.
             failAsJson(
-                "Could not find a Rebase project root.",
+                "Could not find a Corabase project root.",
                 "no_project_root",
                 `Looked in this directory and every parent for a ${MANIFEST_FILENAME}, `
                 + "a package.json with a \"backend\" workspace, or a package.json next to a backend/."
@@ -445,7 +445,7 @@ export function requireProjectRoot(): string {
         // only one `rebase init` writes — nor a `--headless` project, which has
         // no frontend at all and would read this as "you are in the wrong
         // place" while standing in the right one.
-        console.error(chalk.red("✗ Could not find a Rebase project root."));
+        console.error(chalk.red("✗ Could not find a Corabase project root."));
         console.error(chalk.gray(`  Looked in this directory and every parent for a ${MANIFEST_FILENAME},`));
         console.error(chalk.gray("  a package.json with a \"backend\" workspace, or a package.json next to a backend/."));
         console.error(chalk.gray("  Run this from inside a project, or create one with `rebase init`."));

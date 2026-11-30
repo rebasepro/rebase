@@ -1,6 +1,6 @@
 # @rebasepro/utils
 
-Shared utility functions used across the Rebase ecosystem.
+Shared utility functions used across the Corabase ecosystem.
 
 ## Installation
 
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-A zero-dependency\* collection of pure utility functions for string manipulation, deep object operations, pluralization, hashing, and more. Used internally by most Rebase packages.
+A zero-dependency\* collection of pure utility functions for string manipulation, deep object operations, pluralization, hashing, and more. Used internally by most Corabase packages.
 
 \*Runtime dependencies: `object-hash` (for `getHashValue`) and `@rebasepro/types`.
 

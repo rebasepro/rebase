@@ -2884,9 +2884,9 @@ each REST middleware dropping it.
 A create hook (the collection's `auth.onCreateUser` or the backend's
 `AuthHooks.onAdminCreateUser`) reports that it owns delivery, whether it sent an
 invitation, and the temporary password it chose. The collection REST route read
-all three before deciding whether to send Rebase's own invitation.
+all three before deciding whether to send Corabase's own invitation.
 `POST /admin/users` called the finalize step directly and read none of them.
-With email configured, it sent Rebase's invitation after the hook's and left the
+With email configured, it sent Corabase's invitation after the hook's and left the
 hook's password out of the response. A hook that sent its own invitation came
 back as `invitationSent: false`.
 
@@ -3212,7 +3212,7 @@ application, for as long as it takes someone to think about the proxy.
 **The tell:** any behaviour whose correctness argument is "it works on our
 cluster". If you cannot point at a line in the response that demands the
 behaviour, the behaviour is inherited, and inheritance ends at the next
-migration. The Rebase platform is expected to move off GKE, which is what turned
+migration. The Corabase platform is expected to move off GKE, which is what turned
 this from pedantry into a scheduled outage.
 
 **Fix:** the response carries its own requirement. `X-Accel-Buffering: no` is
@@ -3621,7 +3621,7 @@ different people months apart.
 ## 59. The site runs ahead of npm
 
 `rebase status`, `db branch switch`, `db branch prune`, `REBASE_ADMIN_*` and the
-zod-dedup fix were all documented on rebase.pro and none of them was in the
+zod-dedup fix were all documented on corabase.dev and none of them was in the
 published 0.17.3. The mechanism is structural, not careless: the website
 publishes weekly from `main`, and npm publishes when someone runs a release. Any
 gap between those two cadences is a page describing a command the reader cannot
@@ -4228,7 +4228,7 @@ schema-wide grant after a per-table revoke — and make it honour the exception.
 | boot: a table the policies step revoked, then the final `ensureAppRole` | **BUG**. The bootstrapper keeps what it withdrew and withholds it again after the final grant, and refuses to start if it cannot. `boot-withheld-table-stays-withheld.test.ts`. |
 | `db push`'s role step after a table it could not lock | clean — the push exits before it. |
 | `db migrate` | clean for the order: `db generate` appends `policies.sql`, every `ENABLE` included, to the migration that creates the tables, and Atlas applies each file in one transaction. |
-| `db push`, between Atlas's COMMIT and the lock | **OPEN** — milliseconds in which only a killed process or a lost connection leaves a new table open. Closing it (suspend the default privilege around the apply, or run the plan in Rebase's own transaction) is a decision. |
+| `db push`, between Atlas's COMMIT and the lock | **OPEN** — milliseconds in which only a killed process or a lost connection leaves a new table open. Closing it (suspend the default privilege around the apply, or run the plan in Corabase's own transaction) is a decision. |
 | processes that do not provision, `REBASE_MIGRATE_ON_BOOT=none`, every boot's `initializeDriver`, the role steps of `db migrate` and `db pull` | **OPEN** — each grants schema-wide without knowing which collection tables could not be locked, so a table the provisioning boot withdrew is granted again by them. A decision: have `ensureAppRole` withhold every declared table whose RLS is off — fail-closed for deployments serving RLS-off collection tables today. |
 | `db generate`, a failure while finishing the migration | **OPEN** (low) — reported as a warning; a failure before the policies are appended leaves a migration that creates tables without RLS. No deterministic trigger found. |
 

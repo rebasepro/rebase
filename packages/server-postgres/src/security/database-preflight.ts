@@ -11,11 +11,11 @@ import type { RlsSettings } from "./rls-settings";
 
 /**
  * What `rebase doctor --database` checks: whether this database can host
- * Rebase's request role(s) under the project's `rls` settings, read from the
+ * Corabase's request role(s) under the project's `rls` settings, read from the
  * catalogue without changing anything.
  *
  * Every finding that is not "ok" carries the SQL to run as an administrator, the
- * `rls` setting that would adapt Rebase to the database instead, or both — the
+ * `rls` setting that would adapt Corabase to the database instead, or both — the
  * two ways out of any of them.
  */
 export interface PreflightFinding {
@@ -24,7 +24,7 @@ export interface PreflightFinding {
     detail: string;
     /** SQL that fixes it, run as a database administrator. */
     sql?: string;
-    /** The `rls` setting that would fit Rebase to the database as it is. */
+    /** The `rls` setting that would fit Corabase to the database as it is. */
     setting?: string;
 }
 
@@ -141,7 +141,7 @@ export async function preflightDatabase(
     if (unmanagedCount > 0 && settings.grants === "schema") {
         findings.push({
             level: "warn",
-            check: "Tables Rebase does not serve",
+            check: "Tables Corabase does not serve",
             detail: `${unmanagedCount} table(s) in ${schemas.join(", ")} back no declared table (${String(unmanaged?.sample ?? "").split(", ").slice(0, 5).join(", ")}${unmanagedCount > 5 ? ", …" : ""}). With grants: "schema" the request role gets DML on every one this connection may grant on.`,
             setting: "rls.grants = \"managed\""
         });
@@ -160,8 +160,8 @@ export async function preflightDatabase(
     if (foreign.length > 0 && settings.policyTarget === "public") {
         findings.push({
             level: "warn",
-            check: "Other roles on Rebase's tables",
-            detail: `${foreign.map((r) => r.grantee).join(", ")} hold privileges on tables Rebase serves. Its permissive policies apply TO public, so a session of theirs that never sets Rebase's identity passes the server-context arm and sees every row.`,
+            check: "Other roles on Corabase's tables",
+            detail: `${foreign.map((r) => r.grantee).join(", ")} hold privileges on tables Corabase serves. Its permissive policies apply TO public, so a session of theirs that never sets Corabase's identity passes the server-context arm and sees every row.`,
             setting: "rls.policyTarget = \"requestRole\""
         });
     }
@@ -216,7 +216,7 @@ export async function preflightDatabase(
         findings.push({
             level: "warn",
             check: "Policies that never apply to requests",
-            detail: `${unreachable.length} polic${unreachable.length === 1 ? "y" : "ies"} on Rebase's tables target ${roles.join(", ")}, whose privileges the request role does not have (e.g. ${unreachable[0].policy} on ${unreachable[0].name}).`,
+            detail: `${unreachable.length} polic${unreachable.length === 1 ? "y" : "ies"} on Corabase's tables target ${roles.join(", ")}, whose privileges the request role does not have (e.g. ${unreachable[0].policy} on ${unreachable[0].name}).`,
             setting: perGrant ? `rls.inheritRoles = [${roles.map((r) => `"${r}"`).join(", ")}]` : "move them into the table's `rls` rules (PostgreSQL 15 cannot inherit per grant)"
         });
     }
@@ -235,7 +235,7 @@ export async function preflightDatabase(
         findings.push({
             level: "warn",
             check: "Default privileges for other roles",
-            detail: `New tables in ${Array.from(new Set(defaults.map((d) => d.schema))).join(", ")} are granted to ${Array.from(new Set(defaults.map((d) => d.grantee))).join(", ")} as they are created — Rebase's declared tables included.`,
+            detail: `New tables in ${Array.from(new Set(defaults.map((d) => d.schema))).join(", ")} are granted to ${Array.from(new Set(defaults.map((d) => d.grantee))).join(", ")} as they are created — Corabase's declared tables included.`,
             setting: settings.policyTarget === "public" ? "rls.policyTarget = \"requestRole\"" : undefined
         });
     }

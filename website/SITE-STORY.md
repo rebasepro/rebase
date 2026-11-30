@@ -1,4 +1,4 @@
-# rebase.pro — the story the site tells
+# corabase.dev — the story the site tells
 
 This is the source of truth for **what each page is for**. If a section can't be
 justified from this document, it does not belong on the site.
@@ -9,24 +9,24 @@ and beat table, §6 additions, and §7, which is new.
 
 ---
 
-## 1. What Rebase is, in one sentence
+## 1. What Corabase is, in one sentence
 
-> Rebase is an open-source Postgres BaaS — REST, a typed SDK, realtime, auth,
+> Corabase is an open-source Postgres BaaS — REST, a typed SDK, realtime, auth,
 > storage, functions, cron, vector search and MCP — with access control enforced
-> by Postgres itself, runnable on Rebase Cloud in Europe or self-hosted. When a
+> by Postgres itself, runnable on Corabase Cloud in Europe or self-hosted. When a
 > human needs to touch the data, the same definition renders an admin panel.
 
 > Revised 2026-11-24: BaaS-first positioning. The site previously led with "the
 > back office stops being a project" and banned "BaaS" in copy, which anchored
-> visitors on CMS/admin tooling. Rebase's focus is the Postgres BaaS (backend
-> services + Rebase Cloud on Hetzner in Europe), with the admin panel (CMS +
+> visitors on CMS/admin tooling. Corabase's focus is the Postgres BaaS (backend
+> services + Corabase Cloud on Hetzner in Europe), with the admin panel (CMS +
 > Studio) as a built-in layer over the same API.
 >
 > Revised 2026-11-25: Primary CTAs across the header, hero, deep heroes and
-> `ClosingCta` are gated by `CLOUD_FLAGS.selfServe`. While Rebase Cloud is in
+> `ClosingCta` are gated by `CLOUD_FLAGS.selfServe`. While Corabase Cloud is in
 > private beta (`selfServe: false`), primary CTAs never route visitors into a
 > waitlist — they lead with the interactive CLI init bar (`pnpm dlx` / `npx`)
-> and the live hosted demo (`demo.rebase.pro`), while Rebase Cloud stays visible
+> and the live hosted demo (`demo.corabase.dev`), while Corabase Cloud stays visible
 > in the nav, Chapter 03 on `/`, the third closing lane, `/cloud` and `/pricing`.
 > Flipping `CLOUD_FLAGS.selfServe` promotes Cloud sign-up across those surfaces.
 
@@ -75,7 +75,7 @@ middleware. They are not shopping for a CMS. They suspect, usually correctly,
 that their access rules do not hold: a service role that bypasses RLS, a table
 served with no policy, a check that lives in one route and not the next.
 `rls-check` is written for that suspicion, and it is the first thing we hand
-them. It is useful whether or not they ever adopt Rebase, which is why they
+them. It is useful whether or not they ever adopt Corabase, which is why they
 trust it.
 
 Everyone else arrives through that developer. The operator team, the agency,
@@ -85,8 +85,8 @@ and none of them is the reason the hero says what it says. Naming the
 beachhead is what settles the hero: it leads with claim 1 because that is the
 claim this reader is already looking for.
 
-> Revised 2026-11-23: "the Postgres you already have" is banned in copy. Rebase
-> also provides the database (Rebase Cloud, the managed dev database), and the
+> Revised 2026-11-23: "the Postgres you already have" is banned in copy. Corabase
+> also provides the database (Corabase Cloud, the managed dev database), and the
 > phrase says you must bring one. Never name a competitor in hero copy either.
 
 ## 2. The four claims we are allowed to lead with
@@ -152,14 +152,14 @@ V2 rework; see §5.
 
 ### The three products are the page's spine, not a feature list
 
-Decided 2026-08-27 and applied to the site 2026-09-02: Rebase is three peers
+Decided 2026-08-27 and applied to the site 2026-09-02: Corabase is three peers
 under one umbrella, not a parent with two children.
 
 | Product | What it is | Who it is for |
 |---------|------------|---------------|
-| **Rebase Backend** | REST, typed SDK, realtime, auth, storage, functions, cron, backups. The panel's packages are never installed. | The developer who owns the database |
-| **Rebase CMS** | The above plus a schema-driven panel — spreadsheet, every field type, import/export, custom React views. | The operator team |
-| **Rebase Studio** | SQL editor, schema visualizer, RLS editor, logs, API explorer. *Studio is the developer workspace. It registers inside the same panel as CMS.* | The developer, again, day to day |
+| **Corabase Backend** | REST, typed SDK, realtime, auth, storage, functions, cron, backups. The panel's packages are never installed. | The developer who owns the database |
+| **Corabase CMS** | The above plus a schema-driven panel — spreadsheet, every field type, import/export, custom React views. | The operator team |
+| **Corabase Studio** | SQL editor, schema visualizer, RLS editor, logs, API explorer. *Studio is the developer workspace. It registers inside the same panel as CMS.* | The developer, again, day to day |
 
 Told in that order it is ADDITIVE, which carries claim 3 structurally instead of
 asserting it: the panel is obviously a layer over the backend because the reader was shown what
@@ -168,8 +168,8 @@ routes", which is what happens when only the middle product is described.
 
 **The naming sheet.** Three product names, one descriptive phrase, one category noun, nothing else.
 
-- **Rebase Backend**, **Rebase CMS**, **Rebase Studio** — with the prefix, in
-  every heading, nav item and meta title. Never "Studio" alone beside "Rebase
+- **Corabase Backend**, **Corabase CMS**, **Corabase Studio** — with the prefix, in
+  every heading, nav item and meta title. Never "Studio" alone beside "Corabase
   CMS" in the same menu.
 - **admin panel** — lowercase, the only phrase for CMS and Studio together;
   "the panel" once it has been named. The nav column is "The admin panel".
@@ -180,7 +180,7 @@ routes", which is what happens when only the middle product is described.
 - **backend** or **Postgres BaaS** is the category noun: "the open-source
   Postgres BaaS" / "the open-source backend for Postgres". Not "framework".
 - **back office** names only the thing a customer would otherwise build ("the
-  back office stops being a project"), never what Rebase generates.
+  back office stops being a project"), never what Corabase generates.
 - **access rules** in prose, for what a table declares; `rls` is the key.
   **table** is what the backend is made of (`defineTable` in `backend/schema`);
   "collection" is the admin panel's word for a table it shows, never the thing
@@ -189,8 +189,8 @@ routes", which is what happens when only the middle product is described.
   *Studio is the developer workspace. It registers inside the same panel as
   CMS.* Before 2026-09-02 four pages described it four ways — a child of CMS,
   "the database half of the panel", "layer 03", and inside "the admin panel".
-- Banned in copy: "Rebase Admin", "Admin UI", "admin console", "admin tool",
-  "admin scaffolding", "the Rebase Studio", and for the panel "surface" and
+- Banned in copy: "Corabase Admin", "Admin UI", "admin console", "admin tool",
+  "admin scaffolding", "the Corabase Studio", and for the panel "surface" and
   "back office". `check_site.mjs` holds the machine-checkable half of this list. The one legitimate "admin UI" in
   the tree is `src/data/alternatives.ts` describing PocketBase's and Directus's
   own products; a competitor's product keeps its own name.
@@ -212,12 +212,12 @@ Every major page is a variation on the same three acts:
 ```
 /                    Home — seven beats, for someone who arrived cold: run it, see it, play, trust it, add the panel, who runs it, it is yours — then the ask
 /product             The platform map — every product, every subsystem, one screen each
-├── /backend         Rebase Backend, in depth. Live proof per API surface.
+├── /backend         Corabase Backend, in depth. Live proof per API surface.
 │   ├── /security    RLS-first security, rls-check, hosting & GDPR
 │   └── /ai          Agents: MCP, scoped keys, skills
-├── /cms             Rebase CMS — the panel that ships with it; content & fields live here too
-└── /studio          Rebase Studio — the developer workspace (SQL, schema, RLS, logs)
-/developers          Build with Rebase — SDK, CLI, extending, deploying
+├── /cms             Corabase CMS — the panel that ships with it; content & fields live here too
+└── /studio          Corabase Studio — the developer workspace (SQL, schema, RLS, logs)
+/developers          Build with Corabase — SDK, CLI, extending, deploying
 ├── /sdk             SDK tour
 └── /cli             CLI tour
 /compare             Comparison hub  (was /why-rebase)
@@ -235,7 +235,7 @@ Fast".
 
 **The nav teaches the product.** The Product menu is three labelled columns —
 *The backend* (Backend & APIs · Security & RLS · AI & agents), *The panel*
-(Rebase CMS · Rebase Studio · Component library) and *Explore* (Platform
+(Corabase CMS · Corabase Studio · Component library) and *Explore* (Platform
 overview · Compare). The footer mirrors it.
 
 **Removed** (duplicated a page above, 301 redirect in `firebase.json`):
@@ -262,7 +262,7 @@ above the header*).
 Each page must answer its question, carry at least one **live demo** (not a card
 grid), and end with the same close: `ClosingCta.astro`, and nothing else. It
 renders *Try the demo* → `/demo` (localised and in the IA; the one link to
-`demo.rebase.pro` is on `/demo` itself, via `demoHref`), the command
+`demo.corabase.dev` is on `/demo` itself, via `demoHref`), the command
 `pnpm dlx @rebasepro/cli init`, and *Read the docs*. Labels are sentence case.
 Before 2026-09-02 ten pages stacked a hand-rolled close above the shared one,
 every vs page stacked four asks, and the demo button had eight labels and two
@@ -284,7 +284,7 @@ its own close and drops `ClosingCta`.
 | `/ui` | What do I build my custom fields with? | UIReferenceView |
 | `/rls-check` | Is my database exposed right now? | The tool's real output; the 15 checks from `src/data/rls-checks.ts` |
 | `/demo` | Can I see it before I run it? | The hosted panel, in place |
-| `/compare` | Why this and not X? | comparison matrix, RLSEditor. No "when not to pick Rebase" list: removed 2026-11-18 (Francesco: "do not limit ourselves ever") |
+| `/compare` | Why this and not X? | comparison matrix, RLSEditor. No "when not to pick Corabase" list: removed 2026-11-18 (Francesco: "do not limit ourselves ever") |
 | `/rebase-vs-*` | Why this and not X, for someone who uses X today? | The shared FAQ layer. No "When to stay on X" section and no "when is X the better choice?" FAQ: removed 2026-11-18 |
 | `/alternatives/*` | Which of these should I actually use? | `src/data/alternatives.ts` — the disclosure line, no prices. No row answers with the incumbent ("Stay."): removed 2026-11-18 |
 | `/pricing` | What is free, what costs money, and who operates what? | — |
@@ -305,12 +305,12 @@ that made five claims in sequence and read as a thesis.
 | Beat | Section | Carries |
 |------|---------|---------|
 | — | `s-hero` | Headline, the claim-1 sub, two buttons: the demo and the install command (API and realtime named before the panel) |
-| — | `s-social-proof` | Logo wall, captioned "Rebase and FireCMS" and naming FireCMS's 10,000+ projects |
+| — | `s-social-proof` | Logo wall, captioned "Corabase and FireCMS" and naming FireCMS's 10,000+ projects |
 | 01 | `s-collection-power` | Claim 2 — one collection, everything generated |
 | 02 | `s-backend-engine` | The running backend: SDK, REST, realtime — live, press the buttons |
 | 03 | `s-security` | **Claim 1**, on the brand blue. Its figure (`PolicyPathsFigure`) is the villain and the fix in one frame: five ways into the same table with the rule in one of them, folding into the policy as Postgres holds it. Links to `/security` |
 | — | rls-check band | The proof for 03: "Don't take that on faith." Unnumbered |
-| 04 | `s-panel` | Claim 3 — the panel that ships with it: the carousel, then Rebase Backend / CMS / Studio beneath it |
+| 04 | `s-panel` | Claim 3 — the panel that ships with it: the carousel, then Corabase Backend / CMS / Studio beneath it |
 | 05 | `s-agent-era` | Claim 4 — the backend an agent can't screw up |
 | — | `ReleasePartsSection` | What 0.29 adds, unnumbered and on `ground-raised`: Claude draws the admin's own views and writes apps from its parts, the same parts are yours, one row shape. The order desk as code beside the kit's real `KpiTile`/`BarChart` on sample figures. Leans on 01 and 04, restates neither (added 2026-11-09; replace or remove at the next release) |
 | 06 | `s-case-study` | Real products, seven of them |
@@ -388,11 +388,11 @@ too small to hold it, stops the sliders where one machine stops being the right
 shape, and says **"here the managed bill wins"** when it does. A comparison this
 page cannot defend costs more than the comparison is worth.
 
-**`/europe` may sell Rebase Cloud, but only by naming us as the second party.**
+**`/europe` may sell Corabase Cloud, but only by naming us as the second party.**
 This rule used to be its exact opposite — "sells self-hosting and nothing else",
 not as a footnote, not as a "coming soon", not as a waitlist — because there was
 no managed offering and a waitlist inheriting into the footer contradicted the
-page's own argument. Rebase Cloud exists now and the page carries it. What does
+page's own argument. Corabase Cloud exists now and the page carries it. What does
 not change is that the page cannot win the argument by being vague about our
 role: if we operate it we are a processor, the page says that in those words,
 and it discloses the sub-processor underneath (today Google Cloud in Belgium)
@@ -400,7 +400,7 @@ and it discloses the sub-processor underneath (today Google Cloud in Belgium)
 with a warrant does not get to round its own answer up.
 
 The counterweight to "you are the only processor" is still *"being the only
-processor is also a job"* (backups, keys, uptime). Rebase Cloud is now the named
+processor is also a job"* (backups, keys, uptime). Corabase Cloud is now the named
 answer to that job rather than a tier the page pretends not to have.
 
 The footer form is a request-access form now, not a waitlist: it renders
@@ -535,7 +535,7 @@ there once. Do not re-implement any of them inline on a page.
   - `ground-claim` — **03, deepened brand blue `#0021C1`.** The argument the
     product rests on: security lives in the database, ranked first in §2 and the
     one claim that survives an expert. It wears the brand colour because this is
-    what Rebase *is*.
+    what Corabase *is*.
   - `ground-close` — **the final CTA, coral `#FB5066` with near-black ink.** The
     ask. The reader arrives having seen colour exactly once before; the
     primary button turns near-black on it (`#090A0C`, white label), since the
@@ -575,12 +575,12 @@ there once. Do not re-implement any of them inline on a page.
   headline, on the ground, weight 600, one colour. When the hero changes, run it
   again. Before 2026-09-02 the card said "Ship Faster with Postgres Superpowers",
   a line the site had never said, in bold with the retired split line.
-- **Meta titles are `<Page> — Rebase Postgres BaaS`**, em dash: "Rebase" alone loses to git rebase in search and in model answers, so the suffix carries the category (2026-11-24). `Layout.astro`'s default
+- **Meta titles are `<Page> — Corabase Postgres BaaS`**, em dash: a new name alone says nothing about what the product is, in search or in model answers, so the suffix carries the category (2026-11-24; the reason then was that "Rebase" lost to git rebase, and the name became Corabase on 2026-11-30). `Layout.astro`'s default
   title, description and the Organization JSON-LD read `index.meta.*`; a page
   that sets no meta gets the home page's, never a stale string of its own.
 - **Only the GitHub org is a real social handle.** `@rebasepro` on X is an
   unrelated account, `x.com/rebaseco` does not exist, and the LinkedIn page that
-  was in `sameAs` is Rebase Australia. Do not add a handle you have not opened.
+  was in `sameAs` is Corabase Australia. Do not add a handle you have not opened.
 
 **Trap, recorded because it cost most of a day:** Astro's dev server serves stale
 component style modules after edits. A rule that appears not to apply is usually
@@ -594,14 +594,14 @@ now has one home: change it there, then grep.
 
 | Fact | Home | Anything else is drift |
 |------|------|------------------------|
-| Rebase Cloud's status | `cloud.status` in the four locale files | "not launched", "on its way", "coming", "in progress", "waitlist" |
-| The product names | the §2 naming sheet | "admin panel" as a product, "Admin UI", "the Rebase Studio" |
+| Corabase Cloud's status | `cloud.status` in the four locale files | "not launched", "on its way", "coming", "in progress", "waitlist" |
+| The product names | the §2 naming sheet | "admin panel" as a product, "Admin UI", "the Corabase Studio" |
 | Where Studio lives | the one sentence in §2 | "half of the panel", "layer 03", a child of CMS |
 | Why we build it | `/manifesto`, belief 1; `/about` quotes it | the CRUD-fatigue story, "a global platform", the EU-lock-in origin in the pitch |
 | The close | `ClosingCta.astro` | any hand-rolled CTA above it |
-| The demo destination | `/demo` | `demo.rebase.pro` anywhere but `/demo` itself |
-| The logo wall caption | `social.title` — "Rebase and FireCMS" | "trusted by developers at…" |
-| What Rebase runs on | Postgres — the hero badge, the footer tagline, claim 1 | MongoDB on a roadmap, "database-agnostic", "multi-database engine" |
+| The demo destination | `/demo` | `demo.corabase.dev` anywhere but `/demo` itself |
+| The logo wall caption | `social.title` — "Corabase and FireCMS" | "trusted by developers at…" |
+| What Corabase runs on | Postgres — the hero badge, the footer tagline, claim 1 | MongoDB on a roadmap, "database-agnostic", "multi-database engine" |
 | Proof | real products (`CaseStudiesCarousel`), real terminal output | invented multipliers, anonymous cases, testimonials |
 | Competitor facts | the competitor's own docs, verified with a date, below | any adjective |
 

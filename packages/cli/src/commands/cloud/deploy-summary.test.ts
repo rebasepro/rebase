@@ -373,13 +373,13 @@ describe("what the summary says about signing in and storage", () => {
     const site = { name: "web", type: "static" as const, url: "https://shop.rebase.website/" };
 
     it("links the project's console page, opened onto the admin", () => {
-        expect(consoleSignInUrl("https://app.rebase.pro/", "35e08cdc-1"))
-            .toBe("https://app.rebase.pro/projects/35e08cdc-1?open=admin");
+        expect(consoleSignInUrl("https://app.corabase.dev/", "35e08cdc-1"))
+            .toBe("https://app.corabase.dev/projects/35e08cdc-1?open=admin");
     });
 
     it("prints the sign-in line when a backend shipped, and not for a static site alone", () => {
-        expect(signInLine([site, backend], "https://app.rebase.pro", "p1")).toContain("https://app.rebase.pro/projects/p1?open=admin");
-        expect(signInLine([site], "https://app.rebase.pro", "p1")).toBeUndefined();
+        expect(signInLine([site, backend], "https://app.corabase.dev", "p1")).toContain("https://app.corabase.dev/projects/p1?open=admin");
+        expect(signInLine([site], "https://app.corabase.dev", "p1")).toBeUndefined();
     });
 
     it("repeats the build log's storage-off line, cut to its first sentence", () => {
@@ -392,8 +392,8 @@ describe("what the summary says about signing in and storage", () => {
     });
 
     it("names a named bucket's storage-off line too", () => {
-        expect(storageOffNotice("⚠️ File storage for \"media\" is OFF: STORAGE_TYPE__MEDIA=ftp is not a value the stock Rebase backend acts on. Ignore this.\n"))
-            .toBe("File storage for \"media\" is OFF: STORAGE_TYPE__MEDIA=ftp is not a value the stock Rebase backend acts on.");
+        expect(storageOffNotice("⚠️ File storage for \"media\" is OFF: STORAGE_TYPE__MEDIA=ftp is not a value the stock Corabase backend acts on. Ignore this.\n"))
+            .toBe("File storage for \"media\" is OFF: STORAGE_TYPE__MEDIA=ftp is not a value the stock Corabase backend acts on.");
     });
 
     it("says nothing when storage is configured, or there is no log", () => {

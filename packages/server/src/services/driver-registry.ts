@@ -1,7 +1,7 @@
 /**
  * Driver Registry
  *
- * Manages multiple driver delegates for Rebase backend.
+ * Manages multiple driver delegates for Corabase backend.
  * Allows different databases for different collections.
  *
  * Usage:

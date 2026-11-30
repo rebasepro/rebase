@@ -10,7 +10,7 @@ import type { DbForeignKey, DbGrant, DbPolicy, DbRelation, DbRole, DbSnapshot, F
 
 export const SEVERITY_ORDER: Severity[] = ["info", "low", "medium", "high", "critical"];
 
-export const docsFor = (id: string): string => `https://rebase.pro/docs/rls-check#${id}`;
+export const docsFor = (id: string): string => `https://corabase.dev/docs/rls-check#${id}`;
 
 export type Privilege = DbGrant["privileges"][number];
 
@@ -340,23 +340,23 @@ export const listAnd = (items: string[]): string =>
  *
  * Every remediation in this tool prints example SQL, and example SQL that calls
  * a function the reader's database does not have is worse than no example — it
- * looks authoritative and fails on paste. Rebase's helpers live in `rebase`
+ * looks authoritative and fails on paste. Corabase's helpers live in `rebase`
  * (they were in `auth` before 1.0, which is Supabase's schema and the reason
  * they moved); Supabase and PostgREST stacks have `auth.uid()`.
  *
  * `unknown` falls back to the Supabase spelling: this scanner is pointed at
- * plenty of databases Rebase did not create, and that is the wider convention.
+ * plenty of databases Corabase did not create, and that is the wider convention.
  */
 export function callerIdCall(snapshot: DbSnapshot): string {
     return snapshot.platform === "rebase" ? "rebase.uid()" : "auth.uid()";
 }
 
 // ---------------------------------------------------------------------------
-// Rebase-managed policies
+// Corabase-managed policies
 // ---------------------------------------------------------------------------
 
 /**
- * The helper functions a Rebase deployment creates in its `rebase` schema, as
+ * The helper functions a Corabase deployment creates in its `rebase` schema, as
  * they appear inside a policy expression. A call to one of these is the
  * strongest single signal that the policy was compiled from a table's `rls`
  * rather than written by hand.
@@ -364,7 +364,7 @@ export function callerIdCall(snapshot: DbSnapshot): string {
 const REBASE_HELPER_CALL = /\brebase\.(uid|roles|jwt|is_anonymous)\s*\(/i;
 
 /**
- * `<table>_<operation>_<7 hex>` — the name Rebase derives for a rule that does
+ * `<table>_<operation>_<7 hex>` — the name Corabase derives for a rule that does
  * not carry one of its own. The hash is of the rule's *semantics*, which is why
  * editing a rule abandons the old policy instead of updating it.
  *
@@ -381,7 +381,7 @@ function hasGeneratedPolicyName(policy: DbPolicy): boolean {
 }
 
 /**
- * Is this policy one Rebase derives from a table's `rls` and re-applies at
+ * Is this policy one Corabase derives from a table's `rls` and re-applies at
  * every boot?
  *
  * It matters because the ordinary remediation — edit the policy in the database
@@ -392,7 +392,7 @@ function hasGeneratedPolicyName(policy: DbPolicy): boolean {
  * files it as done.
  *
  * Gated on the platform as well as the shape: this scanner is pointed at plenty
- * of databases Rebase did not create, and a hash-suffixed policy name on one of
+ * of databases Corabase did not create, and a hash-suffixed policy name on one of
  * those is a coincidence, not a contract.
  */
 export function isRebaseManagedPolicy(snapshot: DbSnapshot, policy: DbPolicy): boolean {
@@ -403,10 +403,10 @@ export function isRebaseManagedPolicy(snapshot: DbSnapshot, policy: DbPolicy): b
 }
 
 /** Where the rule that produces a managed policy is documented. */
-export const RLS_DOCS = "https://rebase.pro/docs/collections/security-rules";
+export const RLS_DOCS = "https://corabase.dev/docs/collections/security-rules";
 
 /**
- * The remediation for a Rebase-managed policy: change the rule it is compiled
+ * The remediation for a Corabase-managed policy: change the rule it is compiled
  * from. `intent` is one clause saying what to change the rule to, in the
  * vocabulary of the check that found it.
  *
@@ -416,7 +416,7 @@ export const RLS_DOCS = "https://rebase.pro/docs/collections/security-rules";
  */
 export function managedPolicyFix(policy: DbPolicy, intent: string): string {
     return (
-        `This policy is not hand-written: Rebase compiles it from the table's \`rls\`\n` +
+        `This policy is not hand-written: Corabase compiles it from the table's \`rls\`\n` +
         `and re-applies it (drop, then create) on every boot, so a change made to the\n` +
         `policy in the database is undone the next time the runtime starts. Change the\n` +
         `rule instead:\n` +

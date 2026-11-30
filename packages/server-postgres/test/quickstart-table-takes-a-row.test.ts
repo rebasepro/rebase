@@ -15,7 +15,7 @@
  *
  * Three ways the table comes to exist, each with its own row written:
  *  - boot's additive ensure on an empty database (`rebase dev`, a managed deploy);
- *  - boot's ensure on a table an older Rebase created with the no-default
+ *  - boot's ensure on a table an older Corabase created with the no-default
  *    implicit key, which must gain the default rather than stay unwritable
  *    (that table's key is the implicit one, so it is declared here, not read
  *    from the page, whose key is its own);
@@ -214,7 +214,7 @@ describe("the quickstart's `products` table, read from the page", () => {
     });
 
     it("takes a row once boot has given an older table's key its default", async () => {
-        // The table an earlier Rebase created for the same file: `id TEXT
+        // The table an earlier Corabase created for the same file: `id TEXT
         // PRIMARY KEY` and nothing to fill it. Boot never alters a column, but
         // a DEFAULT binds only future writes, so it is the one change it makes.
         const { defineTable, col, sql } = schemaBuilders;

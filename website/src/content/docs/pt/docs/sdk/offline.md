@@ -1,8 +1,8 @@
 ---
-sourceHash: c343d961821c04f2
+sourceHash: 90144b2f12a026b7
 title: Sincronização Offline e Local-First
 sidebar_label: Offline
-description: Ative o motor de sincronização local-first do SDK tipado do Rebase — um banco de dados local de linhas, gravações offline instantâneas com reversão e consultas reativas em tempo real.
+description: Ative o motor de sincronização local-first do SDK tipado do Corabase — um banco de dados local de linhas, gravações offline instantâneas com reversão e consultas reativas em tempo real.
 ---
 
 ## Visão Geral

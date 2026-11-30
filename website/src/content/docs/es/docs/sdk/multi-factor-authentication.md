@@ -1,8 +1,8 @@
 ---
-sourceHash: e7800b2dc469e7de
+sourceHash: 37529ca70076b6a4
 title: "Autenticación multifactor"
 sidebar_label: "Autenticación multifactor"
-description: "Factores TOTP con el SDK de Rebase: registrar uno, el segundo paso de un inicio de sesión, los códigos de recuperación y quitar un factor."
+description: "Factores TOTP con el SDK de Corabase: registrar uno, el segundo paso de un inicio de sesión, los códigos de recuperación y quitar un factor."
 ---
 
 Factores TOTP — una aplicación de autenticación — más el desafío que eleva una sesión de `aal1` a `aal2`.

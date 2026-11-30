@@ -1,5 +1,5 @@
 ---
-sourceHash: 41940d8e882be98e
+sourceHash: 4ae915920069971c
 title: Des panneaux dans votre propre page
 sidebar_label: Panneaux dans vos propres pages
 description: "Affichez une table, le formulaire d'un enregistrement, un enregistrement ou une valeur dans votre propre page : CollectionPanel, RecordForm, RecordDetail, FieldValue et CollectionsProvider, sans shell d'administration autour d'eux."
@@ -36,7 +36,7 @@ propres composants à cet endroit. N'importe quel routeur fonctionne : un simple
 `<MemoryRouter>` ou un routeur de données. Un routeur reste obligatoire. Un routeur de données
 permet également à un enregistrement contenant des modifications non enregistrées d'interrompre la navigation dans l'application ; avec
 les autres, seule l'invite de fermeture de page du navigateur fait office de garde-fou. Enveloppez le panneau dans `<RebaseAuthGate>` si la page
-doit d'abord afficher la connexion Rebase.
+doit d'abord afficher la connexion Corabase.
 
 ## Ce qu'affiche un panneau
 

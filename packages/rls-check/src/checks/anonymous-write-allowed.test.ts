@@ -228,13 +228,13 @@ describe("anonymous-write-allowed", () => {
     });
 
     /**
-     * Rebase has no `anon` role: every request runs as `rebase_user`, a
+     * Corabase has no `anon` role: every request runs as `rebase_user`, a
      * signed-out one too when the API admits it (`AUTH_REQUIRE=false`), and
      * every guest account. The database cannot see that switch, so the
      * finding is heuristic — but it is a finding, where the check used to be
-     * blind on Rebase altogether.
+     * blind on Corabase altogether.
      */
-    describe("on Rebase", () => {
+    describe("on Corabase", () => {
         const rebaseDb = (p: ReturnType<typeof policy>, grantee = "rebase_user", platform: "rebase" | "unknown" = "rebase") =>
             snapshot({
                 platform,
@@ -276,7 +276,7 @@ describe("anonymous-write-allowed", () => {
             ).toEqual([]);
         });
 
-        it("does NOT treat rebase_user as anonymous on a database that is not a Rebase app", () => {
+        it("does NOT treat rebase_user as anonymous on a database that is not a Corabase app", () => {
             expect(
                 anonymousWriteAllowed.run(
                     rebaseDb(policy("public", "comments", "p", { command: "INSERT", withCheck: "true" }), "rebase_user", "unknown")

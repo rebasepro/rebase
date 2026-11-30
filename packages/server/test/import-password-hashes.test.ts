@@ -6,7 +6,7 @@
  * real users does not move. Supabase stores bcrypt (`auth.users.
  * encrypted_password`), so an import that names the format keeps the hash,
  * the account signs in with the password it had, and the first sign-in swaps
- * the hash for Rebase's own scrypt.
+ * the hash for Corabase's own scrypt.
  */
 import { describe, it, expect, beforeAll, jest } from "@jest/globals";
 import { Hono } from "hono";

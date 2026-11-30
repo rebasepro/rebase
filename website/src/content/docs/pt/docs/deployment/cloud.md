@@ -1,14 +1,14 @@
 ---
-sourceHash: 3594b5aeed9b6b44
-title: Rebase Cloud
-sidebar_label: Rebase Cloud
-description: O Rebase Cloud é o mesmo Rebase, operado para você. O que é, como um projeto se conecta e faz deploy, e o que o beta privado ainda não inclui.
+sourceHash: 209721b493478cd7
+title: Corabase Cloud
+sidebar_label: Corabase Cloud
+description: O Corabase Cloud é o mesmo Corabase, operado para você. O que é, como um projeto se conecta e faz deploy, e o que o beta privado ainda não inclui.
 ---
 
-O Rebase Cloud executa o mesmo Rebase de código aberto que você hospedaria por conta própria — a mesma imagem publicada `rebasepro/server`, o mesmo bundle, o mesmo Postgres. A diferença é quem o opera.
+O Corabase Cloud executa o mesmo Corabase de código aberto que você hospedaria por conta própria — a mesma imagem publicada `rebasepro/server`, o mesmo bundle, o mesmo Postgres. A diferença é quem o opera.
 
 :::note[Beta privado]
-O Rebase Cloud está em **beta privado**. Ele já executa tenants reais hoje e é liberado em lotes. [Request access](https://rebase.pro/pricing).
+O Corabase Cloud está em **beta privado**. Ele já executa tenants reais hoje e é liberado em lotes. [Request access](https://corabase.dev/pricing).
 
 Ele não é autosserviço, portanto os comandos abaixo precisam de uma conta que tenha recebido acesso. Todo o restante deste site funciona sem uma.
 :::
@@ -21,7 +21,7 @@ Um **projeto** do Cloud é composto por três coisas que a plataforma opera para
 |---|---|
 | **App** | Seu bundle, rodando na imagem de runtime publicada. Deploys são um upload de bundle, não um build de container |
 | **Database** | Um PostgreSQL gerenciado, com backups automatizados e recuperação point-in-time |
-| **Storage** | Um bucket próprio no [Rebase Storage](/docs/deployment/rebase-storage/), se o seu projeto usar armazenamento de arquivos |
+| **Storage** | Um bucket próprio no [Corabase Storage](/docs/deployment/rebase-storage/), se o seu projeto usar armazenamento de arquivos |
 
 O app e o banco de dados são provisionados no seu primeiro deploy; um bucket somente quando você solicitar um ([Armazenamento de arquivos](#armazenamento-de-arquivos)). Cada um é faturado pelo que reserva, em vez de por usuário (seat).
 
@@ -63,7 +63,7 @@ Depois disso, a página **Billing** do console lista as faturas da organização
 
 Com um cartão já cadastrado, criar outro projeto no console não requer um segundo pagamento: o projeto é faturado nesse cartão e o deploy é realizado. Se o cartão for recusado, ou se o banco exigir a confirmação do pagamento, o console direciona você para **Billing**, onde **Fix your card** salva outro cartão e **Complete the payment** abre a fatura da Stripe.
 
-O que um projeto consumiu é exibido em sua visão geral, em **Usage this month**, e para todos os projetos de uma vez na página **Billing**: requisições em relação à cota incluída (a barra fica âmbar em 80%), erros 5xx, o excedente até o momento e qual será a projeção para o mês nesse ritmo. O excedente é calculado pelo mesmo código que o reporta à Stripe, portanto é o que constará na fatura; ele aparece na fatura do mês seguinte. `rebase cloud usage` imprime o mesmo, e `rebase cloud usage org` mostra para toda a organização. Qualquer membro pode visualizar. Os números indicam o que ainda não conseguem contabilizar: o armazenamento de objetos é medido, mas ainda não é faturado ([Rebase Storage](/docs/deployment/rebase-storage/) informa o preço); enquanto um projeto executa dois ou mais pods de app, suas requisições não são contabilizadas; e um dia com amostras perdidas faz uma contagem menor. Um projeto com autoscaling também exibe os pods executados acima de `--replicas`, em pod-horas, quanto custam nas suas taxas e se esta plataforma já os cobra. Um projeto reivindicado a partir de um agente conta apenas os dias a partir da reivindicação: antes disso, o projeto pertencia à plataforma.
+O que um projeto consumiu é exibido em sua visão geral, em **Usage this month**, e para todos os projetos de uma vez na página **Billing**: requisições em relação à cota incluída (a barra fica âmbar em 80%), erros 5xx, o excedente até o momento e qual será a projeção para o mês nesse ritmo. O excedente é calculado pelo mesmo código que o reporta à Stripe, portanto é o que constará na fatura; ele aparece na fatura do mês seguinte. `rebase cloud usage` imprime o mesmo, e `rebase cloud usage org` mostra para toda a organização. Qualquer membro pode visualizar. Os números indicam o que ainda não conseguem contabilizar: o armazenamento de objetos é medido, mas ainda não é faturado ([Corabase Storage](/docs/deployment/rebase-storage/) informa o preço); enquanto um projeto executa dois ou mais pods de app, suas requisições não são contabilizadas; e um dia com amostras perdidas faz uma contagem menor. Um projeto com autoscaling também exibe os pods executados acima de `--replicas`, em pod-horas, quanto custam nas suas taxas e se esta plataforma já os cobra. Um projeto reivindicado a partir de um agente conta apenas os dias a partir da reivindicação: antes disso, o projeto pertencia à plataforma.
 
 Um projeto existente é vinculado sem precisar criar um novo:
 
@@ -131,11 +131,11 @@ rebase cloud status             # what the platform thinks the project is doing
 
 `status` relata `blockedOn` e `nextAction`. Quando `blockedOn` for `null`, a plataforma está genuinamente trabalhando e fazer polling é a coisa certa a se fazer; quando indicar algo, esse algo está esperando por você.
 
-Um desses casos é `email_not_configured`: o app ativou login por magic link ou código por e-mail (`AUTH_MAGIC_LINK`, `AUTH_EMAIL_OTP`) e não possui um serviço de e-mail, portanto a implantação está ativa, mas ninguém consegue fazer login. O Rebase Cloud não envia e-mails para o seu app: defina `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` com `rebase cloud env set`, e depois faça o deploy. `status` lê isso a partir do próprio endpoint `GET /api/auth/config` do app (seu campo `unavailable`), e `deploy` exibe o mesmo em sua verificação de disponibilidade.
+Um desses casos é `email_not_configured`: o app ativou login por magic link ou código por e-mail (`AUTH_MAGIC_LINK`, `AUTH_EMAIL_OTP`) e não possui um serviço de e-mail, portanto a implantação está ativa, mas ninguém consegue fazer login. O Corabase Cloud não envia e-mails para o seu app: defina `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` com `rebase cloud env set`, e depois faça o deploy. `status` lê isso a partir do próprio endpoint `GET /api/auth/config` do app (seu campo `unavailable`), e `deploy` exibe o mesmo em sua verificação de disponibilidade.
 
 ## Mais de um banco de dados
 
-Declare cada um (`database("analytics")`) e faça o deploy: ele é criado no servidor do projeto como `DATABASE_URL__ANALYTICS`, compartilhando seus recursos e fatura ([detalhes](/docs/backend/multiple-sources/#on-rebase-cloud)).
+Declare cada um (`database("analytics")`) e faça o deploy: ele é criado no servidor do projeto como `DATABASE_URL__ANALYTICS`, compartilhando seus recursos e fatura ([detalhes](/docs/backend/multiple-sources/#on-corabase-cloud)).
 
 ## Armazenamento de arquivos
 
@@ -144,7 +144,7 @@ Um novo projeto não possui bucket: uploads são recusados com `501 STORAGE_NOT_
 Configure um dos dois tipos e faça o deploy novamente para que o app o reconheça:
 
 ```bash
-# A bucket Rebase runs for you. The console's Storage page does the same.
+# A bucket Corabase runs for you. The console's Storage page does the same.
 rebase cloud storage create
 
 # Or your own S3-compatible bucket: AWS S3, Cloudflare R2, Backblaze B2, MinIO…
@@ -155,7 +155,7 @@ rebase cloud storage attach --bucket <name> \
 rebase cloud deploy
 ```
 
-`rebase cloud storage` lista os buckets do projeto; cada `bucket("media")` declarado recebe o seu próprio ([Múltiplos Bancos de Dados e Buckets](/docs/backend/multiple-sources/#on-rebase-cloud)). Com buckets próprios, anexe cada um com `--source <key>`; um que configure o armazenamento no código não precisa de nenhum dos dois.
+`rebase cloud storage` lista os buckets do projeto; cada `bucket("media")` declarado recebe o seu próprio ([Múltiplos Bancos de Dados e Buckets](/docs/backend/multiple-sources/#on-corabase-cloud)). Com buckets próprios, anexe cada um com `--source <key>`; um que configure o armazenamento no código não precisa de nenhum dos dois.
 
 ## Pré-visualizar uma alteração
 
@@ -174,7 +174,7 @@ rebase cloud deploy --preview-name new-checkout
 Com o que uma preview se comunica depende do que você implantou:
 
 - **`rebase cloud deploy --preview`** pré-visualiza o backend, com seus apps estáticos integrados, da mesma forma que a produção os executa. Ele recebe um backend próprio em um **banco de dados próprio e vazio**, nunca o de produção. Inicializar conectado ao banco de dados de produção aplicaria o schema e as regras de acesso da preview a ele.
-- **`rebase cloud deploy web --preview`** pré-visualizaria um app estático isoladamente, com suas páginas chamando o backend de **produção**. Isso exige um control plane que sirva sites estáticos por conta própria, o que o Rebase Cloud ainda não faz: ele recusa com `PREVIEW_STATIC_UNSERVED` e não publica nada. Em vez disso, faça a preview do backend, que serve os apps estáticos integrados a ele; um projeto sem backend gerenciado ainda não pode ser pré-visualizado.
+- **`rebase cloud deploy web --preview`** pré-visualizaria um app estático isoladamente, com suas páginas chamando o backend de **produção**. Isso exige um control plane que sirva sites estáticos por conta própria, o que o Corabase Cloud ainda não faz: ele recusa com `PREVIEW_STATIC_UNSERVED` e não publica nada. Em vez disso, faça a preview do backend, que serve os apps estáticos integrados a ele; um projeto sem backend gerenciado ainda não pode ser pré-visualizado.
 
 Uma preview não faz upload de código-fonte e não registra apps ou hostnames, pois cada um deles alteraria o projeto de produção. `--source` e `--eject` não podem ser combinados com `--preview`. Cada um deles cria uma imagem de container para produção.
 
@@ -249,17 +249,17 @@ Sua conta do console pode acessar bancos de dados de produção, segredos e fatu
 
 ## Convide sua equipe
 
-**Members → Add member** adiciona alguém que já possui uma conta Rebase com endereço de e-mail verificado, como admin ou member; um proprietário pode torná-lo um proprietário posteriormente. O acesso é concedido imediatamente e nada é enviado por e-mail. O Rebase Cloud ainda não envia convites, portanto peça a um colega de equipe que não tenha conta para se cadastrar e verificar seu endereço primeiro. Pelo terminal:
+**Members → Add member** adiciona alguém que já possui uma conta Corabase com endereço de e-mail verificado, como admin ou member; um proprietário pode torná-lo um proprietário posteriormente. O acesso é concedido imediatamente e nada é enviado por e-mail. O Corabase Cloud ainda não envia convites, portanto peça a um colega de equipe que não tenha conta para se cadastrar e verificar seu endereço primeiro. Pelo terminal:
 [`rebase cloud orgs members invite <email>`](/docs/cli/cloud/#organizations), que informa caso o endereço não possua uma conta.
 
 ## Acesso ao Cloud e os usuários do seu app
 
 Dois grupos separados de pessoas estão envolvidos, como no Firebase e no Supabase:
 
-- **Acesso ao Cloud** define quem pode trabalhar no projeto no Rebase Cloud. Os proprietários e administradores de uma organização são `admin` em todos os projetos pertencentes a ela, e seus membros são `developer`. Um projeto também pode conceder a uma pessoa uma função própria, `admin`, `developer` ou `viewer`, por meio de um convite por e-mail, sem torná-la membro da organização. A função de maior privilégio prevalece. [`rebase cloud access`](/docs/cli/cloud/#project-access) faz o gerenciamento disso.
+- **Acesso ao Cloud** define quem pode trabalhar no projeto no Corabase Cloud. Os proprietários e administradores de uma organização são `admin` em todos os projetos pertencentes a ela, e seus membros são `developer`. Um projeto também pode conceder a uma pessoa uma função própria, `admin`, `developer` ou `viewer`, por meio de um convite por e-mail, sem torná-la membro da organização. A função de maior privilégio prevalece. [`rebase cloud access`](/docs/cli/cloud/#project-access) faz o gerenciamento disso.
 - **Os usuários do seu app** residem no próprio banco de dados do app, com seu próprio fluxo de cadastro e suas funções. O Cloud nunca os lista ou edita.
 
-A única ponte é o **Open admin panel**. Ele faz o login de uma pessoa com acesso `admin` ao Cloud no painel de administração do app, fazendo a correspondência pelo e-mail verificado: o app localiza ou cria a conta com esse endereço, atribui a ela a função `admin` e registra que a função veio do Rebase Cloud (o campo `roles` da tabela de usuários no painel de administração indica isso). Quando essa pessoa perde o acesso `admin` ao Cloud no projeto, o Rebase Cloud solicita ao app que revogue esse privilégio de `admin` e encerra suas sessões no app. Uma função concedida manualmente no app, incluindo um `admin` concedido antes do primeiro "Open admin panel", permanece inalterada, e a conta nunca é excluída.
+A única ponte é o **Open admin panel**. Ele faz o login de uma pessoa com acesso `admin` ao Cloud no painel de administração do app, fazendo a correspondência pelo e-mail verificado: o app localiza ou cria a conta com esse endereço, atribui a ela a função `admin` e registra que a função veio do Corabase Cloud (o campo `roles` da tabela de usuários no painel de administração indica isso). Quando essa pessoa perde o acesso `admin` ao Cloud no projeto, o Corabase Cloud solicita ao app que revogue esse privilégio de `admin` e encerra suas sessões no app. Uma função concedida manualmente no app, incluindo um `admin` concedido antes do primeiro "Open admin panel", permanece inalterada, e a conta nunca é excluída.
 
 ## Veja quem fez o quê
 
@@ -305,7 +305,7 @@ Nada é validado pela CLI, propositalmente — os limites pertencem ao cluster e
 | `login`, `logout`, `whoami`, `access-token` | Sua sessão; `access-token` imprime o bearer token que a CLI enviaria agora, para scripts e para o servidor MCP |
 | `tokens` | Tokens para CI e agentes, cada um restrito a um projeto. Consulte [CI e agentes](/docs/deployment/cloud-agents/#ci-and-agents) |
 | `link`, `unlink`, `use`, `open` | Vincular este diretório a um projeto, selecionar uma organização, abrir o console |
-| `connect` | Adicionar um servidor Rebase auto-hospedado à sua conta, para que o [Rebase connector](/docs/ai/rebase-connector/#add-your-self-hosted-instances) no Claude possa alcançá-lo ao lado de seus projetos Cloud. `--list` os exibe, `--remove` remove um deles. Proprietários e administradores |
+| `connect` | Adicionar um servidor Corabase auto-hospedado à sua conta, para que o [Corabase connector](/docs/ai/rebase-connector/#add-your-self-hosted-instances) no Claude possa alcançá-lo ao lado de seus projetos Cloud. `--list` os exibe, `--remove` remove um deles. Proprietários e administradores |
 | `init`, `claim` | Com `--claim`: um backend ativo sem conta e um link para reivindicá-lo; `claim` imprime esse link novamente. Consulte [Um backend sem uma conta](/docs/deployment/cloud-agents/#a-backend-with-no-account) |
 | `projects` | Criar, listar, inspecionar, excluir |
 | `deploy`, `logs`, `deployments`, `rollback`, `cancel` | Publicar e monitorar |
@@ -323,7 +323,7 @@ Nada é validado pela CLI, propositalmente — os limites pertencem ao cluster e
 | `db` | Anexar ou criar um banco de dados, conectar-se a ele a partir da sua máquina, backups, restauração e recuperação point-in-time |
 | `guests` | Os usuários convidados que o login anônimo deixou para trás: contá-los, excluir um, limpar os que não são vistos há muito tempo. Consulte [Guests](/docs/cli/cloud/#guests). Proprietários e administradores |
 | `extensions` | A allowlist de extensões do Postgres |
-| `storage` | Os buckets do projeto e suas chaves, no [Rebase Storage](/docs/deployment/rebase-storage/) |
+| `storage` | Os buckets do projeto e suas chaves, no [Corabase Storage](/docs/deployment/rebase-storage/) |
 | `resources` | Quais bancos de dados e buckets a plataforma mantém, em comparação com o que o código declara |
 | `compute` | O que este projeto reserva, quanto custa e como alterá-lo |
 | `events` | O que aconteceu com o backend, do mais recente para o mais antigo: escalonamento do app, alterações no banco agendadas e aplicadas, um standby assumindo o controle, crescimento do disco |

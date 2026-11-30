@@ -1,7 +1,7 @@
 /**
  * Scopes — what a credential may do, named `resource:action`.
  *
- * One vocabulary for every way of reaching a Rebase backend: a person's
+ * One vocabulary for every way of reaching a Corabase backend: a person's
  * session, a service key, a personal key and an OAuth token for `/mcp` all
  * answer "may this caller do X?" with the same strings, so a grant reads the
  * same on a key, on a role and on a consent screen.
@@ -63,7 +63,7 @@ export type AdminScope = (typeof ADMIN_SCOPES)[number];
 /** @group Auth */
 export type BuiltInScope = DataPlaneScope | AdminScope;
 
-/** Every scope Rebase itself defines, in display order. @group Auth */
+/** Every scope Corabase itself defines, in display order. @group Auth */
 export const BUILT_IN_SCOPES: readonly BuiltInScope[] = [...DATA_PLANE_SCOPES, ...ADMIN_SCOPES];
 
 /**

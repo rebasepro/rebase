@@ -1,5 +1,5 @@
 ---
-sourceHash: bbee7bded8a1462e
+sourceHash: ca9183c91cec0f0c
 title: Configuración de almacenamiento
 sidebar_label: Configuración de almacenamiento
 description: Configure backends de almacenamiento en sistema de archivos local, compatibles con S3 o GCS/Firebase Storage para la subida de archivos, imágenes y contenido multimedia.
@@ -7,7 +7,7 @@ description: Configure backends de almacenamiento en sistema de archivos local, 
 
 ## Descripción general
 
-Rebase admite tres backends de almacenamiento:
+Corabase admite tres backends de almacenamiento:
 
 - **Sistema de archivos local** — Archivos almacenados en disco (ideal para desarrollo)
 - **Compatible con S3** — AWS S3, MinIO, Cloudflare R2, DigitalOcean Spaces
@@ -137,7 +137,7 @@ Cada clave se evalúa exactamente como la evalúa el `GET` — el mismo hook `st
 
 ## Transformaciones de imágenes al vuelo
 
-Rebase incluye un pipeline integrado de procesamiento de imágenes impulsado por **Sharp**. Al servir recursos de imagen desde el almacenamiento, puede aplicar operaciones dinámicas mediante parámetros de consulta:
+Corabase incluye un pipeline integrado de procesamiento de imágenes impulsado por **Sharp**. Al servir recursos de imagen desde el almacenamiento, puede aplicar operaciones dinámicas mediante parámetros de consulta:
 
 ```bash
 # Serve image scaled to 300px width in webp format
@@ -304,7 +304,7 @@ import { Rebase } from "@rebasepro/app";
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
-        // "server" proxies through the Rebase backend, "direct" goes
+        // "server" proxies through the Corabase backend, "direct" goes
         // client-to-provider (and needs a `source` implementation).
         { key: "media", engine: "s3", transport: "server", label: "Media CDN" },
         { key: "firebase", engine: "firebase", transport: "server", label: "Firebase Storage" },
@@ -341,7 +341,7 @@ Quién puede leer, escribir, eliminar o listar cada clave se decide mediante `st
 
 ## Reaccionar a una subida
 
-Se puede reaccionar a cualquier otra escritura en Rebase — una fila tiene `beforeSave` y `afterSave`, una programación tiene un trabajo cron —, mientras que una subida no tenía nada. Cualquier cosa que implicara una subida debía ser realizada por el cliente en una segunda llamada, lo que significa que no se hacía en absoluto si el cliente se desconectaba en el intervalo.
+Se puede reaccionar a cualquier otra escritura en Corabase — una fila tiene `beforeSave` y `afterSave`, una programación tiene un trabajo cron —, mientras que una subida no tenía nada. Cualquier cosa que implicara una subida debía ser realizada por el cliente en una segunda llamada, lo que significa que no se hacía en absoluto si el cliente se desconectaba en el intervalo.
 
 ```ts
 storageTriggers: [

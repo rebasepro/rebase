@@ -70,7 +70,7 @@ export interface SchemaTablesServiceConfig {
     tableRegistry: Pick<TableRegistry, "list" | "revision">;
     /**
      * The declared tables: what the policy compiler reads. Introspected tables
-     * are not among them — Rebase did not generate their policies, so it
+     * are not among them — Corabase did not generate their policies, so it
      * serves none for them.
      */
     policySource: () => readonly TableDescriptor[];

@@ -1,5 +1,5 @@
 ---
-sourceHash: 20aec4c8317aa338
+sourceHash: e3ab7a7f88ba7f91
 title: Autorisation de stockage
 sidebar_label: Autorisation de stockage
 description: Déterminez qui peut lire, écrire, supprimer ou lister chaque objet de stockage avec storagePolicies et le hook storageAuthorize, ainsi que les portées de stockage requises pour une clé API.
@@ -40,7 +40,7 @@ Les politiques satisfont à elles seules la vérification de démarrage en produ
 
 ### Sous forme de données : `STORAGE_POLICIES`
 
-Le runtime managé ne peut pas lire de prédicat depuis votre code, et un projet utilisant le backend standard de Rebase Cloud n'a aucun code à lire. Les mêmes règles peuvent donc être définies sous forme de JSON dans la variable d'environnement `STORAGE_POLICIES`, les deux prédicats que presque toutes les applications écrivent étant nommés plutôt que codés :
+Le runtime managé ne peut pas lire de prédicat depuis votre code, et un projet utilisant le backend standard de Corabase Cloud n'a aucun code à lire. Les mêmes règles peuvent donc être définies sous forme de JSON dans la variable d'environnement `STORAGE_POLICIES`, les deux prédicats que presque toutes les applications écrivent étant nommés plutôt que codés :
 
 ```bash
 STORAGE_POLICIES='[
@@ -57,7 +57,7 @@ STORAGE_POLICIES='[
 | `"owner"` | l'appelant authentifié dont l'uid correspond au segment `:uid` de la clé — le `path` doit en capturer un |
 | `{ "roles": [...] }` | un appelant authentifié possédant l'un de ces rôles |
 
-Elles se compilent en `storagePolicies`, de sorte que la correspondance, l'ordre et le repli sur `storageAuthorize` sont identiques à la forme en code : une clé qu'aucune règle ne couvre est soumise au hook si le projet en possède un, et refusée sinon. Une valeur qui n'est pas une liste valide bloque le démarrage en indiquant chaque problème ; Rebase Cloud refuse d'en enregistrer une invalide, et sa console permet de modifier la liste sous **File storage → Access rules**.
+Elles se compilent en `storagePolicies`, de sorte que la correspondance, l'ordre et le repli sur `storageAuthorize` sont identiques à la forme en code : une clé qu'aucune règle ne couvre est soumise au hook si le projet en possède un, et refusée sinon. Une valeur qui n'est pas une liste valide bloque le démarrage en indiquant chaque problème ; Corabase Cloud refuse d'en enregistrer une invalide, et sa console permet de modifier la liste sous **File storage → Access rules**.
 
 ## Le hook
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 3e450f0960514c50
+sourceHash: c2791c1efd808695
 title: "API de Cron Jobs"
 sidebar_label: "API de Cron Jobs"
 description: "Liste, dispare, pause e retome cron jobs pela REST API, ou com o `client.cron` do SDK tipado."
@@ -74,7 +74,7 @@ Um job que nunca é executado não aparece em `jobs` — nada o registrou —, e
 
 `rejected` indica o nome do job e o motivo. Um arquivo que falhou ao ser *carregado* exibe apenas uma contagem: a falha ocorreu antes que houvesse um job para identificar, portanto o motivo está no log do servidor.
 
-A ocorrência mais comum aqui é a mostrada acima — seis campos, originados de uma expressão copiada de uma ferramenta que aceita segundos. O Rebase aceita cinco; remova o primeiro campo. Um `timeoutSeconds` igual a zero, negativo ou `NaN` também aparece aqui.
+A ocorrência mais comum aqui é a mostrada acima — seis campos, originados de uma expressão copiada de uma ferramenta que aceita segundos. O Corabase aceita cinco; remova o primeiro campo. Um `timeoutSeconds` igual a zero, negativo ou `NaN` também aparece aqui.
 
 ### Exemplo: Disparar um Job Manualmente
 
@@ -119,7 +119,7 @@ quando uma não consegue, está em
 
 ## SDK tipado
 
-O SDK tipado do Rebase disponibiliza o namespace `cron` para todas as operações:
+O SDK tipado do Corabase disponibiliza o namespace `cron` para todas as operações:
 
 ```typescript
 import { createRebaseClient } from "@rebasepro/client";

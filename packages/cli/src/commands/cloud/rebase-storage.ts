@@ -1,5 +1,5 @@
 /**
- * `rebase cloud storage` for Rebase Storage: the platform's own S3-compatible
+ * `rebase cloud storage` for Corabase Storage: the platform's own S3-compatible
  * object storage, billed per GB-month over an included allowance.
  *
  * Everything here talks to the control-plane function `rebase-storage`:
@@ -156,7 +156,7 @@ function messageOf(error: unknown): string {
 }
 
 const UNSERVED: Unserved = {
-    what: "Rebase Storage",
+    what: "Corabase Storage",
     hint: "This control plane is older than the CLI. `rebase cloud storage attach` points the project at a bucket you own."
 };
 
@@ -166,14 +166,14 @@ const NOT_CONFIGURED_HINT =
 /** Report a failed `rebase-storage` call: 501 is `not_configured`, a missing route `not_served`. */
 function storageError(error: unknown, context: string): never {
     if (statusOf(error) === 501) {
-        fail("Rebase Storage is not available on this platform yet.", NOT_CONFIGURED_HINT, "not_configured");
+        fail("Corabase Storage is not available on this platform yet.", NOT_CONFIGURED_HINT, "not_configured");
     }
     reportCallError(error, context, UNSERVED);
 }
 
 /**
  * The overview, or why there is none — for the listing, which still has the
- * project's attached buckets to show when Rebase Storage is not there.
+ * project's attached buckets to show when Corabase Storage is not there.
  */
 export async function fetchStorageOverview(
     client: CloudClient,
@@ -182,8 +182,8 @@ export async function fetchStorageOverview(
     try {
         return { overview: await call<StorageOverview>(client, "GET", projectId) };
     } catch (error) {
-        if (statusOf(error) === 501) return { unavailable: "not_configured", message: "Rebase Storage is not available on this platform yet." };
-        if (isRouteNotServed(error)) return { unavailable: "not_served", message: "This control plane does not serve Rebase Storage yet." };
+        if (statusOf(error) === 501) return { unavailable: "not_configured", message: "Corabase Storage is not available on this platform yet." };
+        if (isRouteNotServed(error)) return { unavailable: "not_served", message: "This control plane does not serve Corabase Storage yet." };
         return { unavailable: "error", message: messageOf(error) };
     }
 }
@@ -220,7 +220,7 @@ export function egressThisMonth(days: UsageDay[], now: Date = new Date()): numbe
 /* ─── credentials, printed once ────────────────────────────────── */
 
 /**
- * The lines to paste into a `.env`, in the variable names Rebase's storage reads.
+ * The lines to paste into a `.env`, in the variable names Corabase's storage reads.
  *
  * `source` is the storage source they configure: the default (plain `S3_*`)
  * when absent, or a declared bucket — `bucket("media")` — whose variables carry
@@ -294,7 +294,7 @@ export async function storageCreateBucket(rawArgs: string[], name: string): Prom
         if (statusOf(error) === 409) {
             fail(
                 `A bucket named "${name}" already exists.`,
-                "Bucket names are global across Rebase Storage, like S3's: pick another, e.g. one prefixed with your project.",
+                "Bucket names are global across Corabase Storage, like S3's: pick another, e.g. one prefixed with your project.",
                 "conflict"
             );
         }

@@ -325,7 +325,7 @@ jobs:
       contents: write   # push tags + create release
       id-token: write   # npm provenance, and the token exchanged for Artifact Registry
 
-    # The registry Rebase Cloud pulls from. Named here rather than inline because
+    # The registry Corabase Cloud pulls from. Named here rather than inline because
     # three steps have to agree on it, and because the one thing worse than a
     # release that cannot push to it is a release that pushes somewhere else.
     env:
@@ -409,7 +409,7 @@ jobs:
             echo "::error::Missing Artifact Registry secret(s):$fleet_missing"
             echo ""
             echo "Without these the release publishes to npm and Docker Hub and the managed"
-            echo "fleet never sees the version at all: Rebase Cloud resolves deploys against"
+            echo "fleet never sees the version at all: Corabase Cloud resolves deploys against"
             echo "images in the private Artifact Registry, so a version that is not pushed"
             echo "there cannot be registered as a runtime release and cannot be rolled out."
             echo ""
@@ -719,7 +719,7 @@ jobs:
       # named after.
       #
       # One build, three tags, two registries — so the artifact a self-hoster
-      # pulls and the artifact Rebase Cloud runs are the same bytes under the
+      # pulls and the artifact Corabase Cloud runs are the same bytes under the
       # same digest. This used to be two builds from the same commit, and the
       # comment here conceded the point: "same source, different digest", with a
       # note to replace it with a federated push if the single digest was ever
@@ -829,7 +829,7 @@ jobs:
 
       # ── Tell the cloud the image exists ─────────────────────
       #
-      # Pushing an image changes nothing about Rebase Cloud. The fleet schedules
+      # Pushing an image changes nothing about Corabase Cloud. The fleet schedules
       # onto rows in `runtime_releases`, and until a row exists a published image
       # is invisible to every project — which is how 0.14.0, 0.14.1 and 0.15.0
       # were all published while the managed fleet ran 0.13.0 for three weeks.
@@ -1086,12 +1086,12 @@ jobs:
 
             # Publishing an image is not the same as the fleet running it. The
             # control plane schedules onto `runtime_releases` rows, so a release
-            # nobody registers is a release Rebase Cloud cannot see — which is
+            # nobody registers is a release Corabase Cloud cannot see — which is
             # the state 0.14.0 through 0.15.0 are in. The command that ends that
             # is short, and printing it here is the difference between a step
             # somebody remembers and a step somebody reads.
             FLEET_TAG="${VERSION}-${{ steps.bump.outputs.sha }}"
-            echo "### 🛰 Rebase Cloud — not rolled out yet" >> $GITHUB_STEP_SUMMARY
+            echo "### 🛰 Corabase Cloud — not rolled out yet" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "The fleet image is published, but no managed project runs it until a" >> $GITHUB_STEP_SUMMARY
             echo "runtime release is registered and a rollout is started:" >> $GITHUB_STEP_SUMMARY

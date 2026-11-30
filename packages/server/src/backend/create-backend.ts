@@ -1,5 +1,5 @@
 /**
- * A Rebase backend as a value the application holds.
+ * A Corabase backend as a value the application holds.
  *
  * `createRebaseBackend(options)` builds everything a backend is — the drivers,
  * auth, storage, the in-process client, every route group — and stops there:
@@ -727,7 +727,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     const declaredDataSources = graphToDataSources(resourceGraph);
     const declaredStorageSources = graphToStorageSources(resourceGraph);
 
-    logger.debug("Initializing Rebase Backend");
+    logger.debug("Initializing Corabase Backend");
 
     const isProduction = process.env.NODE_ENV === "production";
 
@@ -1480,7 +1480,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             resolveKeyOwner = keyOwnerResolverFor(adminIdentityRepo);
         } else {
             logger.warn(
-                "[Auth] auth.personalKeys is on, but this backend's auth keeps no account store Rebase can " +
+                "[Auth] auth.personalKeys is on, but this backend's auth keeps no account store Corabase can " +
                 "read a key's owner from (an external AuthAdapter). Personal API keys are refused."
             );
         }
@@ -3199,7 +3199,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
                 logger.info(
                     `${publicSelect.length} table(s) grant unfiltered reads (${publicSelect.join(", ")}) — ` +
                     "reads still require a token. Set AUTH_REQUIRE=false to let RLS alone decide: " +
-                    "https://rebase.pro/docs/collections/security-rules"
+                    "https://corabase.dev/docs/collections/security-rules"
                 );
                 logger.debug(
                     "`access: \"public\"` widens which ROWS a caller sees, not who may call, so an " +
@@ -4740,7 +4740,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         schema: () => {
             requireSurface("meta");
             // The JSON error envelope of its own: mounted alone, on an
-            // application without Rebase's root handler, a refusal
+            // application without Corabase's root handler, a refusal
             // (401, 403, 404) must still answer as one.
             const schemaGroup = group(schemaTablesSurface!);
             schemaGroup.onError(errorHandler);
@@ -4928,7 +4928,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         // With the data surface: a browser subscribes where it reads data.
         if (pushSurface && surfaces.data) app.route(`${basePath}/push`, groups.push());
 
-        if (announce) logger.debug("Rebase backend mounted", { basePath });
+        if (announce) logger.debug("Corabase backend mounted", { basePath });
     };
 
     // What `rebase.admin` and `rebase.cron` reach in-process on a role that
@@ -5231,7 +5231,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             })(timeoutMs);
         });
 
-    logger.debug("Rebase Backend Initialized");
+    logger.debug("Corabase Backend Initialized");
 
     return {
         rebase: serverSingleton,

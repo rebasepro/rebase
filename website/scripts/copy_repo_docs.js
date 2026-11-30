@@ -77,7 +77,7 @@ export const DOCUMENTS = [
         frontmatter: `---
 slug: docs/changelog
 title: Changelog
-description: Every released change to Rebase — new features, fixes, and the breaking changes each version asks you to migrate.
+description: Every released change to Corabase — new features, fixes, and the breaking changes each version asks you to migrate.
 ---
 `
     },
@@ -88,7 +88,7 @@ description: Every released change to Rebase — new features, fixes, and the br
         frontmatter: `---
 slug: docs/compatibility
 title: Compatibility
-description: What Rebase promises across versions and what it does not — the six versioned contracts, how each one fails, and what may still change in a minor.
+description: What Corabase promises across versions and what it does not — the six versioned contracts, how each one fails, and what may still change in a minor.
 ---
 
 `
@@ -102,7 +102,7 @@ description: What Rebase promises across versions and what it does not — the s
         frontmatter: `---
 slug: docs/troubleshooting
 title: Troubleshooting
-description: The failures that stop a Rebase backend from starting or serving — an unreachable database, wrong credentials, a missing extension, an RLS refusal, schema drift, a busy port, a function that will not load — and what each one looks like.
+description: The failures that stop a Corabase backend from starting or serving — an unreachable database, wrong credentials, a missing extension, an RLS refusal, schema drift, a busy port, a function that will not load — and what each one looks like.
 ---
 
 `

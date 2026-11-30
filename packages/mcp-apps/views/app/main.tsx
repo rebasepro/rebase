@@ -1,6 +1,6 @@
 /**
  * The view a server serves when its project has none of its own (no admin
- * frontend built with the Rebase Vite plugin): the admin panel with no
+ * frontend built with the Corabase Vite plugin): the admin panel with no
  * customizations, drawing the tables the server sent with the CMS's
  * zero-config defaults. A project that builds its admin gets a view of its
  * own instead, running its own app with its `customizeTable` customizations —

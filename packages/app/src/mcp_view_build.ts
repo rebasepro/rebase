@@ -16,7 +16,7 @@ export function mcpViewDocument(entry = "./boot.tsx"): string {
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Rebase</title>
+    <title>Corabase</title>
     <script>${MCP_VIEW_STORAGE_SHIM}</script>
 </head>
 <body>

@@ -186,7 +186,7 @@ async function translateBatch(entries, targetLang, previous = null) {
         ? `\nFor terminology and register only, here is the OUTDATED ${LANG_NAMES[targetLang]} translation of an EARLIER version of these strings. The English has since changed, so the MEANING below is wrong and must not be reused. Match its vocabulary and tone; translate the new English faithfully.\n\n${JSON.stringify(previous, null, 2)}\n`
         : '';
 
-    const prompt = `You are a professional translator localising the marketing website of Rebase, an open-source Postgres backend and admin panel for developers.
+    const prompt = `You are a professional translator localising the marketing website of Corabase, an open-source Postgres backend and admin panel for developers.
 
 Translate the VALUES of the following JSON object into ${LANG_NAMES[targetLang]}. The audience is professional software developers, so use the register that developer tooling uses in that language — direct, concrete, not corporate marketing filler.
 
@@ -194,7 +194,7 @@ STRICT RULES:
 1. Return a JSON object with EXACTLY the same keys, in the same order. Never add, drop or rename a key.
 2. Translate only the human-readable text. Keep every HTML tag, attribute and CSS class byte-identical — <strong class="text-white font-medium">, <br class="hidden sm:block"/>, <a class="..." href="...">. Translate the text BETWEEN tags, never the markup itself.
 3. Never translate URLs, paths or href values.
-4. Never translate product, company or technology names: Rebase, Rebase Cloud, Postgres, PostgreSQL, Supabase, Firebase, Retool, Directus, Strapi, Hasura, Payload, Django, Docker, Fly, Railway, Hetzner, OVHcloud, Scaleway, GitHub, React, TypeScript, Node.js, Tailwind CSS, WebSocket, MIT, RLS, SDK, CLI, API, SSO, OIDC, SAML, MFA, rls-check, npm.
+4. Never translate product, company or technology names: Corabase, Corabase Cloud, Postgres, PostgreSQL, Supabase, Firebase, Retool, Directus, Strapi, Hasura, Payload, Django, Docker, Fly, Railway, Hetzner, OVHcloud, Scaleway, GitHub, React, TypeScript, Node.js, Tailwind CSS, WebSocket, MIT, RLS, SDK, CLI, API, SSO, OIDC, SAML, MFA, rls-check, npm.
 5. Keep shell commands, code identifiers and terminal output untranslated.
 6. These are UI strings — buttons, badges, nav labels, headings. Keep them about as short as the English. A nav label must stay a nav label, not become a sentence.
 7. Preserve the typography: em dashes stay em dashes, and use the target language's own quotation marks.

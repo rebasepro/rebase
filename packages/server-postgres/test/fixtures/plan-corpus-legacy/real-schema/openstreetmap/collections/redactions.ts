@@ -7,7 +7,7 @@ import usersCollection from "./users";
 //   - "title" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
-//   - "description_format" uses the enum type "format_enum", which other columns share; Rebase gives each column its own type (<table>_<column>), so a push would plan "redactions_description_format" and a conversion Postgres cannot cast.
+//   - "description_format" uses the enum type "format_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "redactions_description_format" and a conversion Postgres cannot cast.
 
 const redactionsCollection = defineCollection({
     name: "Redactions",

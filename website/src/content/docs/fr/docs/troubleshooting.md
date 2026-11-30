@@ -1,11 +1,11 @@
 ---
-sourceHash: 6403748b3ff6521b
+sourceHash: 86781f39dbd7f56c
 slug: fr/docs/troubleshooting
 title: Dépannage
-description: Les erreurs qui empêchent un backend Rebase de démarrer ou de répondre — base de données inaccessible, mauvais identifiants, extension manquante, refus RLS, dérive de schéma, port occupé, fonction qui ne se charge pas — et à quoi ressemble chacune d'entre elles.
+description: Les erreurs qui empêchent un backend Corabase de démarrer ou de répondre — base de données inaccessible, mauvais identifiants, extension manquante, refus RLS, dérive de schéma, port occupé, fonction qui ne se charge pas — et à quoi ressemble chacune d'entre elles.
 ---
 
-Les erreurs qui empêchent un backend Rebase de démarrer ou de répondre, à quoi
+Les erreurs qui empêchent un backend Corabase de démarrer ou de répondre, à quoi
 ressemble concrètement chacune d'entre elles à l'écran, et comment les résoudre.
 
 Le démarrage échoue de manière flagrante et totale. Si la base de données est inaccessible,
@@ -59,7 +59,7 @@ démasquer.
 Rien n'écoute sur cette adresse. Démarrez la base de données :
 
 ```bash
-docker compose up -d db       # the service a Rebase scaffold ships
+docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
@@ -102,11 +102,11 @@ plus rien ne lit : le runtime, chaque commande CLI et un bundle au format 2 sont
 refusés avec `rebase migrate collections-to-tables` dans le message. Exécutez-la
 sur un arbre git propre ; elle réécrit le projet sous `backend/schema` et
 `frontend/src/cms`, vérifie que le SQL généré est inchangé et affiche les étapes
-qu'il vous reste à effectuer. Voir [Mise à niveau de 0.30 vers 0.31](https://rebase.pro/docs/upgrading/0-30-to-0-31/).
+qu'il vous reste à effectuer. Voir [Mise à niveau de 0.30 vers 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
-pgvector est une extension serveur, Rebase ne l'installe donc que là où un projet l'autorise
+pgvector est une extension serveur, Corabase ne l'installe donc que là où un projet l'autorise
 explicitement. Déclarez-la dans `backend/resources.ts` :
 
 ```ts

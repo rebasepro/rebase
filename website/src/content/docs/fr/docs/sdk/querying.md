@@ -2,7 +2,7 @@
 sourceHash: a76d8213b1ba989b
 title: Interroger les données
 sidebar_label: Interroger les données
-description: Opérations CRUD, query builder fluide, opérateurs de filtrage, tri, sélection de colonnes et agrégats avec le SDK typé Rebase.
+description: Opérations CRUD, query builder fluide, opérateurs de filtrage, tri, sélection de colonnes et agrégats avec le SDK typé Corabase.
 ---
 
 ## Accéder aux tables

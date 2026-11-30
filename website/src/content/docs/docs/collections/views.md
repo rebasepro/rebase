@@ -31,7 +31,7 @@ write is a `405 TABLE_READ_ONLY`. Write to the tables the view reads.
 appends it to the migration, and a managed boot creates it in its schema step.
 A view whose query has not changed is left alone; one whose query changed is
 dropped and created again, together with any of your views that read it.
-Rebase refuses to replace a table, or a view it did not create, that already
+Corabase refuses to replace a table, or a view it did not create, that already
 has the name.
 
 ## Options
@@ -85,7 +85,7 @@ export const langs = defineView("langs", {
 ```
 
 Postgres puts no row-level security on a materialized view: whoever may read it
-reads all of it. So Rebase serves it only to callers holding one of `roles`
+reads all of it. So Corabase serves it only to callers holding one of `roles`
 (`["admin"]` when left out, which `dataAsAdmin` holds) and refuses everyone else
 with `403 VIEW_NOT_READABLE`. Put nothing in one that its readers may not see.
 
@@ -110,7 +110,7 @@ POST /api/data/langs/refresh
 ```
 
 `concurrently` keeps serving the old rows while the new ones are computed. It
-needs the unique index Rebase creates on the `.primaryKey()` columns, so those
+needs the unique index Corabase creates on the `.primaryKey()` columns, so those
 must be unique in the query's result. To refresh on a schedule, call
 `refresh()` from a [cron job](/docs/backend/cron-jobs/). A materialized view can
 carry `indexes` of its own (see [Indexes](/docs/backend/indexes/)), built on its

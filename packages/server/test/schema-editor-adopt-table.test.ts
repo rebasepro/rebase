@@ -24,7 +24,7 @@ beforeEach(() => {
 
 afterEach(() => fixture.cleanup());
 
-/** A table as `describeUnmappedTables` describes it: uuid key, numeric, enum, a type Rebase does not create, a foreign key. */
+/** A table as `describeUnmappedTables` describes it: uuid key, numeric, enum, a type Corabase does not create, a foreign key. */
 const comments: TableDescriptor = {
     name: "comments", slug: "comments", table: "comments", schema: "public", kind: "table",
     columns: [

@@ -744,7 +744,7 @@ export function serveSPA<E extends import("hono").Env>(app: Hono<E>, config: Ser
     //
     // Registered first so its post-`next` half runs last, after the response
     // exists and after compression has had its say. Without this, nothing here
-    // set the header at all: `app.rebase.pro` served `index.html` with no
+    // set the header at all: `app.corabase.dev` served `index.html` with no
     // `Cache-Control`, which leaves browsers applying *heuristic* freshness —
     // a fraction of the document's age, decided per browser, unbounded by
     // anything the server said. A tab could therefore hold a deploy-old

@@ -1,5 +1,5 @@
 ---
-sourceHash: 25f7a68655385605
+sourceHash: 94bbd2e48f24d766
 title: Realtime über mehrere Instanzen
 sidebar_label: Realtime über mehrere Instanzen
 description: "Wie Broadcast-Channels und Presence über mehr als einen Server-Prozess hinweg funktionieren: der LISTEN/NOTIFY-Bus, was jede Instanz besitzt und wie Sie Ihren eigenen Transport schreiben."
@@ -7,7 +7,7 @@ description: "Wie Broadcast-Channels und Presence über mehr als einen Server-Pr
 
 ## Instanzübergreifendes Broadcasting & LISTEN/NOTIFY-Architektur
 
-Für Cluster-Umgebungen mit mehreren Instanzen (z. B. beim Betrieb in Kubernetes oder Docker-Containern hinter einem Load Balancer) setzt Rebase auf PostgreSQL `LISTEN/NOTIFY`, um **Zeilenänderungen (Row Changes)** über Instanzen hinweg zu synchronisieren. Tabellen- und Entity-Abonnements (Subscriptions) funktionieren daher ohne Konfiguration instanzübergreifend — genau das wird in diesem Abschnitt beschrieben.
+Für Cluster-Umgebungen mit mehreren Instanzen (z. B. beim Betrieb in Kubernetes oder Docker-Containern hinter einem Load Balancer) setzt Corabase auf PostgreSQL `LISTEN/NOTIFY`, um **Zeilenänderungen (Row Changes)** über Instanzen hinweg zu synchronisieren. Tabellen- und Entity-Abonnements (Subscriptions) funktionieren daher ohne Konfiguration instanzübergreifend — genau das wird in diesem Abschnitt beschrieben.
 
 **Broadcast-Channels und Presence sind getrennt** und arbeiten pro Instanz, bis Sie einen Channel-Bus aktivieren. Siehe [Channels und Presence über Instanzen hinweg](#channels-und-presence-über-instanzen-hinweg) weiter unten.
 
@@ -74,7 +74,7 @@ Er überschreibt einen **benannten** Built-in (`bus: { type: "memory" }`) und wi
 
 ### Warum es keine integrierte Redis-Option gibt
 
-Rebase wird als Postgres + Backend + Frontend bereitgestellt. Ein Bus, der einen Message Broker benötigt, würde einen zweiten zustandsbehafteten Dienst in jedes von der CLI generierte `docker-compose.yml` einfügen – und das für ein Feature, das die meisten Anwendungen nie benötigen. Die Hürde für das Hinzufügen eines solchen Dienstes ist daher, dass die Datenbank die Last nachweislich nicht bewältigen kann.
+Corabase wird als Postgres + Backend + Frontend bereitgestellt. Ein Bus, der einen Message Broker benötigt, würde einen zweiten zustandsbehafteten Dienst in jedes von der CLI generierte `docker-compose.yml` einfügen – und das für ein Feature, das die meisten Anwendungen nie benötigen. Die Hürde für das Hinzufügen eines solchen Dienstes ist daher, dass die Datenbank die Last nachweislich nicht bewältigen kann.
 
 Aber sie kann es. Gemessen über zwei Backend-Instanzen gegen einen einzelnen Postgres-Container lieferte der Postgres-Bus **~10.000 instanzübergreifende Nachrichten pro Sekunde ohne Verluste** und blieb bis hin zu **acht Instanzen** konstant stabil (14.000 Zustellungen, keine Verluste). Zwanzig Personen, die Cursor mit 60 fps bewegen, erzeugen etwa 1.200 Nachrichten pro Sekunde — ungefähr ein Achtel davon.
 
@@ -98,7 +98,7 @@ Mit `REBASE_METRICS=true` meldet jede Instanz unter `/metrics`, was sie übertr�
 | `rebase_realtime_bus_frames_skipped_total` | Counter | Broadcasts und Presence-Änderungen, die nicht gesendet wurden, weil keine andere Instanz Mitglieder im Channel hatte |
 | `rebase_realtime_socket_opens_total` | Counter | Auf dieser Instanz geöffnete Sockets |
 | `rebase_realtime_socket_closes_total` | Counter | Geschlossene Sockets, nach `closed_by`: `client` (ein Close-Frame), `client_watchdog` (das SDK hat einen stillen Socket aufgegeben, Code 4003), `network` (ohne Close-Frame verschwunden, 1006), `no_pong` und `backlog` (dieser Server hat ihn losgelassen), `session`, `ceiling`, `shutdown`, `oversized_frame`, `server` |
-| `rebase_realtime_socket_close_codes_total` | Counter | Geschlossene Sockets, nach Close-`code` (`other` für einen Anwendungscode, den Rebase nicht verwendet) |
+| `rebase_realtime_socket_close_codes_total` | Counter | Geschlossene Sockets, nach Close-`code` (`other` für einen Anwendungscode, den Corabase nicht verwendet) |
 | `rebase_realtime_frames_in_total` / `rebase_realtime_bytes_in_total` | Counter | Von Clients empfangene Frames und ihre Bytes |
 | `rebase_realtime_frames_out_total` / `rebase_realtime_bytes_out_total` | Counter | Vom Realtime-Service gesendete Frames (Broadcasts, Presence, Subscription-Updates) und ihre Bytes |
 | `rebase_realtime_frames_refused_total` | Counter | Abgelehnte Frames, nach `code`: `RATE_LIMITED`, `CHANNEL_FORBIDDEN`, `CHANNEL_BUS_PAYLOAD_TOO_LARGE`, `FRAME_TOO_LARGE`, `AUTH_UNAVAILABLE` (der Auth-Store konnte die Identität nicht erneut prüfen), `UNAUTHORIZED` |
@@ -107,7 +107,7 @@ Jedes Öffnen und Schließen eines Sockets ist außerdem eine Info-Zeile: `[WebS
 
 Zähler beginnen bei null, wenn eine Instanz startet, und zählen Frames, von denen der Bus mehrere zu einer Benachrichtigung zusammenfassen kann. Retained Messages werden immer übertragen und daher nie übersprungen. Beim standardmäßigen `memory`-Bus bleiben beide Werte bei null.
 
-Scrapen Sie jede Instanz einzeln und nicht über einen vorgeschalteten Load Balancer: Die Zahlen gelten pro Prozess. Eine Gruppe, die auf einer Instanz verbleibt, zeigt sich dadurch, dass `skipped` steigt, während `broadcast` und `presence_diff` unverändert bleiben und sich Sockets über die Instanzen verteilen. Broadcasts, die auf jeder Instanz steigen, bedeuten, dass die Channels instanzübergreifend sind. Auf Rebase Cloud zeigt `rebase cloud metrics` dieselben Zahlen pro Instanz an.
+Scrapen Sie jede Instanz einzeln und nicht über einen vorgeschalteten Load Balancer: Die Zahlen gelten pro Prozess. Eine Gruppe, die auf einer Instanz verbleibt, zeigt sich dadurch, dass `skipped` steigt, während `broadcast` und `presence_diff` unverändert bleiben und sich Sockets über die Instanzen verteilen. Broadcasts, die auf jeder Instanz steigen, bedeuten, dass die Channels instanzübergreifend sind. Auf Corabase Cloud zeigt `rebase cloud metrics` dieselben Zahlen pro Instanz an.
 
 ### Zusammenfassung von Frames (Coalescing)
 
@@ -179,7 +179,7 @@ Die Zustellung an lokale Clients liegt nicht in Ihrer Verantwortung — der Real
 
 ### Das 8-KB-Limit beim Postgres-Bus
 
-`pg_notify` lehnt Payloads von 8000 Bytes oder mehr ab. Cursor und Presence passen problemlos hinein; ein Dokument-Snapshot hingegen nicht. Rebase handhabt dies genauso wie große Entity-Änderungen — indem eine Adresse statt des Inhalts gesendet wird:
+`pg_notify` lehnt Payloads von 8000 Bytes oder mehr ab. Cursor und Presence passen problemlos hinein; ein Dokument-Snapshot hingegen nicht. Corabase handhabt dies genauso wie große Entity-Änderungen — indem eine Adresse statt des Inhalts gesendet wird:
 
 - **Auf einem Retained Channel** (siehe [Channel Retention](/docs/backend/realtime#channel-retention)) ist die Nachricht bereits mit einer Sequenznummer gespeichert, sodass die Benachrichtigung lediglich `(channel, seq)` transportiert und jede empfangende Instanz den Inhalt selbst nachliest. Es gibt keinerlei Größenbeschränkung. Dies gilt für jede Retained Message, ob klein oder groß: Jeder Datenbank-Login kann `LISTEN` ausführen, weshalb der Body niemals in der Benachrichtigung übertragen wird. Dies kostet einen Primary-Key-Read pro Nachricht auf jeder Instanz, die ein Mitglied in diesem Channel hat.
 - **Flüchtige (ephemerale) Broadcasts und Presence** werden weiterhin direkt in der Benachrichtigung übertragen, sodass jeder Datenbank-Login sie mitlesen kann. Übertragen Sie Daten, die auf diese Weise nicht lesbar sein dürfen, ausschließlich über einen Retained Channel.
@@ -189,7 +189,7 @@ Ein Channel, der häufig große Nachrichten sendet, ist mit einer Retention-Rege
 
 ### Presence ist geteilter Status, nicht nur Fan-out
 
-`presence_state` muss die Frage „Wer befindet sich in diesem Channel?“ für den gesamten Cluster beantworten können, was über den speicherbasierten Status einzelner Instanzen nicht möglich ist. Wenn ein Bus aktiv ist, speichert Rebase die Liste der Mitglieder in `rebase.channel_presence` (wird automatisch erstellt) und beantwortet Roster-Anfragen daraus.
+`presence_state` muss die Frage „Wer befindet sich in diesem Channel?“ für den gesamten Cluster beantworten können, was über den speicherbasierten Status einzelner Instanzen nicht möglich ist. Wenn ein Bus aktiv ist, speichert Corabase die Liste der Mitglieder in `rebase.channel_presence` (wird automatisch erstellt) und beantwortet Roster-Anfragen daraus.
 
 | Spalte        | Inhalt                                         |
 |---------------|------------------------------------------------|
@@ -202,7 +202,7 @@ Ein Channel, der häufig große Nachrichten sendet, ist mit einer Retention-Rege
 Das SDK sendet Presence-Heartbeats ca. alle 20 Sekunden bei einem Timeout von 30 Sekunden. Zeilen, die nicht mehr aktualisiert werden, werden bereinigt und die Abgänge an jede Instanz gemeldet — was gleichzeitig als Crash-Recovery dient: Ein abstürzender Pod hinterlässt Zeilen, die nach Ablauf eines Timeout-Fensters genau wie jeder andere inaktiv gewordene Client aussehen. Ein reguläres Herunterfahren (Graceful Shutdown) löscht die eigenen Zeilen sofort, sodass bei einem Rolling Deployment keine Phantom-Benutzer sichtbar werden.
 
 :::caution[Die LISTEN-Verbindung muss Ihren Pooler umgehen]
-`LISTEN` ist ein Sitzungsstatus, daher benötigt der Postgres-Bus eine direkte Verbindung — kein pgBouncer oder sonstige Pooler im Transaction-Modus. Rebase verwendet `DATABASE_DIRECT_URL`, sofern gesetzt; hinter einem Pooler verweisen Sie damit direkt auf den Datenbankdienst selbst. Ohne eine nutzbare direkte URL protokolliert der Bus eine Warnung und verbleibt im In-Memory-Modus.
+`LISTEN` ist ein Sitzungsstatus, daher benötigt der Postgres-Bus eine direkte Verbindung — kein pgBouncer oder sonstige Pooler im Transaction-Modus. Corabase verwendet `DATABASE_DIRECT_URL`, sofern gesetzt; hinter einem Pooler verweisen Sie damit direkt auf den Datenbankdienst selbst. Ohne eine nutzbare direkte URL protokolliert der Bus eine Warnung und verbleibt im In-Memory-Modus.
 :::
 
 ## Nächste Schritte

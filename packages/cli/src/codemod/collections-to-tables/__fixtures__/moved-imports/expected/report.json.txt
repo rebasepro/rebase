@@ -32,17 +32,17 @@
   "manualSteps": [
     {
       "title": "Replace what 0.31 removed or changed in backend/functions/upload.ts",
-      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 1: `loadCollectionsFromDirectory` from @rebasepro/server — `compileTables` (@rebasepro/common) checks the tables and throws one `SchemaDefinitionError` naming every problem; `schemaDir` / `loadBackendSchema` load backend/schema. See https://rebase.pro/docs/upgrading/0-30-to-0-31/#108-tables-in-backendschema-replace-configcollections--run-the-codemod-first",
+      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 1: `loadCollectionsFromDirectory` from @rebasepro/server — `compileTables` (@rebasepro/common) checks the tables and throws one `SchemaDefinitionError` naming every problem; `schemaDir` / `loadBackendSchema` load backend/schema. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#108-tables-in-backendschema-replace-configcollections--run-the-codemod-first",
       "file": "backend/functions/upload.ts"
     },
     {
       "title": "Update what changed meaning in backend/functions/upload.ts",
-      "detail": "The codemod does not rewrite these: the new spelling means something different, so each is yours to adapt. `openRebase({ collections })` (line 10): `openRebase({ tables, hooks })` with `tables` from `compileSchema([...])`; the result's `.collections` is `.tables`. See https://rebase.pro/docs/upgrading/0-30-to-0-31/#110-boot-options-and-hooks-name-tables",
+      "detail": "The codemod does not rewrite these: the new spelling means something different, so each is yours to adapt. `openRebase({ collections })` (line 10): `openRebase({ tables, hooks })` with `tables` from `compileSchema([...])`; the result's `.collections` is `.tables`. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#110-boot-options-and-hooks-name-tables",
       "file": "backend/functions/upload.ts"
     },
     {
       "title": "Replace what 0.31 removed or changed in backend/src/access.ts",
-      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 2: `MongoDBCollectionConfig` from @rebasepro/types — Nothing: MongoDB is retired and Postgres is the only server engine; move the data to Postgres. See https://rebase.pro/docs/upgrading/0-30-to-0-31/#120-mongodb-is-retired",
+      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 2: `MongoDBCollectionConfig` from @rebasepro/types — Nothing: MongoDB is retired and Postgres is the only server engine; move the data to Postgres. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#120-mongodb-is-retired",
       "file": "backend/src/access.ts"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "title": "Update what changed meaning in frontend/src/lib/mcp.ts",
-      "detail": "The codemod does not rewrite these: the new spelling means something different, so each is yours to adapt. an MCP tool named for collections (line 2): `list_tables`, `describe_table`, `query_table`, `show_table`, `count_rows`, `aggregate_rows`, `get_row`, `create_row`, `update_row`, `delete_row` (`list_documents` → `query_table`); their `collection` argument is `table`. See https://rebase.pro/docs/upgrading/0-30-to-0-31/#122-mcp-tools-are-named-for-tables",
+      "detail": "The codemod does not rewrite these: the new spelling means something different, so each is yours to adapt. an MCP tool named for collections (line 2): `list_tables`, `describe_table`, `query_table`, `show_table`, `count_rows`, `aggregate_rows`, `get_row`, `create_row`, `update_row`, `delete_row` (`list_documents` → `query_table`); their `collection` argument is `table`. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#122-mcp-tools-are-named-for-tables",
       "file": "frontend/src/lib/mcp.ts"
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "title": "Update the CLI flags in backend/package.json",
-      "detail": "script \"introspect\" uses schema introspect --output: `rebase schema introspect` writes `defineTable` files to backend/schema: drop `--output`. See https://rebase.pro/docs/upgrading/0-30-to-0-31/#116-cli-flags---schema-dir-not---collections",
+      "detail": "script \"introspect\" uses schema introspect --output: `rebase schema introspect` writes `defineTable` files to backend/schema: drop `--output`. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#116-cli-flags---schema-dir-not---collections",
       "file": "backend/package.json"
     }
   ],

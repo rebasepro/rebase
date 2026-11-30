@@ -53,7 +53,7 @@ export interface ScanOptions {
      */
     roles?: string[];
     /**
-     * The role(s) a Rebase app on this database runs requests as, when it is
+     * The role(s) a Corabase app on this database runs requests as, when it is
      * not `rebase_user`. Without it, the roles recorded in
      * `rebase.schema_meta` are used, then `rebase_user`.
      */
@@ -196,7 +196,7 @@ export function buildScanResult(
 /**
  * What stdout carries. `text` is the report for a person; `json` is the
  * {@link ScanResult} contract; `agent` is one JSON document with a remediation —
- * SQL and the Rebase `rls` equivalent — on every finding, for a
+ * SQL and the Corabase `rls` equivalent — on every finding, for a
  * coding agent to apply.
  */
 export const OUTPUT_FORMATS = ["text", "json", "agent"] as const;
@@ -219,7 +219,7 @@ export interface CliOptions {
     schemas: string[];
     /** Extra roles to treat as reachable by an untrusted caller. */
     roles: string[];
-    /** The role(s) a Rebase app runs requests as, in place of `rebase_user`. */
+    /** The role(s) a Corabase app runs requests as, in place of `rebase_user`. */
     requestRoles: string[];
     failOn: Severity | "none";
     skip: string[];
@@ -745,7 +745,7 @@ Options
   --format <name>        text (default), json (the same as --json) or agent: one JSON
                          document for a coding agent, where every finding carries the
                          failing table and policy, the SQL that fixes it and the
-                         equivalent rules for a Rebase table's rls.
+                         equivalent rules for a Corabase table's rls.
   --html <path>          Also write a self-contained HTML report to <path>. One file,
                          no network requests, safe to attach to a ticket.
   --schema <name>        Restrict the scan to a schema. Repeatable or comma-separated.
@@ -754,7 +754,7 @@ Options
                          Name the role your application connects as — the checks
                          only report a table as exposed when an exposed role can
                          reach it. Repeatable or comma-separated.
-  --request-role <name>  The role a Rebase app on this database runs requests as, in
+  --request-role <name>  The role a Corabase app on this database runs requests as, in
                          place of rebase_user (rls.requestRole). Without it, the roles
                          the database recorded in rebase.schema_meta are used, then
                          rebase_user. Repeatable or comma-separated.

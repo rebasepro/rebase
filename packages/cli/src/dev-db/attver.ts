@@ -205,7 +205,7 @@ function planPatches(fd: number, size: number, blank: (definition: Buffer) => Bu
     const revision = reader.byte();
     const version = archiveVersion(major, minor, revision);
     if (version < OLDEST || version > NEWEST) {
-        return refuse(`its archive format is version ${major}.${minor}.${revision}, which this version of Rebase does not read`);
+        return refuse(`its archive format is version ${major}.${minor}.${revision}, which this version of Corabase does not read`);
     }
     reader.intSize = reader.byte();
     reader.offSize = reader.byte();

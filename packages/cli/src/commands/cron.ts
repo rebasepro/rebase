@@ -5,7 +5,7 @@
  * run history, run one now, switch one off or back on. Through the app's
  * `/api/admin/cron` surface, with the target every project command resolves.
  *
- * On a Rebase Cloud project (`--project`, `--cloud`) this needs no Studio
+ * On a Corabase Cloud project (`--project`, `--cloud`) this needs no Studio
  * access: reads ask the control plane for a short `cron:read` platform token,
  * which any member who may read the project's logs holds, and runs or
  * switches ask for `cron:write`, which an organization owner or admin holds on
@@ -286,7 +286,7 @@ function printCronHelp(): void {
         title: "A running app's scheduled jobs: list, history, run now, switch off",
         actions: CRON_ACTIONS,
         notes: [
-            "On a Rebase Cloud project, reads need log access and run/enable/disable/reset need an organization owner or admin with Studio switched on.",
+            "On a Corabase Cloud project, reads need log access and run/enable/disable/reset need an organization owner or admin with Studio switched on.",
             "Examples:",
             "  rebase cron run cleanup-sessions --yes",
             "  rebase cron logs nightly-backup -n 5 --project acme"

@@ -1,5 +1,5 @@
 ---
-sourceHash: 1decbd73d73d8d9b
+sourceHash: e840124a76b29f53
 title: Notifiche push
 sidebar_label: Notifiche push
 description: Web Push per i browser dei tuoi utenti — Chrome, Firefox, Edge e Safari su iPhone, iPad e Mac — inviate da funzioni e cron job con rebase.push.
@@ -7,7 +7,7 @@ description: Web Push per i browser dei tuoi utenti — Chrome, Firefox, Edge e 
 
 ## Panoramica
 
-Il Web Push mostra una notifica sulla schermata di blocco o sul desktop dell'utente mentre l'app è chiusa. Rebase si occupa del lato server: memorizza la sottoscrizione di ogni browser, firma i messaggi con le tue chiavi VAPID, li crittografa in modo che solo quel browser possa leggerli e rimuove i browser che si sono disiscritti.
+Il Web Push mostra una notifica sulla schermata di blocco o sul desktop dell'utente mentre l'app è chiusa. Corabase si occupa del lato server: memorizza la sottoscrizione di ogni browser, firma i messaggi con le tue chiavi VAPID, li crittografa in modo che solo quel browser possa leggerli e rimuove i browser che si sono disiscritti.
 
 Funziona in ogni browser che supporta la Push API: Chrome e Android, Firefox, Edge e Safari su macOS, iPadOS e iOS. Su iOS e iPadOS la web app deve essere prima aggiunta alla schermata Home.
 
@@ -197,7 +197,7 @@ const browsers = await rebase.push.subscriptionsOf("user-123");
 
 ## Dati personalizzati per browser
 
-Rebase memorizza ciò di cui ha bisogno per recapitare un messaggio e nient'altro. Per memorizzare impostazioni personalizzate per browser, come l'orario di un promemoria, mantieni una tabella la cui chiave primaria sia l'id di sottoscrizione. `subscribe()` restituisce tale id nel browser e `subscriptionsOf()` lo restituisce sul server.
+Corabase memorizza ciò di cui ha bisogno per recapitare un messaggio e nient'altro. Per memorizzare impostazioni personalizzate per browser, come l'orario di un promemoria, mantieni una tabella la cui chiave primaria sia l'id di sottoscrizione. `subscribe()` restituisce tale id nel browser e `subscriptionsOf()` lo restituisce sul server.
 
 ```typescript
 // backend/schema/reminder-settings.ts

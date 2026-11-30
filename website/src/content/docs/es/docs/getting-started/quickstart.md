@@ -1,8 +1,8 @@
 ---
-sourceHash: 6f9ed21db2b9e2a4
+sourceHash: 81fcf0d1037f2267
 title: Inicio rápido
 sidebar_label: Inicio rápido
-description: Crea un nuevo proyecto de Rebase y ponlo en marcha localmente en menos de 2 minutos.
+description: Crea un nuevo proyecto de Corabase y ponlo en marcha localmente en menos de 2 minutos.
 ---
 
 ## Crear un nuevo proyecto
@@ -18,7 +18,7 @@ Esto genera la estructura de un proyecto con dos paquetes. Si términos como *ta
 | Carpeta | Descripción |
 |---------|-------------|
 | `backend/` | Tus tablas (`backend/schema/`), lo que el runtime lee junto a ellas (`resources.ts`, `storage.ts`), tus funciones y tareas programadas (crons), y el esquema generado de Drizzle. No hay un archivo de servidor: el runtime publicado inicializa el proyecto |
-| `frontend/` | SPA de React — Vite + TypeScript con la interfaz de administración de Rebase y las personalizaciones de sus tablas en `src/cms/` |
+| `frontend/` | SPA de React — Vite + TypeScript con la interfaz de administración de Corabase y las personalizaciones de sus tablas en `src/cms/` |
 
 ## Requisitos previos
 
@@ -52,11 +52,11 @@ crea las tablas al arrancar, incluidas las tablas de ejemplo `posts`, `authors` 
 Inicia ambas partes juntas:
 
 - **Backend** — API REST, autenticación, almacenamiento, WebSocket
-- **Frontend** — el panel: Rebase CMS y Rebase Studio
+- **Frontend** — el panel: Corabase CMS y Corabase Studio
 - **Hot reload** para ambos
 
 Ambos puertos se **derivan de la ruta de este proyecto** en lugar de ser fijos, por lo que varios
-proyectos de Rebase pueden ejecutarse en paralelo. `rebase dev` imprime las dos URLs que vinculó —
+proyectos de Corabase pueden ejecutarse en paralelo. `rebase dev` imprime las dos URLs que vinculó —
 **usa esas**, no `localhost:3001` / `localhost:5173`. (`PORT` y `VITE_API_URL`
 en `.env` configuran `rebase start`, que ejecuta el bundle compilado, y aquí se ignoran).
 Fija un puerto con `rebase dev --port 3001`.
@@ -86,8 +86,8 @@ nunca se modifica, y uno que apunte a cualquier lugar fuera de esta máquina se 
 completamente intacto.
 
 Los comandos de migración planifican los cambios con [Atlas](https://atlasgo.io/), el
-motor de migración de esquemas con el que Rebase planifica, el cual necesita una segunda base de datos vacía para
-comparar. En tu propia base de datos, Rebase crea una base de datos secundaria junto a ella; en la
+motor de migración de esquemas con el que Corabase planifica, el cual necesita una segunda base de datos vacía para
+comparar. En tu propia base de datos, Corabase crea una base de datos secundaria junto a ella; en la
 administrada, que sirve exactamente una base de datos, inicia una instancia desechable de PGlite durante
 la duración del comando.
 De cualquier manera:
@@ -98,7 +98,7 @@ pnpm run db:push
 
 El arranque ya crea de forma acumulativa las tablas faltantes —y sus
 políticas de [RLS](/docs/collections/security-rules/), la seguridad a nivel de fila de PostgreSQL,
-que es como Rebase controla quién puede leer una fila—, por lo
+que es como Corabase controla quién puede leer una fila—, por lo
 que `db push` es para lo que intencionalmente se deja sin modificar: cualquier cambio que no sea
 puramente acumulativo (una columna renombrada, un tipo restringido o un campo eliminado).
 

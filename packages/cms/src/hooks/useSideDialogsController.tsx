@@ -14,7 +14,7 @@ import { useContext } from "react";
  * If you want to select a reference, you can use the {@link useReferenceDialog}
  *
  * Consider that in order to use this hook you need to have a parent
- * `Rebase`
+ * `Corabase`
  *
  * @group Hooks and utilities
  */

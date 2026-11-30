@@ -69,7 +69,7 @@ export type { UnmigratedChange } from "./schema/migration-freshness";
 export { compareMigrationVersions, migrationVersionOf } from "./schema/migrate-baseline";
 
 /**
- * Whether a policy name is one Rebase generates from a collection's
+ * Whether a policy name is one Corabase generates from a collection's
  * `securityRules` — `rebase verify --live` reads such a public-read policy as
  * what the rule says rather than as a hand-written hole.
  */

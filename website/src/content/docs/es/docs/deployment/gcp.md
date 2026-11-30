@@ -1,7 +1,7 @@
 ---
-sourceHash: f531f9be7d80d728
-title: Desplegar Rebase en Google Cloud Platform
-description: Despliega tu instancia de Rebase de forma segura en GCP utilizando Cloud SQL y Cloud Run, centrándote en regiones de centros de datos de la UE.
+sourceHash: f84724c830102745
+title: Desplegar Corabase en Google Cloud Platform
+description: Despliega tu instancia de Corabase de forma segura en GCP utilizando Cloud SQL y Cloud Run, centrándote en regiones de centros de datos de la UE.
 sidebar_label: Google Cloud
 ---
 
@@ -9,7 +9,7 @@ Google Cloud Platform (GCP) ofrece una experiencia de desarrollo fluida para apl
 
 Para mantener un cumplimiento estricto de los datos europeos, opera completamente dentro de una región de la UE como **europe-west3 (Fráncfort)**, **europe-west9 (París)** o **europe-west1 (Bélgica)**.
 
-Nada en esta página es específico de GCP respecto a tu proyecto. Un despliegue de Rebase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que produce `rebase build`, y el mismo bundle se ejecuta bajo Docker Compose en una laptop, en Rebase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
+Nada en esta página es específico de GCP respecto a tu proyecto. Un despliegue de Corabase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que produce `rebase build`, y el mismo bundle se ejecuta bajo Docker Compose en una laptop, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
 
 ## 1. Aprovisionar Cloud SQL (PostgreSQL)
 
@@ -53,7 +53,7 @@ docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:lates
 docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest
 ```
 
-Actualizar Rebase más adelante es tan simple como cambiar esa línea `FROM`. Tu bundle no se modifica.
+Actualizar Corabase más adelante es tan simple como cambiar esa línea `FROM`. Tu bundle no se modifica.
 
 ## 3. Desplegar en Cloud Run
 

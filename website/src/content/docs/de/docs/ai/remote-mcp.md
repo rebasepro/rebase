@@ -1,12 +1,12 @@
 ---
-sourceHash: 3e29eee7079b7ef3
+sourceHash: 1fd25aef20f9cf6b
 title: Der Remote-MCP-Endpunkt
 sidebar_label: Remote-MCP-Endpunkt
 description: Stellen Sie MCP über ein bereitgestelltes Backend unter /mcp bereit, sodass Nutzer Ihrer App Claude oder Cursor unter ihrer eigenen Identität verbinden können – OAuth mit Genehmigungsbildschirm, siebzehn Tools unter drei Scopes, jeder Aufruf unter ihrer eigenen Row-Level-Security.
 ---
 
 :::tip[Verbinden Sie Claude mit Ihren eigenen Projekten?]
-Das ist der [Rebase-Connector](/docs/ai/rebase-connector/): ein Connector für alle, und ein selbst gehosteter Server tritt ihm mit `rebase cloud connect` bei. Diese Seite richtet sich an Personen, die Ihre App **nutzen**.
+Das ist der [Corabase-Connector](/docs/ai/rebase-connector/): ein Connector für alle, und ein selbst gehosteter Server tritt ihm mit `rebase cloud connect` bei. Diese Seite richtet sich an Personen, die Ihre App **nutzen**.
 :::
 
 Der [MCP-Server](/docs/ai/mcp/) ist ein Entwickler-Tool: Er läuft auf Ihrem Rechner und enthält einen Service-Key oder einen API-Schlüssel. Ein bereitgestelltes Backend kann MCP auch selbst unter `/mcp` für die Personen bereitstellen, die Ihre Anwendung nutzen. Ein Assistent, den ein Nutzer verbindet, liest und schreibt das Projekt **als diese Person**, und jeder Aufruf läuft unter dessen eigener Row-Level-Security (RLS).
@@ -43,7 +43,7 @@ rebase mcp url                # the URL alone
 
 Clients, die als installiert erkannt werden, sind bereits vorausgewählt. Claude und ChatGPT verbinden sich von ihren eigenen Servern aus, die `localhost` nicht erreichen können; gegenüber einem Dev-Server werden sie daher als Server aufgeführt, die ein bereitgestelltes Projekt erfordern. `--client all` wählt alle aus. Ohne Terminal oder unter `--json` und ohne `--client` gibt der Befehl dasselbe wie `--print` aus und verbindet nichts.
 
-Der abgefragte Server ist der des Projekts selbst: `REBASE_BASE_URL`, andernfalls das laufende `rebase dev`. `--cloud` fragt das Rebase-Cloud-Projekt ab, mit dem das Verzeichnis verknüpft ist, und `--url <server>` jedes beliebige Backend. Ein Server mit deaktiviertem `/mcp` antwortet dort nicht, und der Befehl erklärt, wie man es aktiviert.
+Der abgefragte Server ist der des Projekts selbst: `REBASE_BASE_URL`, andernfalls das laufende `rebase dev`. `--cloud` fragt das Corabase-Cloud-Projekt ab, mit dem das Verzeichnis verknüpft ist, und `--url <server>` jedes beliebige Backend. Ein Server mit deaktiviertem `/mcp` antwortet dort nicht, und der Befehl erklärt, wie man es aktiviert.
 
 Der Server wird unter dem Namen des Projekts registriert, mit `-local` für eine Instanz auf diesem Rechner, sodass sowohl ein lokales als auch ein bereitgestelltes Projekt verbunden werden können; `--name` ändert dies. Er heißt niemals `rebase`, der Name des [Entwickler-MCP-Servers](/docs/ai/mcp/) in der `.mcp.json` eines Projekts, den ein zweiter Server desselben Namens verdecken würde.
 
@@ -56,7 +56,7 @@ Das Admin-Panel bietet dieselben Schritte. Seine Seitenleiste enthält eine Scha
 - **Drei Tools bringen Ihr Admin-Panel direkt zum Nutzer.** In einem Client, der MCP Apps rendert (wie Claude), öffnen sie die Ansichten des Admin-Panels direkt in der Konversation, basierend auf den Tabellendeskriptoren, die das Backend für diese Person bereitstellt – Spalten, Enums, Validierung, Relationen – zusammen mit den UI-Präferenzen, die das Panel zusammensetzt: die im Bundle enthaltene `ui-config.json`, die des Workspaces und die der Person selbst (ein API-Schlüssel hat keine), sodass Bezeichnungen, Spaltenreihenfolge, ausgeblendete Spalten und Enum-Labels mit dem Panel übereinstimmen. Die individuellen Anpassungen des Panels Ihres Projekts werden dort angezeigt, wo das Backend seine MCP-Ansicht bereitstellt.
   - `show_table` nimmt die Argumente von `query_table` entgegen, plus `view` (`table`, `list`, `cards` oder `kanban`), und öffnet die Ansicht der Tabelle: Die Person kann suchen, filtern, sortieren, paginieren, das Formular einer Zeile öffnen und neue Zeilen hinzufügen.
   - `show_record` öffnet das Formular einer einzelnen Zeile (`id`) oder ein Formular für eine neue Zeile, das mit den vom Modell ausgefüllten `values` vorbefüllt ist, sodass die Person diese selbst prüfen und speichern kann.
-  - `show_app` führt eine App aus, die das Modell für die jeweilige Aufgabe schreibt: eine React-Komponente (`code`) und die `tables`, die sie liest. Sie importiert die eigenen Pakete von Rebase, sodass derselbe Code in Ihrem Projekt funktioniert:
+  - `show_app` führt eine App aus, die das Modell für die jeweilige Aufgabe schreibt: eine React-Komponente (`code`) und die `tables`, die sie liest. Sie importiert die eigenen Pakete von Corabase, sodass derselbe Code in Ihrem Projekt funktioniert:
     - `@rebasepro/app`: `useRows`, `useRow`, `useRowCount`, `useAggregate` und `useRowWrites` über die Zeilen des Projekts;
     - `@rebasepro/cms`: das `CollectionPanel` des Admin-Panels (mit `CollectionToolbar` und deren Komponenten sowie `onRowClick`, das der App die angeklickte Zeile übergibt, wie `useRows` sie liest), `RecordForm` und `FormField`, `RecordDetail`, `FieldValue` und `useSidePanel`, die jeweils ihre Tabelle über den Pfad benennen, mit Ihren benutzerdefinierten Feldern, Ansichten und Aktionen;
     - `@rebasepro/ui`, das gesamte UI-Kit, einschließlich `SplitView` sowie KPI-Kacheln und Diagrammen.

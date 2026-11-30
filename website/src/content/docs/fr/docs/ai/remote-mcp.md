@@ -1,12 +1,12 @@
 ---
-sourceHash: 3e29eee7079b7ef3
+sourceHash: 1fd25aef20f9cf6b
 title: Le point de terminaison MCP distant
 sidebar_label: Point de terminaison MCP distant
 description: Servez MCP depuis un backend déployé sur /mcp, afin que les personnes utilisant votre application puissent connecter Claude ou Cursor en leur propre nom — OAuth avec écran de consentement, dix-sept outils sous trois scopes, chaque appel sous leur propre sécurité au niveau des lignes (RLS).
 ---
 
 :::tip[Connecter Claude à vos propres projets ?]
-C'est le rôle du [connecteur Rebase](/docs/ai/rebase-connector/) : un seul connecteur pour
+C'est le rôle du [connecteur Corabase](/docs/ai/rebase-connector/) : un seul connecteur pour
 tous vos projets, et un serveur auto-hébergé le rejoint avec `rebase cloud connect`. Cette
 page s'adresse aux personnes qui **utilisent** votre application.
 :::
@@ -63,7 +63,7 @@ Sans terminal, ou avec `--json`, et sans `--client`, la commande affiche ce que
 fait `--print` et ne connecte rien.
 
 Le serveur interrogé est celui du projet : `REBASE_BASE_URL`, ou sinon l'instance de
-`rebase dev` en cours d'exécution. `--cloud` interroge le projet Rebase Cloud auquel le répertoire est
+`rebase dev` en cours d'exécution. `--cloud` interroge le projet Corabase Cloud auquel le répertoire est
 lié, et `--url <server>` n'importe quel backend. Un serveur dont le `/mcp` est désactivé ne répond rien
 à cet endroit, et la commande indique comment l'activer.
 
@@ -123,7 +123,7 @@ le voit, accompagné des instructions pour l'activer.
     enregistrer elle-même.
   - `show_app` exécute une application que le modèle écrit pour la tâche en cours : un
     composant React (`code`) et les `tables` qu'il lit. Il importe les propres
-    packages de Rebase, de sorte que le même code fonctionne dans votre projet :
+    packages de Corabase, de sorte que le même code fonctionne dans votre projet :
     - `@rebasepro/app` : `useRows`, `useRow`, `useRowCount`, `useAggregate`
       et `useRowWrites` sur les lignes du projet ;
     - `@rebasepro/cms` : le `CollectionPanel` du panneau d'administration (avec

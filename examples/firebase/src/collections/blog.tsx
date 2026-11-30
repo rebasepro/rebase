@@ -1,7 +1,7 @@
 import { defineFirestoreCollection } from "@rebasepro/firebase";
 
 /**
- * Blog collection – mirrors the Rebase demo `blog` Firestore collection.
+ * Blog collection – mirrors the Corabase demo `blog` Firestore collection.
  *
  * Schema includes:
  * - Header image via Firebase Storage

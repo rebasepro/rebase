@@ -3,7 +3,7 @@
  *
  * `rebase db branch create --force` closes the database it copies: it ends
  * every connection to it and refuses new ones until the copy is done. A
- * backend booting at that moment failed with `Failed to start the Rebase
+ * backend booting at that moment failed with `Failed to start the Corabase
  * runtime … terminating connection due to administrator command (57P01)`, and
  * `rebase dev` then said "Fix the error above; the watcher restarts it on the
  * next change", about an error nobody could fix and that the next boot would
@@ -15,7 +15,7 @@
  */
 
 /** The sentence that starts a boot failure, as `reportBootFailure` in `@rebasepro/server` writes it. */
-const BOOT_FAILED = /Failed to start the Rebase runtime/;
+const BOOT_FAILED = /Failed to start the (?:Corabase|Rebase) runtime/;
 
 /**
  * Why a boot failed that a later boot does not, by what PostgreSQL said:

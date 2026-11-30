@@ -7,7 +7,7 @@ import { RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL } from "@rebasepro/types";
  * that reads `app.uid` set per-transaction by `withAuth()`.
  *
  * The function moved from `auth.uid()` to `rebase.uid()` in 1.0 — `auth` is
- * Supabase's schema, and taking it meant Rebase could not be pointed at a
+ * Supabase's schema, and taking it meant Corabase could not be pointed at a
  * database that already had one. Use this helper rather than writing the call
  * by hand and the move costs you nothing.
  *

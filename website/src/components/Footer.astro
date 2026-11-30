@@ -8,7 +8,7 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 // The waitlist form posts cross-origin to the control plane, which already
-// allows this origin (CORS accepts any *.rebase.pro plus the bare apex; the apex
+// allows this origin (CORS accepts any *.corabase.dev plus the bare apex; the apex
 // is on the CSRF allow-list). `source` distinguishes these signups from the ones
 // landing on rebase.website.
 //
@@ -92,7 +92,7 @@ const footerNavs = [
             { label: t("footer.cookies"), url: "/policy/cookies_policy", plain: true },
             // `plain` so the mailto: is emitted verbatim — translatePath would
             // otherwise prefix it with the language segment.
-            { label: t("footer.reportVulnerability"), url: "mailto:security@rebase.pro", plain: true },
+            { label: t("footer.reportVulnerability"), url: "mailto:security@corabase.dev", plain: true },
         ],
     },
 ];
@@ -111,7 +111,7 @@ const footerNavs = [
                 <div class="mb-6 md:mb-0">
                     <a href={translatePath("/")} class="flex items-center">
                         <img src="/img/rebase_logo.svg" width="28" height="28" class="h-7 w-7 mr-3" alt="" loading="lazy" />
-                        <span class="wordmark self-center text-lg whitespace-nowrap text-tone-max">Rebase</span>
+                        <span class="wordmark self-center text-lg whitespace-nowrap text-tone-max">Corabase</span>
                     </a>
                 </div>
                 <div class="text-tone-400 mt-4 text-sm">
@@ -268,7 +268,7 @@ const footerNavs = [
             setStatus(msg.sending, false);
 
             try {
-                const res = await fetch("https://app.rebase.pro/api/functions/waitlist", {
+                const res = await fetch("https://app.corabase.dev/api/functions/waitlist", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     // `website` is the honeypot: always sent, empty unless a bot filled it.

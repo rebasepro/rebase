@@ -124,7 +124,7 @@ describe("policy-anonymous-tautology", () => {
             ).toEqual([]);
         });
 
-        it("is `critical` on Rebase, where a signed-out caller gets a sentinel id", () => {
+        it("is `critical` on Corabase, where a signed-out caller gets a sentinel id", () => {
             const [f] = policyAnonymousTautology.run(withPolicy("(auth.uid() IS NOT NULL)", "rebase"));
 
             expect(f.severity).toBe("critical");

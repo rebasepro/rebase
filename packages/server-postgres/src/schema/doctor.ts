@@ -1,5 +1,5 @@
 /**
- * Rebase Schema Doctor — Three-way schema drift detection.
+ * Corabase Schema Doctor — Three-way schema drift detection.
  *
  * Compares:
  *  1. Collection definitions → Generated Drizzle schema (staleness check)
@@ -358,7 +358,7 @@ interface DbEnumValue {
  * Extensions the tables need, that the database does not have installed.
  *
  * Only `vector` today, and only because a `col.vector()` column plans a
- * column of a type that will not exist. Rebase installs it only where a project
+ * column of a type that will not exist. Corabase installs it only where a project
  * has said it may (`database({ extensions: ["vector"] })`), so the absence is
  * often correct configuration and a wrong deployment — which is exactly why the
  * report has to name it rather than the first failing INSERT.
@@ -471,7 +471,7 @@ export function typeMismatchFix(
 /**
  * The table's primary key against the one the collection reads it by.
  *
- * Rebase addresses a row by the key the plan names — the `isId` property, or
+ * Corabase addresses a row by the key the plan names — the `isId` property, or
  * the implicit `id` — so a table keyed on other columns, or on none, serves
  * reads and writes against a key that does not hold. An error, because that is
  * what it is at runtime.
@@ -821,7 +821,7 @@ export async function checkTablesVsDatabase(
             const schemaName = descriptor.schema;
             const fullTableName = schemaName === "public" ? tableName : `${schemaName}.${tableName}`;
 
-            // A view is Rebase's to create from its query; there are no
+            // A view is Corabase's to create from its query; there are no
             // columns of its own to check against the definition.
             if (descriptor.kind === "view") {
                 if (!existingViews.has(fullTableName)) {
@@ -1097,7 +1097,7 @@ export function orphanedJunctionIssues(
 
 export function renderReport(report: DoctorReport): void {
     out();
-    out(chalk.bold("  🩺 Rebase Schema Doctor"));
+    out(chalk.bold("  🩺 Corabase Schema Doctor"));
     out(chalk.gray("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
     out();
 

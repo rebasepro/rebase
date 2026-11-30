@@ -47,12 +47,12 @@ describe("the editor's link box", () => {
 
     it("does not submit the form around the editor", () => {
         const { view, outerSubmit, input } = setup();
-        fireEvent.change(input, { target: { value: "rebase.pro" } });
+        fireEvent.change(input, { target: { value: "corabase.dev" } });
         fireEvent.submit(input.closest("form")!);
 
         expect(outerSubmit).not.toHaveBeenCalled();
         const marks = view.state.doc.nodeAt(1)?.marks ?? [];
-        expect(marks.find(m => m.type === schema.marks.link)?.attrs.href).toBe("https://rebase.pro/");
+        expect(marks.find(m => m.type === schema.marks.link)?.attrs.href).toBe("https://corabase.dev/");
     });
 
     it("shows the selection's link, and takes what is typed", () => {

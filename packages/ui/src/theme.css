@@ -291,7 +291,7 @@
 /* ---------------------------------------------------------------------------
  * Semantic surfaces — one role, two themes. Added 2026-09-08.
  *
- * Measured on demo.rebase.pro in dark mode, the panel used exactly two opaque
+ * Measured on demo.corabase.dev in dark mode, the panel used exactly two opaque
  * surface values: the ground (#0a0a0a) and the content sheet (#111111). Every
  * card painted `dark:bg-surface-900` — the GROUND value — on top of the sheet,
  * so cards were holes cut into the surface they sat on, and the largest areas

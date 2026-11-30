@@ -1,8 +1,8 @@
 ---
-sourceHash: a63ce157610d02d8
+sourceHash: feef9a5f5738153f
 title: Benutzerdefinierte Felder
 sidebar_label: Benutzerdefinierte Felder
-description: Erstellen Sie benutzerdefinierte Formularfelder für die Entitätsbearbeitung mit vollem Zugriff auf den Formularkontext, Entitätswerte und Rebase-Hooks.
+description: Erstellen Sie benutzerdefinierte Formularfelder für die Entitätsbearbeitung mit vollem Zugriff auf den Formularkontext, Entitätswerte und Corabase-Hooks.
 ---
 
 <video className="intro_video" loop autoPlay muted>

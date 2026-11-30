@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/studio",
   "version": "0.38.1",
-  "description": "Rebase Studio — SQL editor, schema visualiser, RLS policy editor and API explorer for Rebase, the open-source Postgres BaaS.",
+  "description": "Corabase Studio — SQL editor, schema visualiser, RLS policy editor and API explorer for Corabase, the open-source Postgres BaaS.",
   "keywords": [
+    "corabase",
     "rebase",
     "studio",
     "sql",
@@ -11,7 +12,7 @@
     "baas",
     "backend-as-a-service"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

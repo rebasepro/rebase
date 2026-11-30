@@ -101,7 +101,7 @@ interface Backend {
  * The project's backend, holding the service key — the `admin` role, every
  * scope — or whatever credential the target flags name, resolved the way
  * every project command resolves it (`utils/project-target.ts`): the local
- * `rebase dev`, `--url`, `REBASE_BASE_URL`, or `--project` for Rebase Cloud.
+ * `rebase dev`, `--url`, `REBASE_BASE_URL`, or `--project` for Corabase Cloud.
  */
 async function connect(flags: Readonly<Record<string, unknown>>, command: string): Promise<Backend> {
     const target = await projectTarget(flags, { command });
@@ -575,8 +575,8 @@ ${chalk.green.bold("move Options")}
   ${chalk.blue("--json")}            Print the counts as JSON
 
 ${chalk.green.bold("Target options")}  ${chalk.gray("(every command)")}
-  ${chalk.blue("--project <slug>")}  A Rebase Cloud project, through the console's Studio proxy
-  ${chalk.blue("--cloud")}           The Rebase Cloud project this directory is linked to
+  ${chalk.blue("--project <slug>")}  A Corabase Cloud project, through the console's Studio proxy
+  ${chalk.blue("--cloud")}           The Corabase Cloud project this directory is linked to
   ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else REBASE_BASE_URL, then \`rebase dev\`)")}
   ${chalk.blue("--token <bearer>")}  Send this bearer instead of the service key
   ${chalk.blue("--session")}         Send the session \`rebase auth login\` stored

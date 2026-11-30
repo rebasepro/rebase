@@ -1,12 +1,12 @@
 ---
-title: Connect Claude to Rebase
-sidebar_label: Rebase connector
-description: One MCP connector for all your Rebase projects, on Rebase Cloud or self-hosted — add it once in Claude, sign in with your Rebase account, and read, deploy and change your projects with the access you have in the console, every change confirmed first.
+title: Connect Claude to Corabase
+sidebar_label: Corabase connector
+description: One MCP connector for all your Corabase projects, on Corabase Cloud or self-hosted — add it once in Claude, sign in with your Corabase account, and read, deploy and change your projects with the access you have in the console, every change confirmed first.
 ---
 
-The Rebase connector is one MCP server for every Rebase project you run: on
-Rebase Cloud, and on your own servers. You add it once in Claude, sign in with
-your Rebase account, and Claude can see your projects, read their logs, deploy
+The Corabase connector is one MCP server for every Corabase project you run: on
+Corabase Cloud, and on your own servers. You add it once in Claude, sign in with
+your Corabase account, and Claude can see your projects, read their logs, deploy
 and roll them back, set their environment variables, and read and change their
 data. It works in Claude on the web, the desktop app and mobile.
 
@@ -19,15 +19,15 @@ data access the console's Studio gives you. It holds no key of its own.
 In Claude, open **Settings → Connectors → Add custom connector** and enter:
 
 ```text
-https://app.rebase.pro/mcp
+https://app.corabase.dev/mcp
 ```
 
-Claude opens the Rebase consent screen. If you are signed in to the console in
+Claude opens the Corabase consent screen. If you are signed in to the console in
 the same browser, it offers that account: press **Allow**. Otherwise sign in
 there. The screen lists what you are granting; you can connect again later to
 grant less.
 
-Your Rebase Cloud projects are there already. That is the whole setup for them.
+Your Corabase Cloud projects are there already. That is the whole setup for them.
 
 ## Add your self-hosted instances
 
@@ -37,7 +37,7 @@ Run this once for each server you host yourself:
 rebase cloud connect https://admin.example.com
 ```
 
-It adds the instance to your Rebase account and prints two variables. Set them
+It adds the instance to your Corabase account and prints two variables. Set them
 on that server and restart it; the command waits until the server answers, then
 says it is connected. Inside the project's folder it offers to write them to
 `.env` for you.
@@ -52,14 +52,14 @@ it the same way: "show me the orders on admin.example.com". On a self-hosted
 instance the connector reads and changes data, reads its schema and runs its
 cron jobs. Deploys, environment variables and logs stay on your own server.
 
-- **The server needs Rebase 0.28.1 or later**, reachable over https at a public
-  address. Rebase Cloud calls it, so a server only on a private network cannot
+- **The server needs Corabase 0.28.1 or later**, reachable over https at a public
+  address. Corabase Cloud calls it, so a server only on a private network cannot
   be connected.
-- **The variables hold no secret.** The key is Rebase Cloud's public key; the
+- **The variables hold no secret.** The key is Corabase Cloud's public key; the
   audience names this instance. With them the server accepts short-lived
-  tokens Rebase Cloud signs for this instance only, and grants them at most
+  tokens Corabase Cloud signs for this instance only, and grants them at most
   what Studio would: data, under its row-level security, and cron.
-- **Calls go through Rebase Cloud.** Claude talks to the connector, and the
+- **Calls go through Corabase Cloud.** Claude talks to the connector, and the
   connector to your server. A server you never connect keeps its own
   [remote MCP endpoint](/docs/ai/remote-mcp/), with nothing in between.
 - **To disconnect one**, run `rebase cloud connect --remove https://admin.example.com`,
@@ -102,7 +102,7 @@ schema generation and database branches.
 
 ## Skills
 
-The connector also serves the 24 [Rebase agent skills](/docs/ai/skills/),
+The connector also serves the 24 [Corabase agent skills](/docs/ai/skills/),
 the same ones `rebase skills install` copies into a project. Claude loads one
 when the task calls for it: how to define a table, write a hook, set up auth,
 deploy. Nothing needs installing. Claude Code lists them as
@@ -135,7 +135,7 @@ conversation.
   is an owner or admin of the organization, on a project whose Studio access is
   switched on, or on a self-hosted instance the organization connected. Calls run inside the project, under its row-level security, with
   the admin role Studio has. Files are read through the project's own storage
-  sources (Rebase storage, or the bucket its `S3_*` variables configure) under
+  sources (Corabase storage, or the bucket its `S3_*` variables configure) under
   its storage rules, and never written or deleted. Turning Studio access off
   for a project turns this off too.
 - **What you granted.** You can grant the connector less than your account
@@ -149,9 +149,9 @@ tools. Until its next deploy or platform rollout, those tools say so.
 ## Disconnecting
 
 Remove the connector in Claude's settings. Its access token stops working
-within the hour. Deleting your Rebase account, or signing out everywhere, stops
+within the hour. Deleting your Corabase account, or signing out everywhere, stops
 it at the next call.
 
-The connector is for the people who build on Rebase. To let the people
+The connector is for the people who build on Corabase. To let the people
 who **use** your app connect Claude to it as themselves, serve the
 [remote MCP endpoint](/docs/ai/remote-mcp/) from your own backend.

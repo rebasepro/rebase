@@ -67,7 +67,7 @@ export interface ConsentPageParams {
      * session's access token, or renews it here when it has expired and
      * hands the renewed pair back to the frontend's storage. This is how an
      * account that signs in with Google or GitHub consents without a
-     * password: the Rebase Cloud console and its connector share an origin.
+     * password: the Corabase Cloud console and its connector share an origin.
      */
     refreshUrl?: string;
     /**

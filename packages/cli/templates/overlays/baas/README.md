@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}}
 
-A headless Rebase backend: a REST API, auth, storage, realtime and backups over
+A headless Corabase backend: a REST API, auth, storage, realtime and backups over
 your PostgreSQL database.
 
 There is no `backend/schema/` directory. The server reads your database schema
@@ -22,7 +22,7 @@ CREATE POLICY your_table_owner ON your_table
     FOR ALL USING (user_id::text = rebase.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` and `rebase.jwt()` are provided by Rebase and read the
+`rebase.uid()`, `rebase.roles()` and `rebase.jwt()` are provided by Corabase and read the
 identity of the authenticated request.
 
 Serving one anyway is `baas: { unprotectedTables: "serve" }`, and it is passed
@@ -41,7 +41,7 @@ pnpm dev
 
 `rebase dev` prints the URL it bound, and a box with the API, the Swagger path
 and the database it is using. **Read that box**: the port is derived from this
-project's path rather than fixed, so several Rebase projects can run at once,
+project's path rather than fixed, so several Corabase projects can run at once,
 and `PORT` in `.env` applies to `rebase start`, not here.
 
 - API: `<the printed URL>/api/data/<table>` — once a table is served
@@ -68,9 +68,9 @@ const rebase = createRebaseClient({ baseUrl: process.env.REBASE_URL! });
 const posts = await rebase.data.table("posts").find();
 ```
 
-## Rebase Cloud
+## Corabase Cloud
 
-`rebase cloud deploy` deploys this project to the Rebase Cloud project this
+`rebase cloud deploy` deploys this project to the Corabase Cloud project this
 directory is linked to. For that project's database, with nothing installed
 but the CLI (an organization owner or admin only):
 
@@ -87,7 +87,7 @@ A new Cloud project has no bucket, so uploads are refused with
 container's disk, which every deploy replaces. Pick one, then deploy again:
 
 ```bash
-rebase cloud storage create            # a bucket Rebase runs for you (the console's Storage page does the same)
+rebase cloud storage create            # a bucket Corabase runs for you (the console's Storage page does the same)
 rebase cloud storage attach --bucket <name> --access-key-id <id> --secret-access-key <secret> [--endpoint <url>]
                                        # your own S3-compatible bucket: AWS, R2, B2, MinIO…
 rebase cloud deploy                    # the tenant picks the bucket up on its next deploy

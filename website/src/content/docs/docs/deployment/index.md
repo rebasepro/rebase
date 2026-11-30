@@ -1,16 +1,16 @@
 ---
 title: Deployment
 sidebar_label: Overview
-description: Where a Rebase project can run — Rebase Cloud, your own server, Kubernetes, or a managed container platform — and which guide to open for each.
+description: Where a Corabase project can run — Corabase Cloud, your own server, Kubernetes, or a managed container platform — and which guide to open for each.
 ---
 
 ## What you deploy
 
-A Rebase deployment is two separable pieces: the **published runtime image**
+A Corabase deployment is two separable pieces: the **published runtime image**
 (`rebasepro/server`) and the **bundle** `rebase build` produces from your
-project. There is no application image to build, and upgrading Rebase is a tag
+project. There is no application image to build, and upgrading Corabase is a tag
 change rather than a rebuild. The same bundle runs on a laptop under Docker
-Compose, on Rebase Cloud, and on every platform below.
+Compose, on Corabase Cloud, and on every platform below.
 
 If this is your first deployment, read the
 [deployment guide](/docs/getting-started/deployment/) first: it covers what the
@@ -19,7 +19,7 @@ administrator before the first boot.
 
 ## Run it for me
 
-- **[Rebase Cloud](/docs/deployment/cloud/)** — the same Rebase, operated for
+- **[Corabase Cloud](/docs/deployment/cloud/)** — the same Corabase, operated for
   you: `rebase cloud deploy` from your project, a database per project, backups
   and TLS included.
 - **[Managed backend runtime](/docs/deployment/managed-runtime/)** — what a

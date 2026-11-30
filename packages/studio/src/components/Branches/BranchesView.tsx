@@ -170,7 +170,7 @@ export function BranchesView() {
                     {t("studio_branches_unavailable_body")}
                 </Typography>
                 <a
-                    href="https://rebase.pro/docs/backend/branching"
+                    href="https://corabase.dev/docs/backend/branching"
                     target="_blank"
                     rel="noreferrer"
                     className="text-primary text-sm underline"

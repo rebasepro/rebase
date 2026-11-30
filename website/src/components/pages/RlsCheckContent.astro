@@ -14,7 +14,7 @@ const { lang, t } = Astro.props;
  * It is also the cheapest credibility this project has. Every other page here
  * asks a developer to adopt a backend; this one hands them something useful in
  * one command, with nothing to install, no account, and no data leaving their
- * machine — and the thing it is useful at is precisely what Rebase claims to be
+ * machine — and the thing it is useful at is precisely what Corabase claims to be
  * good at. If the audit is good, the claim is evidenced rather than asserted.
  *
  * ── The check catalogue is the body of the page, deliberately ────────────────
@@ -36,7 +36,7 @@ import ClosingCta from "../ClosingCta.astro";
 // fix — the shell expands it first. With no argument the tool reads
 // DATABASE_URL, POSTGRES_URL, then a .env in the working directory.
 const COMMAND = "npx @rebasepro/rls-check";
-const PAGE_URL = "https://rebase.pro/rls-check";
+const PAGE_URL = "https://corabase.dev/rls-check";
 const SOURCE_URL = "https://github.com/rebasepro/rebase/tree/main/packages/rls-check";
 const NPM_URL = "https://www.npmjs.com/package/@rebasepro/rls-check";
 
@@ -88,7 +88,7 @@ const appSchema = {
         + "failures that make Postgres leak in practice. One command, no account, no install.",
     url: PAGE_URL,
     downloadUrl: "https://www.npmjs.com/package/@rebasepro/rls-check",
-    softwareHelp: "https://rebase.pro/docs/rls-check",
+    softwareHelp: "https://corabase.dev/docs/rls-check",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     featureList: RLS_CHECKS.map((check) => check.title)
 };

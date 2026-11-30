@@ -34,17 +34,17 @@ describe("recipe: site settings singleton", () => {
 
         const name = await screen.findByDisplayValue("My site");
         await act(async () => {
-            fireEvent.change(name, { target: { value: "Rebase" } });
+            fireEvent.change(name, { target: { value: "Corabase" } });
         });
         fireEvent.click(screen.getByRole("button", { name: /create/i }));
 
         await waitFor(() => expect(db.rows.site_settings).toEqual([
-            expect.objectContaining({ id: SITE_SETTINGS_ID, siteName: "Rebase" })
+            expect.objectContaining({ id: SITE_SETTINGS_ID, siteName: "Corabase" })
         ]));
     });
 
     it("edits the same record on every visit", async () => {
-        db.rows.site_settings = [{ id: SITE_SETTINGS_ID, siteName: "Rebase", tagline: "Postgres, with an admin" }];
+        db.rows.site_settings = [{ id: SITE_SETTINGS_ID, siteName: "Corabase", tagline: "Postgres, with an admin" }];
         render(<Page/>);
 
         const tagline = await screen.findByDisplayValue("Postgres, with an admin");

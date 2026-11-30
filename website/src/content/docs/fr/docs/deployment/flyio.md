@@ -1,13 +1,13 @@
 ---
-sourceHash: a87db6edbca285bc
-title: Déployer Rebase sur Fly.io
-description: Découvrez comment déployer Rebase mondialement ou restreindre son déploiement aux centres de données européens avec Fly.io.
+sourceHash: 6a56fe0f4ac9a11a
+title: Déployer Corabase sur Fly.io
+description: Découvrez comment déployer Corabase mondialement ou restreindre son déploiement aux centres de données européens avec Fly.io.
 sidebar_label: Fly.io
 ---
 
-Fly.io exécute des conteneurs Docker au plus près de vos utilisateurs sur un réseau Anycast mondial, et offre une grande flexibilité quant à l'emplacement des données — une solution idéale pour un déploiement Rebase ciblé strictement sur l'Europe. Fly dispose de centres de données à **Amsterdam (ams)**, **Francfort (fra)**, **Madrid (mad)** et **Paris (cdg)**.
+Fly.io exécute des conteneurs Docker au plus près de vos utilisateurs sur un réseau Anycast mondial, et offre une grande flexibilité quant à l'emplacement des données — une solution idéale pour un déploiement Corabase ciblé strictement sur l'Europe. Fly dispose de centres de données à **Amsterdam (ams)**, **Francfort (fra)**, **Madrid (mad)** et **Paris (cdg)**.
 
-Rien sur cette page n'est spécifique à Fly concernant votre projet. Un déploiement Rebase est composé de deux éléments distincts — l'image runtime publiée, et le **bundle** produit par `rebase build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Rebase Cloud, via le [Helm chart](/docs/deployment/kubernetes) et ici.
+Rien sur cette page n'est spécifique à Fly concernant votre projet. Un déploiement Corabase est composé de deux éléments distincts — l'image runtime publiée, et le **bundle** produit par `rebase build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, via le [Helm chart](/docs/deployment/kubernetes) et ici.
 
 ## 1. Initialiser l'application Fly
 
@@ -68,7 +68,7 @@ primary_region = "fra"
 
 `/livez` plutôt que `/health` : le second effectue un aller-retour avec la base de données, donc une vérification de liveness sur celui-ci redémarrerait une machine saine lors d'un bref hoquet de la base de données.
 
-Mettre à jour Rebase plus tard consiste simplement à modifier cette ligne `FROM`. Votre bundle reste inchangé.
+Mettre à jour Corabase plus tard consiste simplement à modifier cette ligne `FROM`. Votre bundle reste inchangé.
 
 ## 3. Configurer les secrets de production
 

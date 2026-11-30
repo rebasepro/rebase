@@ -17,7 +17,7 @@ export const Sectioned = () => (
             <Separator orientation="horizontal"/>
             <div className="flex flex-col gap-1">
                 <Typography variant="body2">Name</Typography>
-                <Typography variant="caption" color="secondary">Rebase Analytics</Typography>
+                <Typography variant="caption" color="secondary">Corabase Analytics</Typography>
             </div>
         </Paper>
     </div>

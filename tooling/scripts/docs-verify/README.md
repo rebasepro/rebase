@@ -66,7 +66,7 @@ Stage 1 also parses **every page's frontmatter** in all six locales
 (`check-frontmatter.mjs`) with the js-yaml that Astro loads. Every other stage
 reads page bodies, so a `description:` holding an unquoted `: ` (YAML reads it
 as a second key) left the gate green while `astro build` refused the page and
-rebase.pro could not deploy (2026-11-06, two Spanish pages).
+corabase.dev could not deploy (2026-11-06, two Spanish pages).
 
 **2. `snippets` — English + skills, deep.** Compiles each fenced ts/js block
 against workspace *source* — the English docs, the skills, the example and
@@ -86,7 +86,7 @@ are the only ones that rot, and they rot silently. The self-hosting guide sat on
 reader to deploy a runtime three releases old — and the five machine-translated
 locales were a release behind *that*, still on `0.13.0`. Every gate was green.
 
-`check-version-pins.mjs` holds a literal version on a Rebase-owned anchor to
+`check-version-pins.mjs` holds a literal version on a Corabase-owned anchor to
 `@rebasepro/server`'s: an image tag, an `@rebasepro/x@1.2.3` pin, a chart
 `--version`, a bundle manifest's `builtAgainst`, an `image.tag`, the `rls-check`
 banner, a tag of this repository (the Terraform module's `?ref=v…`, a link to a

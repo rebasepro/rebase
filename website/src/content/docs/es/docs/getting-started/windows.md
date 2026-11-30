@@ -1,11 +1,11 @@
 ---
-sourceHash: 3f66e135e36c529b
+sourceHash: 98493666577f1e06
 title: Windows
 sidebar_label: Windows
-description: "Instala y ejecuta un proyecto Rebase en Windows: qué funciona de forma nativa, la única herramienta (Atlas) que necesita su propio binario de Windows para db push, db generate y db migrate, y cuándo usar WSL2 en su lugar."
+description: "Instala y ejecuta un proyecto Corabase en Windows: qué funciona de forma nativa, la única herramienta (Atlas) que necesita su propio binario de Windows para db push, db generate y db migrate, y cuándo usar WSL2 en su lugar."
 ---
 
-Un proyecto de Rebase se instala y ejecuta en Windows. Una herramienta requiere un paso adicional:
+Un proyecto de Corabase se instala y ejecuta en Windows. Una herramienta requiere un paso adicional:
 [Atlas](https://atlasgo.io/), el motor que planifica las migraciones de esquemas. Su paquete
 npm, `@ariga/atlas`, solo incluye compilaciones para Linux y macOS, por lo que en Windows
 debes instalar el binario propio de Atlas para Windows en su lugar.
@@ -15,7 +15,7 @@ Solo tres comandos utilizan Atlas: [`rebase db push`, `rebase db generate` y
 tablas y columnas faltantes al iniciar sin él, por lo que puedes comenzar a construir antes de
 instalarlo.
 
-El CI de Rebase se ejecuta en Linux y macOS. Si deseas que tu máquina coincida
+El CI de Corabase se ejecuta en Linux y macOS. Si deseas que tu máquina coincida
 exactamente con un servidor Linux, usa [WSL2](#alternativa-wsl2) en su lugar.
 
 ## 1. Requisitos previos

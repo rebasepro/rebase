@@ -1,12 +1,12 @@
 ---
-title: Rebase Storage
-sidebar_label: Rebase Storage
-description: "S3-compatible object storage in Rebase Cloud: the endpoint, buckets and keys, the S3 operations it supports, limits, pricing, where the data is stored, and how to connect aws-cli, rclone, boto3 and the AWS SDK for JavaScript."
+title: Corabase Storage
+sidebar_label: Corabase Storage
+description: "S3-compatible object storage in Corabase Cloud: the endpoint, buckets and keys, the S3 operations it supports, limits, pricing, where the data is stored, and how to connect aws-cli, rclone, boto3 and the AWS SDK for JavaScript."
 ---
 
-Rebase Storage is the object storage in Rebase Cloud. It speaks the S3 API, so
+Corabase Storage is the object storage in Corabase Cloud. It speaks the S3 API, so
 any S3 client or SDK works with it once you give it the endpoint and a key. A
-Rebase app on Rebase Cloud uses it without any setup; anything else — a script,
+Corabase app on Corabase Cloud uses it without any setup; anything else — a script,
 a backup job, another service — connects with a key you create.
 
 ## Endpoint and region
@@ -29,7 +29,7 @@ rebase cloud storage create my-bucket
 rebase cloud storage delete my-bucket
 ```
 
-Bucket names are global across Rebase Storage: 3 to 63 characters, lowercase
+Bucket names are global across Corabase Storage: 3 to 63 characters, lowercase
 letters, digits and hyphens, no dots.
 
 Buckets are not created through the S3 `CreateBucket` call. `CreateBucket` for
@@ -37,7 +37,7 @@ a bucket you already own answers `BucketAlreadyOwnedByYou`.
 
 ## Keys
 
-Rebase issues the access keys. Each key is either **read-only** or
+Corabase issues the access keys. Each key is either **read-only** or
 **read-write**, and covers either one bucket or every bucket of the project.
 
 ```bash
@@ -49,9 +49,9 @@ rebase cloud storage keys revoke
 The console does the same. The secret is shown once, when the key is created or
 rotated, and is stored encrypted. A revoked key stops working within seconds.
 
-## Rebase apps on Rebase Cloud
+## Corabase apps on Corabase Cloud
 
-A Rebase app deployed to Rebase Cloud gets its bucket and a key automatically.
+A Corabase app deployed to Corabase Cloud gets its bucket and a key automatically.
 The platform sets these environment variables on the app:
 
 | Variable | Value |
@@ -69,7 +69,7 @@ A bucket the app's code declares beyond the default — `bucket("media")` in
 bound with the same variables suffixed by its key: `S3_BUCKET__MEDIA`,
 `S3_ACCESS_KEY_ID__MEDIA`, and so on. A project can have up to 100 buckets.
 
-Traffic between the app and Rebase Storage stays inside the cluster. How the
+Traffic between the app and Corabase Storage stays inside the cluster. How the
 app serves and authorizes files is covered in
 [File storage](/docs/backend/storage/) and
 [Managed backend runtime](/docs/deployment/managed-runtime/#storage-for-generated-files).
@@ -102,7 +102,7 @@ Everything else answers `NotImplemented`. That includes:
 ### CORS
 
 Set a bucket's CORS rules in the console or with `rebase cloud storage cors`.
-Rebase Storage answers preflight requests from those rules, so a browser can
+Corabase Storage answers preflight requests from those rules, so a browser can
 `GET` or `PUT` against a presigned URL from your site.
 
 ## Limits
@@ -143,34 +143,34 @@ announced in advance.
 Objects are stored in Germany, in Falkenstein (data centre region eu-central),
 on erasure-coded storage operated by our infrastructure provider, Hetzner
 Online GmbH. A second copy is made every hour to a separate location in
-Nuremberg. That copy exists so Rebase can recover from a disaster; it is not
+Nuremberg. That copy exists so Corabase can recover from a disaster; it is not
 served.
 
-Rebase Storage has no uptime SLA.
+Corabase Storage has no uptime SLA.
 
 ## Encryption
 
-Traffic to Rebase Storage is always encrypted with TLS.
+Traffic to Corabase Storage is always encrypted with TLS.
 
 Objects are not encrypted at rest: the provider's object storage does not
-apply default server-side encryption, and this version of Rebase Storage does
+apply default server-side encryption, and this version of Corabase Storage does
 not add any. For sensitive data, encrypt it on the client before you upload it.
 
 ## Importing an existing bucket
 
 `rebase cloud storage import` copies a bucket from any S3-compatible service
-into Rebase Storage:
+into Corabase Storage:
 
 ```bash
 rebase cloud storage import --from s3://old-bucket --endpoint https://s3.example.com --to my-bucket
 ```
 
 It copies every object, verifies the copy, and never modifies the source.
-With `--switch-app`, it then points your Rebase app at the new bucket (its
+With `--switch-app`, it then points your Corabase app at the new bucket (its
 storage settings, and its own `S3_*` variables if it sets them). The app uses
 the new bucket from its next deploy; until then it keeps writing to the old one.
 
-For an app on Rebase Cloud, `--from-app-storage` takes the bucket the app uses
+For an app on Corabase Cloud, `--from-app-storage` takes the bucket the app uses
 now, with the key the platform already holds, so nothing secret goes on the
 command line. After the switch and the redeploy, copy what reached the old
 bucket in between with `--from-import <id>`, which reads the source of that

@@ -4,7 +4,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
 import type { AnalyticsEvent } from "@rebasepro/cms-types";
 
-// Global gtag function injected by the GA4 script in index.html, on demo.rebase.pro only
+// Global gtag function injected by the GA4 script in index.html, on demo.corabase.dev only
 declare function gtag(...args: unknown[]): void;
 
 import { useRebaseAuthController } from "@rebasepro/app";
@@ -45,7 +45,7 @@ const rebaseClient = createRebaseClient({
 
 export function App() {
 
-    // Forward all Rebase analytics events to GA4
+    // Forward all Corabase analytics events to GA4
     const onAnalyticsEvent = React.useCallback((event: AnalyticsEvent, data?: object) => {
         if (typeof gtag === "function") {
             gtag("event", event, data);
@@ -122,7 +122,7 @@ export function App() {
                 views={customViews}
             />
             <RebaseStudio/>
-            <RebaseShell title="Rebase"/>
+            <RebaseShell title="Corabase"/>
         </Rebase>
     );
 }

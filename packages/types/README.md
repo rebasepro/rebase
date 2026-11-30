@@ -1,6 +1,6 @@
 # @rebasepro/types
 
-Shared TypeScript type definitions and interfaces for the Rebase ecosystem.
+Shared TypeScript type definitions and interfaces for the Corabase ecosystem.
 
 ## Installation
 
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-Provides the canonical type definitions used across all Rebase packages — both client-side and server-side. It has no runtime dependencies, but it is not types-only: it also exports the constants and small runtime helpers those packages share (`declaredDataSources`, `bucket`, …). Every other `@rebasepro/*` package depends on it.
+Provides the canonical type definitions used across all Corabase packages — both client-side and server-side. It has no runtime dependencies, but it is not types-only: it also exports the constants and small runtime helpers those packages share (`declaredDataSources`, `bucket`, …). Every other `@rebasepro/*` package depends on it.
 
 ## Key Exports
 

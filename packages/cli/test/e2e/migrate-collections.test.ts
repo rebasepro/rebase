@@ -125,7 +125,7 @@ beforeAll(async () => {
     }
 
     // What the report says finishes the migration, run as printed: the
-    // `git rm -r` of what Rebase read. The project's own modules of `config/`
+    // `git rm -r` of what Corabase read. The project's own modules of `config/`
     // stay — the migrated tables import them.
     const command = report.removeCommand ?? "";
     const [git, rm, recursive, ...paths] = command.split(" ");
@@ -153,7 +153,7 @@ describe("rebase migrate collections-to-tables, then build, boot and read", () =
         expect(fs.existsSync(path.join(projectDir, "frontend", "src", "cms", "posts.tsx"))).toBe(true);
     });
 
-    it("removes only what Rebase read, and keeps the project's own modules the tables import", () => {
+    it("removes only what Corabase read, and keeps the project's own modules the tables import", () => {
         expect(removed).toEqual(["config/collections", "config/resources.ts", "config/storage.ts"]);
         for (const file of removed) expect(fs.existsSync(path.join(projectDir, file)), file).toBe(false);
         for (const kept of ["actions.ts", "form-rules.ts", "slugify.ts", "tag-callbacks.ts"]) {

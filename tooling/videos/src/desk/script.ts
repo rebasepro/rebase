@@ -4,11 +4,11 @@ import { TEMPO } from "./beats";
  * The voiceover for the desk film, on an ABSOLUTE timeline.
  *
  * THIS IS A MARKETING FILM, NOT A TUTORIAL. The subject of every line is
- * what Rebase does for you — reads the database you already have, turns a
+ * what Corabase does for you — reads the database you already have, turns a
  * rule into a policy, answers every client from the database itself — and
  * never what to type. The commands appear on screen as proof that it is
  * three of them, not as steps to follow. A version that narrated the
- * terminal ("So you point Rebase at that same database. That's the first
+ * terminal ("So you point Corabase at that same database. That's the first
  * command.") was a how-to with a person in the corner.
  *
  * EXCITING BECAUSE IT IS CONCRETE. No slogans, no taglines, nothing at
@@ -24,7 +24,7 @@ import { TEMPO } from "./beats";
  *
  * And the rules that never change: every "this" and "it" points at
  * something on screen; every line is caused by the one before; no line
- * contradicts its picture; no line refers to Rebase Cloud; every claim is
+ * contradicts its picture; no line refers to Corabase Cloud; every claim is
  * checked against the repo or captured from the tools (scan-output.ts).
  */
 
@@ -56,10 +56,10 @@ export const DESK_NARRATION: { id: LineId; at: number; words: string[] }[] = [
     { id: "question", at: 15, words: ["Anyone", "can", "build", "a", "backend", "in", "an", "afternoon.", "But", "can", "you", "trust", "it?"] },
     // the evidence: the agent's summary, then the scan's tally
     { id: "evidence", at: 167, words: ["A", "coding", "agent", "wrote", "this", "backend.", "It", "says", "it's", "done:", "auth,", "CRUD", "for", "nine", "tables,", "a", "REST", "API,", "deployed.", "And", "a", "ten-second", "scan", "of", "its", "database", "finds", "nine", "critical", "issues.", "Every", "table", "is", "open."] },
-    // what Rebase does with that database
-    { id: "init", at: 526, words: ["Rebase", "starts", "from", "that", "database.", "One", "command", "reads", "all", "nine", "tables", "and", "writes", "a", "typed", "table", "definition", "for", "each.", "Your", "schema", "becomes", "code,", "in", "seconds."] },
+    // what Corabase does with that database
+    { id: "init", at: 526, words: ["Corabase", "starts", "from", "that", "database.", "One", "command", "reads", "all", "nine", "tables", "and", "writes", "a", "typed", "table", "definition", "for", "each.", "Your", "schema", "becomes", "code,", "in", "seconds."] },
     // the rule
-    { id: "rule", at: 796, words: ["Access", "rules", "live", "in", "that", "file,", "right", "next", "to", "the", "table", "they", "protect.", "In", "this", "example,", "customers", "only", "see", "their", "own", "orders.", "Rebase", "compiles", "the", "rule", "into", "a", "Postgres", "policy,", "which", "the", "database", "checks", "on", "every", "query,", "from", "any", "client."] },
+    { id: "rule", at: 796, words: ["Access", "rules", "live", "in", "that", "file,", "right", "next", "to", "the", "table", "they", "protect.", "In", "this", "example,", "customers", "only", "see", "their", "own", "orders.", "Corabase", "compiles", "the", "rule", "into", "a", "Postgres", "policy,", "which", "the", "database", "checks", "on", "every", "query,", "from", "any", "client."] },
     // push + the same scan
     { id: "push", at: 1190, words: ["You", "push", "it,", "and", "the", "same", "scan", "comes", "back", "clean."] },
     // run it → the API answers two people
@@ -80,5 +80,5 @@ export const DESK_NARRATION: { id: LineId; at: number; words: string[] }[] = [
     // the wall: what the film leaves out, six of twenty-four named
     { id: "wall", at: 2703, words: ["And", "that's", "the", "short", "version.", "There's", "more:", "realtime", "sync,", "one", "isomorphic", "SDK", "for", "the", "server,", "the", "browser", "and", "agents,", "database", "branches,", "storage,", "functions,", "jobs,", "search", "and", "cron."] },
     // close — on the product, and what you get
-    { id: "close", at: 3083, words: ["Rebase", "is", "open", "source,", "and", "runs", "on", "your", "laptop,", "your", "own", "servers", "or", "any", "cloud.", "You", "point", "it", "at", "the", "Postgres", "you", "already", "have,", "and", "you", "get", "the", "whole", "backend:", "a", "typed", "API,", "an", "admin", "panel,", "and", "rules", "the", "database", "enforces."] },
+    { id: "close", at: 3083, words: ["Corabase", "is", "open", "source,", "and", "runs", "on", "your", "laptop,", "your", "own", "servers", "or", "any", "cloud.", "You", "point", "it", "at", "the", "Postgres", "you", "already", "have,", "and", "you", "get", "the", "whole", "backend:", "a", "typed", "API,", "an", "admin", "panel,", "and", "rules", "the", "database", "enforces."] },
 ];

@@ -1,4 +1,4 @@
-# ─── Rebase — Docker Compose (monorepo dev/prod) ─────────────────────
+# ─── Corabase — Docker Compose (monorepo dev/prod) ─────────────────────
 #
 # Usage:
 #   docker compose up -d

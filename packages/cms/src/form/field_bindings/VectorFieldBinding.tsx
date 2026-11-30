@@ -23,7 +23,7 @@ import { getIconForProperty } from "../../util/property_utils";
  * Shows a compact metadata card by default, and lets users expand values or edit them.
  *
  * Automatically parses inputs to number arrays and packages them into the canonical
- * Vector object structure expected by Rebase driver.
+ * Vector object structure expected by Corabase driver.
  * @group Form fields
  */
 export function VectorFieldBinding({

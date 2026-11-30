@@ -1,11 +1,11 @@
 ---
 title: rebase cloud
 sidebar_label: rebase cloud
-description: The command groups for Rebase Cloud in the CLI — auth, project link, deploys, notifications, config, organizations, databases, resources, compute, storage, clusters, billing and usage.
+description: The command groups for Corabase Cloud in the CLI — auth, project link, deploys, notifications, config, organizations, databases, resources, compute, storage, clusters, billing and usage.
 ---
 
-Everything to do with Rebase Cloud, which is in private beta. See the
-[Rebase Cloud guide](/docs/deployment/cloud/) for what it is and what the beta
+Everything to do with Corabase Cloud, which is in private beta. See the
+[Corabase Cloud guide](/docs/deployment/cloud/) for what it is and what the beta
 does not include.
 
 Every group answers `--help`, and `--help` never runs the command. Most commands
@@ -54,7 +54,7 @@ plane emails you. With two-factor authentication on, it then asks for your
 authenticator code (or a recovery code); through the browser, approve from a
 console session that used it. Without a terminal neither code can be typed: set
 `REBASE_TOKEN` to an access token made in the console under Settings → Access
-tokens. See [Rebase Cloud](/docs/deployment/cloud#link-a-project).
+tokens. See [Corabase Cloud](/docs/deployment/cloud#link-a-project).
 
 ## Project link
 
@@ -81,7 +81,7 @@ rebase cloud connect --list                    # the instances you added, and wh
 rebase cloud connect --remove https://your-app.com
 ```
 
-The [Rebase connector](/docs/ai/rebase-connector/) (`https://app.rebase.pro/mcp`)
+The [Corabase connector](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
 then reaches it beside your Cloud projects. `connect` prints
 `REBASE_PLATFORM_TOKEN_KEY` and `REBASE_PLATFORM_TOKEN_AUDIENCE`; set them on
 the server and restart it. In the project's folder it offers to write them to
@@ -172,7 +172,7 @@ its own cannot be rolled back yet; see
 `--preview` serves the build at `https://<project>--<name>.rebase.website` and
 leaves production alone. A preview of the backend runs its own backend, on an
 empty database of its own, with its static apps folded in. A static app cannot be
-previewed on its own on Rebase Cloud yet: `rebase cloud deploy <app> --preview`
+previewed on its own on Corabase Cloud yet: `rebase cloud deploy <app> --preview`
 is refused with `PREVIEW_STATIC_UNSERVED` and publishes nothing. A backend
 preview is billed as one more app unit at the default size while it exists, and
 the deploy says what that comes to per month, from the control plane's own quote
@@ -208,7 +208,7 @@ rebase cloud logs --runtime --raw                 # the lines exactly as the pod
   lines in the window than that, the output says the older ones were not
   searched (`filter.scanCapped` under `--json`).
 - `--level error|warn|info|debug` keeps lines at that severity or worse. It reads
-  the structured `severity` a Rebase backend logs, a level word at the start of a
+  the structured `severity` a Corabase backend logs, a level word at the start of a
   plain line, or an error shape such as `TypeError:`. Lines with none are left out.
 - A structured line prints readably: `14:30:32.126 WARN  [boot] Driver version skew …  fix="bump …"`, and a request as `GET /api/data/rooms/RCTF 404 16ms  requestId=…`. `--raw` prints each line as the pod wrote it instead; plain-text lines print unchanged either way, and `--json` always carries the original lines.
 
@@ -307,9 +307,9 @@ rebase cloud orgs invites [list] | revoke <id|email> | resend <id|email>
 rebase cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
 ```
 
-`members invite <email>` adds someone who already has a Rebase account with a
+`members invite <email>` adds someone who already has a Corabase account with a
 verified email address, as the console's Add member does. They have access at
-once and nothing is emailed. Rebase Cloud does not send invitations yet, so a
+once and nothing is emailed. Corabase Cloud does not send invitations yet, so a
 person with no account gets no link: the command refuses with `no_account` and
 asks you to have them sign up first, then run it again. A control plane that
 serves invitations opens one instead and prints its link (single use, valid 7
@@ -461,7 +461,7 @@ rebase cloud compute set        # change it
 `--scale-to-zero` is retired: every backend runs at least one instance, so
 `true` is refused and `false` is ignored with a warning. There are no plan
 tiers: everything is priced per resource. See
-[Rebase Cloud](/docs/deployment/cloud/).
+[Corabase Cloud](/docs/deployment/cloud/).
 
 ## Storage, notifications, clusters, billing and usage
 
@@ -506,7 +506,7 @@ is sealed when it is written and never read back. Like the rest of `clusters`,
 it needs the platform-admin role. The operator creates the repository and both
 accounts with Terraform (`saas/infra/gcp/registry-linked-clusters.tf`).
 
-`clusters add --platform-capacity` registers capacity Rebase operates: projects
+`clusters add --platform-capacity` registers capacity Corabase operates: projects
 placed in its region deploy there once its baseline is ready. It does not offer
 the region to customers. `--open-to-customers` does, at registration, or later
 `clusters open <id-or-name>`; `clusters close <id-or-name>` stops offering it.

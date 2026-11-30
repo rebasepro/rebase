@@ -94,7 +94,7 @@ describe("LoginView Component", () => {
         });
 
         it("keeps the two choices when the platform also signs owners in", () => {
-            mockAuthController.platformSignIn = { url: "https://app.rebase.pro/projects/p1?open=admin" };
+            mockAuthController.platformSignIn = { url: "https://app.corabase.dev/projects/p1?open=admin" };
             render(<LoginView authController={mockAuthController} />);
 
             expect(screen.getByRole("link", { name: "auth_continue_with_platform" })).toBeInTheDocument();
@@ -128,14 +128,14 @@ describe("LoginView Component", () => {
         const passwordInput = screen.getByLabelText("Password");
         const submitButton = await screen.findByRole("button", { name: /^Sign in$/i });
 
-        fireEvent.change(emailInput, { target: { value: "test@rebase.pro" } });
+        fireEvent.change(emailInput, { target: { value: "test@corabase.dev" } });
         fireEvent.change(passwordInput, { target: { value: "password123" } });
 
         await act(async () => {
             fireEvent.click(submitButton);
         });
 
-        expect(mockAuthController.emailPasswordLogin).toHaveBeenCalledWith("test@rebase.pro", "password123");
+        expect(mockAuthController.emailPasswordLogin).toHaveBeenCalledWith("test@corabase.dev", "password123");
     });
 
     it("switches to registration mode and calls register on submit", async () => {
@@ -152,7 +152,7 @@ describe("LoginView Component", () => {
         const passwordInput = screen.getByLabelText("Password");
         expect(passwordInput).not.toHaveAttribute("placeholder", expect.stringContaining("•"));
 
-        fireEvent.change(emailInput, { target: { value: "new@rebase.pro" } });
+        fireEvent.change(emailInput, { target: { value: "new@corabase.dev" } });
         fireEvent.change(passwordInput, { target: { value: "password123" } });
         fireEvent.change(nameInput, { target: { value: "New User" } });
 
@@ -160,7 +160,7 @@ describe("LoginView Component", () => {
             fireEvent.click(registerButton);
         });
 
-        expect(mockAuthController.register).toHaveBeenCalledWith("new@rebase.pro", "password123", "New User");
+        expect(mockAuthController.register).toHaveBeenCalledWith("new@corabase.dev", "password123", "New User");
     });
 
     describe("every field is named by its visible label", () => {
@@ -194,11 +194,11 @@ describe("LoginView Component", () => {
     });
 
     describe("a project whose platform signs its owners in", () => {
-        it("offers Continue with Rebase Cloud, going to the console", () => {
-            mockAuthController.platformSignIn = { url: "https://app.rebase.pro/projects/p1?open=admin" };
+        it("offers Continue with Corabase Cloud, going to the console", () => {
+            mockAuthController.platformSignIn = { url: "https://app.corabase.dev/projects/p1?open=admin" };
             render(<LoginView authController={mockAuthController}/>);
             const link = screen.getByRole("link", { name: "auth_continue_with_platform" });
-            expect(link).toHaveAttribute("href", "https://app.rebase.pro/projects/p1?open=admin");
+            expect(link).toHaveAttribute("href", "https://app.corabase.dev/projects/p1?open=admin");
             expect(screen.getByText("auth_platform_signin_hint")).toBeInTheDocument();
         });
 
@@ -383,7 +383,7 @@ enabledProviders: ["github"] }
 
         // A second way in, so there is a provider screen in front of the form.
         beforeEach(() => {
-            mockAuthController.platformSignIn = { url: "https://app.rebase.pro/projects/p1?open=admin" };
+            mockAuthController.platformSignIn = { url: "https://app.corabase.dev/projects/p1?open=admin" };
         });
 
         it("is offered on the provider screen, not on the credentials form", async () => {
@@ -519,7 +519,7 @@ enabledProviders: ["github"] }
             "Sign in with your existing method, then POST to /auth/link/google to link google to your account.";
 
         it("tells the visitor to use their password, not to POST to an endpoint, when the account has one", () => {
-            // Seen on app.rebase.pro: Google sign-in onto an address whose
+            // Seen on app.corabase.dev: Google sign-in onto an address whose
             // password account was never verified showed the API's
             // developer-facing instructions verbatim.
             mockAuthController.authProviderError = apiError("EMAIL_NOT_VERIFIED", LINK_INSTRUCTIONS, {
@@ -845,7 +845,7 @@ enabledProviders: ["github"] }
         }
 
         async function signInWithPassword() {
-            fireEvent.change(await screen.findByPlaceholderText("you@example.com"), { target: { value: "mfa@rebase.pro" } });
+            fireEvent.change(await screen.findByPlaceholderText("you@example.com"), { target: { value: "mfa@corabase.dev" } });
             fireEvent.change(await screen.findByLabelText("Password"), { target: { value: "password123" } });
             await act(async () => {
                 fireEvent.click(await screen.findByRole("button", { name: /^Sign in$/i }));
@@ -1008,13 +1008,13 @@ enabledProviders: ["github"] }
         it("signs in with email straight from the home screen", async () => {
             render(<LoginView authController={mockAuthController} layout="form-first"/>);
 
-            fireEvent.change(screen.getByPlaceholderText("you@example.com"), { target: { value: "test@rebase.pro" } });
+            fireEvent.change(screen.getByPlaceholderText("you@example.com"), { target: { value: "test@corabase.dev" } });
             fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password123" } });
             await act(async () => {
                 fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
             });
 
-            expect(mockAuthController.emailPasswordLogin).toHaveBeenCalledWith("test@rebase.pro", "password123");
+            expect(mockAuthController.emailPasswordLogin).toHaveBeenCalledWith("test@corabase.dev", "password123");
         });
 
         it("puts the providers in a row under the form, by name", () => {

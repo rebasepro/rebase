@@ -117,7 +117,7 @@ function buildAuthTableHookContext(ctx: AdminUserContext): AuthCollectionContext
             ? (options) => ctx.emailService!.send(options)
             : undefined,
         emailConfigured: isEmailConfigured,
-        appName: ctx.emailConfig?.appName || "Rebase",
+        appName: ctx.emailConfig?.appName || "Corabase",
         resetPasswordUrl: ctx.emailConfig?.resetPasswordUrl || ""
     };
 }

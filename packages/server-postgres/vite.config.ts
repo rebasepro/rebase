@@ -111,7 +111,7 @@ export default defineConfig(() => ({
                 "schema/introspect-db": path.resolve(__dirname, "src/schema/introspect-db.ts"),
                 "schema/doctor-cli": path.resolve(__dirname, "src/schema/doctor-cli.ts")
             },
-            name: "Rebase Backend",
+            name: "Corabase Backend",
             formats: ["es"],
             // `index.es.js` is named in `exports`, `main` and the runtime image's
             // stitching; `cli.js` is what resolvePluginCliScript looks for.

@@ -130,7 +130,7 @@ export interface AccessTokenPayload {
  * Claims the token's own identity owns, and which therefore never appear in
  * {@link AccessTokenPayload.claims}.
  *
- * The four Rebase writes after the custom ones (`uid`, `roles`, `aal`,
+ * The four Corabase writes after the custom ones (`uid`, `roles`, `aal`,
  * `isAnonymous`), the two synonyms an external IdP may use for the subject,
  * and the registered JWT claims that belong to the envelope rather than to the
  * session.
@@ -379,7 +379,7 @@ export interface JwtService {
      *
      * The audience is the canonical resource URI, and
      * {@link JwtService.verifyMcpAccessToken} requires the caller to say which
-     * resource it is checking for. A token minted for another Rebase project —
+     * resource it is checking for. A token minted for another Corabase project —
      * or another path on this one — fails there.
      *
      * HS256 with the shared secret, like the download token: the authorization

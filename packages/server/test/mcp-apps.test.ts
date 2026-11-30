@@ -35,7 +35,7 @@ const token = (scope: string) => generateMcpAccessToken({
 
 const APP: McpAppResource = {
     uri: MCP_APP_URI,
-    name: "Rebase",
+    name: "Corabase",
     description: "The admin panel's views.",
     html: "<!doctype html><html><body>app</body></html>"
 };

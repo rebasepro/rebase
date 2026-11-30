@@ -1,13 +1,13 @@
 ---
 name: rebase-storage
-description: Guide for setting up and using file storage in Rebase. Use this skill when the user needs to configure S3, Google Cloud Storage (GCS), or local file storage, handle file uploads, TUS resumable uploads, image transformations, multi-backend frontend storage sources, or integrate the media manager.
+description: Guide for setting up and using file storage in Corabase. Use this skill when the user needs to configure S3, Google Cloud Storage (GCS), or local file storage, handle file uploads, TUS resumable uploads, image transformations, multi-backend frontend storage sources, or integrate the media manager.
 ---
 
-# Rebase Storage
+# Corabase Storage
 
-Rebase provides built-in file storage with support for local filesystem, S3-compatible services, and Google Cloud Storage (GCS), TUS v1.0.0 resumable uploads, on-the-fly image transformation, a multi-backend registry, and frontend storage sources.
+Corabase provides built-in file storage with support for local filesystem, S3-compatible services, and Google Cloud Storage (GCS), TUS v1.0.0 resumable uploads, on-the-fly image transformation, a multi-backend registry, and frontend storage sources.
 
-> **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first before using this skill. Storage requires a running Rebase backend.
+> **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first before using this skill. Storage requires a running Corabase backend.
 
 ## Declaring buckets (scaffolded projects)
 
@@ -152,7 +152,7 @@ STORAGE_POLICIES='[
 
 They compile to `storagePolicies`: a key no rule covers is asked of
 `storageAuthorize` if the project has one, and refused if not. An invalid list
-refuses the boot, naming each problem. On Rebase Cloud the console edits the
+refuses the boot, naming each problem. On Corabase Cloud the console edits the
 list under **File storage → Access rules**. Reach for the hook when the answer
 lives in a row (team membership, a document's owner); the rules cover paths,
 sign-in and roles.
@@ -251,7 +251,7 @@ The GCS controller:
 
 ### Multiple Storage Backends
 
-Rebase supports multiple storage backends simultaneously via the `StorageRegistry`:
+Corabase supports multiple storage backends simultaneously via the `StorageRegistry`:
 
 ```typescript
 const backend = await initializeRebaseBackend({
@@ -598,7 +598,7 @@ Delete a file. For local storage, also deletes the `.metadata.json` sidecar file
 
 ## TUS Resumable Uploads
 
-Rebase implements [TUS v1.0.0](https://tus.io/protocols/resumable-upload) with the **Creation** and **Termination** extensions. This allows reliable upload of large files with automatic resume on network failure. `client.storage.putObject()` and the admin panel send any file over 8 MiB this way, in 8 MiB chunks.
+Corabase implements [TUS v1.0.0](https://tus.io/protocols/resumable-upload) with the **Creation** and **Termination** extensions. This allows reliable upload of large files with automatic resume on network failure. `client.storage.putObject()` and the admin panel send any file over 8 MiB this way, in 8 MiB chunks.
 
 ### TUS Configuration
 
@@ -742,7 +742,7 @@ upload.start();
 
 ## Image Transformation
 
-Rebase provides on-the-fly image resize, crop, format conversion, and quality adjustment. Transformations are applied by adding query parameters to the `GET /api/storage/file/*` endpoint.
+Corabase provides on-the-fly image resize, crop, format conversion, and quality adjustment. Transformations are applied by adding query parameters to the `GET /api/storage/file/*` endpoint.
 
 > **IMPORTANT FOR AGENTS:** Image transformation requires the `sharp` npm package as an **optional peer dependency**. Install it: `pnpm add sharp` (in `backend/` for an ejected project). If `sharp` is not installed, a transform request is served the **original** file, and the backend warns once.
 
@@ -956,7 +956,7 @@ file as referenced while a row holds its path.
 
 ## Frontend Storage Sources
 
-The `<Rebase>` component accepts a `storageSources` prop to register client-side storage sources, following the same pattern as `dataSources` for databases. This enables **direct** (client-to-provider) file operations, bypassing the Rebase backend.
+The `<Rebase>` component accepts a `storageSources` prop to register client-side storage sources, following the same pattern as `dataSources` for databases. This enables **direct** (client-to-provider) file operations, bypassing the Corabase backend.
 
 ### Registering Storage Sources
 
@@ -976,7 +976,7 @@ import { myExternalStorageSource } from "./my-external-storage";
         {
             key: "media",
             engine: "s3",
-            transport: "server",   // proxied through the Rebase backend
+            transport: "server",   // proxied through the Corabase backend
             label: "Media Storage",
         },
     ]}
@@ -1020,7 +1020,7 @@ function MyUploadComponent() {
 
 | Transport | Description | Use Case |
 |-----------|-------------|----------|
-| `"server"` | File operations are proxied through the Rebase backend REST API | S3, GCS, or local backends managed by the server |
+| `"server"` | File operations are proxied through the Corabase backend REST API | S3, GCS, or local backends managed by the server |
 | `"direct"` | File operations go directly from the client to the storage provider | External cloud storage, or any provider with client-side SDKs |
 
 > **IMPORTANT FOR AGENTS:** Direct transport sources must provide a `source` property implementing the `StorageSource` interface. Server transport sources need no entry at all — the frontend learns them from `GET /api/storage/sources`; list one only to set its label or transport yourself (then `key`, `engine` and `transport`), and its `key` must match a backend key the server registers.
@@ -1103,7 +1103,7 @@ For local storage, every uploaded file has a companion `.metadata.json` file sav
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
 - **TUS Protocol:** [tus.io/protocols/resumable-upload](https://tus.io/protocols/resumable-upload)
 - **Sharp (image transforms):** [sharp.pixelplumbing.com](https://sharp.pixelplumbing.com)

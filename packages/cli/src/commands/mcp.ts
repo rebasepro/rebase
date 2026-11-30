@@ -2,7 +2,7 @@
  * CLI command: rebase mcp <action>
  *
  * Connect an AI client — Claude Code, Cursor, VS Code, Claude, ChatGPT — to a
- * running Rebase app's MCP server (`/mcp`), in one step.
+ * running Corabase app's MCP server (`/mcp`), in one step.
  *
  * This is the app's own endpoint: an agent that connects signs in as a person
  * and is held to that person's row-level security. It is not the
@@ -166,13 +166,13 @@ function resolveServer(flags: { "--url"?: string; "--cloud"?: boolean }): Resolv
         return { origin, label: origin, local: isLoopbackUrl(origin), projectRoot };
     }
     if (!projectRoot) {
-        fail("This is not a Rebase project, and the line names no server.", "Pass --url <server>, or run this inside a project.", "no_target");
+        fail("This is not a Corabase project, and the line names no server.", "Pass --url <server>, or run this inside a project.", "no_target");
     }
     if (flags["--cloud"]) {
         const url = linkedCloudUrl(projectRoot);
-        if (!url) fail("This directory is not linked to a Rebase Cloud project.", "Link it with `rebase cloud init`, or pass --url <server>.", "no_target");
+        if (!url) fail("This directory is not linked to a Corabase Cloud project.", "Link it with `rebase cloud init`, or pass --url <server>.", "no_target");
         const origin = new URL(normalizeOrigin(url)).origin;
-        return { origin, label: `${origin} (Rebase Cloud)`, local: false, projectRoot };
+        return { origin, label: `${origin} (Corabase Cloud)`, local: false, projectRoot };
     }
     const address = resolveBackendAddress(readEnvFile(projectRoot), projectRoot);
     if (address.url === null) {
@@ -449,7 +449,7 @@ function printMcpHelp(): void {
         actions: MCP_ACTIONS,
         globalFlags: [
             ["--url <server>", "The app's backend at this address (else REBASE_BASE_URL, then `rebase dev`)"],
-            ["--cloud", "The Rebase Cloud project this directory is linked to"],
+            ["--cloud", "The Corabase Cloud project this directory is linked to"],
             ["--json", "Machine-readable output (also when piped, or REBASE_JSON=1)"]
         ],
         notes: [

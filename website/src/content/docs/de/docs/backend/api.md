@@ -1,5 +1,5 @@
 ---
-sourceHash: 0bf57d1cace4fe7c
+sourceHash: 94c6c327bc4729a8
 title: REST API
 sidebar_label: REST API
 description: Automatisch generierte REST-API-Endpunkte für jede Tabelle mit Filterung, Sortierung, Paginierung und Einbindung von Relationen.
@@ -7,7 +7,7 @@ description: Automatisch generierte REST-API-Endpunkte für jede Tabelle mit Fil
 
 ## Übersicht
 
-Rebase generiert automatisch eine vollständige API aus Ihren Tabellen:
+Corabase generiert automatisch eine vollständige API aus Ihren Tabellen:
 
 - **REST API** — CRUD-Endpunkte für jede Tabelle unter `/api/data/:slug`
 - **OpenAPI-Spezifikation** — Maschinenlesbare Spezifikation unter `/api/docs`, die für jeden angemeldeten Aufrufer für die Tabellen bereitgestellt wird, die er sehen darf
@@ -50,7 +50,7 @@ DELETE /api/data/authors/42/posts/7       → delete the post
 
 #### Routing-Mechanik & Segment-Parsing
 
-Um beliebige Verschachtelungstiefen zu handhaben, routet Rebase eingehende Anfragen mithilfe von Honos Regex-Parameter `:rest{.+}`. Die interne Segment-Parsing-Engine analysiert Pfade durch Zählen der durch Schrägstriche getrennten Segmente:
+Um beliebige Verschachtelungstiefen zu handhaben, routet Corabase eingehende Anfragen mithilfe von Honos Regex-Parameter `:rest{.+}`. Die interne Segment-Parsing-Engine analysiert Pfade durch Zählen der durch Schrägstriche getrennten Segmente:
 - **Ungerade Segmentanzahl** (z. B. `authors/42/posts` -> 3 Segmente) stellt eine Listenabfrage auf der verknüpften Tabelle dar.
 - **Gerade Segmentanzahl** (z. B. `authors/42/posts/7` -> 4 Segmente) stellt eine Operation auf einer bestimmten Zeilen-ID dar. Das letzte Segment wird als Ziel-ID extrahiert.
 

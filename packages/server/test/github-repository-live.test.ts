@@ -59,7 +59,7 @@ suite("committing to a real repository on GitHub", () => {
         owner,
         repo,
         branch: "main",
-        author: { name: "Live Schema Panel", email: "panel@rebase.pro" }
+        author: { name: "Live Schema Panel", email: "panel@corabase.dev" }
     });
 
     let headBefore: string;
@@ -148,7 +148,7 @@ suite("committing to a real repository on GitHub", () => {
             owner,
             repo,
             branch: "a-branch-that-does-not-exist",
-            author: { name: "Live Schema Panel", email: "panel@rebase.pro" }
+            author: { name: "Live Schema Panel", email: "panel@corabase.dev" }
         });
         await git.writeFiles([{ path: "x.txt", contents: "x" }]);
         await expect(git.commit(["x.txt"], "should not land")).rejects.toThrow(/404/);
@@ -170,7 +170,7 @@ suite("editing a schema with no source on this machine", () => {
         owner,
         repo,
         branch: "main",
-        author: { name: "Cloud Panel", email: "cloud@rebase.pro" }
+        author: { name: "Cloud Panel", email: "cloud@corabase.dev" }
     });
 
     it("reads a file that is there, and answers undefined for one that is not", async () => {

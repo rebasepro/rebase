@@ -1,15 +1,15 @@
 ---
-sourceHash: 76cb1578ad9289ff
+sourceHash: 97983758c6c22159
 title: "Guida: Migrazione da Supabase"
 sidebar_label: Migrazione da Supabase
-description: "Sposta un progetto Supabase su Rebase: effettua l'introspezione dello schema, applica gli oggetti SQL che non sono tabelle, copia i dati mantenendo gli ID utente, porta le edge function ed effettua il deployment, tutto da CLI."
+description: "Sposta un progetto Supabase su Corabase: effettua l'introspezione dello schema, applica gli oggetti SQL che non sono tabelle, copia i dati mantenendo gli ID utente, porta le edge function ed effettua il deployment, tutto da CLI."
 ---
 
 ## Panoramica
 
 Questa guida sposta un progetto Supabase (tabelle, row-level security, funzioni e
-trigger SQL, utenti, un bucket di storage, edge function) su un progetto Rebase,
-prima in locale e poi su [Rebase Cloud](/docs/deployment/cloud/). Ogni operazione
+trigger SQL, utenti, un bucket di storage, edge function) su un progetto Corabase,
+prima in locale e poi su [Corabase Cloud](/docs/deployment/cloud/). Ogni operazione
 è un comando CLI. Per continuare a utilizzare il database Supabase invece di
 abbandonarlo, consulta [Supabase](/docs/deployment/existing-database/#supabase) nella
 pagina relativa ai database esistenti.
@@ -28,7 +28,7 @@ SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5
 rebase schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 ```
 
-`--from supabase` converte ciò che un database Rebase non include:
+`--from supabase` converte ciò che un database Corabase non include:
 
 | In Supabase | Scritto come |
 |---|---|
@@ -106,7 +106,7 @@ importa prima gli utenti, con i loro ID, e successivamente le tabelle dell'appli
 `rebase users import` crea gli account con gli ID che avevano in precedenza, con i relativi
 hash delle password di Supabase quando passi `--password-hashes bcrypt`, non invia
 email e salta gli account il cui ID o la cui email sono già presenti, permettendo quindi di rieseguire
-il comando. Raggiunge Rebase Cloud come ogni altro comando `rebase users`
+il comando. Raggiunge Corabase Cloud come ogni altro comando `rebase users`
 (`--project <slug>`, oppure `--cloud` in una directory collegata).
 
 ```bash
@@ -123,12 +123,12 @@ per le colonne che legge (anche `display_name` e `roles`).
 
 Quindi le tabelle dell'applicazione, usando `pg_dump` verso la sorgente e la
 destinazione. `TARGET_URL` è la stringa di connessione del nuovo database: la tua
-`DATABASE_URL`, oppure su Rebase Cloud la `connectionString` che
+`DATABASE_URL`, oppure su Corabase Cloud la `connectionString` che
 `rebase cloud db connect --reveal` stampa durante l'esecuzione.
 
 ```bash
 SUPABASE_DB_URL="postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres"
-TARGET_URL="postgresql://…"   # the new database: your DATABASE_URL, or the tunnel's URL on Rebase Cloud
+TARGET_URL="postgresql://…"   # the new database: your DATABASE_URL, or the tunnel's URL on Corabase Cloud
 pg_dump "$SUPABASE_DB_URL" --data-only --schema=public --no-owner > data.sql
 psql "$TARGET_URL" -f data.sql
 ```
@@ -136,7 +136,7 @@ psql "$TARGET_URL" -f data.sql
 Le password vengono trasferite sotto forma di hash. Supabase memorizza bcrypt in
 `auth.users.encrypted_password`, quindi ogni utente accede con la password già
 in suo possesso, con lo stesso ID di prima, e il primo accesso sostituisce
-l'hash con quello proprietario di Rebase. Un account che non aveva password (magic link, un
+l'hash con quello proprietario di Corabase. Un account che non aveva password (magic link, un
 provider) ha un `encrypted_password` vuoto e accede nello stesso modo di prima. Escludi
 la colonna e il flag per importare senza password: quegli utenti accederanno
 con magic link, codice email o reimpostazione della password.
@@ -152,7 +152,7 @@ con un qualsiasi client S3, mantenendo le rispettive chiavi.
 Una edge function Deno diventa una [custom function](/docs/backend/custom-functions/)
 in `backend/functions/`. Le sostituzioni consuete:
 
-| Supabase | Rebase |
+| Supabase | Corabase |
 |---|---|
 | `Deno.serve(handler)` | `defineFunction((app) => app.post("/", handler))` |
 | `Deno.env.get("X")` | `requireEnv(c, "X")` all'interno dell'handler |
@@ -160,7 +160,7 @@ in `backend/functions/`. Le sostituzioni consuete:
 | a client with the user's JWT | `getSql(c)`: SQL come chiamante, sotto row-level security |
 | `EdgeRuntime.waitUntil(p)` | `waitUntil(c, p)` ([operazioni in background](/docs/backend/background-work/)) |
 
-Supabase consente l'esecuzione di una edge function per 150 s; il valore predefinito di Rebase è 30 s. Una
+Supabase consente l'esecuzione di una edge function per 150 s; il valore predefinito di Corabase è 30 s. Una
 funzione che chiama un LLM dichiara il proprio timeout, che il server limita a
 `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` (300 s per impostazione predefinita):
 

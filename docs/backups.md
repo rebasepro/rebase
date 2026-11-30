@@ -2,7 +2,7 @@
 
 The guide lives on the website now, where it is versioned with the rest of the
 documentation and translated:
-**[Backups and restore](https://rebase.pro/docs/deployment/backups/)**
+**[Backups and restore](https://corabase.dev/docs/deployment/backups/)**
 (source: `website/src/content/docs/docs/deployment/backups.md`).
 
 It covers `rebase db backup` / `backups list` / `restore`, scheduled backups with

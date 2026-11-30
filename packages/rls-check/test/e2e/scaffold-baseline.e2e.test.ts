@@ -1,5 +1,5 @@
 /**
- * Integration: what `rls-check` says about a stock Rebase project on day one.
+ * Integration: what `rls-check` says about a stock Corabase project on day one.
  *
  * `scaffold.sql` is not a fixture written to trip the checks — it is a recorded
  * `pg_dump` of a database the runtime provisioned from the scaffold template's
@@ -83,7 +83,7 @@ describe.skipIf(!dockerAvailable)("rls-check against a freshly provisioned scaff
         if (container) await stopPgContainer(container.containerName);
     });
 
-    it("recognises the deployment as Rebase, and rebase_user as exposed", () => {
+    it("recognises the deployment as Corabase, and rebase_user as exposed", () => {
         expect(result.platform).toBe("rebase");
         expect(result.exposedRoles).toEqual(["PUBLIC", "rebase_user"]);
         expect(result.diagnostics.degraded).toEqual([]);
@@ -118,7 +118,7 @@ describe.skipIf(!dockerAvailable)("rls-check against a freshly provisioned scaff
             expect(f.fix, describeFinding(f)).toContain("the table's `rls`");
             expect(f.fix, describeFinding(f)).toContain("backend/schema/");
             expect(f.fix, describeFinding(f)).toContain(
-                "https://rebase.pro/docs/collections/security-rules"
+                "https://corabase.dev/docs/collections/security-rules"
             );
             expect(f.fix, describeFinding(f)).not.toContain("ALTER POLICY");
             expect(f.fix, describeFinding(f)).not.toContain("DROP POLICY");

@@ -147,7 +147,7 @@ const UNSUPPORTED_PROTOCOL_VERSION = -32022;
 
 /** What `initialize` tells a client about the default data tools. */
 export const DEFAULT_MCP_INSTRUCTIONS =
-    "Data tools for this Rebase project. Every call runs as the signed-in user, " +
+    "Data tools for this Corabase project. Every call runs as the signed-in user, " +
     "so results are limited to what that user is allowed to see. " +
     "The data is the project's Postgres tables: call list_tables first to see the tables you can use, " +
     "and describe_table for a table's columns before writing to it. " +
@@ -495,7 +495,7 @@ export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
 
         // The audience is passed explicitly on every call. `verifyMcpAccessToken`
         // has no default for it, so this is the check the specification requires
-        // — a token minted for another Rebase project cannot be spent here.
+        // — a token minted for another Corabase project cannot be spent here.
         const payload = await jwt.verifyMcpAccessToken(token, canonicalResource());
         if (!payload) {
             return c.json(

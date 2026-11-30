@@ -78,7 +78,7 @@ export interface AdminFetchOptions {
 }
 
 /**
- * Authenticated JSON client for Rebase's `/api/*` admin and data endpoints.
+ * Authenticated JSON client for Corabase's `/api/*` admin and data endpoints.
  * Carries the active session or proxy token automatically.
  */
 export function useAdminFetch() {

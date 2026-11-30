@@ -81,7 +81,7 @@ count: the failure happened before there was a job to name, so the reason is in
 the server log.
 
 The commonest entry here is the one above — six fields, from an expression
-copied out of a tool that supports seconds. Rebase takes five; drop the leading
+copied out of a tool that supports seconds. Corabase takes five; drop the leading
 field. A `timeoutSeconds` of zero, a negative number or `NaN` is listed here too.
 
 ### Example: Trigger a Job Manually
@@ -125,7 +125,7 @@ one cannot, is on [Cron across instances](/docs/backend/cron-across-instances/#p
 
 ## Typed SDK
 
-The Rebase typed SDK exposes a `cron` namespace for all operations:
+The Corabase typed SDK exposes a `cron` namespace for all operations:
 
 ```typescript
 import { createRebaseClient } from "@rebasepro/client";

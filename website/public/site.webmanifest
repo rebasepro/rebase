@@ -1,6 +1,6 @@
 {
-  "name": "Rebase",
-  "short_name": "Rebase",
+  "name": "Corabase",
+  "short_name": "Corabase",
   "description": "The open-source backend for Postgres, with an admin panel for your team.",
   "start_url": "/",
   "display": "browser",

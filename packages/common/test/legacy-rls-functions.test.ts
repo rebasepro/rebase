@@ -2,11 +2,11 @@
  * The `auth.*` → `rebase.*` move, from the perspective of a project that was
  * written before it.
  *
- * Rebase's RLS helpers used to live in a schema called `auth` — Supabase's name,
+ * Corabase's RLS helpers used to live in a schema called `auth` — Supabase's name,
  * borrowed for familiarity, and unusable on any database that already had one:
  * `CREATE OR REPLACE FUNCTION auth.uid() RETURNS text` cannot be applied over
  * Supabase's `RETURNS uuid`, and the failure was swallowed. They live in
- * `rebase` now, the one schema Rebase creates.
+ * `rebase` now, the one schema Corabase creates.
  *
  * That is a breaking rename of a string users can write by hand, in the one
  * place where getting it wrong fails *open-ended*: a policy that calls a
@@ -71,7 +71,7 @@ describe("the compiler accepts a pre-1.0 raw rule", () => {
 describe("the parser reads policies written by an older release", () => {
     it("recognises a legacy roles-overlap body as a structured rule", () => {
         // Read back out of a live database that has not been recompiled yet. If
-        // this fell through to `raw`, the Studio would badge Rebase's own
+        // this fell through to `raw`, the Studio would badge Corabase's own
         // policies as hand-written drift.
         const parsed = sqlToPolicy("string_to_array(auth.roles(), ',') && ARRAY['admin']");
         expect(parsed).toEqual(policy.rolesOverlap(["admin"]));

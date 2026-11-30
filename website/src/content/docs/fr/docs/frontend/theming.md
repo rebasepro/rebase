@@ -126,7 +126,7 @@ Conservez la hiérarchie : dans chaque thème, frame, sheet et card doivent s'é
 
 Par défaut, l'interface d'administration s'aligne sur le système d'exploitation, affiche un sélecteur de thème et mémorise le choix de l'utilisateur.
 
-Pour ne proposer qu'un seul thème, prenez le contrôle du mode. Passez à `<Rebase>` un `modeController` dont la fonction `setMode` ignore le sélecteur, et appliquez la classe correspondante sur `<html>` — avec votre propre contrôleur, Rebase ne modifie pas les classes de la page :
+Pour ne proposer qu'un seul thème, prenez le contrôle du mode. Passez à `<Rebase>` un `modeController` dont la fonction `setMode` ignore le sélecteur, et appliquez la classe correspondante sur `<html>` — avec votre propre contrôleur, Corabase ne modifie pas les classes de la page :
 
 ```tsx
 import type { ModeController } from "@rebasepro/app";

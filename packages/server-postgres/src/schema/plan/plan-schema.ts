@@ -8,7 +8,7 @@
  * Pure and synchronous. It reads compiled tables — their descriptors — and
  * nothing else: no database, no filesystem, no process-wide registry. The one
  * fact about the world it needs (which extensions a project's databases gave
- * Rebase leave to install) is passed in, because a plan that depended on
+ * Corabase leave to install) is passed in, because a plan that depended on
  * whatever module happened to be imported would not be comparable with itself.
  *
  * It **throws** rather than guessing. A configuration no renderer can honour —
@@ -217,7 +217,7 @@ export interface DefinedColumnSite {
 }
 
 /**
- * The element types a Postgres array column takes here: a scalar Rebase can
+ * The element types a Postgres array column takes here: a scalar Corabase can
  * read and write item by item. A JSON document or a vector is already a list
  * of its own (`col.jsonb()` holds a list of documents), and a `bytea` item
  * would need a binary codec per element that nothing implements.
@@ -312,7 +312,7 @@ export const pgTypeOf = (type: ColumnType, site: DefinedColumnSite): PgType => {
             if (NON_ELEMENT_KINDS.has(type.of.kind)) {
                 throw new Error(
                     `Column "${site.column}" of "${site.owner}" is an array of ` +
-                    `\`${type.of.kind}\`, which is not an element type Rebase stores in a Postgres array. ` +
+                    `\`${type.of.kind}\`, which is not an element type Corabase stores in a Postgres array. ` +
                     "An array column holds scalars (text, uuid, numbers, booleans, dates, enums); a list of " +
                     "documents or vectors is a `col.jsonb()` column."
                 );
@@ -774,7 +774,7 @@ export function planSchema(compiledTables: readonly CompiledTable[], options: Pl
         for (const statement of searchExtensionStatements(table.search)) add(extensions, statement);
     }
     // pgvector is a separate build behind an image, a grant and a provider
-    // allow-list, so whether Rebase may install it is not Rebase's to decide.
+    // allow-list, so whether Corabase may install it is not Corabase's to decide.
     // See `DatabaseOptions.extensions`.
     if (vectorExtensionDeclared(options.databaseExtensions)
         && tables.some(t => t.vectorColumns.length > 0)) {
@@ -1207,7 +1207,7 @@ interface DescribedColumnContext {
  *   argument for deriving it rather than documenting it.
  *
  * The index goes through `deriveIndexName` like every other index, so it is a
- * Rebase-managed name (`_ix_<fingerprint>`), it is in the Atlas diff, and the
+ * Corabase-managed name (`_ix_<fingerprint>`), it is in the Atlas diff, and the
  * doctor recognises it. Because that name is a fingerprint of the index's
  * semantics, an author who has *already* declared a plain btree index on the
  * tenant column derives byte-for-byte the same name — so the two are the same
@@ -1583,7 +1583,7 @@ function planJunctionTable(
     // with derived policies — reads follow the endpoints' visibility, writes
     // follow the declaring side's update rules. Without them they were the one
     // kind of generated table with no RLS at all. When every declaring side
-    // opted out of Rebase-managed RLS (`"unmanaged"` or `"external"`), the
+    // opted out of Corabase-managed RLS (`"unmanaged"` or `"external"`), the
     // junction follows suit rather than generating policies nobody asked for.
     const declaring = junction.declaringSides;
     const rlsMode: TableRlsMode = declaring.length > 0 && declaring.every(side => side.descriptor.rls.posture === "unmanaged")

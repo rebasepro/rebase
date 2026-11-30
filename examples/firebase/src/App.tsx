@@ -24,7 +24,7 @@ function App() {
                                                                                    }) => {
 
         const idTokenResult = await user?.firebaseUser?.getIdTokenResult();
-        const userIsAdmin = idTokenResult?.claims.admin || user?.email?.endsWith("@rebase.pro");
+        const userIsAdmin = idTokenResult?.claims.admin || user?.email?.endsWith("@corabase.dev");
 
         console.log("Allowing access to", user, userIsAdmin ? "(admin)" : "(not an admin)");
 

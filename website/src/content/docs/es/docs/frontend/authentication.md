@@ -1,13 +1,13 @@
 ---
-sourceHash: defb682f50c5fd28
+sourceHash: e7967d4c27a9db2f
 title: Autenticación e inicio de sesión
 sidebar_label: Autenticación e inicio de sesión
-description: Configura el controlador de autenticación, la vista de inicio de sesión y la simulación de roles en tu frontend React de Rebase.
+description: Configura el controlador de autenticación, la vista de inicio de sesión y la simulación de roles en tu frontend React de Corabase.
 ---
 
 ## Descripción general
 
-Rebase proporciona componentes y hooks de React listos para usar para la autenticación:
+Corabase proporciona componentes y hooks de React listos para usar para la autenticación:
 
 - **`useRebaseAuthController`** — Administra el estado de autenticación, los tokens y la persistencia de la sesión
 - **`LoginView`** — Formulario preconstruido de inicio de sesión/registro con soporte para OAuth

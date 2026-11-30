@@ -1,17 +1,17 @@
 ---
-sourceHash: d8a31ff4b6197dff
+sourceHash: f48905f948e57794
 title: Auto-hospedagem
 sidebar_label: Auto-hospedagem
-description: Execute o Rebase em qualquer lugar com a imagem oficial de runtime e o bundle do seu projeto — Docker Compose, Fly, Railway ou uma VPS comum.
+description: Execute o Corabase em qualquer lugar com a imagem oficial de runtime e o bundle do seu projeto — Docker Compose, Fly, Railway ou uma VPS comum.
 ---
 
 ## Visão geral
 
-Fazer auto-hospedagem do Rebase significa executar duas coisas: um banco de dados Postgres e a
+Fazer auto-hospedagem do Corabase significa executar duas coisas: um banco de dados Postgres e a
 imagem oficial `rebasepro/server` com o bundle do seu projeto montado nela.
 
 Não há **nenhuma imagem de aplicação para compilar**. Seu projeto viaja como um bundle,
-o runtime é publicado e atualizar o Rebase é uma alteração de tag em vez de uma
+o runtime é publicado e atualizar o Corabase é uma alteração de tag em vez de uma
 recompilação. Consulte [Runtime e bundles](/docs/architecture/runtime-and-bundles/) para
 entender por que ele é dividido dessa forma.
 
@@ -242,7 +242,7 @@ Linhas gravadas durante a execução não estão nele. Revise-o e, em seguida, a
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/rebase.sql
 ```
 
-Faça isso novamente a cada atualização do Rebase, antes da rotação dos processos de atendimento. Uma
+Faça isso novamente a cada atualização do Corabase, antes da rotação dos processos de atendimento. Uma
 nova versão pode adicionar uma tabela ou coluna, e um processo sem permissão para criá-la
 informará sua ausência em vez de gerá-la.
 
@@ -513,7 +513,7 @@ funcionam por processo até que uma configuração os compartilhe.
 
 ## Conectando o Claude
 
-Um único comando adiciona este servidor ao [Rebase connector](/docs/ai/rebase-connector/),
+Um único comando adiciona este servidor ao [Corabase connector](/docs/ai/rebase-connector/),
 o conector MCP unificado que acessa todos os seus projetos a partir do Claude:
 
 ```bash
@@ -521,7 +521,7 @@ rebase cloud connect https://your-app.com
 ```
 
 Defina as duas variáveis exibidas neste servidor e reinicie-o. O servidor deve
-rodar o Rebase 0.28.1 ou posterior e responder via HTTPS em um endereço público. Nada
+rodar o Corabase 0.28.1 ou posterior e responder via HTTPS em um endereço público. Nada
 mais muda: ele não armazena segredos e concede ao conector as mesmas permissões que o Studio concederia.
 
 ## Executando funções em seu próprio processo

@@ -59,7 +59,7 @@ const postgresResources = createPostgresDatabaseConnection(env.DATABASE_URL, und
 
 // ─── Start ───────────────────────────────────────────────────────────
 async function startServer() {
-    // 64 KB of request line plus headers, as the Rebase runtime takes, not
+    // 64 KB of request line plus headers, as the Corabase runtime takes, not
     // Node's 16 KB: a vector search's embedding travels in `?vector=`, and
     // 768 dimensions of it are already 17 KB of URL. (The SDK sends a vector
     // search in a POST body; this is for a URL built by hand.)
@@ -114,7 +114,7 @@ relations },
             serviceKey: env.REBASE_SERVICE_KEY,
             email: env.SMTP_HOST
                 ? {
-                    from: env.SMTP_FROM || `${env.APP_NAME} <noreply@rebase.pro>`,
+                    from: env.SMTP_FROM || `${env.APP_NAME} <noreply@corabase.dev>`,
                     smtp: {
                         host: env.SMTP_HOST,
                         port: env.SMTP_PORT,
@@ -145,7 +145,7 @@ pass: env.SMTP_PASS! }
                 basePath: env.STORAGE_PATH || path.resolve(__dirname, "../../uploads")
             },
         // This is the public demo: every visitor signs in with the same shared
-        // account (demo@rebase.pro), so there is no tenant boundary for a
+        // account (demo@corabase.dev), so there is no tenant boundary for a
         // `storageAuthorize` hook to enforce — signed-in users already share all
         // the seeded rows. Storage is ephemeral local disk holding demo images.
         // Real apps should scope access per user instead of setting this.

@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/plugin-ai",
   "version": "0.38.1",
-  "description": "AI plugin for the admin panel of Rebase, the open-source Postgres BaaS: field generation and content assistance.",
+  "description": "AI plugin for the admin panel of Corabase, the open-source Postgres BaaS: field generation and content assistance.",
   "keywords": [
+    "corabase",
     "rebase",
     "plugin",
     "ai",
@@ -11,7 +12,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

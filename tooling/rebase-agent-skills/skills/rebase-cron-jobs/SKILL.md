@@ -1,20 +1,20 @@
 ---
 name: rebase-cron-jobs
-description: Guide for scheduling recurring background tasks with Rebase's built-in cron job system. Use this skill when the user needs background jobs, data cleanup, report generation, external API syncing, or any scheduled task.
+description: Guide for scheduling recurring background tasks with Corabase's built-in cron job system. Use this skill when the user needs background jobs, data cleanup, report generation, external API syncing, or any scheduled task.
 ---
 
-# Rebase Cron Jobs
+# Corabase Cron Jobs
 
-> **IMPORTANT FOR AGENTS**: Rebase has a **built-in cron scheduler** — do NOT install external libraries (`node-cron`, `agenda`, `bull`) or set up separate worker processes. Drop a TypeScript file in the `backend/crons/` directory.
+> **IMPORTANT FOR AGENTS**: Corabase has a **built-in cron scheduler** — do NOT install external libraries (`node-cron`, `agenda`, `bull`) or set up separate worker processes. Drop a TypeScript file in the `backend/crons/` directory.
 
-> **IMPORTANT FOR AGENTS**: Every cron handler receives `ctx.rebase` — the server-side Rebase singleton, the same object `import { rebase } from "@rebasepro/server"` returns inside the run: the backend running the job (0.25+; with several backends in one process, each job sees its own). `ctx.rebase.dataAsAdmin` is **THE** primary way cron jobs read/write data. Always use it in examples, never raw SQL or direct DB imports. `ctx.client` was the old name for the same object and has been removed — a handler that destructures `client` no longer compiles.
+> **IMPORTANT FOR AGENTS**: Every cron handler receives `ctx.rebase` — the server-side Corabase singleton, the same object `import { rebase } from "@rebasepro/server"` returns inside the run: the backend running the job (0.25+; with several backends in one process, each job sees its own). `ctx.rebase.dataAsAdmin` is **THE** primary way cron jobs read/write data. Always use it in examples, never raw SQL or direct DB imports. `ctx.client` was the old name for the same object and has been removed — a handler that destructures `client` no longer compiles.
 
 ## Overview
 
-Rebase includes a built-in cron job scheduler for running recurring background tasks. Cron jobs follow the **file-based discovery** pattern — drop a TypeScript file in `crons/`, and it's automatically registered and scheduled.
+Corabase includes a built-in cron job scheduler for running recurring background tasks. Cron jobs follow the **file-based discovery** pattern — drop a TypeScript file in `crons/`, and it's automatically registered and scheduled.
 
 - **Zero dependencies** — No external scheduler libraries needed
-- **`ctx.rebase`** — the server-side Rebase singleton: `dataAsAdmin` for CRUD, plus `email`, `storage`, `sql`, …
+- **`ctx.rebase`** — the server-side Corabase singleton: `dataAsAdmin` for CRUD, plus `email`, `storage`, `sql`, …
 - **Concurrency guard** — A job that's still running is skipped, never double-executed
 - **Timeout enforcement** — Handlers are raced against a configurable timeout
 - **Studio dashboard** — Monitor all jobs, view execution history, trigger manually
@@ -87,7 +87,7 @@ they still work (and still declare, as before), warn once per process, and
 
 ### What Happens on Startup
 
-Rebase will:
+Corabase will:
 1. Scan the directory for `.ts` / `.js` files (or take the `crons` values as given)
 2. **Validate** each job's cron schedule, `timezone` and `timeoutSeconds` — a job that fails is rejected with an error log, NOT registered, and listed under `rejected` on `GET /api/admin/cron`
 3. Register each default export as a cron job
@@ -272,7 +272,7 @@ interface CronJobContext {
     /** Aborted when the run exceeds `timeoutSeconds`. Pass it to `fetch` and friends. */
     signal: AbortSignal;
 
-    /** The server-side Rebase singleton — data, email, storage, raw SQL. */
+    /** The server-side Corabase singleton — data, email, storage, raw SQL. */
     rebase: RebaseServerClient;
 
 }
@@ -399,7 +399,7 @@ const result = await Promise.race([handlerPromise, abortedPromise]);
 
 ### Database Persistence (`rebase.cron_logs`)
 
-When `cronPersistence` is `true` (default) and the data driver supports SQL, Rebase automatically creates and uses a `rebase.cron_logs` table:
+When `cronPersistence` is `true` (default) and the data driver supports SQL, Corabase automatically creates and uses a `rebase.cron_logs` table:
 
 ```sql
 CREATE TABLE rebase.cron_logs (
@@ -701,7 +701,7 @@ interface CronJobLogEntry {
 
 ## Client SDK
 
-The Rebase client SDK provides typed methods for all cron operations. Reads need the `cron:read` scope; `triggerJob` and `toggleJob` need `cron:write`.
+The Corabase client SDK provides typed methods for all cron operations. Reads need the `cron:read` scope; `triggerJob` and `toggleJob` need `cron:write`.
 
 ```typescript
 import { createRebaseClient } from "@rebasepro/client";
@@ -787,5 +787,5 @@ await client.cron.toggleJob("cleanup-sessions", true);
 
 ## References
 
-- **Documentation:** [rebase.pro/docs/backend/cron-jobs](https://rebase.pro/docs/backend/cron-jobs)
+- **Documentation:** [corabase.dev/docs/backend/cron-jobs](https://corabase.dev/docs/backend/cron-jobs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)

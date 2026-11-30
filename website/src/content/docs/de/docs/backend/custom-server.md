@@ -1,8 +1,8 @@
 ---
-sourceHash: ac08953dfecf5543
+sourceHash: 2374079cecabb82b
 title: Eigene Server-Integration
 sidebar_label: Eigener Server
-description: Erstellen Sie das Rebase-Backend aus öffentlichen Bausteinen in Ihrem eigenen Server – createRebaseBackend, dessen Routengruppen, mount, attachRealtime und start – oder binden Sie den Postgres-Treiber in Express ein.
+description: Erstellen Sie das Corabase-Backend aus öffentlichen Bausteinen in Ihrem eigenen Server – createRebaseBackend, dessen Routengruppen, mount, attachRealtime und start – oder binden Sie den Postgres-Treiber in Express ein.
 ---
 
 # Eigene Server-Integration
@@ -20,7 +20,7 @@ geht noch einen Schritt weiter und öffnet den Postgres-Treiber isoliert in eine
 
 ## Umgebungskonfiguration
 
-Rebase bietet ein zentrales `loadEnv()`-Utility in `@rebasepro/server`, das Ihre Umgebungsvariablen gegen ein striktes Zod-Schema validiert. Rufen Sie es **nach** dem Laden Ihrer `.env`-Datei auf:
+Corabase bietet ein zentrales `loadEnv()`-Utility in `@rebasepro/server`, das Ihre Umgebungsvariablen gegen ein striktes Zod-Schema validiert. Rufen Sie es **nach** dem Laden Ihrer `.env`-Datei auf:
 
 ```typescript
 import dotenv from "dotenv";
@@ -436,7 +436,7 @@ auf dieser Seite gezeigt.
 ## Einbinden des Postgres-Treibers
 
 Noch einen Schritt weiter gedacht funktioniert `@rebasepro/server-postgres` ganz ohne den
-Rebase-Server: Öffnen Sie dessen Datentreiber und Realtime-Socket innerhalb von Express, Fastify
+Corabase-Server: Öffnen Sie dessen Datentreiber und Realtime-Socket innerhalb von Express, Fastify
 oder reinem Node und setzen Sie den Rest selbst zusammen. Siehe
 [Einbinden des Postgres-Treibers](/docs/backend/embedding-postgres-driver/).
 
@@ -470,7 +470,7 @@ eines Administrators ausgeführt wurde. Ohne die drei Upload-Header kann das
 SDK einem Upload von einem anderen Origin nicht folgen und sendet jede Datei stattdessen als
 einen einzigen Multipart-Request.
 
-Die Rebase-Runtime und das per Eject ausgelagerte Backend senden diese Liste bereits.
+Die Corabase-Runtime und das per Eject ausgelagerte Backend senden diese Liste bereits.
 
 ## Verwandte Themen
 

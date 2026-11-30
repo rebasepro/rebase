@@ -68,7 +68,7 @@ describe("unindexedSearchFindings", () => {
         const text = formatUnindexedSearches(findings).join("\n");
         expect(text).toContain("posts — about 120,000 rows, no `search` block");
         expect(text).toContain("ILIKE '%term%' over title, body");
-        expect(text).toContain("rebase.pro/docs/backend/search");
+        expect(text).toContain("corabase.dev/docs/backend/search");
     });
 
     it("stays quiet at or below it, and for a table it cannot see", () => {

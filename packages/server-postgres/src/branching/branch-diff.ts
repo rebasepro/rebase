@@ -426,7 +426,7 @@ async function readCatalog(sql: SQLAdmin, database: string, schemas: string[] | 
     for (const row of tables) {
         const schema = text(row, "schema_name");
         const table = text(row, "table_name");
-        // Rebase's own plumbing — sessions, history, the branch registry —
+        // Corabase's own plumbing — sessions, history, the branch registry —
         // changes on every request and is nothing a branch is reviewed for.
         if (isRebaseInternalTable(table, schema)) continue;
         catalog.set(tableKey(schema, table), {

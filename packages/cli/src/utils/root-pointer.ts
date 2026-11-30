@@ -1,12 +1,12 @@
 /**
- * The note a Rebase project leaves at the root of the repository it sits in.
+ * The note a Corabase project leaves at the root of the repository it sits in.
  *
  * A project's `CLAUDE.md`, `AGENTS.md` and the rest are loaded by an assistant
  * started in the project's own directory. One started at the root of a larger
- * repository — `my-app/` holding the site, with the Rebase project in
+ * repository — `my-app/` holding the site, with the Corabase project in
  * `my-app/cloud/` — loads none of them, and opens none of the files they point
  * to unless something sends it there. That is how an agent building a game on
- * Rebase came to make twelve tables with `CREATE TABLE` in a function: every
+ * Corabase came to make twelve tables with `CREATE TABLE` in a function: every
  * rule against it was in `cloud/`, and the agent never went there.
  *
  * So `rebase init` and `rebase skills install` write a marked block into the
@@ -64,9 +64,9 @@ export function rootPointerBlock(relativeDir: string, rules: string): string {
     return [
         ROOT_POINTER_START,
         "<!-- Written by `rebase init` and `rebase skills install`: edits between these markers are overwritten. -->",
-        "## Rebase project",
+        "## Corabase project",
         "",
-        `\`${dir}/\` is a Rebase project. Before you change anything in it, read \`${dir}/ai-instructions.md\`; the rules below hold even before you do. Their paths are relative to \`${dir}/\`.`,
+        `\`${dir}/\` is a Corabase project. Before you change anything in it, read \`${dir}/ai-instructions.md\`; the rules below hold even before you do. Their paths are relative to \`${dir}/\`.`,
         "",
         rules.replace(RULES_HEADING, `### Before you write any code in \`${dir}/\``),
         ROOT_POINTER_END

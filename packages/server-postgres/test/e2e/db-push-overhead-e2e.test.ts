@@ -202,7 +202,7 @@ describe("db push overhead E2E", () => {
     }, 180_000);
 
     /**
-     * The btree Rebase derives for `posts.author_id` is missing on a table
+     * The btree Corabase derives for `posts.author_id` is missing on a table
      * that already exists — every table of a project upgraded across the
      * release that derives them. Left to Atlas it is a plain `CREATE INDEX`
      * inside the push's transaction, holding the table's writes for the whole

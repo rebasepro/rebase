@@ -8,7 +8,7 @@ import { At, checkFilm, Editor, Headline, lines, Log, useBody, useCue, useStage,
 /**
  * 02 — SECURITY LIVES IN THE DATABASE.
  *
- * Middleware is a check someone has to remember to call. In Rebase the rule
+ * Middleware is a check someone has to remember to call. In Corabase the rule
  * sits in the collection, compiles to a real Postgres policy, and every
  * caller — the app, the panel, an agent — reaches the rows as the same
  * restricted role, under that policy. If a table cannot be protected, it is
@@ -18,7 +18,7 @@ import { At, checkFilm, Editor, Headline, lines, Log, useBody, useCue, useStage,
  * is what generatePostgresPoliciesDdl printed for exactly that rule
  * (2026-10-25); the role is `rebase_user` (rls-enforcement.ts); the lock line
  * is PostgresBootstrapper's own. The middleware file in the hook is a
- * generic illustration of the problem, not Rebase code, and says so.
+ * generic illustration of the problem, not Corabase code, and says so.
  *
  * Its look: a vault — the policy on the blue field, every caller funnelled
  * through one door.
@@ -29,11 +29,11 @@ const SAFE = "#34D399";
 
 const SCRIPT = lines([
     ["hook", "Most apps keep their access rules in middleware. Miss one check, and the data is open."],
-    ["rule", "Rebase puts the rule in the collection, right next to the table it protects."],
+    ["rule", "Corabase puts the rule in the collection, right next to the table it protects."],
     ["policy", "Then it becomes a real Postgres policy, and the database checks it on every request."],
     ["everyone", "Your app, your admin panel and your agents all reach the data through those policies."],
-    ["lock", "If a table can't get row-level security, Rebase locks it rather than serve it unprotected."],
-    ["close", "Rebase is open source. Your rules live in Postgres, where nobody can forget to call them."],
+    ["lock", "If a table can't get row-level security, Corabase locks it rather than serve it unprotected."],
+    ["close", "Corabase is open source. Your rules live in Postgres, where nobody can forget to call them."],
 ]);
 
 const ROUTES = `app.get("/orders", requireUser, listOrders);

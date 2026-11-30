@@ -299,7 +299,7 @@ export async function resolveAppViews(
         slugCounts.forEach((count, slug) => {
             if (count > 1) {
                 console.warn(
-                    `[Rebase] Duplicate view slug "${slug}" detected (${count} views). ` +
+                    `[Corabase] Duplicate view slug "${slug}" detected (${count} views). ` +
                     `Last-write-wins. Ensure unique slugs across admin views and plugins.`
                 );
             }

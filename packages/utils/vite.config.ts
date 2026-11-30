@@ -19,7 +19,7 @@ export default defineConfig(() => ({
             // ESM only — this is an ESM-first framework; no UMD/CJS output.
             formats: ["es"],
             entry: path.resolve(__dirname, "src/index.ts"),
-            name: "Rebase Util",
+            name: "Corabase Util",
             // One file per source module (`preserveModules` below), so the
             // entry is `index.es.js` — the path package.json's `exports` names
             // — and `src/objects.ts` becomes `objects.es.js`.

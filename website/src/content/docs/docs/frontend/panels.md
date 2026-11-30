@@ -35,7 +35,7 @@ components there. Any router works: a plain `<BrowserRouter>`, a
 `<MemoryRouter>`, or a data router. A router is still required. A data router
 also lets a record with unsaved changes stop in-app navigation; under the
 others only the browser's leave-page prompt guards it. Wrap the panel in `<RebaseAuthGate>` if the page
-should show Rebase's sign-in first.
+should show Corabase's sign-in first.
 
 ## What a panel shows
 

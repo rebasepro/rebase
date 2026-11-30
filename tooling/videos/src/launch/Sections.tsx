@@ -13,7 +13,7 @@ import { BAR, BEAT, FPS } from "./score";
  *
  * A verb section is two bars: the verb and its window on the downbeat, a
  * callout on beat two, and on the second bar a second callout replacing the
- * first. Three of them, one per thing Rebase is — the backend your app calls,
+ * first. Three of them, one per thing Corabase is — the backend your app calls,
  * the panel your team works in, and Studio — which is the order the site
  * itself presents them in.
  */
@@ -211,7 +211,7 @@ export const EndCard: React.FC = () => {
                         across the cube (components/Mark.tsx, the long film's). */}
                     <Mark size={200} delay={-LEAD} spread={30} />
                     <Word at={0} size={SIZE.word} duration={22}>
-                        Rebase
+                        Corabase
                     </Word>
                 </div>
                 <div style={{ marginTop: 30 }}>
@@ -261,7 +261,7 @@ export const EndCard: React.FC = () => {
                                 transform: `translateY(${(1 - url) * 12}px)`,
                             }}
                         >
-                            rebase.pro
+                            corabase.dev
                         </div>
                     </div>
                 </div>

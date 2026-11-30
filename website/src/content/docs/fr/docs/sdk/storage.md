@@ -1,8 +1,8 @@
 ---
-sourceHash: 14cb375a352ba487
+sourceHash: 16a76ee38e2288d4
 title: Stockage et fichiers
 sidebar_label: Stockage
-description: Téléversez, téléchargez, listez et supprimez des fichiers à l'aide du module de stockage du SDK typé Rebase.
+description: Téléversez, téléchargez, listez et supprimez des fichiers à l'aide du module de stockage du SDK typé Corabase.
 ---
 
 ## Vue d'ensemble

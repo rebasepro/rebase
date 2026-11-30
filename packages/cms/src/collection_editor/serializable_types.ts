@@ -1,5 +1,5 @@
 /**
- * JSON-serializable versions of Rebase collection and property types.
+ * JSON-serializable versions of Corabase collection and property types.
  *
  * These types strip all non-serializable fields (functions, React nodes,
  * class instances) from the original types in `@rebasepro/types`, making
@@ -216,7 +216,7 @@ export interface SerializableBaseProperty {
     conditions?: PropertyConditions;
     /**
      * Arbitrary key-value metadata for external consumers.
-     * Not interpreted by Rebase — passed through serialization unchanged.
+     * Not interpreted by Corabase — passed through serialization unchanged.
      */
     metadata?: Record<string, unknown>;
     // dynamicProps and callbacks are dropped (functions)
@@ -523,7 +523,7 @@ export interface SerializableCollectionConfig {
 
     /**
      * Arbitrary key-value metadata for external consumers.
-     * Not interpreted by Rebase — passed through serialization unchanged.
+     * Not interpreted by Corabase — passed through serialization unchanged.
      */
     metadata?: Record<string, unknown>;
 }

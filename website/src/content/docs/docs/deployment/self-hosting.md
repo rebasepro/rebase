@@ -1,16 +1,16 @@
 ---
 title: Self-Hosting
 sidebar_label: Self-Hosting
-description: Run Rebase anywhere with the official runtime image and your project bundle — Docker Compose, Fly, Railway, or a plain VPS.
+description: Run Corabase anywhere with the official runtime image and your project bundle — Docker Compose, Fly, Railway, or a plain VPS.
 ---
 
 ## Overview
 
-Self-hosting Rebase means running two things: a Postgres database, and the
+Self-hosting Corabase means running two things: a Postgres database, and the
 official `rebasepro/server` image with your project's bundle mounted into it.
 
 There is **no application image to build**. Your project travels as a bundle,
-the runtime is published, and upgrading Rebase is a tag change rather than a
+the runtime is published, and upgrading Corabase is a tag change rather than a
 rebuild. See [Runtime and bundles](/docs/architecture/runtime-and-bundles/) for
 why it is split that way.
 
@@ -244,7 +244,7 @@ Rows the run wrote are not in it. Review it, then apply it to the real database:
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/rebase.sql
 ```
 
-Do it again for every Rebase upgrade, before the serving processes roll. A
+Do it again for every Corabase upgrade, before the serving processes roll. A
 release can add a table or a column, and a process that may not create one
 reports it missing rather than making it.
 
@@ -516,7 +516,7 @@ are per process until a setting shares them.
 
 ## Connecting Claude
 
-One command adds this server to the [Rebase connector](/docs/ai/rebase-connector/),
+One command adds this server to the [Corabase connector](/docs/ai/rebase-connector/),
 the single MCP connector that reaches all your projects from Claude:
 
 ```bash
@@ -524,7 +524,7 @@ rebase cloud connect https://your-app.com
 ```
 
 Set the two variables it prints on this server and restart it. The server must
-run Rebase 0.28.1 or later and answer over https at a public address. Nothing
+run Corabase 0.28.1 or later and answer over https at a public address. Nothing
 else changes: it holds no secret, and it grants the connector what Studio would.
 
 ## Running functions in their own process

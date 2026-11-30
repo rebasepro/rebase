@@ -1,8 +1,8 @@
 ---
-sourceHash: a63ce157610d02d8
+sourceHash: feef9a5f5738153f
 title: Champs personnalisés
 sidebar_label: Champs personnalisés
-description: Créez des champs de formulaire personnalisés pour l'édition d'entités avec un accès complet au contexte du formulaire, aux valeurs de l'entité et aux hooks Rebase.
+description: Créez des champs de formulaire personnalisés pour l'édition d'entités avec un accès complet au contexte du formulaire, aux valeurs de l'entité et aux hooks Corabase.
 ---
 
 <video className="intro_video" loop autoPlay muted>

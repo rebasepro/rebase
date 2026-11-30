@@ -1,5 +1,5 @@
 ---
-sourceHash: 11a70a4f7a976bf5
+sourceHash: 7388f52715d2a5f1
 title: Storage e caricamento file
 sidebar_label: Storage e caricamento file
 description: Aggiungi campi per il caricamento file alle tue collezioni, gestisci i file a livello programmatico e instrada i caricamenti verso diversi backend di storage.
@@ -7,7 +7,7 @@ description: Aggiungi campi per il caricamento file alle tue collezioni, gestisc
 
 ## Panoramica
 
-Rebase offre supporto integrato per il caricamento di file nei moduli delle collezioni:
+Corabase offre supporto integrato per il caricamento di file nei moduli delle collezioni:
 
 - Campi di caricamento file tramite **drag-and-drop**
 - **Anteprime delle immagini** nei moduli e nelle celle delle tabelle
@@ -60,7 +60,7 @@ import type { RebaseStorageSource } from "@rebasepro/app";
 | `transport` | `"server" \| "direct"` | `"server"` fa da proxy tramite il backend; `"direct"` carica direttamente dal browser |
 | `source` | `StorageSource` | Implementazione client-side di `StorageSource` (richiesta per il transport `"direct"`) |
 
-Il sistema risolve automaticamente la sorgente corretta per ciascuna proprietà: le proprietà delle collezioni con `storageSource: "firebase"` utilizzeranno la sorgente diretta corrispondente, mentre le proprietà senza `storageSource` (o con `transport: "server"`) faranno da proxy attraverso il backend di Rebase.
+Il sistema risolve automaticamente la sorgente corretta per ciascuna proprietà: le proprietà delle collezioni con `storageSource: "firebase"` utilizzeranno la sorgente diretta corrispondente, mentre le proprietà senza `storageSource` (o con `transport: "server"`) faranno da proxy attraverso il backend di Corabase.
 
 ## Hook useStorageSource
 

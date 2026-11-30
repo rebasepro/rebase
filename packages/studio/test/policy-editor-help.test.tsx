@@ -8,7 +8,7 @@ import { render } from "@testing-library/react";
 
 /**
  * The policy editor's help named `authenticated` and `anon` as the roles to
- * target for signed-in and anonymous users. Rebase creates neither: every API
+ * target for signed-in and anonymous users. Corabase creates neither: every API
  * request runs as `rebase_user`, signed in or not. On a database that has them
  * (a Supabase import), a policy `TO authenticated` is created and matches no
  * request — and a restrictive one restricts nobody.

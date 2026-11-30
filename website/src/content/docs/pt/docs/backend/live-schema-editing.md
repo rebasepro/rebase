@@ -226,7 +226,7 @@ a partir das tabelas a cada execução, dentro de `.rebase/sql/`, que está no g
 
 A mensagem do commit descreve a alteração em vez de simplesmente anunciá-la, e é
 atribuída à pessoa que a realizou, utilizando o nome de exibição e e-mail da conta
-(um usuário sem esses dados é commitado como `<uid>@users.noreply.rebase.pro`).
+(um usuário sem esses dados é commitado como `<uid>@users.noreply.corabase.dev`).
 
 Uma alteração de esquema com autor e histórico de diff no seu projeto é algo
 que nem Firebase nem Supabase oferecem — as edições de tabelas neles são invisíveis para
@@ -262,7 +262,7 @@ initializeRebaseBackend({
 ```
 
 ou `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. O commit passa então a ser atribuído
-à credencial pelo nome — `Rebase API key (7c3f)` — de modo que a leitura do `git log`
+à credencial pelo nome — `Corabase API key (7c3f)` — de modo que a leitura do `git log`
 meses depois ainda identifique quais alterações foram feitas por uma pessoa.
 
 `GET /api/admin/schema/status` informa o que *você* pode fazer, não apenas o que o
@@ -442,7 +442,7 @@ substitua o atual. Essa checagem lê o repositório, não a memória deste proce
 portanto é mantida mesmo após reinicializações, entre réplicas e no caso de alterações enviadas
 por desenvolvedores que ainda não foram para deploy. O planejamento continua disponível nesse meio tempo.
 
-As cópias também divergem quando o arquivo tiver sido gerado por outra versão do Rebase,
+As cópias também divergem quando o arquivo tiver sido gerado por outra versão do Corabase,
 reformatado ou editado manualmente. Se não houver nada pendente de deploy, execute
 `rebase schema generate` utilizando a versão em execução no ambiente, commite o
 resultado e faça o deploy. Diferenças de quebra de linha e espaços em branco finais não são consideradas
@@ -497,7 +497,7 @@ auth: {
 Use o token para um projeto único commitando em um repositório do qual você já seja proprietário —
 configurar um App apenas para seu próprio servidor commitar é complexidade demais para
 uma credencial de uma única linha. Use o App para um painel de controle que gerencie uma chave entre
-vários projetos, que é como o Rebase Cloud opera: um App, uma instalação por
+vários projetos, que é como o Corabase Cloud opera: um App, uma instalação por
 projeto e nenhum segredo individual por cliente para rotacionar.
 
 O token requer permissão de `contents: read and write` no repositório, e nada mais.

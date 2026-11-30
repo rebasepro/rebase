@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/plugin-insights",
   "version": "0.38.1",
-  "description": "KPI tiles and charts for the admin panel of Rebase, the open-source Postgres BaaS: useInsightData loads each figure once per signed-in user and shares it.",
+  "description": "KPI tiles and charts for the admin panel of Corabase, the open-source Postgres BaaS: useInsightData loads each figure once per signed-in user and shares it.",
   "keywords": [
+    "corabase",
     "rebase",
     "plugin",
     "insights",
@@ -12,7 +13,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

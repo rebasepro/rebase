@@ -1,7 +1,7 @@
 /**
  * Tests for tenant hostname rendering in the `rebase cloud` commands.
  *
- * The CLI used to hardcode `<subdomain>.rebase.pro`, which stopped being true
+ * The CLI used to hardcode `<subdomain>.corabase.dev`, which stopped being true
  * when tenants moved to `rebase.website` — `projects create` then printed a URL
  * that resolves nowhere near the user's app. The host is per-deployment config,
  * so it can only come from the control plane (`platform-config`).
@@ -51,7 +51,7 @@ describe("formatTenantHost", () => {
     });
 
     it("does not assume a domain when the base domain is unknown", () => {
-        // The bare subdomain is honest; `acme.rebase.pro` would look reachable
+        // The bare subdomain is honest; `acme.corabase.dev` would look reachable
         // and send the user debugging a hostname we invented.
         expect(formatTenantHost("acme", undefined)).toBe("acme");
     });
@@ -345,7 +345,7 @@ describe("a direct link never becomes the control plane", () => {
 projectId: "",
 apiUrl: "https://example.com",
 mode: "direct" });
-        expect(resolveCloudUrl(argv("whoami"))).toBe("https://app.rebase.pro");
+        expect(resolveCloudUrl(argv("whoami"))).toBe("https://app.corabase.dev");
     });
 
     it("still resolves a cloud link, which is a control plane", () => {
@@ -383,7 +383,7 @@ mode: "direct" });
 projectId: "",
 mode: "direct" });
         expect(() => refuseDirectLink(argv("logs", "--project", "shop"))).not.toThrow();
-        expect(() => refuseDirectLink(argv("whoami", "--url", "https://app.rebase.pro"))).not.toThrow();
+        expect(() => refuseDirectLink(argv("whoami", "--url", "https://app.corabase.dev"))).not.toThrow();
     });
 
     it("says nothing in a cloud-linked directory", () => {
@@ -429,8 +429,8 @@ describe("the credentials file is replaced, never rewritten in place", () => {
         vi.spyOn(os, "homedir").mockReturnValue(home);
         const file = path.join(home, ".rebase", "credentials.json");
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        const stored = { current: "https://app.rebase.pro",
-            contexts: { "https://app.rebase.pro": { auth: "{\"refreshToken\":\"kept\"}", org: "1" } } };
+        const stored = { current: "https://app.corabase.dev",
+            contexts: { "https://app.corabase.dev": { auth: "{\"refreshToken\":\"kept\"}", org: "1" } } };
         fs.writeFileSync(file, JSON.stringify(stored));
 
         // What a full disk does to a write: some bytes land, then ENOSPC.
@@ -440,12 +440,12 @@ describe("the credentials file is replaced, never rewritten in place", () => {
             throw Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" });
         }) as typeof fs.writeFileSync);
 
-        expect(() => setContextOrg("https://app.rebase.pro", "2")).toThrow(/ENOSPC/);
+        expect(() => setContextOrg("https://app.corabase.dev", "2")).toThrow(/ENOSPC/);
         vi.restoreAllMocks();
         vi.spyOn(os, "homedir").mockReturnValue(home);
 
         expect(JSON.parse(fs.readFileSync(file, "utf-8"))).toEqual(stored);
-        expect(getContextOrg("https://app.rebase.pro")).toBe("1");
+        expect(getContextOrg("https://app.corabase.dev")).toBe("1");
         // No half-written temporary file is left beside it.
         expect(fs.readdirSync(path.dirname(file))).toEqual(["credentials.json"]);
     });

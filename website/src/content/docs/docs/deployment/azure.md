@@ -1,14 +1,14 @@
 ---
-title: Deploying Rebase on Microsoft Azure
-description: Deploy your Rebase instance securely on Azure using Azure Database for PostgreSQL and Azure Container Apps.
+title: Deploying Corabase on Microsoft Azure
+description: Deploy your Corabase instance securely on Azure using Azure Database for PostgreSQL and Azure Container Apps.
 sidebar_label: Azure
 ---
 
-Microsoft Azure offers tight integrations and enterprise compliance. The optimal architecture for running Rebase on Azure uses **Azure Database for PostgreSQL – Flexible Server** for the data layer and **Azure Container Apps** for the runtime.
+Microsoft Azure offers tight integrations and enterprise compliance. The optimal architecture for running Corabase on Azure uses **Azure Database for PostgreSQL – Flexible Server** for the data layer and **Azure Container Apps** for the runtime.
 
 To adhere to European data compliance and fast local response times, provision your resources in regions like **West Europe (Amsterdam)**, **North Europe (Ireland)**, or **France Central (Paris)**.
 
-Nothing on this page is Azure-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Rebase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Azure-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Provision PostgreSQL Flexible Server
 
@@ -49,7 +49,7 @@ COPY dist-bundle /bundle
    docker push yourregistryname.azurecr.io/rebase-backend:latest
    ```
 
-Upgrading Rebase later is a change to that `FROM` line. Your bundle is untouched.
+Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouched.
 
 ## 3. Deploy the Container App
 

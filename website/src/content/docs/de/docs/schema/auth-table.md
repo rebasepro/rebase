@@ -1,5 +1,5 @@
 ---
-sourceHash: 6d0133e3a1068d99
+sourceHash: 40cf17487ecdb510
 title: Die Benutzertabelle
 sidebar_label: Benutzertabelle
 description: "defineAuthTable deklariert die Tabelle, in der die Authentifizierung Benutzer speichert: die Spalten, die Auth benötigt, eine Self-Read-Policy, Admin-exklusive Berechtigungsspalten und das Zugriffsmodell – Rollen, App-Scopes, persönliche Schlüssel und die Benutzer-Lifecycle-Hooks."
@@ -74,7 +74,7 @@ mit `backend/schema/users.ts` aus dem Scaffold oder führen Sie
 eine Migration aus `db generate` legt sie mit `IF NOT EXISTS` an. Fügen Sie dann
 Ihre eigenen Spalten hinzu.
 
-## Benutzer, die außerhalb von Rebase verwaltet werden
+## Benutzer, die außerhalb von Corabase verwaltet werden
 
 Ein Backend, dessen `auth` ein [`AuthAdapter`](/docs/backend/auth-adapters/)
 ist, stellt keine eigene Benutzertabelle bereit: Die Benutzer gehören dem
@@ -125,7 +125,7 @@ export const members = defineAuthTable("members", {
 });
 ```
 
-Ein von `onResetPassword` zurückgegebenes `temporaryPassword` wird zum Passwort des Kontos: Rebase hasht es, speichert es, meldet den Benutzer von allen Sitzungen ab und zeigt es dem Admin zur Weitergabe an. Geben Sie keines zurück, wenn der Hook einen eigenen Reset-Link versendet; das Passwort bleibt dann unverändert, bis der Benutzer ein neues festlegt, und die Sitzungen werden dennoch beendet.
+Ein von `onResetPassword` zurückgegebenes `temporaryPassword` wird zum Passwort des Kontos: Corabase hasht es, speichert es, meldet den Benutzer von allen Sitzungen ab und zeigt es dem Admin zur Weitergabe an. Geben Sie keines zurück, wenn der Hook einen eigenen Reset-Link versendet; das Passwort bleibt dann unverändert, bis der Benutzer ein neues festlegt, und die Sitzungen werden dennoch beendet.
 
 Beide Hooks erhalten einen Kontext mit:
 

@@ -19,7 +19,7 @@ const gzip = promisify(zlib.gzip);
  *
  * `rebase build` writes the same siblings when it folds a frontend into a
  * bundle (`precompressStaticAssets` in the CLI). This is for a frontend built
- * by `vite build` alone and served by `serveSPA` — the Rebase Cloud console,
+ * by `vite build` alone and served by `serveSPA` — the Corabase Cloud console,
  * the example app — by the same rule, `isPrecompressibleAsset`: hashed, a
  * compressible type, at least {@link PRECOMPRESS_MIN_BYTES}. A sibling is
  * written only when it is smaller.

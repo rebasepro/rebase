@@ -248,7 +248,7 @@ describe("rebase cloud <group> --help", () => {
         const printed = logSpy.mock.calls.map(c => String(c[0])).join("\n");
         // The index page's headline. A group whose own printer is mocked here
         // prints nothing at all, which is also not the index.
-        expect(printed).not.toContain("Manage your apps on Rebase Cloud");
+        expect(printed).not.toContain("Manage your apps on Corabase Cloud");
         for (const handler of allHandlers()) expect(handler).not.toHaveBeenCalled();
     });
 
@@ -256,7 +256,7 @@ describe("rebase cloud <group> --help", () => {
         await cloudCommand("releases", argv("releases", "--help"));
         const printed = logSpy.mock.calls.map(c => String(c[0])).join("\n");
         expect(printed).toContain("rebase cloud deployments");
-        expect(printed).not.toContain("Manage your apps on Rebase Cloud");
+        expect(printed).not.toContain("Manage your apps on Corabase Cloud");
     });
 
     it("keeps the retired `webhooks` off the index, and still answers it with its refusal", async () => {
@@ -269,7 +269,7 @@ describe("rebase cloud <group> --help", () => {
         await cloudCommand("nonesuch", argv("nonesuch", "--help"));
         expect(logSpy).toHaveBeenCalled();
         const printed = logSpy.mock.calls.map(c => String(c[0])).join("\n");
-        expect(printed).toContain("Manage your apps on Rebase Cloud");
+        expect(printed).toContain("Manage your apps on Corabase Cloud");
     });
 
     /**

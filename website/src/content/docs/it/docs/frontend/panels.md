@@ -1,5 +1,5 @@
 ---
-sourceHash: 41940d8e882be98e
+sourceHash: 4ae915920069971c
 title: Pannelli in una pagina personalizzata
 sidebar_label: Pannelli nelle tue pagine
 description: "Mostra una tabella, il form di un record, un record o un singolo valore in una pagina personalizzata: CollectionPanel, RecordForm, RecordDetail, FieldValue e CollectionsProvider, senza alcuna shell di amministrazione attorno."
@@ -35,7 +35,7 @@ laterale, e `useUrlController().routesMounted` è `false` per i tuoi componenti 
 `<MemoryRouter>`, o un data router. Un router è comunque richiesto. Un data router
 consente inoltre a un record con modifiche non salvate di bloccare la navigazione in-app; con gli
 altri router, solo il prompt del browser per l'uscita dalla pagina fornisce protezione. Avvolgi il pannello in `<RebaseAuthGate>` se la pagina
-deve mostrare prima il login di Rebase.
+deve mostrare prima il login di Corabase.
 
 ## Cosa mostra un pannello
 

@@ -64,7 +64,7 @@ export type NavigationResolutionContext<USER extends User = User> =
  * collection, entity or entity custom_view) for the given path. You need to pass the app context
  * that you receive in different callbacks, such as the save hooks.
  *
- * It will take into account the `navigation` provided at the `Rebase` level.
+ * It will take into account the `navigation` provided at the `Corabase` level.
  *
  * @param path
  * @param context
@@ -140,7 +140,7 @@ export interface NavigationFrom<M extends Record<string, unknown>> {
 /**
  * Use this hook to retrieve an array of navigation entries (resolved
  * collection or entity) for the given path. You can use this hook
- * in any React component that lives under `Rebase`
+ * in any React component that lives under `Corabase`
  * @group Hooks and utilities
  */
 export function useResolvedNavigationFrom<M extends Record<string, unknown>>(

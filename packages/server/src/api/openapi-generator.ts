@@ -22,7 +22,7 @@ import type { TableLookup } from "./rest/served-table";
  * OpenAPI 3.0.3 specification generator.
  *
  * Produces a spec that exactly mirrors the REST API consumed by the
- * Rebase SDK client (`@rebasepro/client`).
+ * Corabase SDK client (`@rebasepro/client`).
  *
  * Routes are mounted at `{basePath}/data/{slug}` by `initializeRebaseBackend`.
  */
@@ -270,10 +270,10 @@ export function generateOpenApiSpec(
     const spec: Record<string, unknown> = {
         openapi: "3.0.3",
         info: {
-            title: "Rebase API",
+            title: "Corabase API",
             version: "1.0.0",
             description:
-                "Auto-generated REST API from Rebase table definitions. " +
+                "Auto-generated REST API from Corabase table definitions. " +
                 "This is the same API consumed by the `@rebasepro/client` SDK."
         },
         servers: [

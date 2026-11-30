@@ -142,7 +142,7 @@ const MOCK_RESULTS: Record<string, QueryResult> = {
     default: {
         columns: ["title", "status", "author", "comments"],
         rows: [
-            { title: "Getting Started with Rebase",
+            { title: "Getting Started with Corabase",
 status: "published",
 author: "Alice Chen",
 comments: 24 },

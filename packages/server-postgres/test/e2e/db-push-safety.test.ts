@@ -276,7 +276,7 @@ describe("db push destructive-change gate E2E", () => {
     /**
      * The same blindness, on the path that moves the search column out of the
      * way: Postgres refuses to retype a column a generated column reads, and
-     * `db push` drops and rebuilds Rebase's own search column around the apply —
+     * `db push` drops and rebuilds Corabase's own search column around the apply —
      * but only if it sees the retype in the plan. It did not, and every push
      * after widening a searched `varchar` failed with no hint.
      */
@@ -434,7 +434,7 @@ describe("db push destructive-change gate E2E", () => {
     }, 150_000);
 
     /**
-     * A default that calls one of Rebase's own functions. Atlas builds the
+     * A default that calls one of Corabase's own functions. Atlas builds the
      * desired state in an empty scratch database with no `rebase` schema, and
      * refuses both ways of giving it one (a scratch database that is not
      * empty, and CREATE FUNCTION on its free tier), so the push died inside

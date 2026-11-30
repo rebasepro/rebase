@@ -1,5 +1,5 @@
 /**
- * What a Rebase Cloud token may do, named the way a person asks for it.
+ * What a Corabase Cloud token may do, named the way a person asks for it.
  *
  * A token is a personal API key on the control plane: it acts as the account
  * that created it, and holds only the scopes it was given. Nobody should have

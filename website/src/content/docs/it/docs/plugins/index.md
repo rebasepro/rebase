@@ -1,8 +1,8 @@
 ---
-sourceHash: fa700834543b9475
+sourceHash: 63e96cae804d4f99
 title: Sistema di plugin
 sidebar_label: Plugin
-description: Estendi Rebase con i plugin — inserisci componenti UI, modifica collezioni, aggiungi azioni alla barra degli strumenti e crea costruttori di campi personalizzati.
+description: Estendi Corabase con i plugin — inserisci componenti UI, modifica collezioni, aggiungi azioni alla barra degli strumenti e crea costruttori di campi personalizzati.
 ---
 
 ## Panoramica
@@ -228,8 +228,8 @@ quello. Un altro plugin può assegnare un controller ai campi markdown nello ste
 Autofill invia i valori dei campi dell'entità a un servizio hosted per generare un
 suggerimento: esclusivamente i valori delle proprietà dichiarate, mai di una proprietà in sola lettura,
 disabilitata o nascosta, con `dynamicProps`, o di una colonna non dichiarata dalla collezione.
-Per impostazione predefinita, tale servizio è **`https://app.rebase.pro/api/functions/ai`**,
-gestito da Rebase — gratuito, senza configurazione e senza credenziali associate:
+Per impostazione predefinita, tale servizio è **`https://app.corabase.dev/api/functions/ai`**,
+gestito da Corabase — gratuito, senza configurazione e senza credenziali associate:
 le richieste sono anonime, limitate da un rate limit anziché dall'identità. Il tuo
 JWT non viene inviato. Anche l'autocompletamento con comando slash dell'editor invia testo: fino a 8.000
 caratteri su ciascun lato del cursore, mai l'intero documento.

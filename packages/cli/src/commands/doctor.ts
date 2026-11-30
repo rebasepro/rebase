@@ -137,7 +137,7 @@ export function reportLibpqUrlProblems(findings: LibpqUrlFinding[]): boolean {
  *
  * `doctor` declared no `--help` at all, so the flag fell through to the command
  * body and hit `requireProjectRoot()` — and `rebase doctor --help` outside a
- * project answered "✗ Could not find a Rebase project root." Asking a command
+ * project answered "✗ Could not find a Corabase project root." Asking a command
  * what it does is the one question that cannot require being somewhere
  * particular to ask.
  */
@@ -169,7 +169,7 @@ function reportFunctionPortability(projectRoot: string): void {
     for (const line of lines) {
         console.log(line.trimStart().startsWith("⚠") ? chalk.yellow(line) : chalk.gray(line));
     }
-    console.log(chalk.gray("      See https://rebase.pro/docs/backend/custom-functions#runtime-portability"));
+    console.log(chalk.gray("      See https://corabase.dev/docs/backend/custom-functions#runtime-portability"));
 }
 
 /**
@@ -481,15 +481,15 @@ tables that actually exist, then reports what disagrees and how to reconcile it.
 
 With --database it checks the database itself instead: whether the role
 signed-in requests run as exists and can be switched to, who else can use it,
-and which tables, grants and policies Rebase would share with other roles. Each
+and which tables, grants and policies Corabase would share with other roles. Each
 finding names the SQL to run as an administrator, the rls setting that adapts
-Rebase to the database instead, or both.
+Corabase to the database instead, or both.
 
 Also checks the connection strings in .env and the compose files for the
 unencoded "=" that makes PostgreSQL's own tools refuse to parse them — which
 breaks backups and psql while leaving the app itself working.
 
-Run from inside a Rebase project — it reads the project's tables and
+Run from inside a Corabase project — it reads the project's tables and
 connects to its database.
 `);
 }

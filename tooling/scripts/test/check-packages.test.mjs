@@ -75,8 +75,8 @@ test("code a package writes is not code it imports: emitted strings and __fixtur
             "import { EntityCollection } from \"@rebasepro/types\";\n" +
             "const header = `import { customizeTable } from \"@rebasepro/cms\";`;\n" +
             "edits.push({ text: `import { defineFirestoreCollection } from \"@rebasepro/firebase\";\\n` });\n",
-        "cli/src/__fixtures__/blog/App.tsx.txt": "import { Rebase } from \"@rebasepro/app\";\n",
-        "cli/src/__fixtures__/blog/App.tsx": "import { Rebase } from \"@rebasepro/app\";\n"
+        "cli/src/__fixtures__/blog/App.tsx.txt": "import { Corabase } from \"@rebasepro/app\";\n",
+        "cli/src/__fixtures__/blog/App.tsx": "import { Corabase } from \"@rebasepro/app\";\n"
     }));
     assert.equal(run.status, 0, run.stdout + run.stderr);
     assert.match(run.stdout, /All @rebasepro\/\* imports have matching package.json entries/);

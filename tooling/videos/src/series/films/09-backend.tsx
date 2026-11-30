@@ -27,11 +27,11 @@ const GREEN = "#34D399";
 
 const SCRIPT = lines([
     ["hook", "Tables are the easy part of a backend. Then come the endpoints, the scheduled jobs, the queues and the files."],
-    ["function", "In Rebase, a function is a file. You drop it in the functions folder, and it becomes an endpoint."],
+    ["function", "In Corabase, a function is a file. You drop it in the functions folder, and it becomes an endpoint."],
     ["cron", "A cron job is a file too, with its schedule written right in it."],
     ["queue", "Queues and background jobs run on Postgres, with retries, so there's no Redis to run."],
     ["storage", "File storage is a field on your collection, with local disk, S3 or Google Cloud Storage behind it."],
-    ["close", "Rebase is open source. The whole backend lives in one repo, and runs in one process until you choose to split it."],
+    ["close", "Corabase is open source. The whole backend lives in one repo, and runs in one process until you choose to split it."],
 ]);
 
 /* ── the tree ───────────────────────────────────────────────────────── */

@@ -443,7 +443,7 @@ function composeCredentials(
  * The scaffold's compose file names it in `REBASE_DB_USER` / `REBASE_DB_PASSWORD`:
  * `POSTGRES_USER` there is the superuser, which its init script leaves with no
  * network password, and the app role is the non-superuser that script creates —
- * the shape Rebase Cloud gives the runtime. Compose files from before that change
+ * the shape Corabase Cloud gives the runtime. Compose files from before that change
  * made the superuser the app role, and still read from `POSTGRES_*`.
  */
 function composeAppRole(

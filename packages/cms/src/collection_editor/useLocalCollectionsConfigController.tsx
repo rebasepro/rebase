@@ -53,7 +53,7 @@ export interface PresentationWriter {
     save: (slug: string, delta: UiTablePreferences) => Promise<void>;
 }
 
-/** The client the controller is built over: a base URL, or the Rebase client. */
+/** The client the controller is built over: a base URL, or the Corabase client. */
 export interface SchemaEditorTransport {
     baseUrl?: string;
     apiPath?: string;

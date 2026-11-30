@@ -84,7 +84,7 @@ export interface ScaffoldProps {
 }
 
 /**
- * This view acts as a scaffold for Rebase.
+ * This view acts as a scaffold for Corabase.
  *
  * It is in charge of displaying the navigation drawer, top bar and main
  * collection views.

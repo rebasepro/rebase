@@ -1,5 +1,5 @@
 ---
-sourceHash: 3e450f0960514c50
+sourceHash: c2791c1efd808695
 title: "Cron-Jobs-API"
 sidebar_label: "Cron-Jobs-API"
 description: "Cron-Jobs über die REST-API oder mit dem client.cron des typisierten SDK auflisten, auslösen, pausieren und fortsetzen."
@@ -74,7 +74,7 @@ Ein Job, der nie ausgelöst wird, ist nicht in `jobs` enthalten – nichts hat i
 
 `rejected` nennt den Job und den Grund. Eine Datei, die beim *Laden* fehlgeschlagen ist, hat nur eine Zählung: Der Fehler trat auf, bevor ein Job benannt werden konnte, der Grund steht also im Server-Log.
 
-Der häufigste Eintrag hier ist der obige – sechs Felder aus einem Ausdruck, der aus einem Tool kopiert wurde, das Sekunden unterstützt. Rebase akzeptiert fünf; entfernen Sie das führende Feld. Ein `timeoutSeconds` von null, eine negative Zahl oder `NaN` wird hier ebenfalls aufgeführt.
+Der häufigste Eintrag hier ist der obige – sechs Felder aus einem Ausdruck, der aus einem Tool kopiert wurde, das Sekunden unterstützt. Corabase akzeptiert fünf; entfernen Sie das führende Feld. Ein `timeoutSeconds` von null, eine negative Zahl oder `NaN` wird hier ebenfalls aufgeführt.
 
 ### Beispiel: Einen Job manuell auslösen
 
@@ -118,7 +118,7 @@ wenn eine das nicht kann, steht unter
 
 ## Typisiertes SDK
 
-Das typisierte SDK von Rebase stellt einen `cron`-Namespace für alle Operationen bereit:
+Das typisierte SDK von Corabase stellt einen `cron`-Namespace für alle Operationen bereit:
 
 ```typescript
 import { createRebaseClient } from "@rebasepro/client";

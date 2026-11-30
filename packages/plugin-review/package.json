@@ -2,7 +2,7 @@
   "name": "@rebasepro/plugin-review",
   "version": "0.26.0",
   "private": true,
-  "description": "Review queue for Rebase: agents propose inserts, updates and deletes; people approve them in the admin panel.",
+  "description": "Review queue for Corabase: agents propose inserts, updates and deletes; people approve them in the admin panel.",
   "keywords": [
     "rebase",
     "plugin",
@@ -11,7 +11,7 @@
     "agents",
     "cms"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

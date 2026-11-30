@@ -76,7 +76,7 @@ jest.mock("../../src/hooks/navigation/contexts/UrlContext", () => ({
         navigate: () => undefined
     })
 }));
-// The cards read the whole Rebase context; what a card shows is not what this is about.
+// The cards read the whole Corabase context; what a card shows is not what this is about.
 jest.mock("../../src/components/HomePage/NavigationCardBinding", () => ({
     NavigationCardBinding: ({ name }: { name: string }) => <div>{name}</div>
 }));
@@ -131,7 +131,7 @@ describe("the CMS home of a project with no tables of its own", () => {
         expect(screen.getByText("home_no_tables_title")).toBeTruthy();
         expect(screen.getByText(/export \{ notes \} from/)).toBeTruthy();
         const docs = screen.getByRole("link", { name: /home_no_tables_docs/ });
-        expect(docs.getAttribute("href")).toBe("https://rebase.pro/docs/schema");
+        expect(docs.getAttribute("href")).toBe("https://corabase.dev/docs/schema");
         // The users card is still there.
         expect(screen.getByText("users")).toBeTruthy();
     });

@@ -80,7 +80,7 @@ describe("Zero-code BaaS over real PostgreSQL (E2E)", () => {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                email: "founder@rebase.pro",
+                email: "founder@corabase.dev",
                 password: "StrongPassword123!",
                 displayName: "Founder"
             })

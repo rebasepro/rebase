@@ -38,7 +38,7 @@ describe("CollectionView (deprecated)", () => {
 
         const deprecations = warn.mock.calls.filter(([message]) => String(message).includes("Deprecated"));
         expect(deprecations).toHaveLength(1);
-        expect(String(deprecations[0][0])).toBe("[Rebase] Deprecated: `CollectionView` from @rebasepro/ui is deprecated; use `CollectionPanel` from @rebasepro/cms instead.");
+        expect(String(deprecations[0][0])).toBe("[Corabase] Deprecated: `CollectionView` from @rebasepro/ui is deprecated; use `CollectionPanel` from @rebasepro/cms instead.");
         warn.mockRestore();
     });
 });

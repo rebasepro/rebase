@@ -1,4 +1,4 @@
-# Rebase intro — voice-over script
+# Corabase intro — voice-over script
 
 Read at **180 words per minute** (3 words/second, 10 frames each). That is a
 brisk conversational pace, not an announcer's.
@@ -21,13 +21,13 @@ It opens on a question. Anyone can ship a backend in an afternoon now, so
 speed persuades nobody — the argument is whether you can trust the result,
 and security is what answers it.
 
-No line refers to Rebase Cloud. "Any cloud" means the viewer's own.
+No line refers to Corabase Cloud. "Any cloud" means the viewer's own.
 
 | # | Scene | Starts | Words | Line | Join |
 |---|-------|--------|-------|------|------|
 | 00 | ColdOpen | 0.0s | — | *(silent — the mark assembles)* | — |
 | 01 | Plausible | 4.2s | 19 | This backend was built by an agent in an afternoon. It works. A ten-second scan found three ways in. | 1.9s **pause** |
-| 02 | Claim | 12.4s | 19 | That's what Rebase is for. Every rule about who sees what is enforced by Postgres, not by your code. | 0.7s beat |
+| 02 | Claim | 12.4s | 19 | That's what Corabase is for. Every rule about who sees what is enforced by Postgres, not by your code. | 0.7s beat |
 | 03 | OneDefinition | 19.4s | 23 | You describe your data once. The API, the types, the security rules, the admin panel — all of it comes from one file. | 0.8s beat |
 | 04 | Headline | 27.9s | 17 | It's one install, and it brings you everything you're about to see. Nothing else to set up. | 0.3s flow |
 | 05 | Headless | 33.9s | 15 | Logins, file storage, real-time updates, scheduled jobs and backups — all of it already running. | 0.8s beat |

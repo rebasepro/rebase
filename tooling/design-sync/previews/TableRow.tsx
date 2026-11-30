@@ -44,9 +44,9 @@ export function ClickableRows() {
 }
 
 const USERS = [
-  { uid: "1", email: "maria.chen@rebase.pro", displayName: "Maria Chen", role: "Admin" },
-  { uid: "2", email: "diego.alvarez@rebase.pro", displayName: "Diego Alvarez", role: "Editor" },
-  { uid: "3", email: "priya.natarajan@rebase.pro", displayName: "Priya Natarajan", role: "Viewer" }
+  { uid: "1", email: "maria.chen@corabase.dev", displayName: "Maria Chen", role: "Admin" },
+  { uid: "2", email: "diego.alvarez@corabase.dev", displayName: "Diego Alvarez", role: "Editor" },
+  { uid: "3", email: "priya.natarajan@corabase.dev", displayName: "Priya Natarajan", role: "Viewer" }
 ];
 
 export function StaticRows() {

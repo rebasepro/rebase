@@ -86,7 +86,7 @@ renamed_to() {
 retired_message() {
   case "$1" in
     server-mongo|server-mongodb|mongodb)
-      echo "MongoDB support was removed from Rebase: Postgres is the only server engine. Use @rebasepro/server-postgres. This package is no longer built or published." ;;
+      echo "MongoDB support was removed from Corabase: Postgres is the only server engine. Use @rebasepro/server-postgres. This package is no longer built or published." ;;
     *) echo "" ;;
   esac
 }
@@ -102,7 +102,7 @@ message_for() {
   if [ -n "$new" ]; then
     echo "Renamed to @rebasepro/$new — install that instead. This package is no longer built or published."
   else
-    echo "Never released — an early prototype that is not part of Rebase. See https://www.npmjs.com/org/rebasepro for the current packages."
+    echo "Never released — an early prototype that is not part of Corabase. See https://www.npmjs.com/org/rebasepro for the current packages."
   fi
 }
 

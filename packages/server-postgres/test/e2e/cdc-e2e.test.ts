@@ -2,7 +2,7 @@
  * E2E: database-level Change Data Capture against a real Postgres.
  *
  * Proves the core guarantee that closes the gap with Supabase Realtime: a write
- * that never touches the Rebase API — here a raw SQL statement on a *separate*
+ * that never touches the Corabase API — here a raw SQL statement on a *separate*
  * connection, exactly what `psql`, a cron in another service, or the Studio SQL
  * editor would do — still produces a realtime event on a subscribed client.
  *
@@ -171,7 +171,7 @@ table: l.table }))
         });
         ws.clear();
 
-        // Raw SQL on a SEPARATE connection — no Rebase API, no admin panel.
+        // Raw SQL on a SEPARATE connection — no Corabase API, no admin panel.
         await adminClient.query(`INSERT INTO public.posts_tags (post_id, tag_id) VALUES (1, 1)`);
 
         const update = await waitFor(() =>
@@ -201,7 +201,7 @@ table: l.table }))
         expect(ids).not.toContain(1);
     });
 
-    it("delivers a realtime event for a raw SQL UPDATE made outside the Rebase API", async () => {
+    it("delivers a realtime event for a raw SQL UPDATE made outside the Corabase API", async () => {
         const ws = new CollectingSocket();
         realtime.addClient("client-update", ws);
         await realtime.handleClientMessage("client-update", {
@@ -210,7 +210,7 @@ table: l.table }))
         });
         ws.clear(); // drop the initial snapshot
 
-        // Raw SQL on a SEPARATE connection — the Rebase API is never involved.
+        // Raw SQL on a SEPARATE connection — the Corabase API is never involved.
         await adminClient.query(`UPDATE public.posts SET title = 'edited via raw SQL' WHERE id = 1`);
 
         const update = await waitFor(() =>

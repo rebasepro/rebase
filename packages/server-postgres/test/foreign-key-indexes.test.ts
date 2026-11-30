@@ -366,7 +366,7 @@ describe("the reads it is for", () => {
  * "Introspect, then push, changes nothing" — and a push after introspecting a
  * database whose foreign keys have no index would otherwise build one per key.
  * So introspection writes `index: false` where the database lacks the index
- * Rebase would derive, and nothing where it has it.
+ * Corabase would derive, and nothing where it has it.
  */
 describe("introspecting a database", () => {
     /** The generated `posts` module, with its notes — what the file says and what the CLI prints. */

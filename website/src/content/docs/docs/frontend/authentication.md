@@ -1,12 +1,12 @@
 ---
 title: Authentication & Login
 sidebar_label: Authentication & Login
-description: Set up the auth controller, login view, and role simulation in your Rebase React frontend.
+description: Set up the auth controller, login view, and role simulation in your Corabase React frontend.
 ---
 
 ## Overview
 
-Rebase provides ready-to-use React components and hooks for authentication:
+Corabase provides ready-to-use React components and hooks for authentication:
 
 - **`useRebaseAuthController`** — Manages auth state, tokens, and session persistence
 - **`LoginView`** — Pre-built login/signup form with OAuth support

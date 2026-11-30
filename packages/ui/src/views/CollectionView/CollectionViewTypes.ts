@@ -27,7 +27,7 @@ export type CollectionEnumValueConfig = string | {
  * A data-agnostic property definition for rendering columns/cells.
  * This is a UI-only type — it describes HOW to render, not WHERE data lives.
  *
- * This shape is deliberately compatible with Rebase's Property type,
+ * This shape is deliberately compatible with Corabase's Property type,
  * so the connected wrapper can pass properties with minimal mapping.
  */
 export interface CollectionPropertyConfig {

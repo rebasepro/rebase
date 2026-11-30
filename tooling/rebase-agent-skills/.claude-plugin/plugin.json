@@ -1,14 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "rebase",
-  "displayName": "Rebase",
+  "displayName": "Corabase",
   "version": "0.38.1",
-  "description": "Skills for building on Rebase, the open-source Postgres backend and admin panel: tables and schema-as-code, auth and row-level security, the REST API and SDK, realtime, storage, email, webhooks, cron jobs, custom functions and deployment.",
+  "description": "Skills for building on Corabase, the open-source Postgres backend and admin panel: tables and schema-as-code, auth and row-level security, the REST API and SDK, realtime, storage, email, webhooks, cron jobs, custom functions and deployment.",
   "author": {
-    "name": "Rebase",
-    "url": "https://rebase.pro"
+    "name": "Corabase",
+    "url": "https://corabase.dev"
   },
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "repository": "https://github.com/rebasepro/rebase",
   "license": "MIT",
   "keywords": [

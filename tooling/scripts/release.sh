@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ─────────────────────────────────────────────────────────────
-# Rebase Release Script
+# Corabase Release Script
 # ─────────────────────────────────────────────────────────────
 # Usage:
 #   ./tooling/scripts/release.sh patch          # 0.1.1 → 0.1.2

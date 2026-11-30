@@ -7,7 +7,7 @@ import { servedTables } from "./helpers/servedTables";
 /**
  * A server that made `rebase_admin_request` safe writes a `USING (true)`
  * companion beside each admin-only policy. The server serves it among the
- * table's compiled policies; the editor lists it as Rebase's, compared
+ * table's compiled policies; the editor lists it as Corabase's, compared
  * against what the server writes — not as a stranger to import, and not as
  * missing where a server wrote none.
  */
@@ -24,7 +24,7 @@ const companion = (): PostgresPolicy => {
 };
 
 describe("an admin-request companion in the RLS editor", () => {
-    it("is listed as Rebase's own, with no drift, when the database has it", () => {
+    it("is listed as Corabase's own, with no drift, when the database has it", () => {
         const live = companion();
         const listed = listPolicies([live], declared, "tasks").find((p) => p.policyname === live.policyname);
         expect(listed).toMatchObject({ status: "both", generated: true });

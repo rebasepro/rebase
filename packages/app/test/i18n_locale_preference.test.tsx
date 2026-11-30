@@ -129,7 +129,7 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
         expect(view.getByTestId("probe").textContent).toBe("hi:Publish (hi)");
     });
 
-    it("a language Rebase does not ship falls back to English, overrides on top", async () => {
+    it("a language Corabase does not ship falls back to English, overrides on top", async () => {
         const view = render(<RebaseI18nProvider locale="nl" translations={{ nl: { save: "Opslaan" } }}><Probe/></RebaseI18nProvider>);
         await waitFor(() => expect(view.getByTestId("probe").textContent).toBe("nl:Opslaan"));
         await act(async () => {
@@ -143,7 +143,7 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
  * An app's own table for a language can be a loader, so the languages nobody
  * is looking at cost nothing before the first paint. It is called the first
  * time its language is shown — never for English-only sessions — and the
- * language switches only once both Rebase's table and the app's are in.
+ * language switches only once both Corabase's table and the app's are in.
  */
 describe("RebaseI18nProvider and translations given as loaders", () => {
     beforeEach(() => window.localStorage.clear());
@@ -155,7 +155,7 @@ describe("RebaseI18nProvider and translations given as loaders", () => {
         expect(loader).not.toHaveBeenCalled();
     });
 
-    it("merges a shipped language's loaded table over Rebase's when it is picked", async () => {
+    it("merges a shipped language's loaded table over Corabase's when it is picked", async () => {
         const loader = jest.fn(async () => ({ save: "Guardar (app)" }));
         const view = render(<RebaseI18nProvider locale="en" translations={{ es: loader }}><Probe/></RebaseI18nProvider>);
         await act(async () => {
@@ -191,7 +191,7 @@ describe("RebaseI18nProvider and translations given as loaders", () => {
         await waitFor(() => expect(view.getByTestId("probe").textContent).toBe("en:Publish"));
     });
 
-    it("a loader that fails leaves Rebase's own table for that language", async () => {
+    it("a loader that fails leaves Corabase's own table for that language", async () => {
         const view = render(<RebaseI18nProvider locale="en" translations={{ fr: async () => { throw new Error("offline"); } }}><Probe/></RebaseI18nProvider>);
         await act(async () => {
             await seen.current!.changeLanguage("fr");

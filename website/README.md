@@ -1,6 +1,6 @@
-# rebase.pro
+# corabase.dev
 
-The Rebase marketing site and documentation, at [rebase.pro](https://rebase.pro).
+The Corabase marketing site and documentation, at [corabase.dev](https://corabase.dev).
 Astro 7 with Starlight for docs, React 19 islands for the live demos, MDX content
 and Tailwind CSS v4.
 

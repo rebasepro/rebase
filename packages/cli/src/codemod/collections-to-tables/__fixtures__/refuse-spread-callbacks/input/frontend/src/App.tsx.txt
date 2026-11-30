@@ -1,4 +1,4 @@
-import { Rebase } from "@rebasepro/app";
+import { Corabase } from "@rebasepro/app";
 import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
 import { collections } from "virtual:rebase-collections";
 
@@ -8,7 +8,7 @@ export function App() {
             <RebaseCMS
                 collections={collections}
             />
-            <RebaseShell title="Rebase"/>
+            <RebaseShell title="Corabase"/>
         </Rebase>
     );
 }

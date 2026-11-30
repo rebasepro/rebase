@@ -1,20 +1,20 @@
 ---
-sourceHash: 717728adb9ef96cc
+sourceHash: 532bd56fc6bfab08
 slug: de/docs/compatibility
 title: Kompatibilität
-description: Was Rebase über Versionen hinweg verspricht und was nicht – die sechs versionierten Verträge, wie jeder einzelne fehlschlägt und was sich in einem Minor-Release noch ändern kann.
+description: Was Corabase über Versionen hinweg verspricht und was nicht – die sechs versionierten Verträge, wie jeder einzelne fehlschlägt und was sich in einem Minor-Release noch ändern kann.
 ---
 
-Was Rebase über Versionen hinweg verspricht und was nicht.
+Was Corabase über Versionen hinweg verspricht und was nicht.
 
 Dies ist das Dokument, das Sie lesen sollten, bevor Sie etwas ändern, von dem ein
-bereitgestelltes Projekt oder ein laufender Rebase Cloud-Tenant bereits abhängt. Es
-ist auch die ehrliche Antwort auf die Frage: „Wenn ich heute auf Rebase baue, was
+bereitgestelltes Projekt oder ein laufender Corabase Cloud-Tenant bereits abhängt. Es
+ist auch die ehrliche Antwort auf die Frage: „Wenn ich heute auf Corabase baue, was
 bricht mir später unter den Füßen weg?“
 
 ## Was „Beta“ hier bedeutet
 
-Rebase befindet sich in der öffentlichen Beta. Die meisten Projekte verwenden dieses
+Corabase befindet sich in der öffentlichen Beta. Die meisten Projekte verwenden dieses
 Wort im Sinne von „alles kann kaputtgehen“, was dem Leser keine verlässliche
 Planungsgrundlage bietet. Hier ist also die Grenze, die dieses Projekt tatsächlich zieht:
 
@@ -73,12 +73,12 @@ Die drei Einstufungen bedeuten:
 | Entity-Historie | Stabil | Snapshot-basiert, abgesichert durch eine eigene Suite |
 | Funktionen und Crons | Stabil | Der portable Einstiegspunkt (`@rebasepro/server/functions`) ist ein versionierter Vertrag mit einem eigenen API-Surface-Abschnitt |
 | MCP-Server + Agent-Skills | Beta | `@rebasepro/mcp` läuft über stdio: 53 Tools, Bearer-Authentifizierung pro Projekt, destruktive Tools verweigern nicht-lokale Ziele, sofern nicht ausdrücklich aktiviert. Seit 0.21 kann der Server auch einen Remote-Endpunkt `/mcp` einhängen — OAuth 2.1, 17 Daten-Tools (die vier für gespeicherte Apps sind experimentell), jeder Aufruf unter der RLS des angemeldeten Benutzers — standardmäßig deaktiviert, es sei denn `REBASE_MCP_ENABLED=true`, und nur für Postgres |
-| Studio (SQL, Schema, RLS, API-Explorer) | Beta | Täglich im Einsatz bei echten Projekten. Branching ist im OSS-Paket vorhanden und in Rebase Cloud bewusst nicht freigeschaltet, da es für den Wechsel eines laufenden Deployments auf einen Branch noch kein Konzept gibt |
+| Studio (SQL, Schema, RLS, API-Explorer) | Beta | Täglich im Einsatz bei echten Projekten. Branching ist im OSS-Paket vorhanden und in Corabase Cloud bewusst nicht freigeschaltet, da es für den Wechsel eines laufenden Deployments auf einen Branch noch kein Konzept gibt |
 | CMS + Admin-Panel | Beta | Vollständig für CRUD, Relationen, Storage-Felder und Rollen. **Die Datentabelle besitzt keine Grid-Semantik** — kein `role`, kein `aria-rowindex`, `tabIndex` entfernt — daher können Tastatur- und Screenreader-Benutzer die Hauptansicht nicht bedienen. Keine Entwürfe, keine sprachspezifischen Inhalte, kein Block-Rich-Text |
 | PGlite verwaltete Dev-Datenbank | Beta | Konfigurationsfreies `rebase dev` ohne Docker. Eine Session zur Zeit, daher werden Anfragen serialisiert und Nebenläufigkeit kann dagegen nicht reproduziert werden; auf Atlas basierende Befehle (`db push`, `generate`, `migrate`) planen gegen ein zweites, temporäres PGlite, das für den Befehl gestartet wird; `db branch` funktioniert dort nicht und weist explizit darauf hin |
 | Helm-Chart | Beta | Rendert die Split-Process-Topologie und wird bei jedem Release in der OCI-Registry veröffentlicht. Der Standard bleibt ein einzelner Container |
 | `@rebasepro/firebase` | Experimentell | Firestore als Quelle, die das Admin-Panel direkt neben den Tabellen des Backends liest: `defineFirestoreCollection` in `frontend/src/cms`, übergeben als `externalCollections`. Kein RLS, keine SQL-Oberfläche; der Postgres-Funktionsumfang wird nicht übertragen. Der Firestore-Treiber ignoriert `or(...)`/`and(...)`-Filtergruppen, sodass eine Abfrage, die eine solche verwendet, jede Zeile liest, die ihre einfachen Filter zulassen |
-| Rebase Cloud | **Private Beta** | Live, betreibt echte Mandanten, Zugang wird schrittweise freigeschaltet. Kein Self-Service |
+| Corabase Cloud | **Private Beta** | Live, betreibt echte Mandanten, Zugang wird schrittweise freigeschaltet. Kein Self-Service |
 
 Zwei der obigen Einträge sind der ehrliche Preis für die Veröffentlichung dieser
 Tabelle: Der Realtime-Fan-Out für Listen, die nur durch RLS eingegrenzt werden, und
@@ -86,12 +86,12 @@ die Barrierefreiheit der Datentabelle sind bekannte Einschränkungen, keine Road
 und beide werden aufgeführt, statt dem Leser erst bei der Nutzung aufzufallen.
 
 Diese Tabelle zeigt, was existiert. Was noch nicht existiert, steht auf der
-[Roadmap](https://rebase.pro/roadmap), ein Eintrag pro GitHub-Issue, wobei die für
+[Roadmap](https://corabase.dev/roadmap), ein Eintrag pro GitHub-Issue, wobei die für
 1.0 erforderliche Teilmenge markiert ist.
 
 ## Das 0.x-Versprechen
 
-Rebase ist `0.x`. Dieser Abschnitt ist so verfasst, dass er für jedes 0.x-Release
+Corabase ist `0.x`. Dieser Abschnitt ist so verfasst, dass er für jedes 0.x-Release
 Gültigkeit hat und nicht nur für eines, damit er nicht mit jeder Version veraltet.
 **Breaking Changes an der bereitgestellten TypeScript-API sind in einem Minor-Release
 weiterhin zulässig**, und das Changelog ist der Ort, an dem sie angekündigt werden.
@@ -105,7 +105,7 @@ Sie einen Kompilierfehler und fünf Minuten. Ein Bundle, das gegen die falsche R
 startet und subtil falsche Daten ausliefert, kostet Sie einen Incident – und die
 Verträge existieren, damit die zweite Kategorie niemals still und leise auftreten kann.
 
-Rebase Cloud verwendet exakt diese Verträge und nichts sonst. Alles, was hier nicht
+Corabase Cloud verwendet exakt diese Verträge und nichts sonst. Alles, was hier nicht
 aufgeführt ist, ist ein Implementierungsdetail, von dem die Plattform nicht abhängt.
 
 ### Versions-Badges und Canaries
@@ -390,7 +390,7 @@ das nie gegeben wurde:
   wird. `packages/client/src/index.ts` enthält einen Hinweis, der erklärt, dass
   seine Export-Liste genau deshalb kuratiert ist, damit ein interner Export nicht
   versehentlich öffentlich werden kann.
-- Das Datenbankschema *Ihrer* Tabellen. Das gehört Ihnen; Rebase besitzt nur das
+- Das Datenbankschema *Ihrer* Tabellen. Das gehört Ihnen; Corabase besitzt nur das
   `rebase`-Schema (und bei einer vor 0.13 bereitgestellten Datenbank das alte
   `auth`-Schema, bis das Booten dieses ablöst).
 
@@ -423,7 +423,7 @@ Die obige Tabelle zeigt, was abgesichert ist. Dies sind die Teile der Richtlinie
 die noch von keinem Gate geschützt werden – aufgeführt, damit niemand unberechtigte
 Zusagen hineinliest:
 
-- **Keine Deprecation- oder Support-Fristen.** Solange Rebase `0.x` ist, gibt es
+- **Keine Deprecation- oder Support-Fristen.** Solange Corabase `0.x` ist, gibt es
   keine schriftliche Regelung darüber, wie lange ein als deprecated markierter
   Export vor seiner Entfernung erhalten bleibt oder wie lange ein älteres
   Minor-Release Fixes erhält. Sicherheitsfixes fließen ausschließlich in das

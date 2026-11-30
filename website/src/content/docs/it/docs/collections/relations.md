@@ -1,5 +1,5 @@
 ---
-sourceHash: 7f09b99cbb85db3d
+sourceHash: 40ba7a704b88c071
 title: Relazioni
 sidebar_label: Relazioni
 description: "Collega le tabelle con rel.belongsTo, hasOne, hasMany, manyToMany e via: chiavi esterne associate o derivate, tabelle di giunzione con colonne _pivot, regole di eliminazione, regole di denominazione e join multi-hop."
@@ -154,7 +154,7 @@ La colonna `sourceKey` deve essere univoca: un collegamento che indirizza più r
 
 ## manyToMany — tramite una giunzione
 
-`manyToMany` collega le righe tramite una tabella di giunzione creata da Rebase, dotata di una propria row-level security. La rimozione di un collegamento elimina la riga di giunzione, mai la destinazione.
+`manyToMany` collega le righe tramite una tabella di giunzione creata da Corabase, dotata di una propria row-level security. La rimozione di un collegamento elimina la riga di giunzione, mai la destinazione.
 
 ```ts
 import { defineTable, col, rel } from "@rebasepro/server/schema";

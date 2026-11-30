@@ -1,13 +1,13 @@
 ---
-sourceHash: 51abd249a5639803
+sourceHash: 55704eebc8373155
 title: Kubernetes
 sidebar_label: Kubernetes
-description: Bereitstellung von Rebase auf einem Kubernetes-Cluster mit dem offiziellen Helm-Chart – ein Deployment oder mehrere, ein Migrations-Job, der das Schema verwaltet, und statische Apps auf demselben Host.
+description: Bereitstellung von Corabase auf einem Kubernetes-Cluster mit dem offiziellen Helm-Chart – ein Deployment oder mehrere, ein Migrations-Job, der das Schema verwaltet, und statische Apps auf demselben Host.
 ---
 
 ## Übersicht
 
-Das offizielle Chart ist das Kubernetes-Pendant zum Docker-Compose-Self-Hosting-Setup. Dieselbe Idee, dasselbe Image, dasselbe Bundle: **Die Runtime ist das Image, Ihr Projekt ist das Bundle und ein Upgrade von Rebase ist eine Tag-Änderung.**
+Das offizielle Chart ist das Kubernetes-Pendant zum Docker-Compose-Self-Hosting-Setup. Dieselbe Idee, dasselbe Image, dasselbe Bundle: **Die Runtime ist das Image, Ihr Projekt ist das Bundle und ein Upgrade von Corabase ist eine Tag-Änderung.**
 
 Es wird als OCI-Artefakt neben dem Runtime-Image veröffentlicht, und beide tragen dieselbe Version – das Chart, das die Runtime `0.17.3` bereitstellt, *ist* Chart `0.17.3`, sodass es nur eine Versionsnummer gibt, die Sie im Blick behalten müssen. Ohne `--version` erhalten Sie die neueste Version; pinnen Sie sie für ein echtes Deployment fest, genauso wie Sie `image.tag` festlegen würden:
 

@@ -164,7 +164,7 @@ async function listApps(asJson: boolean): Promise<void> {
         console.log(chalk.dim(`Run ${chalk.cyan("rebase apps init")} to write it down.\n`));
     }
 
-    console.log(chalk.bold(`Rebase   ${loaded.manifest.rebase}`));
+    console.log(chalk.bold(`Corabase   ${loaded.manifest.rebase}`));
     console.log("");
 
     const entries = Object.entries(loaded.manifest.apps);

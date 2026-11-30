@@ -1,7 +1,7 @@
 ---
-sourceHash: f531f9be7d80d728
-title: Deploy di Rebase su Google Cloud Platform
-description: Esegui il deploy della tua istanza Rebase in modo sicuro su GCP utilizzando Cloud SQL e Cloud Run, con particolare attenzione alle regioni dei data center dell'UE.
+sourceHash: f84724c830102745
+title: Deploy di Corabase su Google Cloud Platform
+description: Esegui il deploy della tua istanza Corabase in modo sicuro su GCP utilizzando Cloud SQL e Cloud Run, con particolare attenzione alle regioni dei data center dell'UE.
 sidebar_label: Google Cloud
 ---
 
@@ -9,7 +9,7 @@ Google Cloud Platform (GCP) offre un'esperienza di sviluppo fluida per le applic
 
 Per mantenere una rigorosa conformità ai dati europei, opera interamente all'interno di una regione UE come **europe-west3 (Frankfurt)**, **europe-west9 (Paris)** o **europe-west1 (Belgium)**.
 
-Nessun elemento in questa pagina è specifico di GCP per quanto riguarda il tuo progetto. Un deployment di Rebase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `rebase build` — e lo stesso bundle può essere eseguito con Docker Compose su un laptop, su Rebase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
+Nessun elemento in questa pagina è specifico di GCP per quanto riguarda il tuo progetto. Un deployment di Corabase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `rebase build` — e lo stesso bundle può essere eseguito con Docker Compose su un laptop, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
 
 ## 1. Provisioning di Cloud SQL (PostgreSQL)
 
@@ -53,7 +53,7 @@ docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:lates
 docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest
 ```
 
-Aggiornare Rebase in futuro richiederà solo una modifica a quella riga `FROM`. Il tuo bundle rimarrà intatto.
+Aggiornare Corabase in futuro richiederà solo una modifica a quella riga `FROM`. Il tuo bundle rimarrà intatto.
 
 ## 3. Deploy su Cloud Run
 

@@ -1,8 +1,8 @@
 ---
-sourceHash: c343d961821c04f2
+sourceHash: 90144b2f12a026b7
 title: Offline- & Local-First-Synchronisation
 sidebar_label: Offline
-description: Aktivieren Sie die Local-First-Sync-Engine des typisierten Rebase SDKs – eine lokale Zeilen-Datenbank, sofortige Offline-Schreibvorgänge mit Rollback und reaktive Live-Queries.
+description: Aktivieren Sie die Local-First-Sync-Engine des typisierten Corabase SDKs – eine lokale Zeilen-Datenbank, sofortige Offline-Schreibvorgänge mit Rollback und reaktive Live-Queries.
 ---
 
 ## Übersicht

@@ -41,7 +41,7 @@ export const DEFAULT_MCP_SCOPE = "data:read";
  *
  * A backend serves the data vocabulary ({@link DATA_SCOPE_VOCABULARY}) unless
  * it supplies its own tools, and with them the scopes those tools need — the
- * Rebase Cloud control plane issues `project:*`. A scope outside the
+ * Corabase Cloud control plane issues `project:*`. A scope outside the
  * vocabulary is dropped from a request, never granted.
  */
 export interface McpScopeVocabulary {
@@ -151,7 +151,7 @@ export function protectedResourceMetadata(
         // and not something this resource requires to answer a request.
         scopes_supported: supportedScopes(vocabulary),
         bearer_methods_supported: ["header"],
-        resource_documentation: "https://rebase.pro/docs/ai/mcp"
+        resource_documentation: "https://corabase.dev/docs/ai/mcp"
     };
 }
 
@@ -204,7 +204,7 @@ export function authorizationServerMetadata(
         // say so — a client that sees `true` here and no `iss` MUST reject the
         // response, which makes this claim load-bearing rather than decorative.
         authorization_response_iss_parameter_supported: true,
-        service_documentation: "https://rebase.pro/docs/ai/mcp"
+        service_documentation: "https://corabase.dev/docs/ai/mcp"
     };
 }
 

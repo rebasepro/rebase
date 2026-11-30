@@ -87,7 +87,7 @@ database that already has `rebase.users`. Both match the table auth creates (a
 migration from `db generate` creates it with `IF NOT EXISTS`. Then add your own
 columns.
 
-## Users managed outside Rebase
+## Users managed outside Corabase
 
 A backend whose `auth` is an [`AuthAdapter`](/docs/backend/auth-adapters/)
 serves no users table of its own: the adapter owns its users, and its
@@ -141,7 +141,7 @@ export const members = defineAuthTable("members", {
 ```
 
 A `temporaryPassword` returned from `onResetPassword` becomes the account's
-password: Rebase hashes it, saves it, signs the user out of every session and
+password: Corabase hashes it, saves it, signs the user out of every session and
 shows it to the admin to pass on. Return none when the hook sends its own reset
 link; the password then stays as it is until the user sets a new one, and their
 sessions still end.

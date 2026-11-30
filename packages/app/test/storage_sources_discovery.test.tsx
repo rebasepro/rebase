@@ -68,7 +68,7 @@ describe("<Rebase> storage-source discovery", () => {
         await flush();
 
         expect(debugSpy).toHaveBeenCalledWith(
-            "[Rebase] Could not load storage sources",
+            "[Corabase] Could not load storage sources",
             expect.any(Error)
         );
     });

@@ -1,9 +1,9 @@
 # ── What runs here ───────────────────────────────────────────────────────────
 #
-# A Rebase deployment is two things: the published runtime image, and your
+# A Corabase deployment is two things: the published runtime image, and your
 # project's bundle. This module never learns anything about the project — it
 # provisions a host and points the runtime at a bundle. That is deliberate: the
-# same bundle runs under `docker compose`, on Rebase Cloud, under the Helm
+# same bundle runs under `docker compose`, on Corabase Cloud, under the Helm
 # chart, and here. A variable that encoded something project-shaped would be a
 # variable that made this deployment target different from the others.
 
@@ -166,7 +166,7 @@ variable "acme_email" {
 # ─── The first account ───────────────────────────────────────────────────────
 #
 # This module brings a public hostname, DNS and a Let's Encrypt certificate up
-# before its operator has opened a browser. A fresh Rebase database has no
+# before its operator has opened a browser. A fresh Corabase database has no
 # users, and the registration policy admits the first registration and promotes
 # it to admin — so between `terraform apply` finishing and the operator signing
 # up, the deployment belongs to whoever gets there first.

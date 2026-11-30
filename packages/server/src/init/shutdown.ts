@@ -81,7 +81,7 @@ export interface ShutdownHandlerOptions {
 }
 
 /**
- * Install graceful-shutdown signal handlers for a Rebase backend.
+ * Install graceful-shutdown signal handlers for a Corabase backend.
  *
  * On the first signal received, this drains the backend via
  * `backend.shutdown()` — which stops the cron scheduler, tears down
@@ -234,7 +234,7 @@ export function createShutdown(config: ShutdownConfig): (timeoutMs?: number) => 
             };
 
             (async () => {
-                logger.info("Shutting down Rebase Backend...");
+                logger.info("Shutting down Corabase Backend...");
 
                 // 1. Stop the cron scheduler, and wait for a run in flight —
                 // alongside the job drain below, within the same budget, since

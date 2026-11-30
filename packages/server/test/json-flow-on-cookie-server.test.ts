@@ -6,7 +6,7 @@
  * token itself — Node, React Native, or a second client in a browser that keeps
  * a guest's sign-in apart from the page's cookie session — was handed nothing
  * to renew with and was signed out when its first access token expired, about
- * an hour in. The Rebase runtime always sets `cookieAuth`, so on a managed
+ * an hour in. The Corabase runtime always sets `cookieAuth`, so on a managed
  * backend no such client could stay signed in.
  *
  * Such a client now says so with `x-rebase-auth-flow: json`, and the server

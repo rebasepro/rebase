@@ -2,7 +2,7 @@
  * Introspecting a Supabase schema: what used to come out half-translated.
  *
  * A column default of `auth.uid()` failed the first push (`schema "auth" does
- * not exist`), policies kept `TO authenticated` for a role a Rebase database
+ * not exist`), policies kept `TO authenticated` for a role a Corabase database
  * does not have, a foreign key to `auth.users` was dropped without a word,
  * plain indexes were dropped, and functions and triggers were never mentioned.
  * Reproduced on the Triptelier migrations (13 tables, 7 functions, 2
@@ -96,7 +96,7 @@ describe("introspecting a Supabase schema", () => {
 });
 
 describe("without --from supabase", () => {
-    it("keeps the roles and the uuid default as they are, for a database Rebase runs on beside Supabase, and says what it saw", () => {
+    it("keeps the roles and the uuid default as they are, for a database Corabase runs on beside Supabase, and says what it saw", () => {
         const { metadata, tables } = agencies();
         expect(looksLikeSupabase(metadata)).toBe(true);
         const module = generateSchemaModules({ metadata, classifications: classifyTables(metadata, tables) })

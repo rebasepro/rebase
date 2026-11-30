@@ -1,13 +1,13 @@
 ---
-sourceHash: a87db6edbca285bc
-title: Desplegar Rebase en Fly.io
-description: Aprende cómo desplegar Rebase globalmente o restringirlo a centros de datos europeos utilizando Fly.io.
+sourceHash: 6a56fe0f4ac9a11a
+title: Desplegar Corabase en Fly.io
+description: Aprende cómo desplegar Corabase globalmente o restringirlo a centros de datos europeos utilizando Fly.io.
 sidebar_label: Fly.io
 ---
 
-Fly.io ejecuta contenedores Docker cerca de tus usuarios en una red anycast global y es altamente configurable en cuanto a la ubicación de los datos: una buena opción para un despliegue de Rebase con un enfoque estrictamente europeo. Fly cuenta con centros de datos en **Ámsterdam (ams)**, **Fráncfort (fra)**, **Madrid (mad)** y **París (cdg)**.
+Fly.io ejecuta contenedores Docker cerca de tus usuarios en una red anycast global y es altamente configurable en cuanto a la ubicación de los datos: una buena opción para un despliegue de Corabase con un enfoque estrictamente europeo. Fly cuenta con centros de datos en **Ámsterdam (ams)**, **Fráncfort (fra)**, **Madrid (mad)** y **París (cdg)**.
 
-Nada en esta página sobre tu proyecto es específico de Fly. Un despliegue de Rebase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que genera `rebase build`; y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Rebase Cloud, bajo el [chart de Helm](/docs/deployment/kubernetes) y aquí.
+Nada en esta página sobre tu proyecto es específico de Fly. Un despliegue de Corabase consta de dos partes separables: la imagen de runtime publicada y el **bundle** que genera `rebase build`; y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Corabase Cloud, bajo el [chart de Helm](/docs/deployment/kubernetes) y aquí.
 
 ## 1. Inicializar la aplicación de Fly
 
@@ -68,7 +68,7 @@ primary_region = "fra"
 
 Usa `/livez` en lugar de `/health`: la segunda realiza un viaje de ida y vuelta a la base de datos (round-trip), por lo que un control de liveness sobre ella reiniciaría una máquina en buen estado durante un breve fallo transitorio de la base de datos.
 
-Actualizar Rebase más adelante consiste simplemente en cambiar esa línea `FROM`. Tu bundle no se toca.
+Actualizar Corabase más adelante consiste simplemente en cambiar esa línea `FROM`. Tu bundle no se toca.
 
 ## 3. Configurar los secretos de producción
 

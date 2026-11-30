@@ -1,7 +1,7 @@
 ---
 title: AI Instruction Files
 sidebar_label: AI Instruction Files
-description: Every scaffolded Rebase project ships ai-instructions.md plus pointer files for Claude, Cursor, Windsurf, Copilot and AGENTS.md that carry the five rules assistants break most — one source of truth, many filenames.
+description: Every scaffolded Corabase project ships ai-instructions.md plus pointer files for Claude, Cursor, Windsurf, Copilot and AGENTS.md that carry the five rules assistants break most — one source of truth, many filenames.
 ---
 
 Every assistant wants its rules in a different file. Claude Code reads
@@ -27,9 +27,9 @@ your-project/
 Each pointer file names the real one, says where the skills live, and carries the five rules an assistant must not break even if it never opens anything else:
 
 ```markdown title="CLAUDE.md"
-# Rebase AI Rules
+# Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Rebase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Rebase MCP server: `rebase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `rebase skills install --agent claude --mcp`.
 
 ## Before you write any code
 
@@ -39,8 +39,8 @@ These hold before you have opened ai-instructions.md, and in every session:
 - **Data goes through the SDK:** `rebase.dataAsAdmin.<table>` in functions and crons, `getDriver(c)` to act as the caller.
 - **A route in `backend/functions/` is public until you guard it** with `requireAuth` or `requireAdmin` from `@rebasepro/server/functions`.
 - **Never deploy, never edit generated files** (`backend/src/schema.generated.ts`, `rebase.resources.json`). In `.env`, change only a local setting the task needs (`AUTH_MAGIC_LINK`, `FRONTEND_URL`, `REBASE_FUNCTIONS_TIMEOUT_MS` and the like), one line at a time, and say which; never rewrite, print or rotate its secrets (`DATABASE_URL`, `JWT_SECRET`, `REBASE_SERVICE_KEY`).
-- **An admin, back-office or internal tool is built in the Rebase admin, never as a new app.** A dashboard, a review queue, a staff screen or a settings page is a custom view, the home page, a record tab or an action in `frontend/` (ai-instructions.md, "Admin UI", says how). A separate app is only for what the project's own users see. The admin derived from the tables is a draft: before calling an admin done, give every table it shows a `customizeTable` pass (a title, its columns, ids and raw JSON hidden, labels; ai-instructions.md, "Admin UI", has the checklist).
-- **When Rebase cannot do what the task needs, tell the human** what is missing instead of working around it.
+- **An admin, back-office or internal tool is built in the Corabase admin, never as a new app.** A dashboard, a review queue, a staff screen or a settings page is a custom view, the home page, a record tab or an action in `frontend/` (ai-instructions.md, "Admin UI", says how). A separate app is only for what the project's own users see. The admin derived from the tables is a draft: before calling an admin done, give every table it shows a `customizeTable` pass (a title, its columns, ids and raw JSON hidden, labels; ai-instructions.md, "Admin UI", has the checklist).
+- **When Corabase cannot do what the task needs, tell the human** what is missing instead of working around it.
 ```
 
 The others differ only in the agent's skills directory and its `--agent` value —
@@ -54,7 +54,7 @@ This happens on every `rebase init`, for every preset including `--headless`.
 There is no flag and no prompt.
 
 `rebase init` also writes `.mcp.json`, which points Claude Code, Cursor and
-any other MCP client at the [Rebase MCP server](/docs/ai/mcp) — the project's
+any other MCP client at the [Corabase MCP server](/docs/ai/mcp) — the project's
 own copy, a devDependency pinned with the CLI (`npx --no rebase-mcp` in an npm
 project):
 
@@ -93,7 +93,7 @@ conventions in one place, and it has properties a copy does not:
 
 The one exception is the **Before you write any code** block. An assistant does
 not reliably follow a link: one that is busy with a task writes the code first,
-and one started at the root of a repository whose Rebase project sits in a
+and one started at the root of a repository whose Corabase project sits in a
 subfolder never loads these files at all. So the five rules whose breaking does
 the most damage (a table made in SQL instead of in `backend/schema`, data read and
 written around the SDK, an unguarded route, a deploy, an edited generated file)
@@ -101,7 +101,7 @@ are written into every pointer, identically. A check in CI keeps the five
 copies the same.
 
 The pattern is worth keeping if you fork the scaffold, and worth adopting in
-repos that are not Rebase projects at all.
+repos that are not Corabase projects at all.
 
 ## What `ai-instructions.md` starts with
 
@@ -140,7 +140,7 @@ should be able to call a route, the guard to add is `requireScope`, with a scope
 the app declares — see [Roles and scopes](/docs/backend/roles-and-scopes/#app-scopes).
 
 After the rules come two sections that apply only in some projects. **Backend
-runtime** lists what the managed runtime on Rebase Cloud allows: packages,
+runtime** lists what the managed runtime on Corabase Cloud allows: packages,
 memory and module-level state, timeouts, outbound ports, configuration and
 storage for generated files. It links to
 [Managed backend runtime](/docs/deployment/managed-runtime/), so an assistant

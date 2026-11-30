@@ -1,7 +1,7 @@
 ---
 title: Managed backend runtime
 sidebar_label: Managed Runtime
-description: What a backend with runtime "managed" can and cannot do on Rebase Cloud — packages and binaries, memory and CPU, timeouts and body sizes, the filesystem, in-memory state, secrets, storage for generated files, and outbound network.
+description: What a backend with runtime "managed" can and cannot do on Corabase Cloud — packages and binaries, memory and CPU, timeouts and body sizes, the filesystem, in-memory state, secrets, storage for generated files, and outbound network.
 ---
 
 A backend app declared like this in `rebase.json` runs on the **managed
@@ -17,7 +17,7 @@ runtime**:
 
 Managed means you ship a bundle, not an image. `rebase cloud deploy` builds your
 tables, `backend/functions/` and crons into `dist-bundle`, uploads it, and
-Rebase Cloud boots it on the published `rebasepro/server` image. You never write
+Corabase Cloud boots it on the published `rebasepro/server` image. You never write
 a Dockerfile, and you also cannot change what is in the image. This page lists
 what that allows, so you can plan a feature before you build it.
 
@@ -176,7 +176,7 @@ use from the request's environment. See
 [Configuration and Secrets](/docs/backend/custom-functions/#configuration-and-secrets).
 
 [Running more than one instance](/docs/deployment/multiple-instances/) lists
-the state Rebase itself keeps per process, such as rate-limit counters and
+the state Corabase itself keeps per process, such as rate-limit counters and
 realtime channels.
 
 ## The filesystem
@@ -381,7 +381,7 @@ are allowed to any internet address on these TCP ports only:
 | 993 | IMAP over TLS |
 
 Everything else is blocked. That includes port 25, plain IMAP, and databases or
-caches on their own ports: Redis on 6379 or MongoDB on 27017 outside Rebase
+caches on their own ports: Redis on 6379 or MongoDB on 27017 outside Corabase
 Cloud cannot be reached. The cloud metadata address (`169.254.169.254`) is
 blocked too.
 
@@ -400,8 +400,8 @@ times out.
 
 All outbound traffic leaves from **one fixed IP address, `207.175.138.15`**.
 Add it to a third-party allowlist when a service asks for one. The address is
-shared by every project on Rebase Cloud, so an allowlist proves the caller runs
-on Rebase Cloud, not that it is your project: keep authenticating to the
+shared by every project on Corabase Cloud, so an allowlist proves the caller runs
+on Corabase Cloud, not that it is your project: keep authenticating to the
 service with a key as well.
 
 ## Startup and shutdown
@@ -430,7 +430,7 @@ Move the backend to `"runtime": "custom"` when it needs:
 
 A custom runtime builds your own Dockerfile, and you own the image from then
 on. `rebase cloud deploy --eject` makes the switch. See
-[Rebase Cloud](/docs/deployment/cloud/#deploy).
+[Corabase Cloud](/docs/deployment/cloud/#deploy).
 
 ## Not promised yet
 
@@ -443,7 +443,7 @@ on. `rebase cloud deploy --eject` makes the switch. See
 
 ## Related pages
 
-- [Rebase Cloud](/docs/deployment/cloud/): linking, deploying, the compute
+- [Corabase Cloud](/docs/deployment/cloud/): linking, deploying, the compute
   dials, and what the beta does not include
 - [Custom Functions](/docs/backend/custom-functions/): writing the routes in
   `backend/functions/`
@@ -452,4 +452,4 @@ on. `rebase cloud deploy --eject` makes the switch. See
 - [Storage](/docs/backend/storage/): buckets, endpoints, size limits and access
   rules
 - [Running more than one instance](/docs/deployment/multiple-instances/): the
-  state Rebase keeps per process
+  state Corabase keeps per process

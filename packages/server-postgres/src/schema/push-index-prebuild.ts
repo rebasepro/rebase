@@ -1,7 +1,7 @@
 /**
  * The foreign-key indexes `rebase db push` builds before Atlas plans.
  *
- * Rebase derives a btree for every `belongsTo` key and every junction's target
+ * Corabase derives a btree for every `belongsTo` key and every junction's target
  * column (15b00afcd). On a table that already exists — every table of a
  * project upgraded across that release — the index is missing, and a push left
  * it to Atlas, which builds it inside the push's one transaction: a plain

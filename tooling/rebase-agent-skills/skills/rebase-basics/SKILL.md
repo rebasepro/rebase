@@ -1,6 +1,6 @@
 ---
 name: rebase-basics
-description: Core principles, workflow, and maintenance for using Rebase. Use this for all Rebase CLI tasks, project setup, MCP server usage, and general development. Make sure to ALWAYS use this skill whenever you are trying to use Rebase, even if not explicitly asked.
+description: Core principles, workflow, and maintenance for using Corabase. Use this for all Corabase CLI tasks, project setup, MCP server usage, and general development. Make sure to ALWAYS use this skill whenever you are trying to use Corabase, even if not explicitly asked.
 ---
 
 # Prerequisites
@@ -22,7 +22,7 @@ Please complete these setup steps before proceeding, and remember your progress 
 2. **MCP server access:** The MCP server needs a running `rebase dev`, or a
    `REBASE_SERVICE_KEY` in the project's `.env`. Nothing else — there is no
    login step, and only `rebase_cloud_provision` (which runs `rebase cloud init
-   --claim`) talks to Rebase Cloud.
+   --claim`) talks to Corabase Cloud.
    - `rebase dev` writes `.rebase/state.json`, and the MCP server reads the
      backend URL and service key straight out of it. That is the zero-config
      path.
@@ -31,7 +31,7 @@ Please complete these setup steps before proceeding, and remember your progress 
    - Call `rebase_project_current` to see which project, URL and credential the
      tools are actually using.
 
-3. **Project context:** Most Rebase tasks need a project directory.
+3. **Project context:** Most Corabase tasks need a project directory.
    - `REBASE_PROJECT_DIR` in the MCP client's config should be the directory
      containing `rebase.json`; without it the server uses its working directory.
    - The CLI tools (`rebase_db_push`, `rebase_doctor`, the branch tools) connect
@@ -39,9 +39,9 @@ Please complete these setup steps before proceeding, and remember your progress 
      there is no `DATABASE_URL` to set and none is needed — do not invent one to
      make a tool run.
 
-# Rebase Usage Principles
+# Corabase Usage Principles
 
-Please adhere to these principles when working with Rebase, as they ensure reliability and consistency:
+Please adhere to these principles when working with Corabase, as they ensure reliability and consistency:
 
 1. **Use the project's package manager:** `rebase init` scaffolds a pnpm workspace, or an npm one when pnpm is not available or the developer chose npm. Look for the lockfile (`pnpm-lock.yaml` or `package-lock.json`) and use that manager for every command: `pnpm add` / `npm install`, and `pnpm run <script>` / `npm run <script>`. Never mix the two in one project.
 
@@ -65,17 +65,17 @@ Please adhere to these principles when working with Rebase, as they ensure relia
      in-memory PGlite); on 0.24 and earlier they need a `DATABASE_URL`.
 
 5. **Connecting Claude (web, desktop, mobile) to the user's projects** is one
-   connector: `https://app.rebase.pro/mcp` (Settings → Connectors → Add custom
+   connector: `https://app.corabase.dev/mcp` (Settings → Connectors → Add custom
    connector), plus `rebase cloud connect <url>` once per self-hosted server.
    See `references/mcp-tools.md`.
 
-6. **Use Rebase MCP Server tools when available:** For data operations, user management, and table browsing, prefer the MCP tools (`query_table`, `get_row`, `create_row`, `update_row`, `delete_row`, and on a deployed backend `list_tables` / `describe_table`) over writing manual API calls.
+6. **Use Corabase MCP Server tools when available:** For data operations, user management, and table browsing, prefer the MCP tools (`query_table`, `get_row`, `create_row`, `update_row`, `delete_row`, and on a deployed backend `list_tables` / `describe_table`) over writing manual API calls.
 
 7. **Respect the monorepo structure:** See `references/monorepo.md` for the full list of packages and when to use each.
 
 8. **Never deploy unless explicitly asked:** Agents should never run `rebase cloud deploy`, `firebase deploy`, `gcloud deploy`, or any command that pushes code to live infrastructure unless the user explicitly asks you to deploy in the current conversation. Provide the exact command and let the user run it themselves if they prefer.
 
-9. **Scripting and Data Tasks:** Default to using the Rebase SDK (`@rebasepro/client` or `@rebasepro/server`) to write scripts or tasks for manipulating data. For standalone scripts running locally, you can dynamically read the active backend URL from the `.rebase-dev-url` temp file automatically created by the dev server. For internal server-side backend tasks, use the global `import { rebase } from "@rebasepro/server"` singleton. To read or change the project's data from a script or a terminal with no server running, use `openRebase` from `@rebasepro/server-postgres` or `rebase console` (0.25+; see *Exploring data from a script* below). For calling custom backend functions from the frontend, use `client.functions.invoke('name', payload)` — NEVER manually construct `/api/functions/` URLs or extract auth tokens from `localStorage`. NEVER default to using raw `psql` queries or raw REST API calls (`fetch`/`curl`) unless explicitly instructed or the SDK lacks the functionality.
+9. **Scripting and Data Tasks:** Default to using the Corabase SDK (`@rebasepro/client` or `@rebasepro/server`) to write scripts or tasks for manipulating data. For standalone scripts running locally, you can dynamically read the active backend URL from the `.rebase-dev-url` temp file automatically created by the dev server. For internal server-side backend tasks, use the global `import { rebase } from "@rebasepro/server"` singleton. To read or change the project's data from a script or a terminal with no server running, use `openRebase` from `@rebasepro/server-postgres` or `rebase console` (0.25+; see *Exploring data from a script* below). For calling custom backend functions from the frontend, use `client.functions.invoke('name', payload)` — NEVER manually construct `/api/functions/` URLs or extract auth tokens from `localStorage`. NEVER default to using raw `psql` queries or raw REST API calls (`fetch`/`curl`) unless explicitly instructed or the SDK lacks the functionality.
 
 # Recipes
 
@@ -168,7 +168,7 @@ person you are working with run it.
 
 ## Scaffolded Project Structure (CLI)
 
-When you initialize a Rebase project via the CLI (`rebase init`), the generated project structure contains:
+When you initialize a Corabase project via the CLI (`rebase init`), the generated project structure contains:
 
 ```
 <project-root>/
@@ -217,8 +217,8 @@ When you initialize a Rebase project via the CLI (`rebase init`), the generated 
 
 # When you own the server
 
-An ejected project, or Rebase inside a server you already run, calls the backend
-itself. Your code calls Rebase, and every shortcut sits one step above public
+An ejected project, or Corabase inside a server you already run, calls the backend
+itself. Your code calls Corabase, and every shortcut sits one step above public
 pieces you can call yourself:
 
 - **`initializeRebaseBackend({ app, server, … })`** — the shortcut: build the
@@ -376,5 +376,5 @@ Read these when you need them, not before.
 
 # References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)

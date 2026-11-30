@@ -1,8 +1,8 @@
 ---
-sourceHash: 5bed35f4f1ab1f14
+sourceHash: 61aeccf2741cd834
 title: "Recette : Importer depuis WordPress"
 sidebar_label: Importer depuis WordPress
-description: "Transférez des articles de WordPress vers Rebase avec un script qui lit l'API REST de WordPress et effectue un upsert de chaque article par slug, pour pouvoir être réexécuté en toute sécurité."
+description: "Transférez des articles de WordPress vers Corabase avec un script qui lit l'API REST de WordPress et effectue un upsert de chaque article par slug, pour pouvoir être réexécuté en toute sécurité."
 ---
 
 ## Vue d'ensemble

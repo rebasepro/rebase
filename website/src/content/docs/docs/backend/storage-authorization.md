@@ -50,7 +50,7 @@ fails the boot rather than the first upload.
 ### As data: `STORAGE_POLICIES`
 
 The managed runtime cannot read a predicate from your code, and a project on
-Rebase Cloud's stock backend has no code to read. So the same rules can be set
+Corabase Cloud's stock backend has no code to read. So the same rules can be set
 as JSON in the `STORAGE_POLICIES` environment variable, with the two predicates
 nearly every app writes named instead of coded:
 
@@ -72,7 +72,7 @@ STORAGE_POLICIES='[
 They compile to `storagePolicies`, so matching, order and the fallback to
 `storageAuthorize` are the code form's: a key no rule covers is asked of the
 hook if the project has one, and refused if not. A value that is not a valid
-list refuses the boot, naming each problem; Rebase Cloud refuses to save one,
+list refuses the boot, naming each problem; Corabase Cloud refuses to save one,
 and its console edits the list under **File storage → Access rules**.
 
 ## The hook

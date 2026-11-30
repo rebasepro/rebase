@@ -18,7 +18,7 @@ export default defineConfig(() => ({
     build: {
         lib: {
             entry: path.resolve(__dirname, "src/index.ts"),
-            name: "Rebase UI",
+            name: "Corabase UI",
             formats: ["es"],
             // One file per source module (`preserveModules` below), so the
             // entry is `index.es.js` — the path package.json's `exports` names

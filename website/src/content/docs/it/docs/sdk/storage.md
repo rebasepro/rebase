@@ -1,8 +1,8 @@
 ---
-sourceHash: 14cb375a352ba487
+sourceHash: 16a76ee38e2288d4
 title: Storage e File
 sidebar_label: Storage
-description: Carica, scarica, elenca ed elimina file utilizzando il modulo storage dell'SDK tipizzato di Rebase.
+description: Carica, scarica, elenca ed elimina file utilizzando il modulo storage dell'SDK tipizzato di Corabase.
 ---
 
 ## Panoramica

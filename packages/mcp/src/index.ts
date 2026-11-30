@@ -53,7 +53,7 @@ export type PackageManager = "pnpm" | "yarn" | "npm";
 
 /**
  * Detect the project's package manager by checking for lock files.
- * Falls back to pnpm (Rebase's default) if no lock file is found.
+ * Falls back to pnpm (Corabase's default) if no lock file is found.
  */
 export function detectPackageManager(projectDir: string): PackageManager {
     const candidates: [string, PackageManager][] = [
@@ -69,7 +69,7 @@ export function detectPackageManager(projectDir: string): PackageManager {
     for (const [lockFile, pm] of candidates) {
         if (existsSync(resolve(projectDir, "app", lockFile))) return pm;
     }
-    return "pnpm"; // Rebase default
+    return "pnpm"; // Corabase default
 }
 
 /** Return the exec command and its arguments prefix for running a package binary. */
@@ -162,7 +162,7 @@ async function loadClientSdk(): Promise<(opts: Record<string, unknown>) => unkno
 
 // ── Project Registry ────────────────────────────────────────────────────────
 
-/** Configuration for a single Rebase project. */
+/** Configuration for a single Corabase project. */
 export interface ProjectConfig {
     name: string;
     /** Absolute path to the project directory (for local projects). */
@@ -172,7 +172,7 @@ export interface ProjectConfig {
     /** Auth token — a service key, API key, or JWT. */
     token: string;
     /**
-     * A Rebase Cloud project reached through the console's Studio proxy, set by
+     * A Corabase Cloud project reached through the console's Studio proxy, set by
      * `rebase_project_use_cloud`. Its `baseUrl` is the proxy, and its bearer is
      * the CLI's own credential (`rebase cloud access-token`), read when a call
      * is made and never stored: the control plane swaps in the project's
@@ -441,7 +441,7 @@ function readServiceKeyFromEnv(projectDir: string): string | undefined {
  */
 const ENV_PROJECT_DIR = resolve(process.env.REBASE_PROJECT_DIR || process.cwd());
 
-/** `true` when the server's working directory is itself a Rebase project. */
+/** `true` when the server's working directory is itself a Corabase project. */
 const CWD_IS_PROJECT = existsSync(resolve(process.cwd(), "rebase.json"));
 
 /**
@@ -516,7 +516,7 @@ export function envAppToken(
     const token = env.REBASE_API_TOKEN || undefined;
     if (!token && env.REBASE_TOKEN && !rebaseTokenNoted) {
         rebaseTokenNoted = true;
-        note("[rebase-mcp] REBASE_TOKEN is a Rebase Cloud control-plane token and is no longer sent to the app as its API key. "
+        note("[rebase-mcp] REBASE_TOKEN is a Corabase Cloud control-plane token and is no longer sent to the app as its API key. "
             + "Set REBASE_API_TOKEN to a key the app issued (`rebase api-keys create`) to authenticate with it.");
     }
     return token;
@@ -697,7 +697,7 @@ function warnIfEnvIgnored(fromEnv: ReturnType<typeof envDeclaredProject>): void 
 
 initializeRegistry();
 
-// ── Rebase Client (per-project) ─────────────────────────────────────────────
+// ── Corabase Client (per-project) ─────────────────────────────────────────────
 
 type RebaseClient = {
     auth: {
@@ -801,7 +801,7 @@ async function cloudAccessToken(): Promise<{ accessToken: string; host: string }
     if (refusal || typeof record.accessToken !== "string" || typeof record.host !== "string") {
         const why = refusal ? `${refusal.code}: ${refusal.message}` : combined.trim().slice(0, 300) || "no output";
         throw new Error(
-            "The rebase CLI here holds no usable Rebase Cloud credential (" + why + "). Ask the user to run " +
+            "The rebase CLI here holds no usable Corabase Cloud credential (" + why + "). Ask the user to run " +
             "`rebase cloud login`, or set REBASE_TOKEN; a CLI older than `rebase cloud access-token` needs upgrading."
         );
     }
@@ -935,7 +935,7 @@ export const READ_ONLY_TOOLS = new Set<string>([
     "cron_get_job_logs",
     // Dev-server output is this machine's, not the target's
     "rebase_dev_logs",
-    // Rebase Cloud reads, through the CLI and its own credential. They read
+    // Corabase Cloud reads, through the CLI and its own credential. They read
     // the linked project's state from the control plane and change nothing.
     "rebase_cloud_status",
     "rebase_cloud_logs",
@@ -945,7 +945,7 @@ export const READ_ONLY_TOOLS = new Set<string>([
 ]);
 
 /**
- * Rebase Cloud tools that act on the control plane: provisioning a project, and
+ * Corabase Cloud tools that act on the control plane: provisioning a project, and
  * changing the linked one with a deploy, a variable or a rollback.
  *
  * Not gated, and not because they are harmless — each one changes a
@@ -1113,7 +1113,7 @@ function redactUrl(url: string): string {
 }
 
 /**
- * Walk up from `startDir` looking for a Rebase project root, the way the CLI
+ * Walk up from `startDir` looking for a Corabase project root, the way the CLI
  * does (`packages/cli/src/utils/project.ts:findProjectRoot`). The gate needs
  * it because the CLI resolves its `.env` relative to the root it finds, not to
  * the directory the MCP spawned it in.
@@ -1586,13 +1586,13 @@ description: "The row's id (its primary key)" }
 const ADMIN_TOOLS: ToolDef[] = [
     {
         name: "list_users",
-        description: "List all users registered in the Rebase backend, including their roles.",
+        description: "List all users registered in the Corabase backend, including their roles.",
         inputSchema: { type: "object",
 properties: {} }
     },
     {
         name: "create_user",
-        description: "Create a new user in the Rebase backend.",
+        description: "Create a new user in the Corabase backend.",
         inputSchema: {
             type: "object",
             properties: {
@@ -1627,7 +1627,7 @@ items: { type: "string" } }
     },
     {
         name: "delete_user",
-        description: "Delete a user from the Rebase backend.",
+        description: "Delete a user from the Corabase backend.",
         inputSchema: {
             type: "object",
             properties: {
@@ -1639,7 +1639,7 @@ description: "User UID" }
     },
     {
         name: "list_roles",
-        description: "List all roles defined in the Rebase backend.",
+        description: "List all roles defined in the Corabase backend.",
         inputSchema: { type: "object",
 properties: {} }
     },
@@ -1660,13 +1660,13 @@ properties: {} }
 const DEV_TOOLS: ToolDef[] = [
     {
         name: "rebase_dev_start",
-        description: "Start the Rebase development server (frontend + backend). Returns immediately — use rebase_dev_logs to check output.",
+        description: "Start the Corabase development server (frontend + backend). Returns immediately — use rebase_dev_logs to check output.",
         inputSchema: { type: "object",
 properties: {} }
     },
     {
         name: "rebase_dev_logs",
-        description: "Read recent output from the running Rebase dev server. A line that is a JSON log record comes back " +
+        description: "Read recent output from the running Corabase dev server. A line that is a JSON log record comes back " +
             "compact: `<time> <SEVERITY> [<component>] <message> key=value…`.",
         inputSchema: {
             type: "object",
@@ -1678,7 +1678,7 @@ description: "Number of recent lines to return (default 50)" }
     },
     {
         name: "rebase_dev_stop",
-        description: "Stop the running Rebase development server.",
+        description: "Stop the running Corabase development server.",
         inputSchema: { type: "object",
 properties: {} }
     }
@@ -1687,7 +1687,7 @@ properties: {} }
 const STORAGE_TOOLS: ToolDef[] = [
     {
         name: "storage_list_objects",
-        description: "List files/objects stored in Rebase storage.",
+        description: "List files/objects stored in Corabase storage.",
         inputSchema: {
             type: "object",
             properties: {
@@ -1700,7 +1700,7 @@ const STORAGE_TOOLS: ToolDef[] = [
     },
     {
         name: "storage_delete_object",
-        description: "Delete an object/file from Rebase storage.",
+        description: "Delete an object/file from Corabase storage.",
         inputSchema: {
             type: "object",
             properties: {
@@ -1712,7 +1712,7 @@ const STORAGE_TOOLS: ToolDef[] = [
     },
     {
         name: "storage_get_download_url",
-        description: "Mint a temporary signed download URL for a file in Rebase storage. It returns the URL and its expiry, not object metadata — the URL is a bearer capability that outlives the tool call.",
+        description: "Mint a temporary signed download URL for a file in Corabase storage. It returns the URL and its expiry, not object metadata — the URL is a bearer capability that outlives the tool call.",
         inputSchema: {
             type: "object",
             properties: {
@@ -1847,12 +1847,12 @@ const FUNCTION_TOOLS: ToolDef[] = [
 const PROJECT_TOOLS: ToolDef[] = [
     {
         name: "rebase_project_list",
-        description: "List all registered Rebase projects and show which one is active.",
+        description: "List all registered Corabase projects and show which one is active.",
         inputSchema: { type: "object", properties: {} }
     },
     {
         name: "rebase_project_switch",
-        description: "Switch the active Rebase project by name. All subsequent API calls will target this project.",
+        description: "Switch the active Corabase project by name. All subsequent API calls will target this project.",
         inputSchema: {
             type: "object",
             properties: {
@@ -1865,7 +1865,7 @@ const PROJECT_TOOLS: ToolDef[] = [
         name: "rebase_project_use_cloud",
         description:
             "Point the data and admin tools (query_table, get_row, list_users, list_roles, cron_list_jobs, " +
-            "storage_list_objects…) at a Rebase Cloud project's production backend, by its id, slug or name — any project " +
+            "storage_list_objects…) at a Corabase Cloud project's production backend, by its id, slug or name — any project " +
             "the signed-in account can reach, linked here or not. Calls go through the console's Studio proxy with the CLI's " +
             "own login (`rebase cloud access-token`); the control plane checks the person's access and attaches the project's " +
             "service key on its side, so no key is needed or shown. Reads work; tools that change data stay refused against " +
@@ -1883,7 +1883,7 @@ const PROJECT_TOOLS: ToolDef[] = [
     },
     {
         name: "rebase_project_add",
-        description: "Register a new Rebase project. For local projects, provide projectDir (auto-discovers URL and service key). For remote projects, provide baseUrl and token.",
+        description: "Register a new Corabase project. For local projects, provide projectDir (auto-discovers URL and service key). For remote projects, provide baseUrl and token.",
         inputSchema: {
             type: "object",
             properties: {
@@ -1908,7 +1908,7 @@ const PROJECT_TOOLS: ToolDef[] = [
     },
     {
         name: "rebase_project_current",
-        description: "Show details about the currently active Rebase project, including resolved URL and auth status.",
+        description: "Show details about the currently active Corabase project, including resolved URL and auth status.",
         inputSchema: { type: "object", properties: {} }
     },
     {
@@ -1922,14 +1922,14 @@ const PROJECT_TOOLS: ToolDef[] = [
 const CLOUD_PROJECT_NAME_MAX = 200;
 
 /**
- * Rebase Cloud, reached by spawning `rebase cloud` in the active project — the
+ * Corabase Cloud, reached by spawning `rebase cloud` in the active project — the
  * same command a person would run, so the tool cannot drift from it.
  */
 const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_provision",
         description:
-            "Give the active project a live backend on Rebase Cloud with no account or signup: provisions a project, " +
+            "Give the active project a live backend on Corabase Cloud with no account or signup: provisions a project, " +
             "sets REBASE_BASE_URL in .env, links the directory and deploys the local backend to it " +
             "(`rebase cloud init --claim`), then sets REBASE_API_TOKEN in .env: a key the deployed app accepts, " +
             "for reading and writing data through its row-level security, expiring with the claim window. " +
@@ -1950,7 +1950,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_projects_list",
         description:
-            "List every Rebase Cloud project the signed-in account can reach, across all its organizations " +
+            "List every Corabase Cloud project the signed-in account can reach, across all its organizations " +
             "(`rebase cloud projects list --all-orgs`): id, name, slug, host and status. " +
             "Then rebase_project_use_cloud targets one of them.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false }
@@ -1958,7 +1958,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_status",
         description:
-            "Show the Rebase Cloud project this directory is linked to (`rebase cloud status`). " +
+            "Show the Corabase Cloud project this directory is linked to (`rebase cloud status`). " +
             "Its URL, status, last deploy, runtime, database and storage. While the project is unclaimed, `unclaimed` carries " +
             "its claim URL and when it is deleted; `blockedOn`/`nextAction` name anything only the user can do.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false }
@@ -1966,7 +1966,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_deploy",
         description:
-            "Deploy this directory to its linked Rebase Cloud project (`rebase cloud deploy`). " +
+            "Deploy this directory to its linked Corabase Cloud project (`rebase cloud deploy`). " +
             "Builds, uploads and follows the deployment to a terminal state, then checks the new version answers. Production " +
             "changes, so a production deploy needs `confirm: true` (a preview does not): the first call says what it would do. " +
             "A deploy can take minutes; `wait: false` returns once it is triggered.",
@@ -1988,7 +1988,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_logs",
         description:
-            "Read the linked Rebase Cloud project's log once, the running app's or the latest build's (`rebase cloud logs`). " +
+            "Read the linked Corabase Cloud project's log once, the running app's or the latest build's (`rebase cloud logs`). " +
             "`source: \"runtime\"` (the default) is what the app prints, `source: \"build\"` the latest deployment's build log. " +
             "Never follows; pass `nextSinceTime` back as `since` to read on. The result is a JSON header (pods, state, " +
             "nextSinceTime, filter), then one compact line per log line: `<time> <SEVERITY> [<pod>] [<component>] <message> key=value…`.",
@@ -2009,7 +2009,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_env_list",
         description:
-            "List the linked Rebase Cloud project's environment variables, never their values (`rebase cloud env list`). " +
+            "List the linked Corabase Cloud project's environment variables, never their values (`rebase cloud env list`). " +
             "Keys, whether each is secret and set, and whether a change awaits a redeploy.",
         inputSchema: {
             type: "object",
@@ -2022,7 +2022,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_env_set",
         description:
-            "Set one environment variable on the linked Rebase Cloud project (`rebase cloud env set KEY --stdin`). " +
+            "Set one environment variable on the linked Corabase Cloud project (`rebase cloud env set KEY --stdin`). " +
             "The value is written through stdin, never put on a command line, and never returned; `secret: true` makes it " +
             "write-only. It applies on the next deploy. Production's needs `confirm: true` (previews' does not): the first " +
             "call says what it would change.",
@@ -2042,7 +2042,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_deployments_list",
         description:
-            "List the linked Rebase Cloud project's recent deployments, newest first (`rebase cloud deployments list`). " +
+            "List the linked Corabase Cloud project's recent deployments, newest first (`rebase cloud deployments list`). " +
             "Status, duration, trigger, and which ones rebase_cloud_rollback can return to.",
         inputSchema: {
             type: "object",
@@ -2055,7 +2055,7 @@ const CLOUD_TOOLS: ToolDef[] = [
     {
         name: "rebase_cloud_rollback",
         description:
-            "Put a previous successful deployment of the linked Rebase Cloud project back into service (`rebase cloud rollback`). " +
+            "Put a previous successful deployment of the linked Corabase Cloud project back into service (`rebase cloud rollback`). " +
             "Production changes, so it needs `confirm: true`: the first call says what it would do. " +
             "Without `deploymentId`, the most recent rollbackable deployment that is not the live one.",
         inputSchema: {
@@ -2097,7 +2097,7 @@ export function cloudProvisionArgv(args: { name?: unknown; deploy?: unknown; con
     if (args.deploy === false) argv.push("--no-deploy");
     if (args.confirm !== true) {
         throw new ToolArgumentError(
-            `This would create a public Rebase Cloud project${typeof args.name === "string" && args.name.trim() ? ` named "${args.name.trim()}"` : ""}, `
+            `This would create a public Corabase Cloud project${typeof args.name === "string" && args.name.trim() ? ` named "${args.name.trim()}"` : ""}, `
             + "write REBASE_BASE_URL and REBASE_API_TOKEN into this project's .env"
             + `${args.deploy === false ? "" : ", and deploy the local backend to it"}. Nothing was done. `
             + "Ask the user, then call rebase_cloud_provision again with the same arguments and `confirm: true`."
@@ -2293,7 +2293,7 @@ const PROJECT_ARGUMENT = {
     minLength: 1,
     maxLength: 200,
     description:
-        "The project to act on: a registered project's name (rebase_project_list), or a Rebase Cloud project's slug or id. " +
+        "The project to act on: a registered project's name (rebase_project_list), or a Corabase Cloud project's slug or id. " +
         "Optional when the session's directory is linked to the intended project. Refused when it names a different project " +
         "than the directory's link."
 };
@@ -2733,7 +2733,7 @@ async function handleToolCall(request: CallToolRequest) {
                 const next = code ? cloudProvisionRefusalNext(code) : null;
                 const fenced = untrustedEnvelope("the `rebase cloud init --claim` command", combined.trim() || "(no output)");
                 return {
-                    ...textResult(next ? `Rebase Cloud refused the provision (${code}). ${next}\n\n${fenced}` : fenced),
+                    ...textResult(next ? `Corabase Cloud refused the provision (${code}). ${next}\n\n${fenced}` : fenced),
                     isError: true
                 };
             }
@@ -2906,12 +2906,12 @@ async function handleToolCall(request: CallToolRequest) {
             }
 
             // A registered project's directory is where rebase_dev_start runs
-            // `<pm> run dev`, so it has to be a Rebase project — not any
+            // `<pm> run dev`, so it has to be a Corabase project — not any
             // directory on the disk whose package.json has a `dev` script.
             if (argsObj.projectDir && !findProjectRoot(argsObj.projectDir)) {
                 return {
                     ...textResult(
-                        `Cannot register "${projectName}": ${argsObj.projectDir} is not inside a Rebase project ` +
+                        `Cannot register "${projectName}": ${argsObj.projectDir} is not inside a Corabase project ` +
                         "(no rebase.json, nor backend/ beside config/, in it or above it)."
                     ),
                     isError: true
@@ -3012,7 +3012,7 @@ async function handleToolCall(request: CallToolRequest) {
         case "rebase_project_status": {
             const project = getActiveProject();
             try {
-                // Try `/health` first (standard Rebase backend), fall back to `/api/health` if it 404s
+                // Try `/health` first (standard Corabase backend), fall back to `/api/health` if it 404s
                 let res = await fetch(`${project.baseUrl}/health`);
                 if (res.status === 404) {
                     const fallbackRes = await fetch(`${project.baseUrl}/api/health`);
@@ -3267,7 +3267,7 @@ roles });
             // manager that is not installed — is an unhandled 'error' event.
             // It throws outside this handler's try/catch, and it does not fail
             // the tool call: it kills the MCP server, so the agent loses every
-            // Rebase tool rather than one of them.
+            // Corabase tool rather than one of them.
             devProcess.on("error", (err: Error) => {
                 appendDevLog(`\n[dev server could not start: ${err.message}]`);
                 devProcess = null;
@@ -3363,7 +3363,7 @@ async function refreshClientRoots(server: Server): Promise<void> {
 /** A Cloud project the session's directory is linked to, as a registry-shaped entry for one call. */
 function linkedEntry(link: CloudLink): ProjectConfig {
     const existing = Object.values(registry.projects).find((p) => p.cloud?.projectId === link.projectId);
-    const host = link.url ?? existing?.cloud?.host ?? "https://app.rebase.pro";
+    const host = link.url ?? existing?.cloud?.host ?? "https://app.corabase.dev";
     return {
         name: existing?.name ?? `cloud:${link.slug ?? link.projectId}`,
         // The CLI that mints the bearer, and that a deploy ships, is the linked checkout's.
@@ -3432,7 +3432,7 @@ async function callTool(request: CallToolRequest) {
     if (!isProjectScoped(name)) return handleToolCall(request);
     const { project: requested, ...rest } = request.params.arguments ?? {};
     if (requested !== undefined && typeof requested !== "string") {
-        return { ...textResult("`project` must be a string: a registered project's name, or a Rebase Cloud project's slug or id."), isError: true };
+        return { ...textResult("`project` must be a string: a registered project's name, or a Corabase Cloud project's slug or id."), isError: true };
     }
     let entry: ProjectConfig;
     try {
@@ -3476,7 +3476,7 @@ export function findBackendDir(projectDir: string = getProjectDir()): string | n
  * scaffolded project is a directory that does not exist — and `spawn` reports
  * that asynchronously, on an `'error'` event nobody had subscribed to, so the
  * ENOENT was thrown outside the surrounding try/catch and took the whole MCP
- * server down. The agent lost the Rebase connection entirely rather than one
+ * server down. The agent lost the Corabase connection entirely rather than one
  * tool call.
  */
 export function findDevDir(projectDir: string = getProjectDir()): string {
@@ -3622,7 +3622,7 @@ function readTableResource(uri: string, name: string) {
 
 /**
  * One MCP server instance with every tool and resource registered, and the
- * Rebase agent skills when a catalog is given.
+ * Corabase agent skills when a catalog is given.
  *
  * `serveStdio` calls this once per era decision, so it registers handlers and
  * nothing else: the project registry, the client roots and the dev server live
@@ -3682,7 +3682,7 @@ export function agentSkillsDir(): string {
 }
 
 /**
- * The Rebase agent skills as a skills-extension catalog, or `undefined` when
+ * The Corabase agent skills as a skills-extension catalog, or `undefined` when
  * they cannot be loaded — the server then starts without the skills
  * capability. Everything it reports goes to stderr: stdout is the protocol.
  */
@@ -3720,7 +3720,7 @@ export function answerCliFlags(argv: string[] = process.argv.slice(2)): boolean 
     }
     if (argv.includes("--help") || argv.includes("-h")) {
         process.stdout.write(
-            "rebase-mcp — the Rebase MCP server\n\n" +
+            "rebase-mcp — the Corabase MCP server\n\n" +
             "It speaks MCP over stdio and has no other interface: an MCP client\n" +
             "spawns it, and there is nothing to run interactively.\n\n" +
             "  npx -y @rebasepro/mcp\n\n" +
@@ -3730,7 +3730,7 @@ export function answerCliFlags(argv: string[] = process.argv.slice(2)): boolean 
             "  REBASE_API_TOKEN                  a scoped rk_ API key, or a service key\n" +
             "  REBASE_MCP_ALLOW_REMOTE_WRITES    allow write tools off the loopback interface\n\n" +
             "Setup blocks for Claude Code, Cursor, Gemini CLI, Codex and Kiro:\n" +
-            "  https://rebase.pro/docs/ai/mcp\n"
+            "  https://corabase.dev/docs/ai/mcp\n"
         );
         return true;
     }

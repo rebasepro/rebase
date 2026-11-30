@@ -8,7 +8,7 @@ description: Create isolated database branches for development, staging, and tes
 
 Database branching allows you to create **instant, isolated copies** of your entire database (both schema and data) to safely perform development, migration tests, and QA procedures. 
 
-By leveraging native PostgreSQL templates, Rebase provisions clone databases at the filesystem level. This means you get a full-fidelity replica containing all tables, indexes, custom types, constraints, and Row-Level Security (RLS) policies without any network transfer overhead or schema setup delays.
+By leveraging native PostgreSQL templates, Corabase provisions clone databases at the filesystem level. This means you get a full-fidelity replica containing all tables, indexes, custom types, constraints, and Row-Level Security (RLS) policies without any network transfer overhead or schema setup delays.
 
 ```
                   ┌────────────────────────┐
@@ -28,7 +28,7 @@ By leveraging native PostgreSQL templates, Rebase provisions clone databases at 
 
 ## Under the Hood: PostgreSQL Templating
 
-When a database branch is created, the Rebase `BranchService` executes the following SQL:
+When a database branch is created, the Corabase `BranchService` executes the following SQL:
 
 ```sql
 CREATE DATABASE "rb_feature_auth" TEMPLATE "rebase";
@@ -43,8 +43,8 @@ PostgreSQL processes this operation by copying the underlying filesystem directo
 
 PostgreSQL requires that **no other active connections** exist on the template (source) database when running a `CREATE DATABASE ... TEMPLATE` command.
 
-To prevent failures, the Rebase `DatabasePoolManager` executes an active eviction process before cloning or dropping a branch:
-1. **Eviction Loop**: It automatically closes and disconnects all idle pools pointing to the targeted database within the Rebase application context.
+To prevent failures, the Corabase `DatabasePoolManager` executes an active eviction process before cloning or dropping a branch:
+1. **Eviction Loop**: It automatically closes and disconnects all idle pools pointing to the targeted database within the Corabase application context.
 2. **External Connections Block**: If external clients (such as DBeaver, pgAdmin, or external backend processes) maintain active transactions on the source database, PostgreSQL will reject the template operation with a `"being accessed by other users"` error.
 
 The failure names what is connected rather than leaving you to guess:
@@ -188,7 +188,7 @@ await admin.deleteBranch("feature_oauth");
 
 ## CLI Integration
 
-Database branches can be managed directly using the Rebase CLI.
+Database branches can be managed directly using the Corabase CLI.
 
 ```bash
 # Create a new branch named 'dev_sandbox'
@@ -292,7 +292,7 @@ rows.
 
 The same diff is `rebase db branch diff <name>` in a terminal, `GET
 /api/admin/branches/<name>/diff` over HTTP, the `rebase_db_branch_diff` MCP
-tool, and `admin.diffBranch(name)` in code. Rebase's own tables (sessions,
+tool, and `admin.diffBranch(name)` in code. Corabase's own tables (sessions,
 history, the branch registry) are left out.
 
 ### Which side changed a row
@@ -300,7 +300,7 @@ history, the branch registry) are left out.
 The parent keeps taking writes while the branch is worked on, so "the two
 databases differ" is not the same as "the branch changed it": a row the parent
 inserted after the branch was made looks exactly like a row the branch deleted.
-Rebase tells them apart by when each row was written. Transaction ids belong to
+Corabase tells them apart by when each row was written. Transaction ids belong to
 the server, not to one database, and the template copy keeps them, so a row
 written after the branch was made — on either side — is younger than the
 transaction that created the branch database. That transaction is read when
@@ -320,7 +320,7 @@ deleted and the parent then changed is kept, and a row the parent deleted and
 the branch then changed is the branch's insert. An `UPDATE` that writes the
 values a row already had still counts as a write.
 
-A branch made before Rebase kept that transaction reads it from the branch
+A branch made before Corabase kept that transaction reads it from the branch
 database's `pg_database` row as it is now; anything that rewrote the row since
 moves it. When the fork point cannot be read at all — a long-lived branch
 whose row a vacuum froze — the diff says so, and counts every difference as

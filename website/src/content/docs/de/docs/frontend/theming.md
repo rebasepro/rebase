@@ -126,7 +126,7 @@ Behalten Sie die Reihenfolge bei: In jedem Theme sollten Frame, Sheet und Card i
 
 Standardmäßig folgt der Admin-Bereich dem Betriebssystem, zeigt einen Theme-Umschalter an und merkt sich die Auswahl des Nutzers.
 
-Wenn Sie nur ein einziges Theme ausliefern möchten, steuern Sie den Modus selbst. Übergeben Sie an `<Rebase>` einen `modeController`, dessen `setMode` den Umschalter ignoriert, und setzen Sie die entsprechende Klasse auf `<html>` – mit einem eigenen Controller fasst Rebase die Klassen der Seite nicht an:
+Wenn Sie nur ein einziges Theme ausliefern möchten, steuern Sie den Modus selbst. Übergeben Sie an `<Rebase>` einen `modeController`, dessen `setMode` den Umschalter ignoriert, und setzen Sie die entsprechende Klasse auf `<html>` – mit einem eigenen Controller fasst Corabase die Klassen der Seite nicht an:
 
 ```tsx
 import type { ModeController } from "@rebasepro/app";

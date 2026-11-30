@@ -1,8 +1,8 @@
 ---
-sourceHash: 5bed35f4f1ab1f14
+sourceHash: 61aeccf2741cd834
 title: "Ricetta: Importazione da WordPress"
 sidebar_label: Importazione da WordPress
-description: "Sposta i post da WordPress a Rebase con uno script che legge l'API REST di WordPress ed esegue l'upsert di ciascun post in base allo slug, così da poter essere eseguito di nuovo in tutta sicurezza."
+description: "Sposta i post da WordPress a Corabase con uno script che legge l'API REST di WordPress ed esegue l'upsert di ciascun post in base allo slug, così da poter essere eseguito di nuovo in tutta sicurezza."
 ---
 
 ## Panoramica

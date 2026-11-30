@@ -95,22 +95,22 @@ const routeExists = (r) => resolves(r, linkPages, files);
     }
 }
 
-/* SITE-STORY §2, the naming sheet. Only phrases that can ONLY be naming Rebase's
+/* SITE-STORY §2, the naming sheet. Only phrases that can ONLY be naming Corabase's
    own product: a competitor keeps its own name, and the tree legitimately says
    "Admin UI" about PocketBase's and Directus's products. A bare /\bAdmin UI\b/
    would fire on those and train everyone to ignore this check. */
 const BANNED = [
     /\bRebase Admin\b/, /\bRebase admin (?:UI|panel|console)\b/i,
-    /\bthe Rebase Studio\b/, /\badmin console\b/i, /\badmin scaffolding\b/i,
+    /\bthe Corabase Studio\b/, /\badmin console\b/i, /\badmin scaffolding\b/i,
 ];
 
-/* The rest of the §2 sheet (2026-09-23): Rebase is a BACKEND with an ADMIN
+/* The rest of the §2 sheet (2026-09-23): Corabase is a BACKEND with an ADMIN
    PANEL on top. English only — "Framework" is a German noun, and a translator
-   picks the locale's own word — and only phrasings that can only mean Rebase:
+   picks the locale's own word — and only phrasings that can only mean Corabase:
    "framework" also names Django, and Firebase's own product is "Security
    Rules". Also read in the `.md` mirrors, which are what an LLM is handed. */
 const BANNED_EN = [
-    /\b(?:Rebase|our|open-source|the entire) framework\b/i, /\bthe framework (?:is|you run)\b/i,
+    /\b(?:Corabase|our|open-source|the entire) framework\b/i, /\bthe framework (?:is|you run)\b/i,
     /\bBaaS Core\b/,
     /\b(?:generated|React) back office\b/i, /\bRebase generates (?:the|a) back office\b/i,
     /\bsurface (?:your team|you can hand)\b/i, /\bthree layers\b/i,
@@ -147,7 +147,7 @@ for (const [route, file] of [...pages].sort()) {
             fail(route, "heading-skip", `h${levels[i - 1]} -> h${levels[i]}`);
     }
 
-    // 4. SITE-STORY §6: meta titles are `<Page> — Rebase`, em dash.
+    // 4. SITE-STORY §6: meta titles are `<Page> — Corabase`, em dash.
     const title = body.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
     if (!title) fail(route, "meta-title", "missing");
     else if (!title.includes("—")) fail(route, "meta-title", title);
@@ -202,7 +202,7 @@ for (const [route, file] of pages) {
     for (const [check, re] of META) {
         const read = (f) => readFileSync(f, "utf8").match(re)?.[1]?.trim();
         const got = read(file);
-        if (got && got === read(en) && got.replace(/— Rebase( Postgres BaaS)?$/, "").trim().split(/\s+/).length > 2)
+        if (got && got === read(en) && got.replace(/— Corabase( Postgres BaaS)?$/, "").trim().split(/\s+/).length > 2)
             fail(route, check, got);
     }
 }
@@ -240,7 +240,7 @@ for (const [route, file] of pages) {
        first, and nothing else here would see it. */
 {
     const index = readFileSync(join(DIST, "llms.txt"), "utf8");
-    for (const [, path] of index.matchAll(/\]\(https:\/\/rebase\.pro\/([^)#\s]+\.md)\)/g)) {
+    for (const [, path] of index.matchAll(/\]\(https:\/\/corabase\.dev\/([^)#\s]+\.md)\)/g)) {
         if (!files.has(path))
             fail(`/${path}`, "llms-dead-link", `llms.txt links /${path}, which is not in dist/`);
     }
@@ -264,7 +264,7 @@ for (const [route, file] of pages) {
     for (const [route, file] of pages) {
         const html = readFileSync(file, "utf8");
         const noindex = /content="noindex/i.test(html);
-        const inSitemap = sitemap.includes(`<loc>https://rebase.pro${route === "/" ? "/" : route + "/"}</loc>`);
+        const inSitemap = sitemap.includes(`<loc>https://corabase.dev${route === "/" ? "/" : route + "/"}</loc>`);
 
         if (noindex && inSitemap) fail(route, "noindex-in-sitemap", route);
         if (noindex) continue;

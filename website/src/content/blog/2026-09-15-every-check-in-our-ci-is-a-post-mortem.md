@@ -5,7 +5,7 @@ pubDate: 2026-09-15
 authors: francesco
 ---
 
-Open `.github/workflows/verify.yml` in the Rebase repo and gate after gate carries a comment above it explaining why it exists. Each of those comments is a post-mortem: a bug that had already shipped, turned into a check so it could not ship twice.
+Open `.github/workflows/verify.yml` in the Corabase repo and gate after gate carries a comment above it explaining why it exists. Each of those comments is a post-mortem: a bug that had already shipped, turned into a check so it could not ship twice.
 
 That is a healthy reflex as far as it goes — a bug that becomes a gate cannot come back. But it is strictly reactive, and reactive nets have a specific failure mode: each gate is added *after* an incident and scoped to that incident's exact shape, so the net grows one hole at a time, and the next bug falls through a hole nobody has patched yet. You end up with a very thorough defence against things that have already happened once.
 
@@ -96,4 +96,4 @@ That step takes about an hour. It has never once come back empty.
 
 One of the entries got a post of its own: [a refusal Postgres expresses as a number](/blog/2026-09-01-rls-does-not-raise-on-a-write-it-forbids/), which is class 39 and the sweep it produced.
 
-Rebase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.
+Corabase is the open-source backend for Postgres — REST, a typed SDK, auth, storage, realtime and row-level security over a database you own, with the admin panel that comes with it. It is [MIT-licensed on GitHub](https://github.com/rebasepro/rebase), and it is in public beta: the [compatibility page](/docs/compatibility) sets out exactly what may change and what may not.

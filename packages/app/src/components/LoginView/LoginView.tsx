@@ -40,7 +40,7 @@ import { loadGoogleIdentityServices } from "../../auth/google-sign-in";
 /**
  * Props for the generic LoginView.
  * Consumes {@link AuthControllerExtended} — works with any backend
- * (Rebase custom backend, Firebase, etc.)
+ * (Corabase custom backend, Firebase, etc.)
  */
 export interface LoginViewProps {
     /**
@@ -225,9 +225,9 @@ function warnAboutHalfConfiguredOAuth(
         : `${provider.toUpperCase()}_CLIENT_SECRET`;
     console.warn(
         clientId
-            ? `[Rebase] ${provider} login is hidden: the login view has a client id, but the backend reports no "${provider}" provider. `
+            ? `[Corabase] ${provider} login is hidden: the login view has a client id, but the backend reports no "${provider}" provider. `
               + `Set ${envVar} (and ${companions}) on the server and restart it.`
-            : `[Rebase] ${provider} login is hidden: the backend has a "${provider}" provider, but the login view was given no client id. `
+            : `[Corabase] ${provider} login is hidden: the backend has a "${provider}" provider, but the login view was given no client id. `
               + `Pass it to the login view (e.g. VITE_${envVar}) and restart the frontend so the new env var is picked up.`
     );
 }
@@ -1997,7 +1997,7 @@ function VerifyEmailView({
 }
 
 /**
- * "Continue with Rebase Cloud": on a backend whose platform signs the
+ * "Continue with Corabase Cloud": on a backend whose platform signs the
  * project's owners in, the way in for the person who owns it, who holds no
  * password here. It goes to the project's page in the platform's console,
  * which comes back with a sign-in token (`auth/platform-signin.ts`). Without

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { findPolicyRecursion, readSubLinks, type RecursionPolicy, type RoleContext } from "./policy-recursion";
 
-/** A policy as Rebase writes it: `TO public` unless it says otherwise. */
+/** A policy as Corabase writes it: `TO public` unless it says otherwise. */
 function policy(
     table: string,
     name: string,

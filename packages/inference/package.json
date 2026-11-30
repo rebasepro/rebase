@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/inference",
   "version": "0.38.1",
-  "description": "Infer a Rebase collection schema from existing data (Rebase is the open-source Postgres BaaS).",
+  "description": "Infer a Corabase collection schema from existing data (Corabase is the open-source Postgres BaaS).",
   "keywords": [
+    "corabase",
     "rebase",
     "schema",
     "inference",
@@ -11,7 +12,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

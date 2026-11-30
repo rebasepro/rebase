@@ -64,7 +64,7 @@ function envFor(provider: string): Partial<RebaseBootEnv> {
 }
 
 const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-    ({ NODE_ENV: "development", APP_NAME: "Rebase", ...overrides }) as RebaseBootEnv;
+    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
 
 describe("every shipped OAuth provider has an environment route", () => {
     const providers = shippedProviders();

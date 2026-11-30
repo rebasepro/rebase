@@ -1,5 +1,5 @@
 ---
-sourceHash: 17891e07d06b7df7
+sourceHash: 7487355277162edb
 title: Clés API
 sidebar_label: Clés API
 description: "Clés longue durée pour les scripts, la CI, les agents et les intégrations : clés de service et clés personnelles, leurs scopes, leur composition avec la sécurité au niveau des lignes (RLS), et les routes qui les gèrent."
@@ -77,7 +77,7 @@ Ainsi, une clé détenant `data:read` peut quand même obtenir des résultats vi
 
 #### Une clé de service ne lit aucune ligne tant qu'une règle n'accorde pas `service`
 
-C'est l'étape qui donne l'impression qu'une clé correctement configurée avec des scopes ne fonctionne pas. La stratégie RLS que Rebase ajoute par défaut à chaque table compile vers :
+C'est l'étape qui donne l'impression qu'une clé correctement configurée avec des scopes ne fonctionne pas. La stratégie RLS que Corabase ajoute par défaut à chaque table compile vers :
 
 ```sql
 (SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))

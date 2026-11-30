@@ -19,7 +19,7 @@ import path from "node:path";
 
 /** Declaration order in `ALL_TOOLS`, with the heading each group is written under. */
 const GROUPS = [
-    { const: "CLI_TOOLS", title: "Schema & database", note: "Spawn the Rebase CLI in the active project directory." },
+    { const: "CLI_TOOLS", title: "Schema & database", note: "Spawn the Corabase CLI in the active project directory." },
     { const: "SCHEMA_TOOLS", title: "Schema planning", note: "Ask the backend what a change would do. No CLI, no files written." },
     { const: "DATA_TOOLS", title: "Rows", note: "Read and write the rows of a table through `@rebasepro/client` (`data.table(slug)`)." },
     { const: "ADMIN_TOOLS", title: "Users & roles", note: "" },
@@ -28,7 +28,7 @@ const GROUPS = [
     { const: "CRON_TOOLS", title: "Cron", note: "" },
     { const: "FUNCTION_TOOLS", title: "Functions", note: "" },
     { const: "PROJECT_TOOLS", title: "Project registry", note: "" },
-    { const: "CLOUD_TOOLS", title: "Rebase Cloud", note: "Spawn `rebase cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`." }
+    { const: "CLOUD_TOOLS", title: "Corabase Cloud", note: "Spawn `rebase cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`." }
 ];
 
 /** The body of the array literal whose `[` sits at `open`. */

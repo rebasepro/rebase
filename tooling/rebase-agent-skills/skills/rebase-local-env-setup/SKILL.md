@@ -1,11 +1,11 @@
 ---
 name: rebase-local-env-setup
-description: Bare minimum INITIAL setup for getting started with Rebase — Node.js and pnpm, and nothing else. Use ONLY for first-time setup. For updating or troubleshooting an existing environment, use the rebase-basics skill instead.
+description: Bare minimum INITIAL setup for getting started with Corabase — Node.js and pnpm, and nothing else. Use ONLY for first-time setup. For updating or troubleshooting an existing environment, use the rebase-basics skill instead.
 ---
 
-# Rebase Local Environment Setup
+# Corabase Local Environment Setup
 
-Everything a Rebase project needs to run is **Node.js and pnpm**. There is no
+Everything a Corabase project needs to run is **Node.js and pnpm**. There is no
 database to install, no Docker to start and no connection string to write:
 `rebase dev` starts a managed PostgreSQL for the project when `DATABASE_URL` is
 unset, which is how `rebase init` leaves it.
@@ -72,7 +72,7 @@ no `app/` directory:
 
 ## 2. Verify pnpm
 
-A new Rebase project is a pnpm workspace, or an npm one when pnpm is missing or
+A new Corabase project is a pnpm workspace, or an npm one when pnpm is missing or
 the developer chose npm. In an existing project, use the manager whose lockfile
 is there (`pnpm-lock.yaml` or `package-lock.json`), and skip this step for an
 npm project.
@@ -127,12 +127,12 @@ docker compose up -d db
 > image.
 
 > **A managed database (Neon, Supabase, RDS, Cloud SQL…) that answers
-> `self-signed certificate`.** Rebase's Node driver reads `sslmode=require` as
+> `self-signed certificate`.** Corabase's Node driver reads `sslmode=require` as
 > "verify the certificate", where `psql` reads it as "encrypt only", so a URL
 > `psql` accepts stops boot and `rebase db push`. Use `sslmode=no-verify`
-> (encrypted, unverified; Rebase passes it to Atlas, `pg_dump` and `psql` as
+> (encrypted, unverified; Corabase passes it to Atlas, `pg_dump` and `psql` as
 > `require`), or `sslmode=verify-full&sslrootcert=/path/to/ca.pem` with the
-> provider's CA. `uselibpqcompat=true&sslmode=require` also works; Rebase drops
+> provider's CA. `uselibpqcompat=true&sslmode=require` also works; Corabase drops
 > `uselibpqcompat` before handing the URL to libpq tools. Changing `.env` is the
 > user's call: propose the URL, do not write it unasked.
 
@@ -153,7 +153,7 @@ ports have working development defaults.
 | `FRONTEND_URL` | Used in password-reset and verification emails. |
 
 > **WARNING FOR AGENTS:** `rebase dev` binds ports **derived from the project's
-> path**, not 3001/5173, so several Rebase projects can run side by side. Use the
+> path**, not 3001/5173, so several Corabase projects can run side by side. Use the
 > two URLs `rebase dev` prints. Pin one with `rebase dev --port 3001`.
 
 ## 5. Install dependencies
@@ -170,7 +170,7 @@ That installs the workspace: `frontend` and `backend`.
 it under `optionalDependencies` and the install skips it. Everything runs
 except `rebase db push`, `db generate` and `db migrate`, which need Atlas's own
 `atlas.exe` on `PATH` (the CLI and `rebase doctor` say so, and link to the
-[Windows guide](https://rebase.pro/docs/getting-started/windows/)). A project
+[Windows guide](https://corabase.dev/docs/getting-started/windows/)). A project
 scaffolded before 0.33 declares it under `dependencies`, and `pnpm install`
 fails with `ELIFECYCLE`: move it to `optionalDependencies` in
 `backend/package.json`, then install again. WSL2 avoids all of it.
@@ -185,7 +185,7 @@ This is `rebase dev`. It starts the managed database (if `DATABASE_URL` is
 unset), applies the schema, and runs both halves with hot reload:
 
 - **Backend** — REST API, auth, storage, WebSocket
-- **Frontend** — the Rebase admin panel
+- **Frontend** — the Corabase admin panel
 
 The project's other scripts are `pnpm run build`, `pnpm run start`,
 `pnpm run schema:generate`, `pnpm run schema:introspect`, `pnpm run db:push`,
@@ -195,7 +195,7 @@ The project's other scripts are `pnpm run build`, `pnpm run start`,
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
 - **Env reference:** the project's own `.env.example`, written by `rebase init`
 - **CLI reference:** `rebase --help`, and the tables in the `rebase-basics` skill

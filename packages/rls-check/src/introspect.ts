@@ -9,7 +9,7 @@
  *     guarantee, so that a bug here cannot write.
  *   - `statement_timeout` is set (`SET LOCAL`) before anything else runs, so a
  *     scan of a large catalog cannot pin a connection.
- *   - Nothing is set for the session. The session may be shared — Rebase's
+ *   - Nothing is set for the session. The session may be shared — Corabase's
  *     managed dev database, a transaction-mode pooler — and must be left as
  *     it was found.
  *   - Privileges are read from `pg_class.relacl` via `aclexplode`, not from
@@ -53,10 +53,10 @@ export interface ConnectOptions {
      */
     roles?: string[];
     /**
-     * The role(s) a Rebase app on this database runs requests as, when it is
+     * The role(s) a Corabase app on this database runs requests as, when it is
      * not `rebase_user` (`rls.requestRole` / `REBASE_RLS_REQUEST_ROLE`).
      * Replaces `rebase_user` in {@link CANDIDATE_EXPOSED_ROLES} and in the
-     * checks that treat Rebase's request role specially. Without it, the roles
+     * checks that treat Corabase's request role specially. Without it, the roles
      * the database recorded in `rebase.schema_meta` are used, then
      * `rebase_user`.
      */
@@ -175,7 +175,7 @@ const PLATFORM_SCHEMAS = [
     "auth", "storage", "realtime", "_realtime", "vault", "extensions",
     "graphql", "graphql_public", "supabase_functions", "supabase_migrations",
     "net", "cron", "pgsodium", "pgsodium_masks",
-    // Rebase
+    // Corabase
     "drizzle"
 ];
 
@@ -195,7 +195,7 @@ const SCANNED_RELKINDS = ["r", "p", "v", "m", "f"];
  *
  * These are recognised *by name*, which is the one place this tool is not
  * framework-agnostic: it knows Supabase's pair, PostgREST's `web_anon` and
- * Rebase's request role — `rebase_user`, or the role(s) `--request-role` or
+ * Corabase's request role — `rebase_user`, or the role(s) `--request-role` or
  * `rebase.schema_meta` name (see {@link resolveRequestRoles}), which
  * {@link exposedRolesFor} adds — and nothing else. Every check gates on a grant to an
  * exposed role, so a database served by `app_user` used to scan clean no
@@ -209,8 +209,8 @@ const SCANNED_RELKINDS = ["r", "p", "v", "m", "f"];
 const CANDIDATE_EXPOSED_ROLES = ["anon", "authenticated", "web_anon"];
 
 /**
- * Which roles are this database's Rebase request roles: the ones named with
- * `--request-role`, else the ones a Rebase boot recorded in
+ * Which roles are this database's Corabase request roles: the ones named with
+ * `--request-role`, else the ones a Corabase boot recorded in
  * `rebase.schema_meta` (a comma-separated `request_roles` value), else
  * `rebase_user`.
  */
@@ -222,7 +222,7 @@ export function resolveRequestRoles(explicit: string[] | undefined, recorded: st
 }
 
 /**
- * The request roles a Rebase boot recorded here, or null. Two reads, because a
+ * The request roles a Corabase boot recorded here, or null. Two reads, because a
  * table that does not exist cannot be named in the same statement that checks
  * for it; and the value is read only when the scanning role may, so a scan as
  * an unprivileged role is not marked degraded for a table it was never meant
@@ -475,7 +475,7 @@ export interface Reader {
  * Open the scan's read-only transaction, with its statement timeout.
  *
  * Both are set for the transaction only — `BEGIN READ ONLY` and `SET LOCAL` —
- * never for the session. The session may not be ours: Rebase's managed
+ * never for the session. The session may not be ours: Corabase's managed
  * development database serves every client on ONE shared PGlite session, and
  * a session-level `default_transaction_read_only = on` left there made the
  * running dev backend, `db push` and sign-up fail every write with "cannot
@@ -1328,9 +1328,9 @@ export function detectPlatform(allSchemas: string[], roles: DbRole[]): DbSnapsho
         return "supabase";
     }
 
-    // The `rebase` schema, which every Rebase app creates in its own database.
+    // The `rebase` schema, which every Corabase app creates in its own database.
     // Not the `rebase_user` role: roles are cluster-wide, so any database on a
-    // server that also hosts a Rebase app was labelled Rebase — fixes printed
+    // server that also hosts a Corabase app was labelled Corabase — fixes printed
     // `rebase.uid()`, which does not exist there, and uid tautologies were
     // graded critical.
     if (schema.has("rebase")) return "rebase";

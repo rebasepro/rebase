@@ -1,5 +1,5 @@
 /**
- * Which parts of Rebase Cloud's offer are live, and where projects run.
+ * Which parts of Corabase Cloud's offer are live, and where projects run.
  *
  * Kept apart from `cloud-offer.ts` (which reads the price list and the English
  * dictionary) so that a client-side island — the jurisdiction demo — can read

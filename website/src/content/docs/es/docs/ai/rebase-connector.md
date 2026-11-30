@@ -1,11 +1,11 @@
 ---
-sourceHash: 0dcbce5cfcf3e2de
-title: Conectar Claude a Rebase
-sidebar_label: Conector de Rebase
-description: Un conector MCP para todos tus proyectos de Rebase, en Rebase Cloud o autoalojados — añádelo una vez en Claude, inicia sesión con tu cuenta de Rebase y lee, despliega y modifica tus proyectos con el acceso que tienes en la consola, confirmando previamente cada cambio.
+sourceHash: ac69ac2fc8ec14ff
+title: Conectar Claude a Corabase
+sidebar_label: Conector de Corabase
+description: Un conector MCP para todos tus proyectos de Corabase, en Corabase Cloud o autoalojados — añádelo una vez en Claude, inicia sesión con tu cuenta de Corabase y lee, despliega y modifica tus proyectos con el acceso que tienes en la consola, confirmando previamente cada cambio.
 ---
 
-El conector de Rebase es un servidor MCP único para cada proyecto de Rebase que ejecutes: en Rebase Cloud y en tus propios servidores. Lo añades una vez en Claude, inicias sesión con tu cuenta de Rebase y Claude puede ver tus proyectos, leer sus registros (logs), desplegarlos y revertirlos, configurar sus variables de entorno, y leer y modificar sus datos. Funciona en Claude para la web, la aplicación de escritorio y dispositivos móviles.
+El conector de Corabase es un servidor MCP único para cada proyecto de Corabase que ejecutes: en Corabase Cloud y en tus propios servidores. Lo añades una vez en Claude, inicias sesión con tu cuenta de Corabase y Claude puede ver tus proyectos, leer sus registros (logs), desplegarlos y revertirlos, configurar sus variables de entorno, y leer y modificar sus datos. Funciona en Claude para la web, la aplicación de escritorio y dispositivos móviles.
 
 Actúa como **tú**, con el acceso que tiene tu cuenta en la consola: los proyectos de las organizaciones a las que perteneces, el rol que tienes en cada una y el acceso a los datos que te otorga Studio en la consola. No almacena ninguna clave propia.
 
@@ -14,12 +14,12 @@ Actúa como **tú**, con el acceso que tiene tu cuenta en la consola: los proyec
 En Claude, abre **Settings → Connectors → Add custom connector** e introduce:
 
 ```text
-https://app.rebase.pro/mcp
+https://app.corabase.dev/mcp
 ```
 
-Claude abrirá la pantalla de consentimiento de Rebase. Si has iniciado sesión en la consola en el mismo navegador, te ofrecerá esa cuenta: pulsa **Allow**. De lo contrario, inicia sesión allí. La pantalla lista lo que estás autorizando; puedes volver a conectarte más tarde para conceder menos permisos.
+Claude abrirá la pantalla de consentimiento de Corabase. Si has iniciado sesión en la consola en el mismo navegador, te ofrecerá esa cuenta: pulsa **Allow**. De lo contrario, inicia sesión allí. La pantalla lista lo que estás autorizando; puedes volver a conectarte más tarde para conceder menos permisos.
 
-Tus proyectos de Rebase Cloud ya estarán ahí. Esa es toda la configuración necesaria para ellos.
+Tus proyectos de Corabase Cloud ya estarán ahí. Esa es toda la configuración necesaria para ellos.
 
 ## Añade tus instancias autoalojadas
 
@@ -29,7 +29,7 @@ Ejecuta esto una vez para cada servidor que alojes tú mismo:
 rebase cloud connect https://admin.example.com
 ```
 
-Añade la instancia a tu cuenta de Rebase e imprime dos variables. Configúralas en ese servidor y reinícialo; el comando esperará hasta que el servidor responda y luego indicará que está conectado. Dentro de la carpeta del proyecto, te ofrecerá escribirlas en `.env` por ti.
+Añade la instancia a tu cuenta de Corabase e imprime dos variables. Configúralas en ese servidor y reinícialo; el comando esperará hasta que el servidor responda y luego indicará que está conectado. Dentro de la carpeta del proyecto, te ofrecerá escribirlas en `.env` por ti.
 
 ```bash
 REBASE_PLATFORM_TOKEN_KEY=…
@@ -38,9 +38,9 @@ REBASE_PLATFORM_TOKEN_AUDIENCE=linked:…
 
 A partir de ese momento, Claude listará la instancia junto a tus proyectos de Cloud, y podrás referirte a ella de la misma forma: «muéstrame los pedidos en admin.example.com». En una instancia autoalojada, el conector lee y modifica datos, lee su esquema y ejecuta sus tareas cron. Los despliegues, las variables de entorno y los registros permanecen en tu propio servidor.
 
-- **El servidor necesita Rebase 0.28.1 o posterior**, accesible a través de https en una dirección pública. Rebase Cloud lo llama, por lo que un servidor que solo esté en una red privada no se puede conectar.
-- **Las variables no contienen secretos.** La clave es la clave pública de Rebase Cloud; la audiencia nombra a esta instancia. Con ellas, el servidor acepta tokens de corta duración que Rebase Cloud firma exclusivamente para esta instancia, y les otorga como máximo lo que Studio permitiría: datos (bajo su seguridad a nivel de fila) y tareas cron.
-- **Las llamadas pasan por Rebase Cloud.** Claude se comunica con el conector, y el conector con tu servidor. Un servidor que nunca conectes conserva su propio [endpoint MCP remoto](/docs/ai/remote-mcp/), sin nada de por medio.
+- **El servidor necesita Corabase 0.28.1 o posterior**, accesible a través de https en una dirección pública. Corabase Cloud lo llama, por lo que un servidor que solo esté en una red privada no se puede conectar.
+- **Las variables no contienen secretos.** La clave es la clave pública de Corabase Cloud; la audiencia nombra a esta instancia. Con ellas, el servidor acepta tokens de corta duración que Corabase Cloud firma exclusivamente para esta instancia, y les otorga como máximo lo que Studio permitiría: datos (bajo su seguridad a nivel de fila) y tareas cron.
+- **Las llamadas pasan por Corabase Cloud.** Claude se comunica con el conector, y el conector con tu servidor. Un servidor que nunca conectes conserva su propio [endpoint MCP remoto](/docs/ai/remote-mcp/), sin nada de por medio.
 - **Para desconectar una**, ejecuta `rebase cloud connect --remove https://admin.example.com` o elimina las dos variables del servidor.
 
 Añadir una instancia requiere el rol de propietario (owner) o administrador (admin) de la organización, al igual que acceder a los datos de un proyecto. `rebase cloud connect --list` muestra las que has añadido.
@@ -77,7 +77,7 @@ El despliegue de código desde tu máquina sigue realizándose con la CLI (`reba
 
 ## Skills
 
-El conector también ofrece las 24 [Rebase agent skills](/docs/ai/skills/), las mismas que `rebase skills install` copia en un proyecto. Claude carga una cuando la tarea lo requiere: cómo definir una tabla, escribir un hook, configurar autenticación, desplegar. No es necesario instalar nada. Claude Code las lista como `<connector>:rebase-tables` y así sucesivamente, bajo el nombre que le diste al conector. Las skills a través de MCP necesitan un cliente con la revisión de protocolo 2026-07-28 o posterior, y se encuentran en fase beta pública en Claude Code.
+El conector también ofrece las 24 [Corabase agent skills](/docs/ai/skills/), las mismas que `rebase skills install` copia en un proyecto. Claude carga una cuando la tarea lo requiere: cómo definir una tabla, escribir un hook, configurar autenticación, desplegar. No es necesario instalar nada. Claude Code las lista como `<connector>:rebase-tables` y así sucesivamente, bajo el nombre que le diste al conector. Las skills a través de MCP necesitan un cliente con la revisión de protocolo 2026-07-28 o posterior, y se encuentran en fase beta pública en Claude Code.
 
 ## Cada cambio se confirma
 
@@ -90,13 +90,13 @@ Los valores de las variables de entorno nunca se muestran de vuelta: el plan mue
 ## A qué puede acceder
 
 - **Proyectos y operaciones en la nube**: lo que te permita la consola. Un miembro de una organización puede leer el estado y los registros y, al igual que en la consola, desplegar y configurar variables.
-- **Datos, archivos, esquemas y tareas cron**: lo que te permita Studio en la consola. Esto corresponde a un rol de propietario o administrador de la organización, en un proyecto cuyo acceso a Studio esté activado, o en una instancia autoalojada que la organización haya conectado. Las llamadas se ejecutan dentro del proyecto, bajo su seguridad a nivel de fila, con el rol de admin que tiene Studio. Los archivos se leen a través de las propias fuentes de almacenamiento del proyecto (el almacenamiento de Rebase o el bucket configurado en sus variables `S3_*`) bajo sus reglas de almacenamiento, y nunca se escriben ni se eliminan. Desactivar el acceso a Studio en un proyecto también desactiva esto.
+- **Datos, archivos, esquemas y tareas cron**: lo que te permita Studio en la consola. Esto corresponde a un rol de propietario o administrador de la organización, en un proyecto cuyo acceso a Studio esté activado, o en una instancia autoalojada que la organización haya conectado. Las llamadas se ejecutan dentro del proyecto, bajo su seguridad a nivel de fila, con el rol de admin que tiene Studio. Los archivos se leen a través de las propias fuentes de almacenamiento del proyecto (el almacenamiento de Corabase o el bucket configurado en sus variables `S3_*`) bajo sus reglas de almacenamiento, y nunca se escriben ni se eliminan. Desactivar el acceso a Studio en un proyecto también desactiva esto.
 - **Lo que hayas concedido.** Puedes otorgar al conector menos permisos de los que tiene tu cuenta: solo lectura o solo un proyecto. Nunca solicita copias de seguridad, restauraciones, credenciales de base de datos ni ajustes del proyecto.
 
 Un proyecto accede a sus datos a través del conector una vez que ejecuta un runtime que admite las llamadas del conector, y a sus archivos una vez que dicho runtime dispone de las herramientas de almacenamiento. Hasta su próximo despliegue o actualización de la plataforma, esas herramientas te lo advertirán.
 
 ## Desconexión
 
-Elimina el conector en la configuración de Claude. Su token de acceso dejará de funcionar en un plazo de una hora. Si eliminas tu cuenta de Rebase o cierras sesión en todos los dispositivos, dejará de funcionar en la siguiente llamada.
+Elimina el conector en la configuración de Claude. Su token de acceso dejará de funcionar en un plazo de una hora. Si eliminas tu cuenta de Corabase o cierras sesión en todos los dispositivos, dejará de funcionar en la siguiente llamada.
 
-El conector está diseñado para las personas que desarrollan en Rebase. Para permitir que las personas que **usan** tu aplicación conecten Claude a ella en su propio nombre, sirve el [endpoint MCP remoto](/docs/ai/remote-mcp/) desde tu propio backend.
+El conector está diseñado para las personas que desarrollan en Corabase. Para permitir que las personas que **usan** tu aplicación conecten Claude a ella en su propio nombre, sirve el [endpoint MCP remoto](/docs/ai/remote-mcp/) desde tu propio backend.

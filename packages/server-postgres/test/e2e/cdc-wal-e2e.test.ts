@@ -2,7 +2,7 @@
  * E2E: change capture read from the write-ahead log (`REALTIME_CDC=wal`).
  *
  * The same guarantee as cdc-e2e.test.ts — a write that never touches the
- * Rebase API reaches a subscribed client — with no trigger on any table:
+ * Corabase API reaches a subscribed client — with no trigger on any table:
  * the changes come from a logical replication stream on a temporary slot.
  * Also proves what only this mode has to: the stream comes back after its
  * connection is killed and resyncs what committed in the gap, the slot
@@ -198,7 +198,7 @@ describe("Database-level CDC from the WAL (E2E)", () => {
         await adminClient.query(`UPDATE public.keyless SET note = 'after'`);
     });
 
-    it("delivers a raw SQL UPDATE made outside the Rebase API", async () => {
+    it("delivers a raw SQL UPDATE made outside the Corabase API", async () => {
         const ws = new CollectingSocket();
         realtime.addClient("client-update", ws);
         await realtime.handleClientMessage("client-update", {

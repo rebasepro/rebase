@@ -1,5 +1,5 @@
 ---
-sourceHash: bd5ca4ed0e47d867
+sourceHash: a76d47a7319790df
 title: Weiterleitungen und Clean URLs
 sidebar_label: Weiterleitungen & Clean URLs
 description: "Eine statische App in rebase.json kann Anfragen mit Weiterleitungen beantworten (Vercel-ähnliches :param-Matching, Host-, negierte Host- und Query-Bedingungen) und mit cleanUrls x.html unter /x bereitstellen."
@@ -85,7 +85,7 @@ wobei Pfad und Query beibehalten werden:
 
 `root` und `output` benennen weiterhin ein Verzeichnis, dessen Existenz für ein Deployment erforderlich ist:
 Behalten Sie darin eine Platzhalterdatei, wie etwa eine `index.html`, da Git keine leeren
-Verzeichnisse speichert. Keine Anfrage erreicht diese. Auf Rebase Cloud registriert das Deployment
+Verzeichnisse speichert. Keine Anfrage erreicht diese. Auf Corabase Cloud registriert das Deployment
 `example.com` wie den Hostnamen jeder App und gibt den A-Record aus, den der
 Apex der Domain benötigt. Anders als [`rebase cloud domains redirect`](/docs/cli/cloud/), das
 eine Domain an die primäre Domain des Projekts weiterleitet, kann eine Weiterleitung sie
@@ -152,11 +152,11 @@ Funktion, die mit einer beliebigen Weiterleitung antworten kann.
 ## Wo sie gelten
 
 Beide werden von der Runtime aus dem erstellten Bundle bereitgestellt, wo immer sie ausgeführt wird:
-`rebase start`, ein selbst gehosteter Server, und auf Rebase Cloud jede statische App, die
+`rebase start`, ein selbst gehosteter Server, und auf Corabase Cloud jede statische App, die
 `rebase cloud deploy` in das Bundle des Backends einbindet. Unter `rebase dev` wird eine
 App ohne Build-Schritt vom Dev-Backend mit beidem bedient. Eine App mit einem
 Build läuft auf dem Dev-Server von Vite, der keines von beiden anwendet; testen Sie diese mit
-`rebase start` gegen einen Build. Eine statische App, die eigenständig auf Rebase Cloud bereitgestellt wird
+`rebase start` gegen einen Build. Eine statische App, die eigenständig auf Corabase Cloud bereitgestellt wird
 (`rebase cloud deploy <app>`), wird über statisches Hosting bereitgestellt, das diese noch nicht
 anwendet, weshalb dieses Deployment abgelehnt wird; stellen Sie das Backend bereit, welches die App einbindet.
 

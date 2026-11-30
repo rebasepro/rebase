@@ -1,5 +1,5 @@
 ---
-sourceHash: c2767dda8fb3294a
+sourceHash: da0e92b405afdeed
 title: Escritura de datos
 sidebar_label: Escritura de datos
 description: create, upsert, update y delete con el SDK — operaciones de campo, escrituras condicionales, claves de idempotencia, escrituras por lotes y escritura entre tablas en una sola transacción.
@@ -209,7 +209,7 @@ await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(shown) });
 
 Desde un navegador en otro origen (por ejemplo, un frontend Vite en su propio puerto o un
 host `app.` llamando a un host `api.`), el `ETag` solo se puede leer porque el servidor
-lo incluye en `Access-Control-Expose-Headers`. El runtime de Rebase lo hace, junto con
+lo incluye en `Access-Control-Expose-Headers`. El runtime de Corabase lo hace, junto con
 `Retry-After`, `X-Request-ID`, los encabezados `X-RateLimit-*` y `Preference-Applied`.
 Un backend que configure su propio `cors()` debe exponer la misma lista, o de lo contrario
 `etagOf` siempre será `undefined` allí y todas las escrituras condicionales se enviarán

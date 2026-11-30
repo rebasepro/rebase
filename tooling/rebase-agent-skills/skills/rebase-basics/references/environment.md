@@ -2,7 +2,7 @@
 
 ## `loadEnv()` Function
 
-Rebase provides `loadEnv()` from `@rebasepro/server` to validate and load environment variables with Zod. Call it **after** your `.env` file has been loaded (e.g. via `dotenv.config()`). It does NOT load `.env` files itself.
+Corabase provides `loadEnv()` from `@rebasepro/server` to validate and load environment variables with Zod. Call it **after** your `.env` file has been loaded (e.g. via `dotenv.config()`). It does NOT load `.env` files itself.
 
 ### Behavior
 
@@ -15,7 +15,7 @@ Rebase provides `loadEnv()` from `@rebasepro/server` to validate and load enviro
 ```typescript
 import { loadEnv } from "@rebasepro/server";
 
-// Basic — just Rebase env vars:
+// Basic — just Corabase env vars:
 export const env = loadEnv();
 
 // Extended — add your own typed vars:

@@ -1,4 +1,4 @@
-# ─── Multi-stage production Dockerfile for the Rebase backend ─────────
+# ─── Multi-stage production Dockerfile for the Corabase backend ─────────
 # Build context: the monorepo root (where pnpm-workspace.yaml lives)
 # Usage:
 #   docker build -t rebase-backend -f app/backend/Dockerfile .

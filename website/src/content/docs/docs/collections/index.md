@@ -170,7 +170,7 @@ The panel hides **Create**, **Edit** and **Delete** when the signed-in user may
 not do them. It decides by evaluating the table's row-level security in the
 browser, with the same policy model that is compiled to Postgres:
 
-- the rules you declared in `rls`, plus the policies Rebase adds beside them:
+- the rules you declared in `rls`, plus the policies Corabase adds beside them:
   the admin baseline (unless `defaultPolicies: false`), the users table's
   self-read and admin write gate, and the tenancy rule
   (see [policies a table gets](/docs/collections/security-rules/#policies-a-table-gets-without-writing-them));

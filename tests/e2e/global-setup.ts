@@ -5,7 +5,7 @@
  * without checking whose it is. Vite hands 5173 to the first project that asks
  * for it, so any other checkout left running takes it, and the suite then
  * drives that app instead — ten tests timing out on a login form that was never
- * ours, which reads as a regression in Rebase.
+ * ours, which reads as a regression in Corabase.
  *
  * The expected title is read from the app's own index.html rather than pinned
  * here, so renaming the demo cannot turn this guard into a false alarm.
@@ -67,7 +67,7 @@ export default async function globalSetup(config: FullConfig) {
         const actual = titleOf(served);
         if (expected && actual !== expected) {
             throw new Error(
-                `${baseURL} is serving "${actual ?? "an unknown page"}", not the Rebase demo ` +
+                `${baseURL} is serving "${actual ?? "an unknown page"}", not the Corabase demo ` +
                 `("${expected}").\n\nAnother dev server holds the port, and Playwright reused it ` +
                 `instead of starting ours. Stop that server (or free the port) and re-run.`
             );
@@ -101,7 +101,7 @@ export default async function globalSetup(config: FullConfig) {
  *   * **populated** — the ordinary provider-buttons screen.
  *
  * Driving the bootstrap form rather than seeding a user around it is deliberate:
- * creating the first admin is the first thing every new Rebase user does, and it
+ * creating the first admin is the first thing every new Corabase user does, and it
  * had no automated coverage at any tier. This way the cheapest possible fix also
  * buys the run that proves first-run works.
  *

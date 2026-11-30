@@ -1,5 +1,5 @@
 ---
-sourceHash: 7357057de2408250
+sourceHash: aafa65179ee81797
 title: Skripte und die Konsole
 sidebar_label: Skripte und die Konsole
 description: Öffnen Sie die Daten eines Projekts aus einem Skript, einem Test oder einer REPL mit openRebase oder aus dem Terminal mit rebase console. Kein Server, keine Schemaänderungen.
@@ -7,7 +7,7 @@ description: Öffnen Sie die Daten eines Projekts aus einem Skript, einem Test o
 
 ## Übersicht
 
-Um einige Zeilen anzusehen, eine zu korrigieren, einen Filter auszuprobieren oder zu prüfen, was eine Richtlinie für einen Benutzer sichtbar macht, sollten Sie keinen Server starten müssen. Rebase stellt Ihnen die Projektdaten als Objekt an zwei Orten zur Verfügung:
+Um einige Zeilen anzusehen, eine zu korrigieren, einen Filter auszuprobieren oder zu prüfen, was eine Richtlinie für einen Benutzer sichtbar macht, sollten Sie keinen Server starten müssen. Corabase stellt Ihnen die Projektdaten als Objekt an zwei Orten zur Verfügung:
 
 - **`rebase console`**, eine Node-REPL in Ihrem Terminal mit geöffnetem Projekt;
 - **`openRebase`**, dasselbe Objekt in einem eigenen Skript oder Test.
@@ -168,7 +168,7 @@ Eine Regel, die Zeilen nach dem Eigentümer filtert, wird auf dieselbe Weise üb
 
 Ein Benutzer ist `{ uid, roles?, isAnonymous?, claims? }`; `claims` ist das, was `rebase.jwt()` in einer Richtlinie liest.
 
-`withAuth` wird unter der eingeschränkten Rolle ausgeführt, die beim Serverstart erstellt wird (`rebase_user`). Bei einer Datenbank, auf der noch kein Rebase-Server gestartet wurde, existiert diese Rolle nicht, und `withAuth`-Anfragen schlagen mit dem Postgres-Fehler für unbekannte Rollen fehl, anstatt ungefiltert ausgeführt zu werden. Führen Sie zuvor `rebase db push` aus oder starten Sie den Server einmalig.
+`withAuth` wird unter der eingeschränkten Rolle ausgeführt, die beim Serverstart erstellt wird (`rebase_user`). Bei einer Datenbank, auf der noch kein Corabase-Server gestartet wurde, existiert diese Rolle nicht, und `withAuth`-Anfragen schlagen mit dem Postgres-Fehler für unbekannte Rollen fehl, anstatt ungefiltert ausgeführt zu werden. Führen Sie zuvor `rebase db push` aus oder starten Sie den Server einmalig.
 
 ### In einem Test
 
@@ -192,7 +192,7 @@ test("a signed-in user reads published posts only and writes none", async () => 
 });
 ```
 
-Speichern Sie dies als `backend/scripts/posts.test.ts` und führen Sie es aus `backend/` mit dem Test-Runner von Node aus. Verweisen Sie dabei mit `TEST_DATABASE_URL` auf eine Datenbank, auf der ein Rebase-Server bereits gestartet wurde:
+Speichern Sie dies als `backend/scripts/posts.test.ts` und führen Sie es aus `backend/` mit dem Test-Runner von Node aus. Verweisen Sie dabei mit `TEST_DATABASE_URL` auf eine Datenbank, auf der ein Corabase-Server bereits gestartet wurde:
 
 ```bash
 TEST_DATABASE_URL="$(pnpm exec rebase db url)" pnpm exec tsx --test scripts/posts.test.ts

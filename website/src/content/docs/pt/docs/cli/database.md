@@ -1,5 +1,5 @@
 ---
-sourceHash: 68cf15088ac8b29f
+sourceHash: b4c78b779456f531
 title: Comandos de Banco de Dados
 sidebar_label: Comandos de Banco de Dados
 description: Os comandos rebase db — push, generate e migrate, backups e restaurações, puxando uma cópia, a string de conexão, o banco de dados de desenvolvimento gerenciado e branches.
@@ -15,7 +15,7 @@ alternado, `DATABASE_URL` no `.env`, `--docker`, e, caso contrário, o banco de
 dados de desenvolvimento gerenciado iniciado pelo `rebase dev`. `rebase db url` exibe qual
 deles é.
 
-`request-role` e `provision` são destinados a um banco de dados que o Rebase não possui integralmente;
+`request-role` e `provision` são destinados a um banco de dados que o Corabase não possui integralmente;
 consulte [Running on an existing or shared database](/docs/deployment/existing-database/).
 `push`, `generate` e `migrate` são descritos detalhadamente em
 [Schema Generation](/docs/cli/schema/), e todos os outros comandos estão na
@@ -178,7 +178,7 @@ e qualquer outro valor é recusado.
 O `pg_dump` remove privilégios, portanto a cópia chegaria com as políticas de RLS de
 origem e nenhuma das permissões (grants) por trás delas — cada leitura como `rebase_user` falhando
 com `permission denied`. O pull reprovisiona a role da aplicação em seguida, usando
-a mesma rotina que a inicialização e o `rebase db push` usam, para que as tabelas internas do Rebase permaneçam
+a mesma rotina que a inicialização e o `rebase db push` usam, para que as tabelas internas do Corabase permaneçam
 revogadas como devem ser.
 
 O destino é sempre o banco de dados de desenvolvimento local deste projeto e não pode
@@ -315,7 +315,7 @@ o "outro processo" habitual é o seu próprio `rebase dev`. `create` e `delete` 
 o que está mantendo o banco de dados aberto; `--force` desconecta essas sessões primeiro.
 
 Cada branch é uma cópia completa em disco, portanto eles precisam de limpeza. `prune` remove
-três coisas: uma entrada cujo banco de dados foi excluído fora do Rebase, um
+três coisas: uma entrada cujo banco de dados foi excluído fora do Corabase, um
 banco de dados de branch cuja entrada nunca foi gravada e — somente com `--older-than` — branches
 mais antigos que o período especificado. Ele solicita confirmação antes de remover qualquer coisa, a menos que você informe `--yes`.
 Sem um terminal para perguntar, como em CI, ele não remove nada, instrui a
@@ -355,7 +355,7 @@ no banco de dados gerenciado, cada um deles inicia um segundo PGlite descartáve
 para o Atlas e o encerra quando o comando termina. É assim que uma coluna é removida,
 renomeada ou restrita ali: o `rebase dev` apenas adiciona. A proteção contra alterações destrutivas é a
 mesma de qualquer outro lugar. Para que o Atlas planeje em relação a um banco de dados vazio seu,
-defina `REBASE_ATLAS_DEV_URL` apontando para ele; o Rebase não cria nem remove um
+defina `REBASE_ATLAS_DEV_URL` apontando para ele; o Corabase não cria nem remove um
 banco de dados indicado dessa forma.
 
 `branch` é recusado nele. `CREATE DATABASE ... TEMPLATE`

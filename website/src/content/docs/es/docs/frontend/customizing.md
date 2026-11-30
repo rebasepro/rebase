@@ -1,8 +1,8 @@
 ---
-sourceHash: 2564e6bc51f454da
+sourceHash: dc366d3a64025ba2
 title: Personalizar el Admin
 sidebar_label: Personalizar el Admin
-description: Cómo personalizar el panel de administración de Rebase — bloques de construcción, hooks y ubicaciones, con recetas probadas para singletons, configuraciones por usuario, acciones en lote, vistas de calendario, paneles de control y pantallas de inicio de sesión personalizadas.
+description: Cómo personalizar el panel de administración de Corabase — bloques de construcción, hooks y ubicaciones, con recetas probadas para singletons, configuraciones por usuario, acciones en lote, vistas de calendario, paneles de control y pantallas de inicio de sesión personalizadas.
 ---
 
 El admin está construido a partir de partes que tú mismo puedes utilizar. Para personalizarlo,

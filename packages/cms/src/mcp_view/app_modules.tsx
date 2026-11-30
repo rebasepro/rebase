@@ -2,7 +2,7 @@
  * What an app the model wrote imports (show_app): the modules of
  * `MCP_APP_MODULES`, each the package's own exports — `@rebasepro/cms`'s
  * blocks, `@rebasepro/app`'s row hooks, the UI kit, React — so the code reads
- * as Rebase code does anywhere, and the parts are the ones the admin panel is
+ * as Corabase code does anywhere, and the parts are the ones the admin panel is
  * made of.
  *
  * One thing differs from the packages: an app was opened with a list of

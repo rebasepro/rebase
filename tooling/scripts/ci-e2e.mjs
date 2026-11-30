@@ -248,7 +248,7 @@ collection editor and the SQL console. Schema then seed into a database made
 here — \`db push\` is what a developer runs, so a break in it fails here rather
 than in somebody's first ten minutes — and since that database starts empty,
 globalSetup drives the first-admin bootstrap, the first thing every new user
-of Rebase does. \`collections-crud\` lost about one run in fifteen to a list
+of Corabase does. \`collections-crud\` lost about one run in fifteen to a list
 whose order is random, and re-runs taught everyone it was a flake: a suite this
 size is green by luck often enough that "I ran it a few times" is not evidence —
 repeat the individual test.`

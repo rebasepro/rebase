@@ -183,7 +183,7 @@ function pickOnColor(bgHex: string): string {
 const DEFAULT_ACCENT = "#0070F4";
 
 /**
- * Derive a complete, WCAG-checked Rebase UI token set from 3 inputs:
+ * Derive a complete, WCAG-checked Corabase UI token set from 3 inputs:
  * `accent`, `background`, and `contrast`.
  */
 export function deriveRebaseTheme(config: RebaseThemeConfig = {}): DerivedRebaseTheme {

@@ -1,13 +1,13 @@
 ---
 title: Cloud Notifications
 sidebar_label: Notifications
-description: How Rebase Cloud tells people when a deploy fails, backups stop, a payment is declined or usage passes 80% — signed webhooks to Slack, Discord or any URL, and per-person email.
+description: How Corabase Cloud tells people when a deploy fails, backups stop, a payment is declined or usage passes 80% — signed webhooks to Slack, Discord or any URL, and per-person email.
 ---
 
 The platform tells people when a deploy fails, a database stops backing up, a
 payment is declined, or a project passes 80% and then 100% of its allowance for
 the month.
-It is part of [Rebase Cloud](/docs/deployment/cloud/), and every command here
+It is part of [Corabase Cloud](/docs/deployment/cloud/), and every command here
 is in the [CLI's cloud reference](/docs/cli/cloud/).
 
 ## Webhooks

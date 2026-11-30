@@ -1,6 +1,6 @@
 # Working in this repository
 
-Rules for coding agents working on the Rebase monorepo. They apply to humans too.
+Rules for coding agents working on the Corabase monorepo. They apply to humans too.
 The detailed guides live in `.agent/workflows/`. Read the one that matches the
 task before you start:
 

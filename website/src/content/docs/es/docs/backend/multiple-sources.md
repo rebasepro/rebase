@@ -1,5 +1,5 @@
 ---
-sourceHash: 26b5051f902a5fa7
+sourceHash: da80d083b797a5bd
 title: Múltiples bases de datos y buckets
 sidebar_label: Múltiples fuentes
 description: Enruta tablas a diferentes bases de datos y columnas de almacenamiento a diferentes buckets, y configura cada una desde el entorno.
@@ -145,13 +145,13 @@ DB_POOL_MAX__ANALYTICS=5
 REBASE_DRIVER__ANALYTICS=@rebasepro/server-postgres
 ```
 
-El driver se elige a partir del `engine` declarado — `postgres` es aquel para el que Rebase incluye un driver de servidor, y el único al que se puede enrutar una tabla — y `REBASE_DRIVER__<KEY>` lo sobrescribe para usar un driver propio. Una base de datos Firestore no es un recurso del backend: el CMS la lee desde el navegador, a través de [`defineFirestoreCollection`](/docs/frontend/firebase/). `REBASE_DB_POOL_MAX` es un límite para todo el proceso, no una vinculación por fuente, por lo que no lleva sufijo.
+El driver se elige a partir del `engine` declarado — `postgres` es aquel para el que Corabase incluye un driver de servidor, y el único al que se puede enrutar una tabla — y `REBASE_DRIVER__<KEY>` lo sobrescribe para usar un driver propio. Una base de datos Firestore no es un recurso del backend: el CMS la lee desde el navegador, a través de [`defineFirestoreCollection`](/docs/frontend/firebase/). `REBASE_DB_POOL_MAX` es un límite para todo el proceso, no una vinculación por fuente, por lo que no lleva sufijo.
 
 En desarrollo no configuras nada de esto: `rebase dev` sirve cada base de datos declarada desde su Postgres gestionado — una segunda instancia para `analytics`, iniciada bajo demanda — y exporta `DATABASE_URL__ANALYTICS` automáticamente. Una variable configurada manualmente nunca se sobrescribe.
 
 Las tablas y las políticas de seguridad a nivel de fila (row-level security) se aprovisionan **por fuente**: una tabla enrutada a `analytics` obtiene su tabla y sus políticas en la base de datos de analytics.
 
-En Rebase Cloud tampoco configuras nada de esto: consulta [En Rebase Cloud](#en-rebase-cloud).
+En Corabase Cloud tampoco configuras nada de esto: consulta [En Corabase Cloud](#en-corabase-cloud).
 
 ### Almacenamiento
 
@@ -281,9 +281,9 @@ En desarrollo, un bucket declarado que nada vincula es un directorio local — `
 - [Configuración de almacenamiento](/docs/backend/storage/) — la misma estructura para buckets
 - [Entorno y configuración](/docs/getting-started/configuration/) — la convención `__SUFFIX` que vincula una fuente con sus variables
 
-## En Rebase Cloud
+## En Corabase Cloud
 
-El PostgreSQL gestionado de un proyecto en [Rebase Cloud](/docs/deployment/cloud/) es un **servidor de bases de datos**, y aloja todas las bases de datos que declara el proyecto. En el siguiente despliegue tras `export const analytics = database("analytics")`, la plataforma crea una base de datos llamada `analytics` en ese servidor y la vincula a tu app como `DATABASE_URL__ANALYTICS`, la misma variable que lee un backend autoalojado.
+El PostgreSQL gestionado de un proyecto en [Corabase Cloud](/docs/deployment/cloud/) es un **servidor de bases de datos**, y aloja todas las bases de datos que declara el proyecto. En el siguiente despliegue tras `export const analytics = database("analytics")`, la plataforma crea una base de datos llamada `analytics` en ese servidor y la vincula a tu app como `DATABASE_URL__ANALYTICS`, la misma variable que lee un backend autoalojado.
 
 - **Facturación.** Todas las bases de datos del servidor comparten su CPU, memoria y disco, que es lo que se factura al proyecto. Una segunda base de datos no cuesta nada por sí misma; los datos que contiene hacen crecer el disco, y el disco se factura según su tamaño. Dimensiona el servidor para todas ellas en **Compute**.
 - **Copias de seguridad y recuperación.** Están incluidas en las copias de seguridad del servidor y se mueven con él en una recuperación a un punto en el tiempo. `rebase cloud db backup create --database analytics` genera un volcado de una de ellas, y restaurar ese volcado escribe de nuevo en la misma base de datos.
@@ -297,4 +297,4 @@ El PostgreSQL gestionado de un proyecto en [Rebase Cloud](/docs/deployment/cloud
 
 Una variable que defines tú mismo tiene prioridad: con tu propia `DATABASE_URL__ANALYTICS` en el entorno del proyecto, la plataforma no crea nada para esa clave. En un proyecto que aporta su propio servidor de bases de datos no se crea ninguna base de datos; en su lugar, define una `DATABASE_URL__<KEY>` para cada una.
 
-Los buckets funcionan igual. En cuanto el bucket predeterminado del proyecto se ejecuta en [Rebase Storage](/docs/deployment/rebase-storage/), cada `bucket("media")` obtiene un bucket y una clave propios en el siguiente despliegue, vinculados como `S3_BUCKET__MEDIA` y el resto de sus variables `__MEDIA`. Los bytes almacenados se miden por proyecto, sumando todos sus buckets. Con buckets propios, asocia cada uno con `rebase cloud storage attach --source <key>`.
+Los buckets funcionan igual. En cuanto el bucket predeterminado del proyecto se ejecuta en [Corabase Storage](/docs/deployment/rebase-storage/), cada `bucket("media")` obtiene un bucket y una clave propios en el siguiente despliegue, vinculados como `S3_BUCKET__MEDIA` y el resto de sus variables `__MEDIA`. Los bytes almacenados se miden por proyecto, sumando todos sus buckets. Con buckets propios, asocia cada uno con `rebase cloud storage attach --source <key>`.

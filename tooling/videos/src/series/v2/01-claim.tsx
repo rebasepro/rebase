@@ -23,11 +23,11 @@ const AMBER = "#F59E0B";
 
 const SCRIPT = lines([
     ["hook", "My coding agent just deployed a production backend, and I haven't created an account yet."],
-    ["run", "One Rebase Cloud command spins up Postgres, pushes the schema, and puts the API on a real public address."],
+    ["run", "One Corabase Cloud command spins up Postgres, pushes the schema, and puts the API on a real public address."],
     ["locked", "Until a human claims the project, mail ports remain shut, secrets stay hidden, and the whole stack deletes itself after seventy-two hours."],
     ["handover", "When the app works, my agent hands me a single-use link. I click it, and the backend moves into my org."],
     ["rotate", "Claiming revokes the agent's bootstrap token and rotates the service key, with one restart."],
-    ["close", "Let agents build at full speed, then take the keys back. Rebase Cloud."],
+    ["close", "Let agents build at full speed, then take the keys back. Corabase Cloud."],
 ]);
 
 /* ── inline icons ───────────────────────────────────────────────────── */
@@ -161,11 +161,11 @@ const Run: React.FC = () => {
                         </div>
                         <div style={{ display: "flex", gap: 16 }}>
                             <span style={{ color: INK.muted, width: tall ? 78 : 88, flexShrink: 0 }}>Admin</span>
-                            <span style={{ color: INK.copy }}>https://app.rebase.pro/projects/shop-4k9a?open=admin</span>
+                            <span style={{ color: INK.copy }}>https://app.corabase.dev/projects/shop-4k9a?open=admin</span>
                         </div>
                         <div style={{ display: "flex", gap: 16 }}>
                             <span style={{ color: INK.muted, width: tall ? 78 : 88, flexShrink: 0 }}>Claim</span>
-                            <span style={{ color: AMBER }}>https://app.rebase.pro/claim/c_9x82f1…</span>
+                            <span style={{ color: AMBER }}>https://app.corabase.dev/claim/c_9x82f1…</span>
                         </div>
                     </div>
                 </Window>
@@ -474,7 +474,7 @@ const Handover: React.FC = () => {
                         <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
                             <Dot color={claimed > 0.5 ? GREEN : ACCENT} size={6} />
                             <span style={{ fontFamily: FONT.mono, fontSize: 14, letterSpacing: "0.08em", color: INK.copy }}>
-                                REBASE CLOUD
+                                CORABASE CLOUD
                             </span>
                         </div>
                         <div
@@ -494,8 +494,8 @@ const Handover: React.FC = () => {
                             }}
                         >
                             {settled > 0.5
-                                ? "https://app.rebase.pro/projects/shop-4k9a?open=admin"
-                                : "https://app.rebase.pro/claim/c_9x82f1"}
+                                ? "https://app.corabase.dev/projects/shop-4k9a?open=admin"
+                                : "https://app.corabase.dev/claim/c_9x82f1"}
                         </div>
                         <span
                             style={{
@@ -524,7 +524,7 @@ const Handover: React.FC = () => {
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
                                 <div>
                                     <div style={{ fontFamily: FONT.mono, fontSize: 14, letterSpacing: TRACKING.eyebrow, color: INK.muted }}>
-                                        REBASE CLOUD · CLAIM PROJECT
+                                        CORABASE CLOUD · CLAIM PROJECT
                                     </div>
                                     <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: tall ? 26 : 30, color: INK.high, marginTop: 4 }}>
                                         Claim project <span style={{ fontFamily: FONT.mono, color: ACCENT }}>shop-4k9a</span>

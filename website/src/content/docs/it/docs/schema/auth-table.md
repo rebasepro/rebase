@@ -1,5 +1,5 @@
 ---
-sourceHash: 6d0133e3a1068d99
+sourceHash: 40cf17487ecdb510
 title: La tabella utenti
 sidebar_label: Tabella utenti
 description: "defineAuthTable dichiara la tabella in cui auth memorizza gli utenti: le colonne necessarie ad auth, un criterio di auto-lettura, colonne di privilegio per soli amministratori e il modello di accesso — ruoli, ambiti dell'app, chiavi personali e hook del ciclo di vita dell'utente."
@@ -92,7 +92,7 @@ Per aggiungere colonne, ruoli o hook, dichiarala: parti dal file
 una migrazione generata con `db generate` la crea con `IF NOT EXISTS`.
 Dopodiché, aggiungi le tue colonne.
 
-## Utenti gestiti fuori da Rebase
+## Utenti gestiti fuori da Corabase
 
 Un backend il cui `auth` è un [`AuthAdapter`](/docs/backend/auth-adapters/)
 non serve una propria tabella utenti: gli utenti appartengono all'adapter, e il
@@ -146,7 +146,7 @@ export const members = defineAuthTable("members", {
 ```
 
 Una `temporaryPassword` restituita da `onResetPassword` diventa la password dell'account:
-Rebase ne calcola l'hash, la salva, disconnette l'utente da tutte le sessioni e
+Corabase ne calcola l'hash, la salva, disconnette l'utente da tutte le sessioni e
 la mostra all'amministratore affinché la trasmetta. Non restituire alcun valore se
 l'hook invia un proprio link di reimpostazione; in tal caso la password rimane invariata
 finché l'utente non ne imposta una nuova, e le sessioni vengono comunque terminate.

@@ -1,7 +1,7 @@
 /**
  * CLI command: `rebase cloud <group> [action] [options]`
  *
- * A single entry point for everything you do against Rebase Cloud — the hosted
+ * A single entry point for everything you do against Corabase Cloud — the hosted
  * control plane. Auth, project link, deploys, databases, and the rest are all
  * dispatched from here. Individual groups live in sibling modules; this file
  * only routes and prints help.
@@ -611,7 +611,7 @@ export const CLOUD_GROUPS: HelpAction[] = [
     { action: "unlink", section: "Project link", description: "Remove the link" },
     { action: "use", section: "Project link", args: "[org]", description: "Select the active organization" },
     { action: "open", section: "Project link", description: "Open the console in a browser" },
-    { action: "connect", section: "Project link", args: "<url>", description: "Add a self-hosted instance to your account, so the Rebase connector in Claude reaches it" },
+    { action: "connect", section: "Project link", args: "<url>", description: "Add a self-hosted instance to your account, so the Corabase connector in Claude reaches it" },
 
     { action: "init", section: "Projects", description: "With --claim: a live backend with no account, and a link to claim it within 72 hours" },
     { action: "claim", section: "Projects", description: "The claim link of the project `init --claim` made here, and the time left; --open opens it" },
@@ -668,13 +668,13 @@ export const CLOUD_GROUP_NAMES = CLOUD_GROUPS.map(g => g.action);
 function printCloudHelp(): void {
     printGroupHelp({
         command: "cloud",
-        title: "Manage your apps on Rebase Cloud",
+        title: "Manage your apps on Corabase Cloud",
         actions: CLOUD_GROUPS,
         notes: [
             "Most commands act on the linked project (.rebase/cloud.json) unless --project is given.",
             "With REBASE_TOKEN set (a token from `rebase cloud tokens create`), commands use it instead of your login.",
             "Every group answers `--help` with its own page: actions, arguments and flags.",
-            "Docs: https://rebase.pro/docs"
+            "Docs: https://corabase.dev/docs"
         ]
     });
 }

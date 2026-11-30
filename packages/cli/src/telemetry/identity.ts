@@ -109,7 +109,7 @@ export const PROJECT_ID_FILE = "telemetry-project.json";
  * `rebase.json` proves this really is a project root. An earlier version
  * required `.rebase/` to already exist, on the assumption that `rebase init`
  * created it — it does not. It is written only when a scaffold is linked to
- * Rebase Cloud, so every self-hosted project reported no `projectId` at all,
+ * Corabase Cloud, so every self-hosted project reported no `projectId` at all,
  * for ever. That silently broke the funnel this id exists for, on exactly the
  * population the telemetry is meant to learn about.
  *

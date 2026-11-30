@@ -6,7 +6,7 @@
  *
  * `LEGACY_RLS_SCHEMA` / `_UID_SQL` / `_ROLES_SQL` / `_JWT_SQL` in
  * `packages/types/src/types/rls-functions.ts` name the `auth.uid()` form that
- * Rebase wrote before the schema rename (`d9da841ec`, released in 0.14.0).
+ * Corabase wrote before the schema rename (`d9da841ec`, released in 0.14.0).
  * Anything that reads a policy back has to recognise both eras, or it reports
  * the framework's own output as foreign drift.
  *

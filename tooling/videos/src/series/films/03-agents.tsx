@@ -26,12 +26,12 @@ const ACCENT = CHROMA.cyan; // was yellow; coral is this film's 403
 
 const SCRIPT = [
     { id: "hook", at: 15, words: "Your next teammate is an agent. So what is it allowed to touch?".split(" ") },
-    { id: "mcp", at: 150, words: "Rebase ships an MCP server. One file connects your agent to your backend, with forty-four tools for data, schema, branches, functions and cron.".split(" ") },
+    { id: "mcp", at: 150, words: "Corabase ships an MCP server. One file connects your agent to your backend, with forty-four tools for data, schema, branches, functions and cron.".split(" ") },
     { id: "key", at: 400, words: "You give it a key that holds exactly what it needs, like reading articles.".split(" ") },
     { id: "refuse", at: 560, words: "When it tries to write, the API refuses, and names the permission it is missing.".split(" ") },
     { id: "guard", at: 740, words: "Its destructive tools refuse to touch a remote backend unless you switch that on.".split(" ") },
-    { id: "skills", at: 905, words: "Twenty-three skills teach it how Rebase works, so the code it writes fits your project.".split(" ") },
-    { id: "close", at: 1085, words: "Rebase is open source. Your agents get the same API and the same rules as everyone else.".split(" ") },
+    { id: "skills", at: 905, words: "Twenty-three skills teach it how Corabase works, so the code it writes fits your project.".split(" ") },
+    { id: "close", at: 1085, words: "Corabase is open source. Your agents get the same API and the same rules as everyone else.".split(" ") },
 ];
 
 const MCP_JSON = `{

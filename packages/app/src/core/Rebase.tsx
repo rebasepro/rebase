@@ -46,7 +46,7 @@ import { useEffectiveRoleState } from "./effective_role_state";
  * If you are using independent components of the admin
  * you need to wrap them with this main component, so the internal hooks work.
  *
- * This is the main component of Rebase. It acts as the provider of all the
+ * This is the main component of Corabase. It acts as the provider of all the
  * internal contexts and hooks.
  *
  * You only need to use this component if you are building a custom app.
@@ -169,9 +169,9 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
         const registered = new Set(resolvedSlots.map(s => s.slot).filter(slot => dead.has(slot)));
         for (const slot of registered) {
             console.warn(
-                `[Rebase] A component is registered for the "${slot}" slot, which this ` +
+                `[Corabase] A component is registered for the "${slot}" slot, which this ` +
                 "build declares but renders nowhere — nothing will appear. This is a gap " +
-                "in Rebase, not in your plugin."
+                "in Corabase, not in your plugin."
             );
         }
     }, [resolvedSlots]);
@@ -345,11 +345,11 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
         if (built.length === 1) return built[0];
         if (built.length > 1) {
             throw new Error(
-                "[Rebase] Several data sources are registered but none is the default. " +
+                "[Corabase] Several data sources are registered but none is the default. " +
                 "Pass a `client`, or key one `dataSources` entry \"(default)\"."
             );
         }
-        throw new Error("Rebase requires either `client` or a `dataSources` entry with a driver to be provided");
+        throw new Error("Corabase requires either `client` or a `dataSources` entry with a driver to be provided");
     }, [client, simulatedClient, dataSourcesValue, entityDataOptions, dataChanges]);
 
     // The flat rows the row hooks (`useRows`, …) read: the same default
@@ -400,7 +400,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
                 // later moment. In a test worker that moment is after the file
                 // finished, which closes the run's console channel mid-write
                 // and fails an otherwise green suite.
-                if (!cancelled) console.debug("[Rebase] Could not load storage sources", e);
+                if (!cancelled) console.debug("[Corabase] Could not load storage sources", e);
             });
         return () => { cancelled = true; };
     }, [client, authUid, loginSkipped, storageEnabled]);
@@ -502,7 +502,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
             return defaultDriver.admin;
         }
 
-        // 2. Auto-derive from the client's WebSocket connection (Rebase backend)
+        // 2. Auto-derive from the client's WebSocket connection (Corabase backend)
         const ws = client?.ws;
         if (ws && canExecuteSql(ws)) {
             const wsAdmin = ws;
@@ -529,7 +529,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
 
     if (!resolvedStorage && typeof console !== "undefined") {
         console.warn(
-            "[Rebase] No storageSource provided. File upload features will not work. " +
+            "[Corabase] No storageSource provided. File upload features will not work. " +
             "Provide storageSource via props or through a RebaseClient."
         );
     }

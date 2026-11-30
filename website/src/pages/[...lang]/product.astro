@@ -17,15 +17,15 @@ import Layout from '../../layouts/Layout.astro';
 // Routed through t() like every other page. These two were hardcoded in English,
 // so /es/product, /de/product and /fr/product shipped an English title and
 // description while the localized product.meta.* keys went unread. The keys now
-// carry this exact copy — they had drifted to "Rebase Product Ecosystem", so
+// carry this exact copy — they had drifted to "Corabase Product Ecosystem", so
 // switching to t() first would have downgraded the English.
 const title = t("product.meta.title");
 const description = t("product.meta.description");
 
 import ProductContent from '../../components/pages/ProductContent.astro';
 const breadcrumbs = [
-    { name: "Home", url: "https://rebase.pro" },
-    { name: "Product", url: "https://rebase.pro/product" }
+    { name: "Home", url: "https://corabase.dev" },
+    { name: "Product", url: "https://corabase.dev/product" }
 ];
 ---
 <Layout title={title} description={description} breadcrumbs={breadcrumbs}>

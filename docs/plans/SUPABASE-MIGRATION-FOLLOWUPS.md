@@ -21,12 +21,12 @@ Still open, and why:
 - **`rebase migrate supabase`:** its pieces now exist; the command that runs them in order does not.
 
 What is left from the feedback written during the Triptelier migration
-(Supabase + Vercel → Rebase Cloud, 2026-11-18). The bugs found there are fixed
+(Supabase + Vercel → Corabase Cloud, 2026-11-18). The bugs found there are fixed
 on branch `claude/migration-feedback-fixes-5af765`; this note covers the items
 that are product decisions, live in the control plane (`saas/`), or could not be
 reproduced. Each says what was found, what to build, and what to decide first.
 
-## C1. `users delete` answers 500 on Rebase Cloud. Cause is in the control plane
+## C1. `users delete` answers 500 on Corabase Cloud. Cause is in the control plane
 
 **Found.** The 500 does not come from the tenant. The tenant's runtime log
 (`rebase cloud logs --runtime --project triptelier --since 24h`) has a request
@@ -40,7 +40,7 @@ identical in 0.33.0 and 0.33.2 (`git diff v0.33.0 v0.33.2` touches none of it),
 so the runtime/bundle skew is not the cause, and the hand-added
 `agencies.owner_id → rebase.users(id) ON DELETE CASCADE` never ran.
 
-The request goes CLI → `app.rebase.pro/api/functions/studio/:projectId/proxy/*`
+The request goes CLI → `app.corabase.dev/api/functions/studio/:projectId/proxy/*`
 (`saas/backend/functions/studio.ts`) → tenant. A local reproduction of that
 proxy's forwarding (Hono + `@hono/node-server`, the same header stripping and
 `fetch(…, { body: c.req.raw.body, duplex: "half" })`) forwards a body-less
@@ -137,7 +137,7 @@ the static mount cannot express. Proposal: a `redirects` array on a static app
 entry in `rebase.json`,
 `{ "from": "/old/:path*", "to": "/new/:path*", "status": 308, "host"?: "…", "query"?: { "k": "v" } }`,
 compiled into the bundle manifest and applied by `serveSPA` before files, and
-on Rebase Cloud at the edge. Decide the matching syntax (Vercel's `:param*` is
+on Corabase Cloud at the edge. Decide the matching syntax (Vercel's `:param*` is
 the most familiar) and whether `rebase migrate` converts `vercel.json`.
 
 ## Item 10 (rest). Bulk user import keeping ids

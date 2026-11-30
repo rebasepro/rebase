@@ -93,7 +93,7 @@ export async function writeDrizzleSchema(options: GenerateFileOptions): Promise<
     }
 }
 
-/** A column whose DEFAULT calls one of Rebase's own `rebase.*` functions. */
+/** A column whose DEFAULT calls one of Corabase's own `rebase.*` functions. */
 export interface RebaseFunctionDefault {
     table: string;
     column: string;
@@ -135,7 +135,7 @@ export function rebaseFunctionDefaultsProblem(ddl: string): string | undefined {
     const found = rebaseFunctionDefaults(ddl);
     if (found.length === 0) return undefined;
     return [
-        `${found.length === 1 ? "A column's DEFAULT calls" : `${found.length} columns' DEFAULTs call`} a Rebase function, which the schema planner (Atlas) cannot build:`,
+        `${found.length === 1 ? "A column's DEFAULT calls" : `${found.length} columns' DEFAULTs call`} a Corabase function, which the schema planner (Atlas) cannot build:`,
         ...found.map((f) => `  - ${f.table}.${f.column}  DEFAULT ${f.expression}`),
         "For the caller's id, declare the column `.onCreateUser()` (or `.onUpdateUser()`) instead of `.default(sql`rebase.uid()`)`: the server writes it.",
         "For anything else, set the value in the table's `hooks: { beforeSave }`."

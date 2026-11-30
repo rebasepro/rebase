@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The Rebase Cloud price list the pricing page computes from is the control
+ * The Corabase Cloud price list the pricing page computes from is the control
  * plane's, exported — never typed. This checks that what is here is still
  * exactly what was exported, and has the shape the page reads.
  *

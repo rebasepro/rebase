@@ -6,7 +6,7 @@
  * an `AuthAdapter` to `initializeRebaseBackend()`.
  *
  * The middleware:
- * 1. Checks for API key tokens (`rk_` prefix) first — these are Rebase-level
+ * 1. Checks for API key tokens (`rk_` prefix) first — these are Corabase-level
  * 2. Falls back to `adapter.verifyRequest(request)` to resolve the user
  * 3. Scopes the DataDriver via `withAuth()` for RLS
  * 4. Rejects a presented-but-unverifiable token with 401, whatever
@@ -189,7 +189,7 @@ export function createAdapterAuthMiddleware(options: AdapterAuthMiddlewareOption
         // present and does not verify is a 401 below, exactly as in
         // `createAuthMiddleware` — see the comment there.
         const presentedToken = extractBearerToken(c.req.header("authorization"));
-        // ── API Key check (Rebase-level, independent of auth adapter) ────
+        // ── API Key check (Corabase-level, independent of auth adapter) ────
         if (apiKeyStore) {
             const token = presentedToken ?? "";
             if (token.startsWith("rk_")) {

@@ -7,7 +7,7 @@ import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
  * 100 rows showing 3 MB photos at 40 px downloaded ~300 MB; as 96 px webp
  * renditions it is ~1 MB.
  *
- * Only for a URL of the Rebase storage file route (`…/storage/file/…`) — a
+ * Only for a URL of the Corabase storage file route (`…/storage/file/…`) — a
  * Firebase or custom source's URL, or an external one, is left as it is — and
  * only for an image the server would transform (not SVG, not GIF).
  *

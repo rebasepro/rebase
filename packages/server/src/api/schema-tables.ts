@@ -217,7 +217,7 @@ function asPolicy(compiled: CompiledRulePolicy, injected: boolean, rule: number 
         roles: [...compiled.roles],
         using: compiled.using,
         withCheck: compiled.withCheck,
-        // An admin-request companion is Rebase's, whatever rule it rides on.
+        // An admin-request companion is Corabase's, whatever rule it rides on.
         injected: injected || compiled.adminRequestTarget === true,
         ...(rule !== undefined && compiled.adminRequestTarget !== true ? { rule } : {})
     };
@@ -230,7 +230,7 @@ function asPolicy(compiled: CompiledRulePolicy, injected: boolean, rule: number 
  * reads, keyed by slug.
  *
  * Reads the declared tables' descriptors. Introspected tables are not among
- * them: Rebase did not generate their policies and cannot say what they are.
+ * them: Corabase did not generate their policies and cannot say what they are.
  *
  * A rule that cannot be compiled (an `existsIn` naming a table this backend
  * does not hold) contributes no policy and is logged; the rest still are.

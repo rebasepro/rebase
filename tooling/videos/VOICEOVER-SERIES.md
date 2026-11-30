@@ -1,7 +1,7 @@
-# Rebase — the series — voice-over scripts
+# Corabase — the series — voice-over scripts
 
 Ten short films, released one at a time. Each one makes **one** case for
-Rebase to a developer choosing a stack in 2026, in under a minute, with you on
+Corabase to a developer choosing a stack in 2026, in under a minute, with you on
 camera like the desk film. Every film comes in **two shapes from the same
 take**: 16:9 (`Series-<id>`) and 9:16 (`Series-<id>-Tall`, a split screen
 with you in the lower half).
@@ -9,7 +9,7 @@ with you in the lower half).
 **The same voice as the desk film.** One engineer showing another something
 real. Friendly, professional, present tense. Every sentence has a subject
 and a verb. No slogans, no jabs at anyone, and no "this one". Every film
-closes on "Rebase is open source", then one sentence about what you get.
+closes on "Corabase is open source", then one sentence about what you get.
 
 **Every claim is checked against the repo**, and every string on screen is
 the product's own: a log line, an error, a generated policy, a command. The
@@ -17,7 +17,7 @@ the product's own: a log line, an error, a generated policy, a command. The
 an illustration rather than product output (the middleware routes in 02, the
 three hand-written files in 05), the source comment in the film says so.
 
-**Rebase Cloud is never mentioned.** "Anywhere a container runs" means the
+**Corabase Cloud is never mentioned.** "Anywhere a container runs" means the
 viewer's own infrastructure.
 
 ## Recording
@@ -66,12 +66,12 @@ plays. You come back for the last line, which is always to camera.
 | Line | Script |
 |------|--------|
 | hook | What if your editor knew your database as well as you do? |
-| schema | In Rebase, a collection file describes each table once. |
-| generate | From it, Rebase writes the types for your client, and keeps them current while you work. |
+| schema | In Corabase, a collection file describes each table once. |
+| generate | From it, Corabase writes the types for your client, and keeps them current while you work. |
 | query | So your editor checks every query as you write it. |
 | typo | A typo is a red line in your editor, not an error in production. |
 | server | Your server code gets the same typed API, so the backend and the frontend agree. |
-| close | Rebase is open source. Point it at your Postgres, and your types come with it. |
+| close | Corabase is open source. Point it at your Postgres, and your types come with it. |
 
 **Proof.** The collection is an excerpt of the CLI template's `posts.ts`. The
 generator lines are `rebase generate-sdk`'s own. `rebase dev` regenerates the
@@ -85,11 +85,11 @@ types on save. The error is what `tsc` printed against a generated `Database`
 | Line | Script |
 |------|--------|
 | hook | Most apps keep their access rules in middleware. Miss one check, and the data is open. |
-| rule | Rebase puts the rule in the collection, right next to the table it protects. |
+| rule | Corabase puts the rule in the collection, right next to the table it protects. |
 | policy | Then it becomes a real Postgres policy, and the database checks it on every request. |
 | everyone | Your app, your admin panel and your agents all reach the data through those policies. |
-| lock | If a table can't get row-level security, Rebase locks it rather than serve it unprotected. |
-| close | Rebase is open source. Your rules live in Postgres, where nobody can forget to call them. |
+| lock | If a table can't get row-level security, Corabase locks it rather than serve it unprotected. |
+| close | Corabase is open source. Your rules live in Postgres, where nobody can forget to call them. |
 
 **Proof.** The rule `{ name: "own_orders", operation: "select", ownerField:
 "customer_id" }` and the SQL on screen are exactly what
@@ -106,12 +106,12 @@ request".
 | Line | Script |
 |------|--------|
 | hook | Your next teammate is an agent. So what is it allowed to touch? |
-| mcp | Rebase ships an MCP server. One file connects your agent to your backend, with forty-four tools for data, schema, branches, functions and cron. |
+| mcp | Corabase ships an MCP server. One file connects your agent to your backend, with forty-four tools for data, schema, branches, functions and cron. |
 | key | You give it a key that holds exactly what it needs, like reading articles. |
 | refuse | When it tries to write, the API refuses, and names the permission it is missing. |
 | guard | Its destructive tools refuse to touch a remote backend unless you switch that on. |
-| skills | Twenty-three skills teach it how Rebase works, so the code it writes fits your project. |
-| close | Rebase is open source. Your agents get the same API and the same rules as everyone else. |
+| skills | Twenty-three skills teach it how Corabase works, so the code it writes fits your project. |
+| close | Corabase is open source. Your agents get the same API and the same rules as everyone else. |
 
 **Proof.** `.mcp.json` as `rebase init` writes it; 44 local tools in
 packages/mcp; `rebase api-keys create --scopes data:read:articles`; the 403
@@ -124,12 +124,12 @@ local.* unless `REBASE_MCP_ALLOW_REMOTE_WRITES=true`; 23 skills in
 | Line | Script |
 |------|--------|
 | hook | Before you pick a backend, ask who holds the keys. |
-| licence | Rebase is MIT licensed. The code is yours to read, change and run. |
+| licence | Corabase is MIT licensed. The code is yours to read, change and run. |
 | data | Your data lives in plain Postgres tables, in a database you choose: your own server, Neon, Supabase, RDS or Cloud SQL. |
 | run | You can deploy it anywhere a container runs, with guides for AWS, Google Cloud, Azure, Fly, Railway and Hetzner. |
 | backup | Backups are standard Postgres dumps: one command takes them, and another restores them. |
 | eject | And rebase eject writes the entry point, the Dockerfile and the compose file into your repo. |
-| close | No vendor sits between you and your data. Rebase is open source, and the backend is yours. |
+| close | No vendor sits between you and your data. Corabase is open source, and the backend is yours. |
 
 **Proof.** MIT licence. The deploy guides in docs/deploy. `rebase build` and
 `docker compose up -d`. `rebase db backup` shells out to `pg_dump`; its line
@@ -142,11 +142,11 @@ on screen (commands/eject.ts).
 | Line | Script |
 |------|--------|
 | hook | How many times have you described the same table? Once for the database, once for the API, and once more for the types. |
-| once | With Rebase, you describe it once, in a single TypeScript file. |
+| once | With Corabase, you describe it once, in a single TypeScript file. |
 | becomes | From it come the Drizzle schema, the REST routes, the OpenAPI spec, the typed SDK and the Postgres policies. |
 | panel | If you want one, the same file also renders an admin panel. |
 | change | Change a field, and every surface follows, because there is no second model to keep in sync. |
-| close | Rebase is open source. You write the table down once, and the rest is generated. |
+| close | Corabase is open source. You write the table down once, and the rest is generated. |
 
 The repeated "once" in the hook and the close is deliberate.
 
@@ -161,13 +161,13 @@ applied" after the change, because adding an enum value does not change it.
 
 | Line | Script |
 |------|--------|
-| hook | Here's everything it takes to start a Rebase backend. |
+| hook | Here's everything it takes to start a Corabase backend. |
 | init | One command creates the project. You pick a template, and it writes the collections for you. |
-| agent | It can set up the MCP server and the Rebase skills for your coding agent, too. |
-| dev | Then run dev. With no database configured, Rebase runs a development Postgres inside your project. |
+| agent | It can set up the MCP server and the Corabase skills for your coding agent, too. |
+| dev | Then run dev. With no database configured, Corabase runs a development Postgres inside your project. |
 | up | There's no Docker, no cloud account and nothing else to install. The API and the admin panel are up. |
 | own | When you're ready for your own Postgres, you set one line in the env file. |
-| close | Rebase is open source. Two commands, and you're building. |
+| close | Corabase is open source. Two commands, and you're building. |
 
 **Proof.** init's prompts as inquirer prints them once answered
 (commands/init.ts, agent-setup.ts); *✓ Project my-app created successfully!*;
@@ -182,12 +182,12 @@ project path. No speed is claimed.
 | Line | Script |
 |------|--------|
 | hook | Realtime is easy to demo, and hard to secure. |
-| listen | In Rebase, a client listens to a query, and gets new results whenever the data changes. |
+| listen | In Corabase, a client listens to a query, and gets new results whenever the data changes. |
 | keys | When a row is written, the database announces which row it was, never what's in it. |
 | rerun | Then each subscriber's query runs again, as that subscriber, under their own policies. |
 | hidden | So a row someone isn't allowed to see never reaches their screen. |
 | nothing | The rules are the same Postgres policies as before, so realtime needs no rules of its own. |
-| close | Rebase is open source. Live data, under the same rules as every other request. |
+| close | Corabase is open source. Live data, under the same rules as every other request. |
 
 **Proof.** The `.where().orderBy().limit().listen()` chain is the client's.
 The change trigger sends keys only on `rebase_cdc`. The server re-runs each
@@ -201,11 +201,11 @@ payload.
 | Line | Script |
 |------|--------|
 | hook | Some projects need an admin panel. Plenty of them never will. |
-| headless | So Rebase can start without one. With one flag, you get an API over your database and no UI at all. |
+| headless | So Corabase can start without one. With one flag, you get an API over your database and no UI at all. |
 | add | When you do want a panel, it's a React app that sits on top of the same backend. |
 | same | Its data goes through the same API as your app, under the same policies. |
 | views | It gives you tables, cards, kanban boards, and views you write yourself in React. |
-| close | Rebase is open source. Add the panel, or skip it. Your API doesn't change either way. |
+| close | Corabase is open source. Add the panel, or skip it. Your API doesn't change either way. |
 
 **Proof.** `rebase init --headless` and the choice it prints (*Backend only —
 headless API over your database. No collections, no UI*); the headless
@@ -220,11 +220,11 @@ the demo. `admin.customViews` is the real option, with `key`, `name` and
 | Line | Script |
 |------|--------|
 | hook | Tables are the easy part of a backend. Then come the endpoints, the scheduled jobs, the queues and the files. |
-| function | In Rebase, a function is a file. You drop it in the functions folder, and it becomes an endpoint. |
+| function | In Corabase, a function is a file. You drop it in the functions folder, and it becomes an endpoint. |
 | cron | A cron job is a file too, with its schedule written right in it. |
 | queue | Queues and background jobs run on Postgres, with retries, so there's no Redis to run. |
 | storage | File storage is a field on your collection, with local disk, S3 or Google Cloud Storage behind it. |
-| close | Rebase is open source. The whole backend lives in one repo, and runs in one process until you choose to split it. |
+| close | Corabase is open source. The whole backend lives in one repo, and runs in one process until you choose to split it. |
 
 **Proof.** `backend/functions/hello.ts` is mounted at `/api/functions/hello`
 (the template's own). A cron file default-exports `defineCron` (cron-loader.ts),
@@ -239,11 +239,11 @@ processes.
 | Line | Script |
 |------|--------|
 | hook | You already have a database. Moving it somewhere new is the last thing you want. |
-| point | Rebase doesn't ask you to. You point it at the Postgres you have, and it maps the schema. |
+| point | Corabase doesn't ask you to. You point it at the Postgres you have, and it maps the schema. |
 | read | Introspection only reads. Your tables and your rows stay exactly where they are. |
 | files | Each table becomes a typed collection file in your repo, with its relations included. |
 | surface | From those files you get the API, the typed SDK and an admin panel, on the data you already have. |
-| close | Rebase is open source. Keep your database, and add the backend. |
+| close | Corabase is open source. Keep your database, and add the backend. |
 
 **Proof.** `init --database-url … --introspect` and the introspector's lines
 (introspect-db.ts): *Connected to database*, *Introspecting schema

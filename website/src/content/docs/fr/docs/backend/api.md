@@ -1,5 +1,5 @@
 ---
-sourceHash: 0bf57d1cace4fe7c
+sourceHash: 94c6c327bc4729a8
 title: API REST
 sidebar_label: API REST
 description: Points de terminaison d'API REST générés automatiquement pour chaque table, avec filtrage, tri, pagination et inclusion des relations.
@@ -7,7 +7,7 @@ description: Points de terminaison d'API REST générés automatiquement pour ch
 
 ## Vue d'ensemble
 
-Rebase génère automatiquement une API complète à partir de vos tables :
+Corabase génère automatiquement une API complète à partir de vos tables :
 
 - **API REST** — Points de terminaison CRUD pour chaque table sur `/api/data/:slug`
 - **Spécification OpenAPI** — Spécification lisible par machine sur `/api/docs`, servie à chaque appelant connecté pour les tables qu'il est autorisé à voir
@@ -50,7 +50,7 @@ DELETE /api/data/authors/42/posts/7       → delete the post
 
 #### Mécanismes de routage et analyse des segments
 
-Pour gérer des profondeurs d'imbrication arbitraires, Rebase route les requêtes entrantes à l'aide de l'expression régulière de paramètre `:rest{.+}` de Hono. Le moteur interne d'analyse des segments analyse les chemins en comptant les segments séparés par des barres obliques :
+Pour gérer des profondeurs d'imbrication arbitraires, Corabase route les requêtes entrantes à l'aide de l'expression régulière de paramètre `:rest{.+}` de Hono. Le moteur interne d'analyse des segments analyse les chemins en comptant les segments séparés par des barres obliques :
 - **Nombre impair de segments** (par ex. `authors/42/posts` -> 3 segments) représente une requête de liste sur la table associée.
 - **Nombre pair de segments** (par ex. `authors/42/posts/7` -> 4 segments) représente une opération sur un identifiant de ligne spécifique. Le dernier segment est extrait pour servir d'identifiant cible.
 

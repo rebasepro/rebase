@@ -13,7 +13,7 @@
  *
  * A stale pin is not a cosmetic problem. `FROM rebasepro/server:0.14.1` is a
  * copyable instruction, and a reader who follows it gets an old runtime and the
- * bugs fixed since. So: a literal version on a Rebase-owned anchor must be the
+ * bugs fixed since. So: a literal version on a Corabase-owned anchor must be the
  * current one.
  *
  * ## Where the line is drawn
@@ -39,7 +39,7 @@
  * disarm the guard. Lines carrying a comparison or a directional word are
  * therefore exempt from the bare-version rule.
  *
- * The bare-version rule only matches `0.x.y`, which is what Rebase ships today.
+ * The bare-version rule only matches `0.x.y`, which is what Corabase ships today.
  * Example versions belonging to *the reader's* project (`tag: "1.4.0"`,
  * `app-1.4.0.tar.gz`, `acme/api:1.4.0`) are deliberately outside it — they are
  * the user's numbers and must not move. Anchored patterns keep working after

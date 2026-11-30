@@ -23,13 +23,13 @@ const ACCENT = CHROMA.cyan;
 const GREEN = "#34D399";
 
 const SCRIPT = lines([
-    ["hook", "Here's everything it takes to start a Rebase backend."],
+    ["hook", "Here's everything it takes to start a Corabase backend."],
     ["init", "One command creates the project. You pick a template, and it writes the collections for you."],
-    ["agent", "It can set up the MCP server and the Rebase skills for your coding agent, too."],
-    ["dev", "Then run dev. With no database configured, Rebase runs a development Postgres inside your project."],
+    ["agent", "It can set up the MCP server and the Corabase skills for your coding agent, too."],
+    ["dev", "Then run dev. With no database configured, Corabase runs a development Postgres inside your project."],
     ["up", "There's no Docker, no cloud account and nothing else to install. The API and the admin panel are up."],
     ["own", "When you're ready for your own Postgres, you set one line in the env file."],
-    ["close", "Rebase is open source. Two commands, and you're building."],
+    ["close", "Corabase is open source. Two commands, and you're building."],
 ]);
 
 /* ── the one take ───────────────────────────────────────────────────── */
@@ -49,20 +49,20 @@ interface Row {
 
 const ROWS: Row[] = [
     { part: "init", cmd: "pnpm dlx @rebasepro/cli init", at: 6 },
-    { part: "init", text: "Rebase — Create a new project 🚀", color: INK.high, at: 30 },
+    { part: "init", text: "Corabase — Create a new project 🚀", color: INK.high, at: 30 },
     { part: "init", text: "✔ Project name: my-app", at: 38 },
     { part: "init", text: "✔ What do you want to build? Backend + admin", at: 46 },
     { part: "init", text: "✔ Choose a starter template: Blog", at: "template," },
     { part: "init", text: "✔ PostgreSQL connection string (blank = a managed database for this project, no setup):", at: "writes" },
-    { part: "agent", text: "✔ Set up Rebase skills and the Rebase MCP server for your AI coding agent(s)? Yes", at: "MCP" },
+    { part: "agent", text: "✔ Set up Corabase skills and the Corabase MCP server for your AI coding agent(s)? Yes", at: "MCP" },
     { part: "agent", text: "  Copying project files...", at: "agent," },
     { part: "agent", text: "✓ Project my-app created successfully!", color: GREEN, at: "too." },
     { part: "dev", cmd: "cd my-app && pnpm run dev", at: 6 },
-    { part: "dev", text: "  🚀 Rebase Dev Server", color: INK.high, at: "configured," },
+    { part: "dev", text: "  🚀 Corabase Dev Server", color: INK.high, at: "configured," },
     { part: "dev", text: "  Starting the development database…", at: "runs" },
     { part: "dev", text: "  ↳ Database = the managed development database (PGlite)", color: ACCENT, at: "development" },
     { part: "dev", text: "  Applied 4 additive schema change(s) before boot.", at: "inside" },
-    { part: "up", text: "✦ Rebase is ready!", color: GREEN, at: "API" },
+    { part: "up", text: "✦ Corabase is ready!", color: GREEN, at: "API" },
     { part: "up", text: "➜ Admin: http://localhost:5236", color: INK.high, at: "admin" },
     { part: "up", text: "➜ API:   http://localhost:3417", color: INK.high, at: "admin" },
     { part: "up", text: "First login: the first account to register becomes admin", at: "up." },

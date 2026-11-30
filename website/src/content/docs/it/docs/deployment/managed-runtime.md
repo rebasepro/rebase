@@ -1,8 +1,8 @@
 ---
-sourceHash: 6cf201fcae853f37
+sourceHash: debf925b131ec9a1
 title: Runtime backend gestito
 sidebar_label: Runtime gestito
-description: Cosa può e non può fare un backend con runtime "managed" su Rebase Cloud — pacchetti e binari, memoria e CPU, timeout e dimensioni del body, filesystem, stato in memoria, segreti, archiviazione per i file generati e rete in uscita.
+description: Cosa può e non può fare un backend con runtime "managed" su Corabase Cloud — pacchetti e binari, memoria e CPU, timeout e dimensioni del body, filesystem, stato in memoria, segreti, archiviazione per i file generati e rete in uscita.
 ---
 
 Un'app backend dichiarata in questo modo in `rebase.json` viene eseguita sul **runtime
@@ -18,7 +18,7 @@ gestito**:
 
 "Gestito" significa che distribuisci un bundle, non un'immagine. `rebase cloud deploy` compila le
 tabelle, `backend/functions/` e i cron job in `dist-bundle`, lo carica e
-Rebase Cloud lo avvia sull'immagine pubblicata `rebasepro/server`. Non dovrai mai scrivere
+Corabase Cloud lo avvia sull'immagine pubblicata `rebasepro/server`. Non dovrai mai scrivere
 un Dockerfile, né potrai modificare ciò che si trova nell'immagine. Questa pagina elenca
 cosa è consentito, in modo da poter pianificare una funzionalità prima di implementarla.
 
@@ -175,7 +175,7 @@ al primo utilizzo dall'ambiente della richiesta. Consulta
 [Configurazione e segreti](/docs/backend/custom-functions/#configuration-and-secrets).
 
 [Esecuzione di più istanze](/docs/deployment/multiple-instances/) elenca
-lo stato che Rebase stesso mantiene per processo, come i contatori di rate limiting e
+lo stato che Corabase stesso mantiene per processo, come i contatori di rate limiting e
 i canali realtime.
 
 ## Il filesystem
@@ -379,7 +379,7 @@ sono consentite verso qualsiasi indirizzo Internet solo sulle seguenti porte TCP
 | 993 | IMAP su TLS |
 
 Tutto il resto è bloccato. Ciò include la porta 25, IMAP in chiaro e database o
-cache sulle loro porte dedicate: Redis sulla 6379 o MongoDB sulla 27017 all'esterno di Rebase
+cache sulle loro porte dedicate: Redis sulla 6379 o MongoDB sulla 27017 all'esterno di Corabase
 Cloud non sono raggiungibili. Anche l'indirizzo dei metadati cloud (`169.254.169.254`) è
 bloccato.
 
@@ -398,8 +398,8 @@ richiesta scade per timeout.
 
 Tutto il traffico in uscita proviene da **un unico indirizzo IP fisso, `207.175.138.15`**.
 Aggiungilo all'allowlist di terze parti quando un servizio ne richiede una. L'indirizzo è
-condiviso da tutti i progetti su Rebase Cloud, quindi una allowlist dimostra che il chiamante è in esecuzione
-su Rebase Cloud, ma non che si tratti specificamente del tuo progetto: continua quindi ad autenticarti al
+condiviso da tutti i progetti su Corabase Cloud, quindi una allowlist dimostra che il chiamante è in esecuzione
+su Corabase Cloud, ma non che si tratti specificamente del tuo progetto: continua quindi ad autenticarti al
 servizio anche tramite chiave.
 
 ## Avvio e arresto
@@ -428,7 +428,7 @@ Passa il backend a `"runtime": "custom"` quando richiede:
 
 Un runtime custom compila il tuo Dockerfile e da quel momento sarai tu a gestire l'immagine.
 `rebase cloud deploy --eject` esegue il passaggio. Consulta
-[Rebase Cloud](/docs/deployment/cloud/#deploy).
+[Corabase Cloud](/docs/deployment/cloud/#deploy).
 
 ## Non ancora garantito
 
@@ -441,7 +441,7 @@ Un runtime custom compila il tuo Dockerfile e da quel momento sarai tu a gestire
 
 ## Pagine correlate
 
-- [Rebase Cloud](/docs/deployment/cloud/): collegamento, deployment, parametri
+- [Corabase Cloud](/docs/deployment/cloud/): collegamento, deployment, parametri
   di calcolo e cosa non è incluso nella beta
 - [Funzioni personalizzate](/docs/backend/custom-functions/): scrittura delle route in
   `backend/functions/`
@@ -450,4 +450,4 @@ Un runtime custom compila il tuo Dockerfile e da quel momento sarai tu a gestire
 - [Storage](/docs/backend/storage/): bucket, endpoint, limiti dimensionali e regole
   di accesso
 - [Esecuzione di più istanze](/docs/deployment/multiple-instances/): lo stato
-  mantenuto da Rebase per ciascun processo
+  mantenuto da Corabase per ciascun processo

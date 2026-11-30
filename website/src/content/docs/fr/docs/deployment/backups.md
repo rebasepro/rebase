@@ -1,5 +1,5 @@
 ---
-sourceHash: cd3015585fe4e355
+sourceHash: e1f1324a2f5cde25
 title: Sauvegardes et restauration
 sidebar_label: Sauvegardes
 description: Effectuez, planifiez, listez et restaurez des sauvegardes de base de données avec pg_dump — ce qu'une sauvegarde contient, le fichier de rôles associé, et le seul élément non couvert, vos fichiers téléversés.
@@ -7,7 +7,7 @@ description: Effectuez, planifiez, listez et restaurez des sauvegardes de base d
 
 ## Vue d'ensemble
 
-Rebase sauvegarde une base de données Postgres avec `pg_dump` et la restaure avec
+Corabase sauvegarde une base de données Postgres avec `pg_dump` et la restaure avec
 `pg_restore`. Vous pouvez effectuer une sauvegarde manuellement, en planifier une avec une tâche cron,
 lister ce que vous avez depuis la CLI ou le panneau **Sauvegardes** de Studio, et restaurer
 dans une base de données vierge sans toucher à la base en production.
@@ -213,7 +213,7 @@ silencieusement uniquement les lignes autorisées par les politiques du rôle ex
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** Rebase définit `app.uid` et
+2. **`rebase db backup --enable-row-security`.** Corabase définit `app.uid` et
    `app.user_roles` pour que la politique générée `admin_full_access` autorise le
    dump, et affiche un avertissement précisant le compromis effectué : une table dont
    les politiques n'incluent aucune règle d'administration sera exportée incomplète, sans qu'aucun message ne le signale.

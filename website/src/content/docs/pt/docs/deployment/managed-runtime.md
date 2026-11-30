@@ -1,8 +1,8 @@
 ---
-sourceHash: 6cf201fcae853f37
+sourceHash: debf925b131ec9a1
 title: Runtime de backend gerenciado
 sidebar_label: Runtime Gerenciado
-description: O que um backend com runtime "managed" pode e não pode fazer no Rebase Cloud — pacotes e binários, memória e CPU, limites de tempo e tamanhos de corpo, o sistema de arquivos, estado em memória, segredos, armazenamento para arquivos gerados e rede de saída.
+description: O que um backend com runtime "managed" pode e não pode fazer no Corabase Cloud — pacotes e binários, memória e CPU, limites de tempo e tamanhos de corpo, o sistema de arquivos, estado em memória, segredos, armazenamento para arquivos gerados e rede de saída.
 ---
 
 Um aplicativo de backend declarado desta forma no `rebase.json` é executado no **runtime gerenciado**:
@@ -15,7 +15,7 @@ Um aplicativo de backend declarado desta forma no `rebase.json` é executado no 
 }
 ```
 
-Gerenciado significa que você envia um bundle, não uma imagem. O comando `rebase cloud deploy` compila suas tabelas, `backend/functions/` e crons no `dist-bundle`, faz o upload dele e o Rebase Cloud o inicializa na imagem publicada `rebasepro/server`. Você nunca precisa escrever um Dockerfile e também não pode alterar o conteúdo da imagem. Esta página lista o que isso permite, para que você possa planejar uma funcionalidade antes de desenvolvê-la.
+Gerenciado significa que você envia um bundle, não uma imagem. O comando `rebase cloud deploy` compila suas tabelas, `backend/functions/` e crons no `dist-bundle`, faz o upload dele e o Corabase Cloud o inicializa na imagem publicada `rebasepro/server`. Você nunca precisa escrever um Dockerfile e também não pode alterar o conteúdo da imagem. Esta página lista o que isso permite, para que você possa planejar uma funcionalidade antes de desenvolvê-la.
 
 Os números aqui apresentados provêm do runtime e da plataforma como são hoje. Alguns são ajustes que você pode alterar, e a página indica quais são. As poucas coisas que ainda não estão garantidas estão reunidas [ao final](#ainda-não-prometido).
 
@@ -109,7 +109,7 @@ Com mais de uma instância, cada uma possui sua própria cópia, de forma que du
 
 Use um `Map` em nível de módulo como um cache que você pode se dar ao luxo de perder: um que torne a próxima requisição mais rápida, mas que não seja a única cópia de nada. Guarde tudo o que custou recursos para produzir, como um áudio gerado ou uma resposta cara de API, no banco de dados ou no [armazenamento](#armazenamento-para-arquivos-gerados). Para clientes instanciados uma única vez, como o SDK de uma API, use `lazyResource` para que o cliente seja instanciado no primeiro uso a partir do ambiente da requisição. Consulte [Configuração e Segredos](/docs/backend/custom-functions/#configuration-and-secrets).
 
-A seção [Executando mais de uma instância](/docs/deployment/multiple-instances/) lista o estado que o próprio Rebase mantém por processo, como contadores de limite de taxa (rate-limit) e canais em tempo real.
+A seção [Executando mais de uma instância](/docs/deployment/multiple-instances/) lista o estado que o próprio Corabase mantém por processo, como contadores de limite de taxa (rate-limit) e canais em tempo real.
 
 ## O sistema de arquivos
 
@@ -256,13 +256,13 @@ As funções podem chamar serviços externos. Conexões de saída das suas inst�
 | 465, 587 | Envio de e-mail via SMTP com TLS ou STARTTLS |
 | 993 | IMAP via TLS |
 
-Tudo o mais é bloqueado. Isso inclui a porta 25, IMAP sem criptografia, e bancos de dados ou caches em suas próprias portas: Redis na porta 6379 ou MongoDB na 27017 fora do Rebase Cloud não podem ser acessados. O endereço de metadados de nuvem (`169.254.169.254`) também é bloqueado.
+Tudo o mais é bloqueado. Isso inclui a porta 25, IMAP sem criptografia, e bancos de dados ou caches em suas próprias portas: Redis na porta 6379 ou MongoDB na 27017 fora do Corabase Cloud não podem ser acessados. O endereço de metadados de nuvem (`169.254.169.254`) também é bloqueado.
 
 A única exceção é o seu próprio banco de dados. Se o projeto utiliza seu próprio PostgreSQL (BYODB), cada deploy também permite conexões ao host desse banco de dados na porta especificada em sua connection string, e a nada mais nessa porta. O host é resolvido para seus endereços IP no momento do deploy, portanto, se seu provedor mover o banco de dados para outro endereço, faça deploy novamente. O banco de dados deve aceitar conexões da internet: o aplicativo se conecta diretamente à connection string. As configurações do bastion SSH são usadas apenas pelo teste de conexão, não pelo aplicativo em produção.
 
 A plataforma não adiciona proxy e nenhum rate limit de saída; os serviços chamados possuem seus próprios limites. Passe `getSignal(c)` para o `fetch` para que uma chamada pare quando a requisição atingir o timeout.
 
-Todo o tráfego de saída parte de **um único endereço IP fixo, `207.175.138.15`**. Adicione-o à lista de permissões (allowlist) de terceiros quando um serviço exigir uma. O endereço é compartilhado por todos os projetos no Rebase Cloud, de modo que constar na lista de permissões prova que a chamada vem do Rebase Cloud, mas não que se trata do seu projeto: continue autenticando no serviço com uma chave também.
+Todo o tráfego de saída parte de **um único endereço IP fixo, `207.175.138.15`**. Adicione-o à lista de permissões (allowlist) de terceiros quando um serviço exigir uma. O endereço é compartilhado por todos os projetos no Corabase Cloud, de modo que constar na lista de permissões prova que a chamada vem do Corabase Cloud, mas não que se trata do seu projeto: continue autenticando no serviço com uma chave também.
 
 ## Inicialização e encerramento
 
@@ -278,7 +278,7 @@ Mude o backend para `"runtime": "custom"` quando ele precisar de:
 - pacotes de sistema ou uma imagem base diferente;
 - uma conexão de longa duração com algo fora das portas permitidas.
 
-Um runtime customizado compila seu próprio Dockerfile, e você passa a gerenciar a imagem a partir de então. O comando `rebase cloud deploy --eject` faz essa transição. Consulte [Rebase Cloud](/docs/deployment/cloud/#deploy).
+Um runtime customizado compila seu próprio Dockerfile, e você passa a gerenciar a imagem a partir de então. O comando `rebase cloud deploy --eject` faz essa transição. Consulte [Corabase Cloud](/docs/deployment/cloud/#deploy).
 
 ## Ainda não prometido
 
@@ -287,8 +287,8 @@ Um runtime customizado compila seu próprio Dockerfile, e você passa a gerencia
 
 ## Páginas relacionadas
 
-- [Rebase Cloud](/docs/deployment/cloud/): vinculação, deploy, configurações de computação e o que a versão beta não contempla
+- [Corabase Cloud](/docs/deployment/cloud/): vinculação, deploy, configurações de computação e o que a versão beta não contempla
 - [Funções Customizadas](/docs/backend/custom-functions/): escrevendo as rotas em `backend/functions/`
 - [Runtime e Bundles](/docs/architecture/runtime-and-bundles/): o que é um bundle e como o runtime o inicializa
 - [Armazenamento](/docs/backend/storage/): buckets, endpoints, limites de tamanho e regras de acesso
-- [Executando mais de uma instância](/docs/deployment/multiple-instances/): o estado que o Rebase mantém por processo
+- [Executando mais de uma instância](/docs/deployment/multiple-instances/): o estado que o Corabase mantém por processo

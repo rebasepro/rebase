@@ -1,5 +1,5 @@
 ---
-sourceHash: eb2b1e4f16ef2812
+sourceHash: 362b02517a300411
 title: Cron sur plusieurs instances
 sidebar_label: Cron sur plusieurs instances
 description: "Comment les tâches cron se comportent avec plusieurs processus serveur : une exécution par créneau, un créneau manqué lors d'un redémarrage, une mise en pause respectée par chaque réplica et des exécutions qui ne se chevauchent jamais."
@@ -99,9 +99,9 @@ et disparaît au redémarrage.
 
 ## Protection contre la concurrence
 
-Pour garantir la stabilité lors de l'exécution d'opérations gourmandes en ressources, Rebase implémente un **verrou d'exécution à concurrence unique (single-concurrency execution lock)** strict par identifiant de tâche :
+Pour garantir la stabilité lors de l'exécution d'opérations gourmandes en ressources, Corabase implémente un **verrou d'exécution à concurrence unique (single-concurrency execution lock)** strict par identifiant de tâche :
 - **Chevauchements planifiés (Scheduled Overlaps)** : Si le déclenchement planifié d'une tâche a lieu alors que l'exécution précédente est toujours en cours, le planificateur ignore ce déclenchement et planifie immédiatement la prochaine exécution candidate.
-- **Collisions de déclenchements manuels (Manual Trigger Collisions)** : Si un opérateur déclenche manuellement une tâche en cours d'exécution via Rebase Studio ou l'API REST, la requête renvoie `409` avec le code `CRON_JOB_ALREADY_EXECUTING`, protégeant ainsi le worker actif. `details.log` correspond à l'entrée d'omission (skip) décrite ci-dessous.
+- **Collisions de déclenchements manuels (Manual Trigger Collisions)** : Si un opérateur déclenche manuellement une tâche en cours d'exécution via Corabase Studio ou l'API REST, la requête renvoie `409` avec le code `CRON_JOB_ALREADY_EXECUTING`, protégeant ainsi le worker actif. `details.log` correspond à l'entrée d'omission (skip) décrite ci-dessous.
 
 Dans les deux cas, une ligne est écrite dans `rebase.cron_logs`, de sorte que l'omission figure
 dans l'historique d'exécution plutôt que seulement dans les logs du processus :

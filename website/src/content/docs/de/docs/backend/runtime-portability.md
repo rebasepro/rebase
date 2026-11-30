@@ -1,5 +1,5 @@
 ---
-sourceHash: 78888eb91334da42
+sourceHash: f33085abd8f990ad
 title: Laufzeit-Portabilität
 sidebar_label: Laufzeit-Portabilität
 description: Was eine Custom Function importiert, entscheidet darüber, ob sie außerhalb eines Node-Prozesses ausgeführt werden kann – was portabel ist, was Node-exklusiv ist und wie rebase build und rebase doctor dies melden.
@@ -7,7 +7,7 @@ description: Was eine Custom Function importiert, entscheidet darüber, ob sie a
 
 Eine Custom Function ist eine Hono-App, und Hono läuft auf jeder JavaScript-Server-Runtime. Ob *Ihre* Funktion woanders als in einem Node-Prozess laufen kann, hängt daher davon ab, was ihre eigene Datei importiert und verwendet.
 
-Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Rebase-Deployment ist ein Node-Prozess; eine Funktion, die eine Datei liest oder einen Socket öffnet, ist eine vollkommen einwandfreie Funktion, und kein Build oder Deployment schlägt deswegen fehl. Dies ist dokumentiert, damit die Antwort bereits jetzt bekannt ist und nicht erst später für jede Datei einzeln herausgefunden werden muss.
+Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Deployment ist ein Node-Prozess; eine Funktion, die eine Datei liest oder einen Socket öffnet, ist eine vollkommen einwandfreie Funktion, und kein Build oder Deployment schlägt deswegen fehl. Dies ist dokumentiert, damit die Antwort bereits jetzt bekannt ist und nicht erst später für jede Datei einzeln herausgefunden werden muss.
 
 **Portabel – funktioniert auf jeder Runtime:**
 

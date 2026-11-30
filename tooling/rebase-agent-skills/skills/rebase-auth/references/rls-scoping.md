@@ -1,6 +1,6 @@
 # RLS scoping and reserved identities
 
-Rebase implements RLS by scoping the DataDriver via `withAuth()` before each request. This injects the authenticated user's identity into the database context.
+Corabase implements RLS by scoping the DataDriver via `withAuth()` before each request. This injects the authenticated user's identity into the database context.
 
 ### How RLS Scoping Works
 

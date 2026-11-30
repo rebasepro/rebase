@@ -40,7 +40,7 @@ function createMockAuth(): jest.Mocked<ClientAuth> {
 
 const mockUser = {
     uid: "123",
-    email: "test@rebase.pro",
+    email: "test@corabase.dev",
     displayName: "Test User",
     photoURL: null,
     providerId: "password",
@@ -67,7 +67,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
         jest.useFakeTimers();
         mockAuth = createMockAuth();
         mockClient = {
-            baseUrl: "https://api.test.rebase.pro",
+            baseUrl: "https://api.test.corabase.dev",
             auth: mockAuth,
             setAuthTokenGetter: jest.fn(),
         };
@@ -365,10 +365,10 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
 
             await act(async () => {
-                await result.current.emailPasswordLogin("test@rebase.pro", "password123");
+                await result.current.emailPasswordLogin("test@corabase.dev", "password123");
             });
 
-            expect(mockAuth.signInWithEmail).toHaveBeenCalledWith("test@rebase.pro", "password123");
+            expect(mockAuth.signInWithEmail).toHaveBeenCalledWith("test@corabase.dev", "password123");
         });
 
         it("should delegate signOut to auth.signOut", async () => {
@@ -633,7 +633,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
 
             await act(async () => {
-                try { await result.current.emailPasswordLogin("mfa@rebase.pro", "pw"); } catch { /* expected */ }
+                try { await result.current.emailPasswordLogin("mfa@corabase.dev", "pw"); } catch { /* expected */ }
             });
             expect(result.current.authProviderError).toBe(mfaRequired);
 
@@ -656,7 +656,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const { result } = renderHook(() => useRebaseAuthController({ client: mockClient }));
 
             await act(async () => {
-                try { await result.current.emailPasswordLogin("mfa@rebase.pro", "pw"); } catch { /* expected */ }
+                try { await result.current.emailPasswordLogin("mfa@corabase.dev", "pw"); } catch { /* expected */ }
             });
             await act(async () => {
                 await expect(result.current.verifyMfaChallenge!("pending-1", "ch1", "000000")).rejects.toBe(refused);
@@ -729,7 +729,7 @@ describe("useRebaseAuthController hook (Unified Auth)", () => {
             const { result } = renderHook(() => useRebaseAuthController({}));
 
             await expect(result.current.getAuthToken())
-                .rejects.toThrow("Rebase client with auth is required");
+                .rejects.toThrow("Corabase client with auth is required");
         });
 
         // Nobody signed in: there is nothing to refresh. Asking anyway sent a

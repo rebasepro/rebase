@@ -8,7 +8,7 @@ import { At, checkFilm, Editor, Headline, lines, useBody, useCue, useStage, type
  * 05 — ONE DEFINITION, EVERY SURFACE.
  *
  * The same table is usually written down three or four times — the DDL, a
- * validator, a type, the docs — and they drift. In Rebase one collection file
+ * validator, a type, the docs — and they drift. In Corabase one collection file
  * is the source, and the rest is generated from it.
  *
  * Its device: a constellation. The collection sits in the middle; each thing
@@ -20,7 +20,7 @@ import { At, checkFilm, Editor, Headline, lines, useBody, useCue, useStage, type
  * generate); the route `/api/data/orders` and operationId `listOrders`
  * (openapi-generator.ts — enum values land in the schema); the SDK's
  * `status?: "pending" | "shipped"` (generate-sdk). The three-files hook is a
- * generic illustration of the problem, not Rebase code.
+ * generic illustration of the problem, not Corabase code.
  */
 
 const ACCENT = CHROMA.cobalt;
@@ -29,11 +29,11 @@ const GREEN = "#34D399";
 
 const SCRIPT = lines([
     ["hook", "How many times have you described the same table? Once for the database, once for the API, and once more for the types."],
-    ["once", "With Rebase, you describe it once, in a single TypeScript file."],
+    ["once", "With Corabase, you describe it once, in a single TypeScript file."],
     ["becomes", "From it come the Drizzle schema, the REST routes, the OpenAPI spec, the typed SDK and the Postgres policies."],
     ["panel", "If you want one, the same file also renders an admin panel."],
     ["change", "Change a field, and every surface follows, because there is no second model to keep in sync."],
-    ["close", "Rebase is open source. You write the table down once, and the rest is generated."],
+    ["close", "Corabase is open source. You write the table down once, and the rest is generated."],
 ]);
 
 const ORDERS = `export const ordersCollection = defineCollection({

@@ -1,11 +1,11 @@
 ---
-sourceHash: 77b432f86f85bc82
-title: Cosa non include la beta di Rebase Cloud
+sourceHash: 7556104cf695e2dd
+title: Cosa non include la beta di Corabase Cloud
 sidebar_label: Limiti della beta di Cloud
-description: Cosa non fa ancora la beta privata di Rebase Cloud — regioni, accesso self-service, uno SLA, deploy dei branch, identità macchina, un endpoint di database pubblico — e cosa comporta il deploy con i segreti di produzione.
+description: Cosa non fa ancora la beta privata di Corabase Cloud — regioni, accesso self-service, uno SLA, deploy dei branch, identità macchina, un endpoint di database pubblico — e cosa comporta il deploy con i segreti di produzione.
 ---
 
-[Rebase Cloud](/docs/deployment/cloud/) è in versione beta privata. Detto chiaramente, perché scoprirlo più tardi è peggio:
+[Corabase Cloud](/docs/deployment/cloud/) è in versione beta privata. Detto chiaramente, perché scoprirlo più tardi è peggio:
 
 - **Nessuna scelta della regione.** Attualmente tutto viene eseguito in un'unica regione. Il modello di posizionamento esiste nella piattaforma, ma un progetto non può scegliere una regione.
   `projects create --provider` e `--region` non sono l'eccezione che sembrano: registrano a quale delle destinazioni di deploy registrate del piano di controllo appartiene un progetto, e ce n'è solo una, quindi entrambi assumono tale valore predefinito e nessuno dei due sposta il progetto altrove. `rebase cloud projects create --help` indica la stessa cosa.
@@ -19,5 +19,5 @@ description: Cosa non fa ancora la beta privata di Rebase Cloud — regioni, acc
 
 ## Prossimi passi
 
-- [Rebase Cloud](/docs/deployment/cloud/): collegamento, deploy e il resto delle funzionalità.
+- [Corabase Cloud](/docs/deployment/cloud/): collegamento, deploy e il resto delle funzionalità.
 - [Self-hosting](/docs/deployment/self-hosting/): la stessa immagine e lo stesso bundle, eseguiti direttamente da te.

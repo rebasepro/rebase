@@ -177,7 +177,7 @@ describe("openRebase (E2E)", () => {
         beforeAll(async () => {
             client = new pg.Client({ connectionString: urlFor(container, "untouched") });
             await client.connect();
-            // A table with row-level security on and no Rebase anything around it.
+            // A table with row-level security on and no Corabase anything around it.
             await client.query("CREATE TABLE public.notes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id text NOT NULL, title text)");
             await client.query("ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY");
             await client.query("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'first')");

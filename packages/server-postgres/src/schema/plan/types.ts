@@ -3,7 +3,7 @@
  *
  * ## Why this shape exists
  *
- * Rebase used to compile a field definition into a column in three places:
+ * Corabase used to compile a field definition into a column in three places:
  * `getDrizzleColumn` (`schema.generated.ts`), `getSqlColumnType` plus the
  * `CREATE TABLE` walk around it (`schema.sql`, what `db push` applies) and
  * `planTableSchemaEnsure` (what a managed tenant gets at boot, where no
@@ -230,7 +230,7 @@ export interface PolicyPlan {
      *
      * A rule with `operations: ["update", "delete"]` compiles to two policies,
      * and the pair is still one thing the author wrote: `policies.sql` says
-     * "Rebase injected this" once above the run rather than once per statement.
+     * "Corabase injected this" once above the run rather than once per statement.
      */
     ruleKey: string;
     operation: string;
@@ -254,7 +254,7 @@ export interface PolicyPlan {
      */
     adminRequestCompanion?: { name: string; using: string | null; withCheck: string | null };
     /**
-     * True when Rebase added this rule rather than the author. They are
+     * True when Corabase added this rule rather than the author. They are
      * permissive, so they OR with the declared rules and widen the ACL beyond
      * what the declared rules read like — `policies.sql` says so in a comment.
      */
@@ -312,7 +312,7 @@ export interface EnumPlan {
     labels: string[];
 }
 
-/** How Rebase handles row-level security DDL for a planned table. */
+/** How Corabase handles row-level security DDL for a planned table. */
 export type TableRlsMode = "managed" | "external" | "unmanaged";
 
 export interface TablePlan {
@@ -357,11 +357,11 @@ export interface TablePlan {
      */
     vectorColumns: VectorColumnSpec[];
     /**
-     * How Rebase handles RLS DDL for this table: `"managed"` enables RLS and
+     * How Corabase handles RLS DDL for this table: `"managed"` enables RLS and
      * writes `policies`; `"external"` and `"unmanaged"` emit no RLS or policy DDL.
      */
     rlsMode: TableRlsMode;
-    /** Policies Rebase writes when `rlsMode === "managed"`; empty otherwise. */
+    /** Policies Corabase writes when `rlsMode === "managed"`; empty otherwise. */
     policies: PolicyPlan[];
     triggers: TriggerPlan[];
     /** Whether `auth-users-columns` owns part of this table. */
@@ -411,7 +411,7 @@ export interface ManyRelationPlan extends RelationPlanBase {
 
 export interface PlanOptions {
     /**
-     * Server extensions the project's databases gave Rebase leave to install —
+     * Server extensions the project's databases gave Corabase leave to install —
      * `declaredDatabaseExtensions()`. Absent means none, which is a refusal and
      * the right default for a planner given no configuration at all.
      */

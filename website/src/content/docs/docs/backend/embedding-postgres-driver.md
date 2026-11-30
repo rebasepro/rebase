@@ -1,10 +1,10 @@
 ---
 title: Embedding the Postgres Driver
 sidebar_label: Embedding the Postgres Driver
-description: Open @rebasepro/server-postgres's data driver and realtime socket inside Express, Fastify or plain Node, without the Rebase server — read replicas, Drizzle and draining included.
+description: Open @rebasepro/server-postgres's data driver and realtime socket inside Express, Fastify or plain Node, without the Corabase server — read replicas, Drizzle and draining included.
 ---
 
-One step below a [custom server](/docs/backend/custom-server/), `@rebasepro/server-postgres` works without the Rebase server at all. It depends on Drizzle and Node's `http.Server`, so you can open the data driver and the realtime socket inside Express, Fastify or plain Node. At this level you assemble the backend yourself: there are no auth routes, no storage and no admin API unless you build them.
+One step below a [custom server](/docs/backend/custom-server/), `@rebasepro/server-postgres` works without the Corabase server at all. It depends on Drizzle and Node's `http.Server`, so you can open the data driver and the realtime socket inside Express, Fastify or plain Node. At this level you assemble the backend yourself: there are no auth routes, no storage and no admin API unless you build them.
 
 ## Installation
 
@@ -33,13 +33,13 @@ async function startServer() {
     const app = express();
 
     // The socket needs the raw http.Server, so listen on it, not on app.listen.
-    // 64 KB of headers, as the Rebase runtime takes: a vector search in the URL
+    // 64 KB of headers, as the Corabase runtime takes: a vector search in the URL
     // outgrows Node's 16 KB.
     const server = createServer({ maxHeaderSize: 64 * 1024 }, app);
 
     const { db, pool, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
 
-    // The environment, read the way the Rebase server's boot reads it:
+    // The environment, read the way the Corabase server's boot reads it:
     // DATABASE_READ_URL, DATABASE_DIRECT_URL and the REALTIME_* variables.
     // Leave this call out and the driver reads no environment variable at all.
     const pgConfig = postgresDriverConfigFromEnv({ connection: db, connectionString });
@@ -123,20 +123,20 @@ import { products, orders } from "./schema";
 export const tables = compileSchema([products, orders]);
 ```
 
-`openPostgresDriver` is what `createPostgresAdapter` runs when the Rebase server boots, after `postgresDriverConfigFromEnv` has read the environment into the config. Its second argument says what to open: the `tables`, whether opening may run its own DDL (`provision`, default `true`), and what part this process takes in realtime (`realtime: false` for none).
+`openPostgresDriver` is what `createPostgresAdapter` runs when the Corabase server boots, after `postgresDriverConfigFromEnv` has read the environment into the config. Its second argument says what to open: the `tables`, whether opening may run its own DDL (`provision`, default `true`), and what part this process takes in realtime (`realtime: false` for none).
 
-It creates no application table, so against a database without one `POST /api/products` answers `500` "Table not found for 'products' (table: products)". Create the tables first. `rebase db push` does it from a Rebase project whose `backend/schema` declares them. In this server, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` before `openPostgresDriver` adds the tables and columns the database lacks, as the Rebase server's boot does, and changes nothing that exists.
+It creates no application table, so against a database without one `POST /api/products` answers `500` "Table not found for 'products' (table: products)". Create the tables first. `rebase db push` does it from a Corabase project whose `backend/schema` declares them. In this server, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` before `openPostgresDriver` adds the tables and columns the database lacks, as the Corabase server's boot does, and changes nothing that exists.
 
 ## Read Replica Connections
 Set `readConnectionString` on the driver config, or the `DATABASE_READ_URL` environment variable, which the server's boot and `postgresDriverConfigFromEnv` read into it, and the driver opens a second connection pool against your read replica, under `internals.readDb`. Reads go to the replica; writes stay on the primary.
 
 ## Drizzle Integration
-You do not have to choose between Rebase and Drizzle. The driver compiles your schemas dynamically, and `internals.db` is the Drizzle `NodePgDatabase` client, typed, for raw SQL or type-safe Drizzle builders alongside Rebase's REST services.
+You do not have to choose between Corabase and Drizzle. The driver compiles your schemas dynamically, and `internals.db` is the Drizzle `NodePgDatabase` client, typed, for raw SQL or type-safe Drizzle builders alongside Corabase's REST services.
 
 ## Graceful Connection Draining
 In serverless environments or orchestrators (like Kubernetes), terminating pods can result in broken connections. Always implement signal handlers that call `internals.realtimeService.stopListening()` (which ends the dedicated pg LISTEN client) and `pool.end()`, so you do not leak connection slots on your database server.
 
 ## Related
 
-- [Custom Server Integration](/docs/backend/custom-server/) — the whole Rebase backend, built from public pieces in your own server
+- [Custom Server Integration](/docs/backend/custom-server/) — the whole Corabase backend, built from public pieces in your own server
 - [Scripts and the Console](/docs/backend/scripts/) — the project's data from a script, a test or a REPL, with no server

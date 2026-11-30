@@ -1,8 +1,8 @@
 ---
-sourceHash: b2a9f06096fbd45b
+sourceHash: e99254b334523a38
 title: Endpunkt-Index
 sidebar_label: Endpunkt-Index
-description: Jede HTTP-Route, die ein Rebase-Backend bereitstellt – Daten, Auth, Speicher, Admin, Meta – mit dem jeweiligen Gate und der Seite, die sie erklärt.
+description: Jede HTTP-Route, die ein Corabase-Backend bereitstellt – Daten, Auth, Speicher, Admin, Meta – mit dem jeweiligen Gate und der Seite, die sie erklärt.
 ---
 
 Jede Route, die der Server bereitstellt, in einer Tabelle – zusammen mit den Voraussetzungen, um sie zu erreichen.

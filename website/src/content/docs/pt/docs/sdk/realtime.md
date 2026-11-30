@@ -1,13 +1,13 @@
 ---
-sourceHash: eb117d132ea516de
+sourceHash: 72e7a6c714154369
 title: Inscrições em Tempo Real
 sidebar_label: Tempo Real
-description: Inscreva-se em alterações de dados em tempo real com o SDK tipado do Rebase usando listeners em tempo real baseados em WebSocket.
+description: Inscreva-se em alterações de dados em tempo real com o SDK tipado do Corabase usando listeners em tempo real baseados em WebSocket.
 ---
 
 ## Visão Geral
 
-O SDK tipado do Rebase fornece inscrições de dados em tempo real via WebSocket. Quando registros são alterados no servidor, seus callbacks inscritos são acionados imediatamente com os dados atualizados.
+O SDK tipado do Corabase fornece inscrições de dados em tempo real via WebSocket. Quando registros são alterados no servidor, seus callbacks inscritos são acionados imediatamente com os dados atualizados.
 
 A conexão WebSocket é estabelecida automaticamente quando uma `websocketUrl` está disponível (derivada de `baseUrl` por padrão). A reconexão e a atualização de token são gerenciadas para você. Uma interrupção que dure mais de cerca de 15 segundos é reportada uma vez, para o `onError` de cada inscrição, como `CONNECTION_LOST` — veja [Autenticação e Reconexão](#autenticação-e-reconexão).
 
@@ -347,7 +347,7 @@ await client.realtime.channel(roomCode).join(); // opens with the key
 
 A chave vai no endereço do socket como `?affinity=`, e substitui qualquer uma que já esteja em uma `websocketUrl` configurada. `setAffinity(null)` a remove.
 
-- **É uma otimização.** O Rebase Cloud faz o roteamento com base nela quando um projeto executa mais de uma instância. Em ambientes auto-hospedados ou atrás de um proxy que não calcula hash com base nela, ela não faz nada, e os canais funcionam da mesma forma: o barramento ainda transmite tudo o que abranger múltiplas instâncias, incluindo um grupo dividido por uma escala horizontal.
+- **É uma otimização.** O Corabase Cloud faz o roteamento com base nela quando um projeto executa mais de uma instância. Em ambientes auto-hospedados ou atrás de um proxy que não calcula hash com base nela, ela não faz nada, e os canais funcionam da mesma forma: o barramento ainda transmite tudo o que abranger múltiplas instâncias, incluindo um grupo dividido por uma escala horizontal.
 - **Entra em vigor quando o socket se conecta.** Um socket já aberto permanece onde está e usa a nova chave na próxima vez que se conectar. Para mover um cliente que está conectado, crie um novo ou defina a chave antes de seu primeiro `join()` ou `listen()`.
 - **Decide onde um socket se conecta, não o que ele pode acessar.** O acesso a um canal não depende disso, e o endereço acaba ficando nos logs de acesso, portanto use um código em vez de um segredo ou qualquer informação pessoal.
 

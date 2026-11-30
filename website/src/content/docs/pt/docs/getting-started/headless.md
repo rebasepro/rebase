@@ -1,11 +1,11 @@
 ---
-sourceHash: c423ff16c60af471
+sourceHash: 04019ffff6fdc2c0
 title: Apenas backend (headless)
 sidebar_label: Apenas backend
-description: Execute o Rebase como um Backend-as-a-Service headless sobre o seu próprio PostgreSQL — uma API REST, autenticação, armazenamento e tempo real, sem painel de administração e sem backend/schema.
+description: Execute o Corabase como um Backend-as-a-Service headless sobre o seu próprio PostgreSQL — uma API REST, autenticação, armazenamento e tempo real, sem painel de administração e sem backend/schema.
 ---
 
-O Rebase tem dois formatos, e esta página trata daquele que nunca abre um navegador: uma
+O Corabase tem dois formatos, e esta página trata daquele que nunca abre um navegador: uma
 API REST, autenticação, armazenamento, tempo real e backups sobre um banco de dados PostgreSQL
 que você já possui. Sem painel de administração, sem `backend/schema/`. Se você estava
 pensando em Supabase ou PostgREST, esta é a alternativa comparável.
@@ -73,7 +73,7 @@ CREATE POLICY your_table_owner ON your_table
     FOR ALL USING (user_id::text = rebase.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` e `rebase.jwt()` são instalados pelo Rebase e
+`rebase.uid()`, `rebase.roles()` e `rebase.jwt()` são instalados pelo Corabase e
 leem a identidade da requisição autenticada. Consulte
 [Row-level security](/docs/collections/security-rules/) para o vocabulário de políticas,
 e [rls-check](/docs/rls-check/) para uma auditoria do que suas políticas realmente

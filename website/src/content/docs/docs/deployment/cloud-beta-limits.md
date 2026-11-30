@@ -1,10 +1,10 @@
 ---
-title: What the Rebase Cloud beta does not include
+title: What the Corabase Cloud beta does not include
 sidebar_label: Cloud Beta Limits
-description: What Rebase Cloud's private beta does not do yet — regions, self-serve access, an SLA, branch deploys, machine identities, a public database endpoint — and what deploying with production secrets means.
+description: What Corabase Cloud's private beta does not do yet — regions, self-serve access, an SLA, branch deploys, machine identities, a public database endpoint — and what deploying with production secrets means.
 ---
 
-[Rebase Cloud](/docs/deployment/cloud/) is in private beta. Stated plainly, because finding out later is worse:
+[Corabase Cloud](/docs/deployment/cloud/) is in private beta. Stated plainly, because finding out later is worse:
 
 - **No region choice.** Everything runs in one region today. The placement model
   exists in the platform, but a project cannot pick a region.
@@ -51,5 +51,5 @@ description: What Rebase Cloud's private beta does not do yet — regions, self-
 
 ## Next
 
-- [Rebase Cloud](/docs/deployment/cloud/): linking, deploying and the rest of the surface.
+- [Corabase Cloud](/docs/deployment/cloud/): linking, deploying and the rest of the surface.
 - [Self-hosting](/docs/deployment/self-hosting/): the same image and bundle, run by you.

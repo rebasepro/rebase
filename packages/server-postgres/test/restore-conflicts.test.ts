@@ -13,7 +13,7 @@ import { describeCleanExtras, describeCleanRestoreFailure, describeRestoreConfli
 
 jest.mock("execa", () => ({ execa: jest.fn() }));
 
-/** `pg_restore --list` of a Rebase database, pg_restore 18.6, captured verbatim. */
+/** `pg_restore --list` of a Corabase database, pg_restore 18.6, captured verbatim. */
 const LIST = `;
 ; Archive created at 2026-10-14 04:15:03 UTC
 ;     dbname: rebase

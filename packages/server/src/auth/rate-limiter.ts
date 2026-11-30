@@ -640,7 +640,7 @@ export function createDataRateLimiter(
      * limiter has to run *before* the routes to guard them, and pre-resolving
      * the user into the context instead would change authorization: the storage
      * adapter path enforces on `c.get("user")` when its own `verifyRequest`
-     * finds nobody, so seeding that key would let a Rebase-signed JWT satisfy a
+     * finds nobody, so seeding that key would let a Corabase-signed JWT satisfy a
      * deployment that delegates auth to Firebase or Clerk. Nothing here writes
      * to the context; an identity that fails to verify simply buckets by IP,
      * exactly as before.
@@ -649,7 +649,7 @@ export function createDataRateLimiter(
         const user = c.get("user") as { uid?: string } | undefined;
         if (user?.uid) return isAnonymousUid(user.uid) ? undefined : user.uid;
 
-        // Only meaningful for Rebase-issued JWTs, verified by the backend
+        // Only meaningful for Corabase-issued JWTs, verified by the backend
         // answering this request. A deployment authenticating through an
         // adapter has no JWT secret, and verifying would throw rather than
         // return null.

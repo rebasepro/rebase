@@ -1,7 +1,7 @@
 /**
  * AuthHooks
  *
- * Customize specific behaviors of the built-in Rebase auth system.
+ * Customize specific behaviors of the built-in Corabase auth system.
  *
  * Each method replaces one piece of the default implementation.
  * Unset methods fall through to the built-in defaults (scrypt passwords,
@@ -54,7 +54,7 @@ import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasep
 export type AuthMethod = "login" | "register" | "oauth" | "refresh" | "password-reset" | "anonymous" | "magic-link" | "otp" | "mfa" | "device" | "platform";
 
 /**
- * Hook specific parts of the built-in Rebase auth implementation.
+ * Hook specific parts of the built-in Corabase auth implementation.
  *
  * Every method is optional. The built-in defaults apply for any method
  * that is not provided.

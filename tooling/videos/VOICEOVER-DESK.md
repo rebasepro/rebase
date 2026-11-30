@@ -1,6 +1,6 @@
-# Rebase — the desk film — voice-over script
+# Corabase — the desk film — voice-over script
 
-**A marketing film, not a tutorial.** The subject of every line is what Rebase
+**A marketing film, not a tutorial.** The subject of every line is what Corabase
 does for you, never what to type. The commands are on screen as proof that it
 is three of them, not as steps to follow.
 
@@ -34,8 +34,8 @@ take. A take replaces all of it with its own (see *Recording a take*).
 |---|------|--------|-------|------|-------|
 | 01 | You, to camera | 0.5s | 13 | Anyone can build a backend in an afternoon. But can you trust it? | 1.2s |
 | 02 | The evidence | 5.6s | 34 | A coding agent wrote this backend. It says it's done: auth, CRUD for nine tables, a REST API, deployed. And a ten-second scan of its database finds nine critical issues. Every table is open. | 1.8s — the tally sits |
-| 03 | What Rebase does | 17.5s | 26 | Rebase starts from that database. One command reads all nine tables and writes a typed table definition for each. Your schema becomes code, in seconds. | 1.5s |
-| 04 | The rule | 26.5s | 40 | Access rules live in that file, right next to the table they protect. In this example, customers only see their own orders. Rebase compiles the rule into a Postgres policy, which the database checks on every query, from any client. | 1.1s |
+| 03 | What Corabase does | 17.5s | 26 | Corabase starts from that database. One command reads all nine tables and writes a typed table definition for each. Your schema becomes code, in seconds. | 1.5s |
+| 04 | The rule | 26.5s | 40 | Access rules live in that file, right next to the table they protect. In this example, customers only see their own orders. Corabase compiles the rule into a Postgres policy, which the database checks on every query, from any client. | 1.1s |
 | 05 | The same scan | 39.7s | 10 | You push it, and the same scan comes back clean. | 1.3s — the clean report sits |
 | 06 | Run it → two people | 44.0s | 31 | Then you run it, and the database itself answers each request. Robert sees his own orders. Dana, in support, sees them all. The query doesn't change. Postgres decides who sees what. | 0.9s |
 | 07 | The agent | 54.2s | 24 | You give an agent a key, and it gets exactly those permissions, and nothing more. The rules hold no matter what the prompt says. | 1.8s |
@@ -44,14 +44,14 @@ take. A take replaces all of it with its own (see *Recording a take*).
 | 10 | The schema | 78.3s | 14 | The schema view shows every table and relation, exactly as your code declares them. | 1.3s |
 | 11 | Studio | 83.8s | 17 | You can also work on the database directly, without leaving the app: SQL, schema, policies and logs. | 1.2s |
 | 12 | The wall | 90.1s | 27 | And that's the short version. There's more: realtime sync, one isomorphic SDK for the server, the browser and agents, database branches, storage, functions, jobs, search and cron. | 2.8s |
-| 13 | Close | 102.8s | 41 | Rebase is open source, and runs on your laptop, your own servers or any cloud. You point it at the Postgres you already have, and you get the whole backend: a typed API, an admin panel, and rules the database enforces. | — |
+| 13 | Close | 102.8s | 41 | Corabase is open source, and runs on your laptop, your own servers or any cloud. You point it at the Postgres you already have, and you get the whole backend: a typed API, an admin panel, and rules the database enforces. | — |
 
 ## Timing, beat by beat
 
 | Beat | Length | What has to be seen |
 |------|--------|---------------------|
 | Hook | 17.3s | you; then the agent's session and the scan's tally |
-| What Rebase does | 9.0s | the command, nine files, the done line |
+| What Corabase does | 9.0s | the command, nine files, the done line |
 | The rule | 12.7s | the file, four lines typed into it, the policy |
 | The same scan | 7.2s | push, then the clean report under it |
 | Two people | 7.8s | the query, then both panels |
@@ -154,7 +154,7 @@ and the voice's onsets), `scripts/take.mjs` (measuring the recording).
   the row's action menu. The panel's first two shots are one continuous
   take with no cut between them.
 - MIT, three commands, nine tables and the container image are checked
-  against the repo. No line refers to Rebase Cloud.
+  against the repo. No line refers to Corabase Cloud.
 - **Open:** the clean report was captured with FORCE ROW LEVEL SECURITY set
   on every table. After `db push` alone, rls-check 0.18.1 reports
   `rls-enabled-not-forced` on every table. That is a product decision, not
@@ -162,7 +162,7 @@ and the voice's onsets), `scripts/take.mjs` (measuring the recording).
 
 ## Footage and resolution
 
-- Every product clip is shot frame by frame from demo.rebase.pro at **device
+- Every product clip is shot frame by frame from demo.corabase.dev at **device
   scale factor 2** (`scripts/render-demo.mjs`): the viewports stay small so
   the app lays out densely, and each capture carries four times the pixels
   a 1× capture did. The bento tiles used to be 680×348 at ~100 kb/s, which

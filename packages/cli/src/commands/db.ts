@@ -1582,7 +1582,7 @@ const RUNNING_DEV_KEEPS_ITS_DATABASE =
  *   created turns a typo into a connection error on the *next* command, which
  *   is the one place it cannot be explained. Checked against
  *   `rebase.branches` and `pg_database` both, because a branch dropped outside
- *   Rebase leaves the metadata row behind.
+ *   Corabase leaves the metadata row behind.
  *
  * - **It says what changed, and how to undo it.** A command that silently
  *   redirects every subsequent database operation owes the reader the database
@@ -1706,7 +1706,7 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
             console.error(chalk.red(`✗ Branch "${name}" does not exist.`));
             console.error(registered
                 // The metadata row outlives a database dropped with plain SQL.
-                ? chalk.gray(`  It is registered but its database (${database}) is gone — someone dropped it outside Rebase.`)
+                ? chalk.gray(`  It is registered but its database (${database}) is gone — someone dropped it outside Corabase.`)
                 : chalk.gray(`  ${chalk.cyan("rebase db branch list")} shows the ones that do.`));
             process.exit(1);
         }
@@ -1776,7 +1776,7 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         notes: [
             "--refuse-destructive dry-runs the pending files and applies nothing when one drops or narrows data.",
             "--baseline <version> records that version as already applied and starts from the next one.",
-            "It is what a database Rebase has already booted against needs: boot ensures the schema, so the first migration would try to create tables that are already there.",
+            "It is what a database Corabase has already booted against needs: boot ensures the schema, so the first migration would try to create tables that are already there.",
             "The version is the numeric prefix of a file in drizzle/migrations.",
             `--schema-dir <dir>: ${SCHEMA_DIR_FLAG_HELP} — read after applying, to stamp the policies the migration created.`,
             DATABASE_TARGET_HELP,

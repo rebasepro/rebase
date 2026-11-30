@@ -1,6 +1,6 @@
 ---
 /**
- * /pricing — what Rebase costs: nothing to run yourself, and Rebase Cloud
+ * /pricing — what Corabase costs: nothing to run yourself, and Corabase Cloud
  * priced per resource you reserve, billed by the hour, with the real numbers.
  *
  * Every price on this page comes from `src/data/cloud-prices.json`, generated
@@ -11,7 +11,7 @@
  * typed in: the copy carries `{placeholders}`.
  *
  * Say it once: the hero states the offer, the cards the three ways to run
- * Rebase, the receipt what the default project costs and the table what each
+ * Corabase, the receipt what the default project costs and the table what each
  * dial costs, the billing rules how the bill moves, the calculator any other
  * size, the included list what is never charged, the answers what the rest
  * leave open. No rule is explained in two of them: the Cloud card names in
@@ -140,7 +140,7 @@ const stripTags = (html: string) => html.replace(/<[^>]+>/g, "");
 const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "@id": "https://rebase.pro/pricing#faq",
+    "@id": "https://corabase.dev/pricing#faq",
     mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: stripTags(f.a) } }))
 };
 
@@ -237,7 +237,7 @@ const fieldClass = "w-full rounded-lg border border-hairline bg-surface-field px
                     </a>
                 </div>
 
-                <!-- Rebase Cloud. Its rates are the section below; what it
+                <!-- Corabase Cloud. Its rates are the section below; what it
                      includes is the list further down. This card says what it
                      is, what running it for you means, and how to start. -->
                 <div class="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-tone-900/80 to-tone-950/70 p-8 shadow-[0_18px_44px_rgba(0,112,244,0.12)] flex flex-col">

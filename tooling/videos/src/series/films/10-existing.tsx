@@ -27,11 +27,11 @@ const GREEN = "#34D399";
 
 const SCRIPT = lines([
     ["hook", "You already have a database. Moving it somewhere new is the last thing you want."],
-    ["point", "Rebase doesn't ask you to. You point it at the Postgres you have, and it maps the schema."],
+    ["point", "Corabase doesn't ask you to. You point it at the Postgres you have, and it maps the schema."],
     ["read", "Introspection only reads. Your tables and your rows stay exactly where they are."],
     ["files", "Each table becomes a typed collection file in your repo, with its relations included."],
     ["surface", "From those files you get the API, the typed SDK and an admin panel, on the data you already have."],
-    ["close", "Rebase is open source. Keep your database, and add the backend."],
+    ["close", "Corabase is open source. Keep your database, and add the backend."],
 ]);
 
 const TABLES = [

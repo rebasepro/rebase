@@ -1,8 +1,8 @@
 ---
-sourceHash: 14cb375a352ba487
+sourceHash: 16a76ee38e2288d4
 title: Speicher & Dateien
 sidebar_label: Speicher
-description: Dateien hochladen, herunterladen, auflisten und löschen mit dem Storage-Modul des typisierten Rebase SDKs.
+description: Dateien hochladen, herunterladen, auflisten und löschen mit dem Storage-Modul des typisierten Corabase SDKs.
 ---
 
 ## Übersicht

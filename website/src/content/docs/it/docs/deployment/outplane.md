@@ -1,15 +1,15 @@
 ---
-sourceHash: f1dd22cb350d41d1
-title: Deploy di Rebase su Out Plane
+sourceHash: 93d7cc40704c0d47
+title: Deploy di Corabase su Out Plane
 description: Distribuisci un progetto rebase init su Out Plane — un'app compilata dal tuo repository, il PostgreSQL gestito di Out Plane e il caricamento di file in un bucket Out Plane.
 sidebar_label: Out Plane
 ---
 
-[Out Plane](https://outplane.com) compila ed esegue applicazioni a partire da un repository GitHub, con PostgreSQL gestito e bucket compatibili con S3 nella stessa console, in Germania. Un backend Rebase è composto da un singolo container e un'istanza Postgres, quindi si mappa su tre risorse di Out Plane: un'**app**, un **database** e un **bucket**.
+[Out Plane](https://outplane.com) compila ed esegue applicazioni a partire da un repository GitHub, con PostgreSQL gestito e bucket compatibili con S3 nella stessa console, in Germania. Un backend Corabase è composto da un singolo container e un'istanza Postgres, quindi si mappa su tre risorse di Out Plane: un'**app**, un **database** e un **bucket**.
 
 Questa pagina guida un progetto appena creato con `rebase init` fino a un URL live, su una singola istanza.
 
-**Scritto per Rebase 0.32.0.** La versione è fissata nel Dockerfile al passaggio 3; aggiornarla in seguito richiede solo la modifica di quella singola riga.
+**Scritto per Corabase 0.32.0.** La versione è fissata nel Dockerfile al passaggio 3; aggiornarla in seguito richiede solo la modifica di quella singola riga.
 
 **I caricamenti di file vanno su un bucket fin dal primo giorno.** Il filesystem di un'app Out Plane viene ripristinato a ogni nuovo deploy, quindi i file salvati sul suo disco andrebbero persi al push successivo. Consulta [Archiviazione file](#archiviazione-file).
 
@@ -45,11 +45,11 @@ Dal pannello **Connection** del database, copia la stringa di connessione (nel f
 postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 ```
 
-**Usa `no-verify`, non `require`.** Entrambi cifrano la connessione. Per `psql`, `require` significa anche "non verificare il certificato rispetto a un'autorità pubblica", ma il driver Postgres su cui gira Rebase lo interpreta come "verificalo", e un certificato del database non firmato pubblicamente fallisce quindi alla prima connessione con `self-signed certificate`. `no-verify` è il modo in cui il driver esprime ciò che `require` significa ovunque. La guida ufficiale di Node.js di Out Plane disattiva la verifica per lo stesso motivo. Lo stesso URL funziona per `rebase db push` dalla tua macchina: la CLI lo passa all'engine di schema Atlas come `sslmode=require`.
+**Usa `no-verify`, non `require`.** Entrambi cifrano la connessione. Per `psql`, `require` significa anche "non verificare il certificato rispetto a un'autorità pubblica", ma il driver Postgres su cui gira Corabase lo interpreta come "verificalo", e un certificato del database non firmato pubblicamente fallisce quindi alla prima connessione con `self-signed certificate`. `no-verify` è il modo in cui il driver esprime ciò che `require` significa ovunque. La guida ufficiale di Node.js di Out Plane disattiva la verifica per lo stesso motivo. Lo stesso URL funziona per `rebase db push` dalla tua macchina: la CLI lo passa all'engine di schema Atlas come `sslmode=require`.
 
-### Il ruolo a cui Rebase passa
+### Il ruolo a cui Corabase passa
 
-Rebase applica la row-level security passando ciascuna richiesta autenticata a un ruolo con restrizioni, `rebase_user`. Al primo avvio, il runtime crea tale ruolo, assegna al ruolo indicato nella stringa di connessione il permesso di passare a esso e verifica che il passaggio funzioni prima di gestire qualsiasi richiesta. Non è necessario eseguire nulla manualmente.
+Corabase applica la row-level security passando ciascuna richiesta autenticata a un ruolo con restrizioni, `rebase_user`. Al primo avvio, il runtime crea tale ruolo, assegna al ruolo indicato nella stringa di connessione il permesso di passare a esso e verifica che il passaggio funzioni prima di gestire qualsiasi richiesta. Non è necessario eseguire nulla manualmente.
 
 Se il primo avvio si interrompe con un errore `AppRoleSetupError` che menziona `rebase_user`, il ruolo specificato nella stringa di connessione non ha i permessi per creare ruoli o per assegnarsi il cambio di ruolo. L'errore mostrerà l'istruzione SQL da eseguire: eseguila una volta sola con un ruolo del database autorizzato a creare ruoli, quindi effettua nuovamente il deploy.
 
@@ -57,7 +57,7 @@ Se le tue tabelle dichiarano una colonna `col.vector()`, il database richiede l'
 
 ## 3. Crea un bucket
 
-In **Buckets → Create bucket**, creane uno e mantienilo **private** (l'impostazione predefinita). Rebase gestisce ogni download tramite le proprie API, e `storageAuthorize` in `backend/storage.ts` stabilisce chi può leggere, scrivere ed elencare i file.
+In **Buckets → Create bucket**, creane uno e mantienilo **private** (l'impostazione predefinita). Corabase gestisce ogni download tramite le proprie API, e `storageAuthorize` in `backend/storage.ts` stabilisce chi può leggere, scrivere ed elencare i file.
 
 Out Plane aggiunge un suffisso casuale al nome. Usa il nome **completo** visualizzato, non quello abbreviato digitato inizialmente.
 
@@ -68,7 +68,7 @@ outplane bucket create my-app-uploads
 outplane bucket key create my-app-uploads
 ```
 
-Le note di Out Plane relative al fatto che i caricamenti da browser necessitino di una regola CORS non si applicano in questo caso: il pannello di amministrazione e l'SDK di Rebase effettuano l'upload tramite le API, e il runtime scrive nel bucket direttamente dal server.
+Le note di Out Plane relative al fatto che i caricamenti da browser necessitino di una regola CORS non si applicano in questo caso: il pannello di amministrazione e l'SDK di Corabase effettuano l'upload tramite le API, e il runtime scrive nel bucket direttamente dal server.
 
 ## 4. Aggiungi un Dockerfile
 
@@ -136,7 +136,7 @@ A cosa servono le righe meno evidenti:
 
 - **`NODE_ENV=production`.** Out Plane non la imposta automaticamente. Senza di essa, il runtime si avvia in modalità di sviluppo, in cui il primo utente sconosciuto che si registra diventa amministratore.
 - **`REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD`.** In produzione il primo account che si registra non viene promosso ad amministratore; queste variabili definiscono quindi il primo amministratore. Il runtime crea l'account una sola volta, finché la tabella degli utenti è vuota. Consulta [Il tuo primo amministratore](/docs/getting-started/deployment/#your-first-admin).
-- **`S3_FORCE_PATH_STYLE=false`.** Per impostazione predefinita, Rebase invia richieste path-style a un endpoint S3 personalizzato, poiché MinIO e la maggior parte degli storage self-hosted lo richiedono. I bucket di Out Plane accettano esclusivamente richieste di tipo virtual-hosted (`https://<bucket>.obj.outplane.dev/…`), e le richieste path-style falliscono. Questa riga è obbligatoria.
+- **`S3_FORCE_PATH_STYLE=false`.** Per impostazione predefinita, Corabase invia richieste path-style a un endpoint S3 personalizzato, poiché MinIO e la maggior parte degli storage self-hosted lo richiedono. I bucket di Out Plane accettano esclusivamente richieste di tipo virtual-hosted (`https://<bucket>.obj.outplane.dev/…`), e le richieste path-style falliscono. Questa riga è obbligatoria.
 - **`S3_REGION=auto`.** I bucket Out Plane sono globali e i client firmano le richieste con `auto`.
 
 L'indirizzo `outplane.app` dell'applicazione viene mostrato una volta creata l'app. Se differisce da quello previsto, correggi `CORS_ORIGINS` e `FRONTEND_URL` e seleziona nuovamente **Save & deploy**.

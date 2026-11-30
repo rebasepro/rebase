@@ -360,7 +360,7 @@ export function formatCdTarget(cwd: string, targetDirectory: string): string {
  * triggering the non-TTY error. */
 export function printInitHelp(): void {
     console.log(`
-${chalk.bold("rebase init")} — Create a new Rebase project
+${chalk.bold("rebase init")} — Create a new Corabase project
 
 ${chalk.bold("Usage")}
   rebase init ${chalk.blue("[name]")} [options]
@@ -381,9 +381,9 @@ ${chalk.bold("Options")}
                             ${chalk.gray("Without it, init asks (default yes); under --yes, no repository")}
   ${chalk.blue("--database-url")} ${chalk.gray("<url>")}      Use an existing database instead of the generated one
   ${chalk.blue("--introspect")}              Generate backend/schema from that database ${chalk.gray("(implies --template blank; needs --install)")}
-  ${chalk.blue("--project")} ${chalk.gray("<slug>")}          Link the scaffold to a Rebase Cloud project
+  ${chalk.blue("--project")} ${chalk.gray("<slug>")}          Link the scaffold to a Corabase Cloud project
   ${chalk.blue("--setup-key")} ${chalk.gray("<key>")}         One-time key authenticating the cloud link ${chalk.gray("(use with --project)")}
-  ${chalk.blue("-a, --agent")} ${chalk.gray("<name>")}        Set up an AI coding agent: Rebase skills + the MCP server.
+  ${chalk.blue("-a, --agent")} ${chalk.gray("<name>")}        Set up an AI coding agent: Corabase skills + the MCP server.
                             ${chalk.gray(`Repeatable or comma-separated: ${AGENT_KEYS.join(" | ")} | all`)}
                             ${chalk.gray("Asks when omitted, pre-ticking the agents installed on this")}
                             ${chalk.gray("machine; under --yes, none unless named.")}
@@ -408,7 +408,7 @@ export async function createRebaseApp(rawArgs: string[]) {
     }
 
     console.log(`
-${chalk.bold("Rebase")} — Create a new project 🚀
+${chalk.bold("Corabase")} — Create a new project 🚀
 `);
 
     const pm = detectPackageManager();
@@ -766,13 +766,13 @@ async function commitScaffold(targetDirectory: string): Promise<void> {
             await execa("git", ["config", "user.email"], { cwd: targetDirectory });
         } catch {
             identity = {
-                GIT_AUTHOR_NAME: "Rebase",
-                GIT_AUTHOR_EMAIL: "noreply@rebase.pro",
-                GIT_COMMITTER_NAME: "Rebase",
-                GIT_COMMITTER_EMAIL: "noreply@rebase.pro"
+                GIT_AUTHOR_NAME: "Corabase",
+                GIT_AUTHOR_EMAIL: "noreply@corabase.dev",
+                GIT_COMMITTER_NAME: "Corabase",
+                GIT_COMMITTER_EMAIL: "noreply@corabase.dev"
             };
         }
-        await execa("git", ["commit", "-m", "Initial commit from Rebase"], {
+        await execa("git", ["commit", "-m", "Initial commit from Corabase"], {
             cwd: targetDirectory,
             env: identity
         });
@@ -862,7 +862,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         lines.push(note("   A table is served once row-level security is enabled on it, and a"));
         lines.push(note("   policy is what opens its rows:"));
         lines.push(cmd(["ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;"]));
-        // The column side is cast, as the policies Rebase generates cast it:
+        // The column side is cast, as the policies Corabase generates cast it:
         // `rebase.uid()` is text, so `user_id = rebase.uid()` on a uuid column
         // failed with "operator does not exist: uuid = text".
         lines.push(cmd(["-- rebase.uid() is text: the cast makes this work for a uuid or integer column too."]));
@@ -870,7 +870,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         lines.push(note("   The API logs any table it skips, and why."));
     } else if (ownDatabase) {
         lines.push(note("Your custom database is configured in .env."));
-        lines.push(note("If the database is empty, push the Rebase schema to initialize it:"));
+        lines.push(note("If the database is empty, push the Corabase schema to initialize it:"));
         lines.push(cmd(pm.run("db:push")));
         lines.push("");
         lines.push(note("Then start the development server:"));
@@ -937,7 +937,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
     if (headless) {
         lines.push(note("1. Open the URL dev prints. Ports come from the project's path, so trust the terminal."));
         lines.push(note("2. Every table with row-level security and a policy is served at /api/data/<table>."));
-        lines.push(note("3. Ship it to Rebase Cloud:"));
+        lines.push(note("3. Ship it to Corabase Cloud:"));
         lines.push(cmd(pm.run("deploy")));
         lines.push(note("   or self-host it with Docker. README.md has both."));
     } else {
@@ -946,7 +946,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         steps.push("Add a table: a file in backend/schema/ with defineTable(...), exported from\n   backend/schema/index.ts. dev creates it and regenerates the typed SDK.");
         steps.push("Choose how it looks in the admin in frontend/src/cms/<table>.tsx.");
         steps.push(`Call the API from a script: ${pm.run("example").join(" ")} (scripts/example.ts).`);
-        steps.push("Ship it to Rebase Cloud, or self-host it with docker compose (README.md):");
+        steps.push("Ship it to Corabase Cloud, or self-host it with docker compose (README.md):");
         steps.forEach((step, i) => {
             for (const [j, line] of step.split("\n").entries()) lines.push(note(j === 0 ? `${i + 1}. ${line}` : line));
         });
@@ -971,20 +971,20 @@ export function agentNextSteps(agents: readonly AgentKey[], interactive: boolean
     if (agents.length > 0) {
         return [
             chalk.gray(`  Set up for ${agents.map(a => AGENTS[a].label).join(", ")}. Commit the files to share them;`),
-            chalk.gray("  after a Rebase upgrade, refresh the skills with:"),
+            chalk.gray("  after a Corabase upgrade, refresh the skills with:"),
             "",
             both(["skills", "install", "--agent", agents.join(",")])
         ];
     }
     if (interactive) {
         return [
-            chalk.gray("  Install Rebase agent skills, and the Rebase MCP server, for your AI coding assistant:"),
+            chalk.gray("  Install Corabase agent skills, and the Corabase MCP server, for your AI coding assistant:"),
             "",
             both(["skills", "install", "--mcp"])
         ];
     }
     return [
-        chalk.gray("  Install Rebase agent skills, and the Rebase MCP server, for your AI coding assistant —"),
+        chalk.gray("  Install Corabase agent skills, and the Corabase MCP server, for your AI coding assistant —"),
         chalk.gray(`  name it: ${AGENT_KEYS.join(", ")}, or all.`),
         "",
         both(["skills", "install", "--agent", "<agent>", "--mcp"])
@@ -1260,7 +1260,7 @@ async function createProject(options: InitOptions) {
     console.log("");
     for (const line of appMcpNextSteps(pmCommands)) console.log(line);
     console.log("");
-    console.log(chalk.gray("Docs: https://rebase.pro/docs"));
+    console.log(chalk.gray("Docs: https://corabase.dev/docs"));
     const repo = initRepoLine(hasSeenStarNudge(), { isTTY: Boolean(process.stdout.isTTY), env: process.env });
     console.log(repo.nudge ? repo.line : chalk.gray(repo.line));
     if (repo.nudge) markStarNudgeSeen();
@@ -1585,11 +1585,11 @@ async function replacePlaceholders(options: InitOptions) {
 
     if (probe.kind === "gap") {
         throw new Refusal(
-            `Rebase ${version} is not fully published to npm.\n\n` +
+            `Corabase ${version} is not fully published to npm.\n\n` +
             `${RELEASE_PROBE_PACKAGE} has no ${version} release — the registry has ${probe.found}.\n` +
             `Every @rebasepro package ships at one version, so scaffolding would pin ${allPackages.size}\n` +
             `dependencies at a version that is not there, and the install would fail.\n\n` +
-            "That is a release gap in Rebase itself — not a problem with your machine,\n" +
+            "That is a release gap in Corabase itself — not a problem with your machine,\n" +
             "your network, or your package manager.\n\n" +
             "Stopped before writing dependency versions or installing anything. The\n" +
             `project directory ${path.basename(options.targetDirectory)}/ was created and is safe to delete.\n` +
@@ -1965,13 +1965,13 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // guarantee, and it costs one line here.
         //
         // It also makes the compose header's upgrade instruction true: "To
-        // upgrade Rebase, change REBASE_VERSION and restart" is a no-op while
+        // upgrade Corabase, change REBASE_VERSION and restart" is a no-op while
         // the value is unset and the tag floats.
         const { tag: runtimeVersion, note } = resolveRuntimeImageTag(readCliVersion());
         const pinned = `${note ? `${note}\n` : ""}REBASE_VERSION=${runtimeVersion}`;
         envContent = /^#?\s*REBASE_VERSION=.*$/m.test(envContent)
             ? envContent.replace(/^#?\s*REBASE_VERSION=.*$/m, pinned)
-            : `${envContent.trimEnd()}\n\n# The Rebase runtime image tag docker-compose.yml pulls.\n# Change this and restart to upgrade; your project bundle is untouched.\n${pinned}\n`;
+            : `${envContent.trimEnd()}\n\n# The Corabase runtime image tag docker-compose.yml pulls.\n# Change this and restart to upgrade; your project bundle is untouched.\n${pinned}\n`;
 
         if (databaseUrl) {
             if (/[\r\n]/.test(databaseUrl)) {

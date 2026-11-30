@@ -227,7 +227,7 @@ ihre Dateien bei jeder Ausführung aus den Tabellen heraus in `.rebase/sql/`, wa
 
 Die Commit-Nachricht beschreibt die Änderung, anstatt sie nur anzukündigen, und wird
 der Person zugeschrieben, die sie vorgenommen hat – anhand des Anzeigenamens und der E-Mail-Adresse
-des Accounts (ein Benutzer ohne diese Angaben wird als `<uid>@users.noreply.rebase.pro` committet).
+des Accounts (ein Benutzer ohne diese Angaben wird als `<uid>@users.noreply.corabase.dev` committet).
 
 Eine Schema-Änderung mit einem Autor und einem Diff in der Historie Ihres Projekts ist etwas,
 das weder Firebase noch Supabase bieten – deren Tabellenbearbeitungen sind für
@@ -263,7 +263,7 @@ initializeRebaseBackend({
 ```
 
 oder über `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. Der Commit wird dann
-dem Berechtigungsnachweis namentlich zugeordnet – `Rebase API key (7c3f)` –, sodass
+dem Berechtigungsnachweis namentlich zugeordnet – `Corabase API key (7c3f)` –, sodass
 Sie beim Lesen von `git log` einen Monat später immer noch erkennen können, welche Änderungen von einer Person vorgenommen wurden.
 
 `GET /api/admin/schema/status` meldet, was *Sie* tun dürfen, und nicht nur, was der
@@ -442,7 +442,7 @@ diesen Prozess ersetzt. Die Prüfung liest das Repository, nicht den Speicher di
 sodass sie über Neustarts, über Replikate hinweg und auch für Änderungen gilt, die ein Entwickler
 gepusht hat, die aber noch nicht ausgerollt sind. Das Planen bleibt währenddessen verfügbar.
 
-Die Kopien unterscheiden sich auch dann, wenn die Datei von einer anderen Rebase-Version generiert,
+Die Kopien unterscheiden sich auch dann, wenn die Datei von einer anderen Corabase-Version generiert,
 neu formatiert oder manuell bearbeitet wurde. Wenn nichts auf das Deployment wartet, führen Sie
 `rebase schema generate` mit der Version aus, die das Deployment nutzt, committen Sie das
 Ergebnis und deployen Sie es. Zeilenumbrüche und nachgestellte Leerzeichen gelten nicht als
@@ -498,7 +498,7 @@ auth: {
 Verwenden Sie das Token für ein einzelnes Projekt, das in ein Repository committet, das Sie bereits besitzen –
 das Einrichten einer App, nur damit Ihr eigener Server darauf committen kann, ist viel Aufwand für
 eine einzeilige Anmeldeinformation. Verwenden Sie die App für eine Control-Plane, die einen Schlüssel über
-viele Projekte hinweg verwaltet, wie es Rebase Cloud tut: eine App, eine Installation pro
+viele Projekte hinweg verwaltet, wie es Corabase Cloud tut: eine App, eine Installation pro
 Projekt und kein kundenbezogenes Secret, das rotiert werden muss.
 
 Das Token benötigt die Berechtigung `contents: read and write` für dieses Repository und nichts weiter.

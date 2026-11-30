@@ -1,12 +1,12 @@
 ---
-title: Deploying Rebase on Hetzner Cloud
-description: Deploy a Rebase project on one Hetzner Cloud server with its own Docker Compose file and Caddy for HTTPS, or provision it with Terraform, for EU-based hosting.
+title: Deploying Corabase on Hetzner Cloud
+description: Deploy a Corabase project on one Hetzner Cloud server with its own Docker Compose file and Caddy for HTTPS, or provision it with Terraform, for EU-based hosting.
 sidebar_label: Hetzner Cloud
 ---
 
 Hetzner Cloud offers an unusually good performance-to-price ratio and is a strong choice for projects that need European data sovereignty, with data centers in Nuremberg, Falkenstein and Helsinki.
 
-Nothing here is Hetzner-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Rebase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and on a Hetzner box. Moving between them is a change of infrastructure, not of application.
+Nothing here is Hetzner-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and on a Hetzner box. Moving between them is a change of infrastructure, not of application.
 
 Two ways to get there:
 
@@ -119,7 +119,7 @@ Copying a directory to a box by hand is fine for one server. Past that, use one 
 
 The `terraform-hcloud-rebase` module provisions the server, a firewall, a stable IP and — the part that matters — a volume that holds Postgres data, so replacing the host does not destroy the database. It runs the published runtime under Docker Compose with Caddy in front, and fetches your bundle from a URL.
 
-The module is not on the Terraform Registry. Use it from the Rebase repository, pinned to a release:
+The module is not on the Terraform Registry. Use it from the Corabase repository, pinned to a release:
 
 ```hcl
 module "rebase" {
@@ -180,7 +180,7 @@ pnpm exec rebase db push --dry-run \
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. `sslmode=disable` is there because the Compose database has no TLS; the tunnel is what encrypts the connection.
 
-A database port open to the internet is how a Rebase deployment gets its rows read around row-level security rather than through it. Keep it on loopback and use the tunnel.
+A database port open to the internet is how a Corabase deployment gets its rows read around row-level security rather than through it. Keep it on loopback and use the tunnel.
 
 ## Upgrading
 

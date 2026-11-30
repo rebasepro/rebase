@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# ─── Deploy Rebase Demo to Cloud Run ─────────────────────────────────
+# ─── Deploy Corabase Demo to Cloud Run ─────────────────────────────────
 # This script builds the Docker image via Cloud Build, pushes it to
 # Artifact Registry, and deploys (or updates) the Cloud Run service.
 #
@@ -11,7 +11,7 @@ set -euo pipefail
 
 # ─── Configuration ───────────────────────────────────────────────────
 PROJECT="rebase-578f2"
-# The demo moved to europe-west1 on 2026-08-20: demo.rebase.pro is a Cloud Run
+# The demo moved to europe-west1 on 2026-08-20: demo.corabase.dev is a Cloud Run
 # *domain mapping*, and europe-west3 does not offer them. The old west3 service
 # was deleted; deploying there now creates a dead service nothing routes to.
 REGION="europe-west1"

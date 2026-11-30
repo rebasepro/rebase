@@ -27,7 +27,7 @@ function CodeNotice() {
                 <Typography variant="subtitle2">{t("zero_code_panel_title")}</Typography>
                 <Typography variant="body2">{t("zero_code_panel_body")}</Typography>
                 <code className="block font-mono text-xs px-3 py-2 rounded bg-surface-card overflow-x-auto whitespace-pre">{INIT_COMMAND}</code>
-                <a className="text-sm underline" href="https://rebase.pro/docs/deployment/existing-database/" target="_blank" rel="noreferrer">
+                <a className="text-sm underline" href="https://corabase.dev/docs/deployment/existing-database/" target="_blank" rel="noreferrer">
                     {t("zero_code_panel_link")}
                 </a>
             </div>
@@ -43,7 +43,7 @@ export function StandalonePanel() {
                 <RebaseAuth/>
                 <RebaseCMS homePage={<ContentHomePage additionalChildrenStart={<CodeNotice/>}/>}/>
                 <RebaseStudio/>
-                <RebaseShell title="Rebase"/>
+                <RebaseShell title="Corabase"/>
             </Rebase>
         </ErrorBoundary>
     );

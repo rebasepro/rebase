@@ -1,7 +1,7 @@
 import * as authApi from "../../src/auth/api";
 import { RebaseApiError } from "@rebasepro/types";
 
-const API_URL = "https://api.test.rebase.pro";
+const API_URL = "https://api.test.corabase.dev";
 
 describe("auth API client", () => {
     const originalFetch = global.fetch;
@@ -30,7 +30,7 @@ describe("auth API client", () => {
 
             const result = await authApi.fetchAuthConfig(API_URL, authApi.createAuthConfigCache());
 
-            expect(global.fetch).toHaveBeenCalledWith("https://api.test.rebase.pro/api/auth/config", {
+            expect(global.fetch).toHaveBeenCalledWith("https://api.test.corabase.dev/api/auth/config", {
                 method: "GET",
                 headers: { "Content-Type": "application/json" }
             });

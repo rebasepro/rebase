@@ -7,7 +7,7 @@ import { Slot } from "@rebasepro/ui";
 export const AsChildLink = () => (
     <div className="flex items-center gap-3 p-4">
         <Slot className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity">
-            <a href="https://rebase.pro/pricing">View pricing</a>
+            <a href="https://corabase.dev/pricing">View pricing</a>
         </Slot>
         <Slot className="inline-flex items-center gap-2 rounded-lg border border-surface-200 dark:border-surface-700 px-4 py-2 text-sm font-medium">
             <button type="button">Cancel</button>

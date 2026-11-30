@@ -23,11 +23,11 @@ const CYAN = CHROMA.cyan;
 
 const SCRIPT = lines([
     ["hook", "Give a support agent write access to your orders table, and one bad prompt means four hundred accidental refunds."],
-    ["stage", "With the Rebase review plugin, agents never hold write scopes. Their key can only propose changes."],
+    ["stage", "With the Corabase review plugin, agents never hold write scopes. Their key can only propose changes."],
     ["hold", "Every insert, update, or delete lands in a staged table that regular users can't see."],
     ["diff", "Your ops team opens the admin panel, reads a cell-level diff of what the agent wants to change, and approves or rejects it."],
     ["apply", "Approved edits run in one Postgres transaction, under the reviewer's own row-level security."],
-    ["close", "Agents do the legwork, people make the call. Self-hosted Rebase or Rebase Cloud."],
+    ["close", "Agents do the legwork, people make the call. Self-hosted Corabase or Corabase Cloud."],
 ]);
 
 const REVIEW_CONFIG_CODE = `import type { ReviewConfig } from "@rebasepro/plugin-review/config";
@@ -598,7 +598,7 @@ const Diff: React.FC = () => {
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                             <Dot color={approved > 0.5 ? GREEN : ACCENT} size={6} />
                             <span style={{ fontFamily: FONT.mono, fontSize: tall ? 15 : 16, letterSpacing: "0.06em", color: INK.muted }}>
-                                REBASE CMS <span style={{ opacity: 0.55 }}>/</span>{" "}
+                                CORABASE CMS <span style={{ opacity: 0.55 }}>/</span>{" "}
                                 <span style={{ color: INK.high, fontWeight: 600 }}>REVIEW QUEUE</span>
                             </span>
                         </div>

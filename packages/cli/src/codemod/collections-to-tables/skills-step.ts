@@ -1,7 +1,7 @@
 /**
  * The manual step that refreshes a migrated project's agent skills.
  *
- * `rebase skills install` copies the Rebase skills into each agent's own
+ * `rebase skills install` copies the Corabase skills into each agent's own
  * directory (`.claude/skills`, `.cursor/rules`, …), where they stay frozen at
  * the release that wrote them. After the migration those copies still teach
  * `defineCollection` and `config/collections`, so the next agent session
@@ -15,7 +15,7 @@ import path from "node:path";
 import { AGENTS, SKILLS_MANIFEST, isAgentKey, type AgentKey } from "../../commands/skills";
 import type { ManualStep } from "./types";
 
-/** The agents whose directory in the project holds Rebase skills: a skills manifest, or a `rebase…` entry from an older install. */
+/** The agents whose directory in the project holds Corabase skills: a skills manifest, or a `rebase…` entry from an older install. */
 export function agentsWithInstalledSkills(projectRoot: string): { agent: AgentKey; dir: string }[] {
     const found: { agent: AgentKey; dir: string }[] = [];
     for (const [key, agent] of Object.entries(AGENTS)) {
@@ -31,7 +31,7 @@ export function agentsWithInstalledSkills(projectRoot: string): { agent: AgentKe
 }
 
 /**
- * The step, or `undefined` when the project holds no installed Rebase skills.
+ * The step, or `undefined` when the project holds no installed Corabase skills.
  *
  * @param projectRoot the project being migrated
  */
@@ -42,7 +42,7 @@ export function refreshSkillsStep(projectRoot: string): ManualStep | undefined {
     const command = `rebase skills install --agent ${installed.map(entry => entry.agent).join(",")}`;
     return {
         title: "Refresh the project's agent skills",
-        detail: `${dirs.join(", ")} ${dirs.length > 1 ? "hold copies" : "holds a copy"} of the Rebase agent skills from before the migration, ` +
+        detail: `${dirs.join(", ")} ${dirs.length > 1 ? "hold copies" : "holds a copy"} of the Corabase agent skills from before the migration, ` +
             "which still teach `defineCollection` and `config/collections`: an agent reading them writes the old layout back. " +
             `Run \`${command}\` to replace them with the skills this release ships; it removes the skills the release no longer ships ` +
             "(`rebase-collections` became `rebase-tables`). Files you edited are kept and listed — add `--force` to replace those too.",

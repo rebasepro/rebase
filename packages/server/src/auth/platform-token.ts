@@ -4,7 +4,7 @@
  *
  * ## Why this exists
  *
- * On Rebase Cloud the owner of a project is signed in to the *control plane*,
+ * On Corabase Cloud the owner of a project is signed in to the *control plane*,
  * not to their own app. Their app's admin surfaces — the cron job list and its
  * run history first — accept an admin user of the app, an `rk_` key, or the
  * service key, and an owner may hold none of them: a fresh deploy has no admin
@@ -67,7 +67,7 @@ export const PLATFORM_TOKEN_ISSUER = "rebase-cloud";
  * Adding a scope here is a decision about what the platform may do inside a
  * customer's app on a person's behalf, and belongs in its own change.
  * `cron:write` (run a job, switch one on or off) was added with the hosted
- * Rebase connector (docs/hosted-mcp-connector.md), whose `cron` tool takes a
+ * Corabase connector (docs/hosted-mcp-connector.md), whose `cron` tool takes a
  * confirmed second call before it sends one.
  */
 export const PLATFORM_TOKEN_SCOPES: readonly AdminScope[] = ["cron:read", "cron:write"];
@@ -123,7 +123,7 @@ const CLOCK_SKEW_SECONDS = 60;
 export const PLATFORM_TOKEN_KEY_ENV = "REBASE_PLATFORM_TOKEN_KEY";
 export const PLATFORM_TOKEN_AUDIENCE_ENV = "REBASE_PLATFORM_TOKEN_AUDIENCE";
 /**
- * Where the admin panel's "Continue with Rebase Cloud" goes: the project's page
+ * Where the admin panel's "Continue with Corabase Cloud" goes: the project's page
  * in the platform's console, which mints a sign-in token and comes back. Set by
  * the platform with the other two; optional.
  */

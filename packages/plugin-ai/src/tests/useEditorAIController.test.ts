@@ -9,7 +9,7 @@ import { useEditorAIController } from "../editor/useEditorAIController";
  * The editor's inline continuation.
  *
  * Small, but it was the FireCMS-era code that demanded a Firebase ID token and
- * threw `"Firebase token is required"` without one — in a Rebase app there is
+ * threw `"Firebase token is required"` without one — in a Corabase app there is
  * no such thing. The property worth pinning is that it now needs no token at
  * all, and that its streamed deltas reach the editor in order.
  */

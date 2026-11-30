@@ -127,7 +127,7 @@ export interface MfaFactorSummary {
 
 /**
  * Extended auth controller with common optional auth methods.
- * Backend implementations (Rebase backend, Firebase, etc.)
+ * Backend implementations (Corabase backend, Firebase, etc.)
  * extend this with their own backend-specific extras.
  * @group Hooks and utilities
  */
@@ -172,7 +172,7 @@ export interface AuthControllerExtended<USER extends User = User, ExtraData = un
     magicLinkLogin?(token: string): Promise<void>;
     /**
      * Present when the platform hosting the backend signs its project's owners
-     * in (Rebase Cloud). The login view then offers "Continue with Rebase
+     * in (Corabase Cloud). The login view then offers "Continue with Corabase
      * Cloud", which goes to `url`: the project's page in the platform's
      * console, which comes back here signed in.
      */

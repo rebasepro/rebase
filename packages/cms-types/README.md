@@ -1,6 +1,6 @@
 # @rebasepro/cms-types
 
-Type definitions for the Rebase CMS: what `customizeTable` accepts (the
+Type definitions for the Corabase CMS: what `customizeTable` accepts (the
 table- and field-level presentation options), the entity actions, views and
 navigation models, the UI-preference shapes, and the translation keys the
 admin panel renders.
@@ -57,8 +57,8 @@ export const postsCms = customizeTable<typeof posts>("posts", {
 
 ## Documentation
 
-- [Customizing a table](https://rebase.pro/docs/frontend/customize-table/)
-- [Full documentation](https://rebase.pro/docs)
+- [Customizing a table](https://corabase.dev/docs/frontend/customize-table/)
+- [Full documentation](https://corabase.dev/docs)
 
 ## License
 

@@ -22,10 +22,10 @@ Two layers route data, and they route different things:
 
 Transport values:
 
-- **`server`** — through the Rebase backend (the `RebaseClient`). This is every
+- **`server`** — through the Corabase backend (the `RebaseClient`). This is every
   table the backend serves. **Server sources need no frontend driver.**
 - **`direct`** — straight from the client to the external backend via its own
-  SDK (Firestore). The Rebase backend is not in the data path.
+  SDK (Firestore). The Corabase backend is not in the data path.
 - **`custom`** — a developer-supplied `DataDriver`.
 
 ## Backend: tables opt in by key
@@ -109,8 +109,8 @@ its policies in its own database, and routes every request — REST, realtime,
 - **Row security is Postgres RLS, in every database.** Each table's `rls` is
   compiled to policies in the database that holds it, and every request runs
   under them as `rebase_user`.
-- **Direct data sources bypass Rebase auth entirely.** A Firestore collection is
-  reached straight from the client, so the Rebase JWT, RLS and API keys never
+- **Direct data sources bypass Corabase auth entirely.** A Firestore collection is
+  reached straight from the client, so the Corabase JWT, RLS and API keys never
   apply — security is governed by Firestore's own rules and token.
 - **Overriding auth completely.** Pass an `AuthAdapter` as `auth` to
   `initializeRebaseBackend` to replace the built-in system (Clerk, Auth0, …). It

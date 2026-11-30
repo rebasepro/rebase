@@ -208,14 +208,14 @@ function sendsQueryBody(
 /**
  * A success whose body is not the shape the method reads: no body at all (a
  * `204`, or a `200` with nothing in it), or JSON without the page's `data`
- * list. Usually a proxy or a route that is not the Rebase API answering. It
+ * list. Usually a proxy or a route that is not the Corabase API answering. It
  * used to resolve as an empty page, or the row `{}`, or throw a bare
  * `TypeError` — none of which `switch (e.code)` could tell from a real answer.
  */
 function unexpectedResponse(slug: string, method: string, status: number, expected: string): RebaseApiError {
     return new RebaseApiError(
         `${method} on "${slug}" got ${status === 204 ? "a 204 with no body" : `a ${status} without ${expected}`} from the server. ` +
-        "This usually means something other than the Rebase API answered — a proxy, or a route outside the API — so check the API URL configuration.",
+        "This usually means something other than the Corabase API answered — a proxy, or a route outside the API — so check the API URL configuration.",
         { status, code: "UNEXPECTED_RESPONSE" }
     );
 }

@@ -1,10 +1,10 @@
 /**
- * Integration: `anonymous-write-allowed` on a Rebase database.
+ * Integration: `anonymous-write-allowed` on a Corabase database.
  *
- * Rebase has no `anon` role. Every request runs as `rebase_user` — a
+ * Corabase has no `anon` role. Every request runs as `rebase_user` — a
  * signed-out one too when the API admits it (`AUTH_REQUIRE=false`), and every
  * guest account. The check used to look for `anon`/`web_anon` by name only, so
- * a Rebase table any caller could write to scanned clean. It is reported now,
+ * a Corabase table any caller could write to scanned clean. It is reported now,
  * as heuristic: the API gate decides whether a signed-out caller gets that far,
  * and the database cannot see it.
  *
@@ -29,13 +29,13 @@ if (!dockerAvailable) {
     if (process.env.RLS_CHECK_REQUIRE_DOCKER === "1") {
         throw new Error(
             "[rls-check e2e] Docker is unavailable and RLS_CHECK_REQUIRE_DOCKER=1 — refusing to skip " +
-                "the Rebase write suite."
+                "the Corabase write suite."
         );
     }
-    console.warn("[rls-check e2e] Docker is not available — skipping the Rebase write suite.");
+    console.warn("[rls-check e2e] Docker is not available — skipping the Corabase write suite.");
 }
 
-/** A table whose insert rule accepts any row, served as `rebase_user` like every Rebase table. */
+/** A table whose insert rule accepts any row, served as `rebase_user` like every Corabase table. */
 const OPEN_INSERT_SQL = `
 CREATE TABLE public.guestbook (
     id    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -46,7 +46,7 @@ CREATE POLICY guestbook_insert ON public.guestbook FOR INSERT WITH CHECK (true);
 GRANT INSERT ON public.guestbook TO rebase_user;
 `;
 
-describe.skipIf(!dockerAvailable)("anonymous-write-allowed on a Rebase database", () => {
+describe.skipIf(!dockerAvailable)("anonymous-write-allowed on a Corabase database", () => {
     let container: PgContainer;
     let result: ScanResult;
 
@@ -61,7 +61,7 @@ describe.skipIf(!dockerAvailable)("anonymous-write-allowed on a Rebase database"
         if (container) await stopPgContainer(container.containerName);
     });
 
-    it("is recognised as Rebase", () => {
+    it("is recognised as Corabase", () => {
         expect(result.platform).toBe("rebase");
     });
 

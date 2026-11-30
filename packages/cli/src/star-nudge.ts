@@ -50,7 +50,7 @@ export function initRepoLine(
     const interactive = context.isTTY && !context.env.CI;
     if (!seen && interactive) {
         return {
-            line: `⭐ If Rebase saves you time, a star helps: ${REPO_URL}`,
+            line: `⭐ If Corabase saves you time, a star helps: ${REPO_URL}`,
             nudge: true
         };
     }

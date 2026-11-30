@@ -16,7 +16,7 @@ const noUnsubscribe = () => undefined;
  */
 export function useRealtimeConnectionState(): RealtimeConnectionState | undefined {
     const ws = useRebaseClient<RebaseClient>()?.ws;
-    // A client implementation that predates the state (or is not the Rebase
+    // A client implementation that predates the state (or is not the Corabase
     // SDK at all) has nothing to subscribe to, which reads as "no state".
     const observable = ws && typeof ws.onStateChange === "function" ? ws : undefined;
     const subscribe = useCallback(

@@ -6,7 +6,7 @@ description: Configure local filesystem, S3-compatible, or GCS/Firebase Storage 
 
 ## Overview
 
-Rebase supports three storage backends:
+Corabase supports three storage backends:
 
 - **Local filesystem** — Files stored on disk (great for development)
 - **S3-compatible** — AWS S3, MinIO, Cloudflare R2, DigitalOcean Spaces
@@ -178,7 +178,7 @@ takes the access JWT as usual.
 
 ## On-the-Fly Image Transformations
 
-Rebase includes a built-in image processing pipeline powered by **Sharp**. When serving image assets from storage, you can apply dynamic operations using query parameters:
+Corabase includes a built-in image processing pipeline powered by **Sharp**. When serving image assets from storage, you can apply dynamic operations using query parameters:
 
 ```bash
 # Serve image scaled to 300px width in webp format
@@ -434,7 +434,7 @@ import { Rebase } from "@rebasepro/app";
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
-        // "server" proxies through the Rebase backend, "direct" goes
+        // "server" proxies through the Corabase backend, "direct" goes
         // client-to-provider (and needs a `source` implementation).
         { key: "media", engine: "s3", transport: "server", label: "Media CDN" },
         { key: "firebase", engine: "firebase", transport: "server", label: "Firebase Storage" },
@@ -479,7 +479,7 @@ the operation. Production refuses to boot with storage and no access model. See
 
 ## Reacting to an upload
 
-Every other write in Rebase can be reacted to — a row has `beforeSave` and
+Every other write in Corabase can be reacted to — a row has `beforeSave` and
 `afterSave`, a schedule has a cron job — and an upload had nothing. Anything an
 upload implied had to be done by the client, on a second call, which means it
 was not done at all when the client went away in between.

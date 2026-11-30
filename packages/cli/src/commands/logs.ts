@@ -6,7 +6,7 @@
  * live (`-f`, over the route's server-sent events). The buffer is one process's:
  * the `rebase dev` backend, or the one instance `--url` reaches.
  *
- * On a Rebase Cloud project this hands over to `rebase cloud logs --runtime`,
+ * On a Corabase Cloud project this hands over to `rebase cloud logs --runtime`,
  * which reads every replica's output through the control plane instead of one
  * pod's buffer.
  */
@@ -118,7 +118,7 @@ export async function logsCommand(rawArgs: string[]): Promise<void> {
 
     if (flags["--project"] || flags["--cloud"]) {
         if (flags["--token"] || flags["--session"] || flags["--anon"]) {
-            fail("On a Rebase Cloud project `rebase logs` reads the pods' output through the control plane; --token, --session and --anon do not apply.", undefined, "usage");
+            fail("On a Corabase Cloud project `rebase logs` reads the pods' output through the control plane; --token, --session and --anon do not apply.", undefined, "usage");
         }
         await cloudRuntimeLogs(flags);
         return;

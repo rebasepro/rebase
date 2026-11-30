@@ -18,7 +18,7 @@ export default defineConfig({
     // build refuses to ship that — see docs/apps-and-runtimes.md §4.2.
     base: process.env.REBASE_APP_BASE ?? "/",
     // Force a single copy of React and React Router across the app and all
-    // @rebasepro/* packages. Without this, a locally `link:`ed Rebase checkout
+    // @rebasepro/* packages. Without this, a locally `link:`ed Corabase checkout
     // resolves its own copies of react-router, producing "multiple copies of
     // React" and "useBlocker must be used within a data router" errors in the
     // admin. Safe to keep for npm-installed setups too.

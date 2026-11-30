@@ -1,8 +1,8 @@
 ---
-sourceHash: e7800b2dc469e7de
+sourceHash: 37529ca70076b6a4
 title: "Multi-Faktor-Authentifizierung"
 sidebar_label: "Multi-Faktor-Authentifizierung"
-description: "TOTP-Faktoren mit dem Rebase-SDK: einen registrieren, der zweite Schritt einer Anmeldung, Wiederherstellungscodes und das Entfernen eines Faktors."
+description: "TOTP-Faktoren mit dem Corabase-SDK: einen registrieren, der zweite Schritt einer Anmeldung, Wiederherstellungscodes und das Entfernen eines Faktors."
 ---
 
 TOTP-Faktoren — eine Authentifikator-App — plus die Challenge, die eine Sitzung von `aal1` auf `aal2` hochstuft.

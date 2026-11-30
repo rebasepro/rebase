@@ -166,7 +166,7 @@ credentials cannot work at all — the S3 controller passes explicit empty
 credentials to the AWS SDK, which suppresses the SDK's own credential chain, so
 it never quietly falls back to an instance profile.
 
-## On Rebase Cloud
+## On Corabase Cloud
 
 The console keeps one row per (project, source) and renders it into that
 source's variables at deploy time.
@@ -198,7 +198,7 @@ Storage is **not** under row-level security and its keys share one flat
 namespace, so `storageAuthorize` is the access model — one hook governs every
 source. The server refuses to boot in production without one, unless
 `storagePublicRead` or `storageInsecureAllowAnyAuthenticated` states the intent
-deliberately. On Rebase Cloud the deploy is rejected before the pod starts, with
+deliberately. On Corabase Cloud the deploy is rejected before the pod starts, with
 the reason.
 
 ## Known limits

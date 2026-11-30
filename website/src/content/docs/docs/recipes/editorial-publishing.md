@@ -1,12 +1,12 @@
 ---
 title: "Recipe: Editorial publishing"
 sidebar_label: Editorial publishing
-description: "Run a blog or newsroom on Rebase: writers and editors, review, scheduled publishing, drafts of live posts, previews, translations, a media library, content blocks, feeds, editorial notes and a WordPress import."
+description: "Run a blog or newsroom on Corabase: writers and editors, review, scheduled publishing, drafts of live posts, previews, translations, a media library, content blocks, feeds, editorial notes and a WordPress import."
 ---
 
 ## Overview
 
-This recipe builds the editorial side of a publication on Rebase. Each part is
+This recipe builds the editorial side of a publication on Corabase. Each part is
 a documented extension point, so you can take only the parts you need:
 
 | You get | Built with |
@@ -351,7 +351,7 @@ export default function PostPreview({ modifiedValues }: EntityCustomViewParams) 
 
 To preview in the site's own design, render the site's article component in
 this tab, or frame the site's preview page and send it `modifiedValues` with
-`postMessage`. A static site served by Rebase can be framed only from its own
+`postMessage`. A static site served by Corabase can be framed only from its own
 origin.
 
 ## Editorial notes
@@ -498,7 +498,7 @@ can run again without duplicating anything: see
 
 ## Two publications in one install
 
-For a blog and a news site sharing one Rebase, add a `site` column to
+For a blog and a news site sharing one Corabase, add a `site` column to
 `posts`, `post_drafts`, `post_notes` and `media`, and declare
 [`tenant`](/docs/collections/tenancy/) on each with a membership table. An
 editor who works on both sites then sees both, a writer on one sees only that

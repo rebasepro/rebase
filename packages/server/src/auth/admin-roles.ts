@@ -33,7 +33,7 @@ export function heldScopesGrant(held: readonly string[], scope: string, target?:
     return false;
 }
 
-/** Every scope Rebase defines (`BUILT_IN_SCOPES`), and what each takes as a target (`SCOPE_TARGETS`). */
+/** Every scope Corabase defines (`BUILT_IN_SCOPES`), and what each takes as a target (`SCOPE_TARGETS`). */
 const BUILT_IN_SCOPE_TARGETS: Readonly<Record<string, boolean>> = {
     "data:read": true,
     "data:write": true,
@@ -56,7 +56,7 @@ const BUILT_IN_SCOPE_TARGETS: Readonly<Record<string, boolean>> = {
     "keys:write": false
 };
 
-/** Every scope Rebase defines, in `BUILT_IN_SCOPES` order. */
+/** Every scope Corabase defines, in `BUILT_IN_SCOPES` order. */
 export const BUILT_IN_SCOPE_NAMES: readonly string[] = Object.keys(BUILT_IN_SCOPE_TARGETS);
 
 const SCOPE_PART = /^[a-z][a-z0-9-]*$/;
@@ -67,7 +67,7 @@ const SCOPE_PART = /^[a-z][a-z0-9-]*$/;
  *
  * Without `declared`, it judges what holds on every backend, so a guard can be
  * refused as it is registered: the name's shape, a target written into the
- * scope instead of passed beside it, a name under one of Rebase's own
+ * scope instead of passed beside it, a name under one of Corabase's own
  * resources that is not one of its scopes — the typo `data:raed` — and a
  * target on a built-in scope that takes none. With `declared`, the app scopes
  * the backend answering the request declares (`auth.scopes`), it also judges
@@ -88,7 +88,7 @@ export function scopeGuardProblem(scope: string, target?: string, declared?: rea
     const builtIn = Object.prototype.hasOwnProperty.call(BUILT_IN_SCOPE_TARGETS, name);
     const resourceScopes = BUILT_IN_SCOPE_NAMES.filter(known => known.startsWith(`${parts[0]}:`));
     if (!builtIn && resourceScopes.length > 0) {
-        return `${call}: "${name}" is not one of Rebase's scopes, so nobody could hold it. ` +
+        return `${call}: "${name}" is not one of Corabase's scopes, so nobody could hold it. ` +
             `The ${parts[0]} scopes are ${resourceScopes.join(", ")}.`;
     }
     if (builtIn && target !== undefined && !BUILT_IN_SCOPE_TARGETS[name]) {

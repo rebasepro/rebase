@@ -360,7 +360,7 @@ html[data-theme="light"]:not([data-scrolled], [data-menu-open]):has(.hero-under-
                 #0021C1 on 03   THE CLAIM the product rests on. Security lives
                                 in the database — ranked first in SITE-STORY §2,
                                 and the one argument that survives an expert.
-                                The brand blue, deepened: this is what Rebase is.
+                                The brand blue, deepened: this is what Corabase is.
 
                 #FB5066 on the  THE ASK. Where the reader is told what to do.
                 CLOSING CTA     Coral, because nothing else on the page is, and
@@ -735,7 +735,7 @@ section:has(> .hero-backdrop) .chapter-index { color: rgb(var(--tone-max-rgb) / 
     background: currentColor;
 }
 
-/* The wordmark: the word "Rebase" beside the mark, in the heading face. It
+/* The wordmark: the word "Corabase" beside the mark, in the heading face. It
    was set in Inter in the header and footer and in Instrument Sans on the
    social card; the card was right (docs/design/BRAND.md, "The logo"). */
 .wordmark {
@@ -882,7 +882,7 @@ section:has(> .hero-backdrop) .chapter-index { color: rgb(var(--tone-max-rgb) / 
      02  The whole backend, already running.     live SDK, REST, realtime
      04  Take only the half you actually need.   both halves, same response
      05  Every view. Zero code.                  the panel itself
-     08  Teams ship faster with Rebase           real products
+     08  Teams ship faster with Corabase           real products
 
    Two cannot:
 
@@ -903,7 +903,7 @@ section:has(> .hero-backdrop) .chapter-index { color: rgb(var(--tone-max-rgb) / 
    The two variants name which kind of guarantee, and their hue follows from it:
 
      --structural  the promise holds because of how the system is built.
-                   The brand blue, deepened: this is what Rebase IS.
+                   The brand blue, deepened: this is what Corabase IS.
      --hazard      the promise is that a named danger cannot land.
                    Coral: the alarm colour, spent on the risk being neutralised.
 
@@ -1598,7 +1598,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* 600, matching `.typography-h1`/`h2` in @rebasepro/ui — see the ladder note
-   there. This was 500, and 500 is what rebase.pro actually served; every local
+   there. This was 500, and 500 is what corabase.dev actually served; every local
    preview showed 600 because the dev-only TypeDevPanel injects `wd: 600` with
    !important. The two now agree, so what you see on localhost is what ships. */
 :is(h1, h2, h3, h4, h5, h6):is(.text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl) {

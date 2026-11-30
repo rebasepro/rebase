@@ -1,6 +1,6 @@
 # @rebasepro/studio
 
-Developer tools layer for [Rebase](https://rebase.pro), the open-source Postgres BaaS — provides 11 lazy-loaded tools (SQL Console, JS Console, RLS Editor, Storage, Cron Jobs, Schema Visualizer, Branches, Backups, API Explorer, Logs Explorer, API Keys) plus a customizable home page.
+Developer tools layer for [Corabase](https://corabase.dev), the open-source Postgres BaaS — provides 11 lazy-loaded tools (SQL Console, JS Console, RLS Editor, Storage, Cron Jobs, Schema Visualizer, Branches, Backups, API Explorer, Logs Explorer, API Keys) plus a customizable home page.
 
 ## Installation
 
@@ -21,7 +21,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/studio` registers a set of developer tools into the Rebase CMS. The `<RebaseStudio>` component renders nothing visible — it declaratively registers tool views into the Rebase registry. Each tool (Monaco-based editors, xyflow graph, etc.) is lazy-loaded so it stays out of the initial bundle.
+`@rebasepro/studio` registers a set of developer tools into the Corabase CMS. The `<RebaseStudio>` component renders nothing visible — it declaratively registers tool views into the Corabase registry. Each tool (Monaco-based editors, xyflow graph, etc.) is lazy-loaded so it stays out of the initial bundle.
 
 ## Available Tools
 
@@ -45,7 +45,7 @@ All 11 tools are enabled by default. A table declared with `defineTable` in `bac
 
 | Export | Type | Description |
 |---|---|---|
-| `RebaseStudio` | Component | Main entry point — registers tools into the Rebase registry |
+| `RebaseStudio` | Component | Main entry point — registers tools into the Corabase registry |
 | `StudioHomePage` | Component | Default home page with tool cards and SDK quick-start snippet |
 | `StudioBridgeProvider` | Component | Re-exported from `@rebasepro/app` |
 | `StudioBridgeContext` | Context | Re-exported from `@rebasepro/app` |
@@ -73,7 +73,7 @@ beside them, pass an `AppView` to `<RebaseStudio devViews>`.
 ```tsx
 import { RebaseStudio } from "@rebasepro/studio";
 
-// Inside your Rebase app — enable all 11 tools (default)
+// Inside your Corabase app — enable all 11 tools (default)
 <RebaseStudio />
 
 // Or pick specific tools

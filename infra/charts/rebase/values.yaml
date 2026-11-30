@@ -1,4 +1,4 @@
-# Rebase on Kubernetes.
+# Corabase on Kubernetes.
 #
 # The default here is deliberately the same shape as
 # `infra/docker/docker-compose.selfhost.yml`: ONE process serving everything. Every
@@ -69,7 +69,7 @@ config:
   serviceKey: ""
   # ─── The first account ───────────────────────────────────────────────────
   #
-  # A fresh Rebase database has no users, and the registration policy admits
+  # A fresh Corabase database has no users, and the registration policy admits
   # the first registration and makes it an admin — otherwise an empty database
   # is a dead end, since bootstrapping an admin needs a caller who is already
   # signed in. On a laptop that is convenient. On this chart it is a race the
@@ -248,7 +248,7 @@ preStopDrainSeconds: 5
 # included. The migration Job below is not rendered; run the provisioning step
 # yourself (the same image, REBASE_PROVISION_ONLY=true, REBASE_PROVISION_SQL_OUT
 # to keep the SQL it ran) under that process before every upgrade. See
-# https://rebase.pro/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database
+# https://corabase.dev/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database
 provision: true
 
 # Otherwise exactly one thing provisions the collection schema. With this

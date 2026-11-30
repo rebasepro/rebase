@@ -1,5 +1,5 @@
 ---
-sourceHash: f9ad18cf03580c13
+sourceHash: b2bc352cb8a5c4b3
 title: Database Branching
 sidebar_label: Branching
 description: Crea branch di database isolati per sviluppo, staging e test utilizzando CREATE DATABASE ... TEMPLATE di PostgreSQL — copie istantanee e ad alta fedeltà con zero tempi di inattività.
@@ -9,7 +9,7 @@ description: Crea branch di database isolati per sviluppo, staging e test utiliz
 
 Il database branching ti consente di creare **copie istantanee e isolate** dell'intero database (sia schema che dati) per eseguire in sicurezza attività di sviluppo, test di migrazione e procedure di QA. 
 
-Sfruttando i template nativi di PostgreSQL, Rebase effettua il provisioning dei database clonati a livello di filesystem. Ciò significa che ottieni una replica ad alta fedeltà contenente tutte le tabelle, gli indici, i tipi personalizzati, i vincoli e le policy di Row-Level Security (RLS) senza alcun sovraccarico di trasferimento di rete o ritardo nella configurazione dello schema.
+Sfruttando i template nativi di PostgreSQL, Corabase effettua il provisioning dei database clonati a livello di filesystem. Ciò significa che ottieni una replica ad alta fedeltà contenente tutte le tabelle, gli indici, i tipi personalizzati, i vincoli e le policy di Row-Level Security (RLS) senza alcun sovraccarico di trasferimento di rete o ritardo nella configurazione dello schema.
 
 ```
                   ┌────────────────────────┐
@@ -29,7 +29,7 @@ Sfruttando i template nativi di PostgreSQL, Rebase effettua il provisioning dei 
 
 ## Dietro le quinte: Creazione di template in PostgreSQL
 
-Quando viene creato un branch del database, il `BranchService` di Rebase esegue il seguente SQL:
+Quando viene creato un branch del database, il `BranchService` di Corabase esegue il seguente SQL:
 
 ```sql
 CREATE DATABASE "rb_feature_auth" TEMPLATE "rebase";
@@ -44,8 +44,8 @@ PostgreSQL elabora questa operazione copiando le directory del filesystem sottos
 
 PostgreSQL richiede che **non esistano altre connessioni attive** sul database template (di origine) durante l'esecuzione di un comando `CREATE DATABASE ... TEMPLATE`.
 
-Per prevenire errori, il `DatabasePoolManager` di Rebase esegue un processo attivo di disconnessione (eviction) prima di clonare o eliminare un branch:
-1. **Loop di eviction**: chiude e disconnette automaticamente tutti i pool inattivi che puntano al database di destinazione all'interno del contesto dell'applicazione Rebase.
+Per prevenire errori, il `DatabasePoolManager` di Corabase esegue un processo attivo di disconnessione (eviction) prima di clonare o eliminare un branch:
+1. **Loop di eviction**: chiude e disconnette automaticamente tutti i pool inattivi che puntano al database di destinazione all'interno del contesto dell'applicazione Corabase.
 2. **Blocco delle connessioni esterne**: se client esterni (come DBeaver, pgAdmin o processi di backend esterni) mantengono transazioni attive sul database di origine, PostgreSQL rifiuterà l'operazione di template con un errore `"being accessed by other users"`.
 
 L'errore specifica cosa è connesso anziché lasciarlo indovinare:
@@ -161,7 +161,7 @@ await admin.deleteBranch("feature_oauth");
 
 ## Integrazione CLI
 
-I branch del database possono essere gestiti direttamente utilizzando la CLI di Rebase.
+I branch del database possono essere gestiti direttamente utilizzando la CLI di Corabase.
 
 ```bash
 # Create a new branch named 'dev_sandbox'
@@ -232,11 +232,11 @@ Un branch è l'ambiente in cui un agent, o una migrazione di cui non sei sicuro,
 
 La revisione di un branch richiede l'ambito (scope) `database:write`, ovvero quello che esegue SQL come owner del database: i campioni sono righe di entrambi i database, lette al di fuori della row-level security. `database:read` elenca i branch ma non ne legge le righe.
 
-Lo stesso diff è disponibile con `rebase db branch diff <name>` nel terminale, tramite `GET /api/admin/branches/<name>/diff` via HTTP, con il tool MCP `rebase_db_branch_diff` e con `admin.diffBranch(name)` nel codice. Le tabelle interne di Rebase (sessioni, cronologia, registro dei branch) vengono escluse.
+Lo stesso diff è disponibile con `rebase db branch diff <name>` nel terminale, tramite `GET /api/admin/branches/<name>/diff` via HTTP, con il tool MCP `rebase_db_branch_diff` e con `admin.diffBranch(name)` nel codice. Le tabelle interne di Corabase (sessioni, cronologia, registro dei branch) vengono escluse.
 
 ### Quale lato ha modificato una riga
 
-Il genitore continua a ricevere scritture mentre si lavora sul branch, quindi "i due database differiscono" non equivale a "il branch l'ha modificato": una riga inserita dal genitore dopo la creazione del branch ha esattamente lo stesso aspetto di una riga eliminata dal branch. Rebase le distingue in base al momento in cui ciascuna riga è stata scritta. Gli ID delle transazioni appartengono al server, non a un singolo database, e la copia da template li mantiene, per cui una riga scritta dopo la creazione del branch — su entrambi i lati — è più recente della transazione che ha creato il database del branch. Quella transazione viene letta al momento della creazione del branch e conservata nel suo record, cosicché un successivo `GRANT` o `ALTER DATABASE` sul database del branch non la modifichi.
+Il genitore continua a ricevere scritture mentre si lavora sul branch, quindi "i due database differiscono" non equivale a "il branch l'ha modificato": una riga inserita dal genitore dopo la creazione del branch ha esattamente lo stesso aspetto di una riga eliminata dal branch. Corabase le distingue in base al momento in cui ciascuna riga è stata scritta. Gli ID delle transazioni appartengono al server, non a un singolo database, e la copia da template li mantiene, per cui una riga scritta dopo la creazione del branch — su entrambi i lati — è più recente della transazione che ha creato il database del branch. Quella transazione viene letta al momento della creazione del branch e conservata nel suo record, cosicché un successivo `GRANT` o `ALTER DATABASE` sul database del branch non la modifichi.
 
 | Riga del branch | Riga del genitore | Conteggiata come |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ Il genitore continua a ricevere scritture mentre si lavora sul branch, quindi "i
 
 Due casi appaiono simili e vengono interpretati nella modalità che non perde alcun dato: una riga eliminata dal branch e successivamente modificata dal genitore viene mantenuta, mentre una riga eliminata dal genitore e successivamente modificata dal branch costituisce un inserimento del branch. Un'`UPDATE` che scrive i valori che una riga possedeva già conta comunque come scrittura.
 
-Un branch creato prima che Rebase tenesse traccia di tale transazione la legge dalla riga `pg_database` del database del branch nello stato attuale; qualsiasi operazione che abbia riscritto la riga da allora ne modifica il riferimento. Quando il punto di fork non può essere letto affatto — un branch di lunga durata la cui riga è stata congelata da un vacuum — il diff lo segnala e attribuisce ogni differenza al branch.
+Un branch creato prima che Corabase tenesse traccia di tale transazione la legge dalla riga `pg_database` del database del branch nello stato attuale; qualsiasi operazione che abbia riscritto la riga da allora ne modifica il riferimento. Quando il punto di fork non può essere letto affatto — un branch di lunga durata la cui riga è stata congelata da un vacuum — il diff lo segnala e attribuisce ogni differenza al branch.
 
 ### Cosa fa un merge
 

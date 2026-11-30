@@ -25,7 +25,7 @@ export function ReactExtMiniDemo() {
                 <div className="text-pink-400 flex"><span className="text-tone-500 mr-1">1</span><span>export</span> <span className="text-blue-400 ml-1">function</span> <span className="text-yellow-200 ml-1">Custom()</span> {"{"}</div>
                 <div className="text-tone-300 flex"><span className="text-tone-500 mr-1">2</span>&nbsp;&nbsp;<span className="text-pink-400">return</span> (</div>
                 <div className="text-tone-300 flex"><span className="text-tone-500 mr-1">3</span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span className="text-green-400">Button</span> <span className="text-blue-300">variant</span>=<span className="text-orange-300">&quot;new&quot;</span>&gt;</div>
-                <div className="text-tone-300 flex"><span className="text-tone-500 mr-1">4</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Hello Rebase</div>
+                <div className="text-tone-300 flex"><span className="text-tone-500 mr-1">4</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Hello Corabase</div>
                 <div className="text-tone-300 flex"><span className="text-tone-500 mr-1">5</span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;/<span className="text-green-400">Button</span>&gt;</div>
                 <div className="text-tone-300 flex"><span className="text-tone-500 mr-1">6</span>&nbsp;&nbsp;);</div>
                 <div className="text-tone-300 flex"><span className="text-tone-500 mr-1">7</span>{"}"}</div>
@@ -47,7 +47,7 @@ export function ReactExtMiniDemo() {
                     ) : (
                         <div className="px-3 py-1.5 rounded-md bg-blue-600 text-white font-semibold text-[10px] shadow-[0_0_15px_rgba(37,99,235,0.4)] ring-1 ring-tone-max/20 transform scale-100 transition-all duration-500 ease-out flex items-center justify-center gap-1">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            Hello Rebase
+                            Hello Corabase
                         </div>
                     )}
                 </div>

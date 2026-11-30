@@ -142,7 +142,7 @@ currently answers. The live probe belongs to the release, and runs there.`
     },
     {
         run: "check:published-schema",
-        why: `Every rebase.json we ship opens with a $schema pointing at rebase.pro, and
+        why: `Every rebase.json we ship opens with a $schema pointing at corabase.dev, and
 that file reaches the live site only when the WEBSITE is deployed. So a new
 manifest field can pass every gate here and still be a red squiggle in VS
 Code — which is what \`cms\` did: against the older published schema the

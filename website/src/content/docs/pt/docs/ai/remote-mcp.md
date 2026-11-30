@@ -1,12 +1,12 @@
 ---
-sourceHash: 3e29eee7079b7ef3
+sourceHash: 1fd25aef20f9cf6b
 title: O Endpoint MCP Remoto
 sidebar_label: Endpoint MCP remoto
 description: Sirva MCP a partir de um backend implantado em /mcp, para que as pessoas que usam seu app possam conectar o Claude ou o Cursor como elas mesmas — OAuth com uma tela de consentimento, dezessete ferramentas sob três escopos, cada chamada sob sua própria segurança em nível de linha.
 ---
 
 :::tip[Conectando o Claude aos seus próprios projetos?]
-Esse é o [conector Rebase](/docs/ai/rebase-connector/): um conector para
+Esse é o [conector Corabase](/docs/ai/rebase-connector/): um conector para
 todos eles, e um servidor auto-hospedado conecta-se a ele com `rebase cloud connect`. Esta
 página é para as pessoas que **usam** seu app.
 :::
@@ -63,7 +63,7 @@ Sem um terminal ou sob `--json`, e sem `--client`, o comando exibe o que
 `--print` exibe e não conecta nada.
 
 O servidor consultado é o do próprio projeto: `REBASE_BASE_URL`, caso contrário, o
-`rebase dev` em execução. `--cloud` consulta o projeto do Rebase Cloud ao qual o
+`rebase dev` em execução. `--cloud` consulta o projeto do Corabase Cloud ao qual o
 diretório está vinculado, e `--url <server>` qualquer backend. Um servidor com o `/mcp` desativado
 não responde nada ali, e o comando informa como ativá-lo.
 
@@ -122,7 +122,7 @@ o vê, juntamente com instruções sobre como ativá-lo.
     e salve.
   - `show_app` executa um aplicativo escrito pelo modelo para a tarefa em questão: um
     componente React (`code`) e as `tables` que ele lê. Ele importa os próprios
-    pacotes do Rebase, para que o mesmo código funcione no seu projeto:
+    pacotes do Corabase, para que o mesmo código funcione no seu projeto:
     - `@rebasepro/app`: `useRows`, `useRow`, `useRowCount`, `useAggregate`
       e `useRowWrites` sobre as linhas do projeto;
     - `@rebasepro/cms`: o `CollectionPanel` do painel de administração (com

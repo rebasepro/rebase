@@ -8,7 +8,7 @@
  * with the real emails — were not. The command then threw past its own
  * "incomplete copy" message and the role re-grant.
  *
- * So these run the pass on a schema shaped like a Rebase project's own, with the
+ * So these run the pass on a schema shaped like a Corabase project's own, with the
  * rows that broke it, and assert on what is left in the tables.
  */
 import pg from "pg";

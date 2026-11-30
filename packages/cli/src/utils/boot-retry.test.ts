@@ -2,7 +2,7 @@
  * A backend that lost its database while booting is booted again.
  *
  * A `rebase db branch create --force` that landed while the backend booted
- * left it down: `Failed to start the Rebase runtime … terminating connection
+ * left it down: `Failed to start the Corabase runtime … terminating connection
  * due to administrator command (57P01)`, then "The backend did not come back
  * up after 30s. Fix the error above; the watcher restarts it on the next
  * change." Nothing needed fixing, and a second boot would have worked.
@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import { BootRetry } from "./boot-retry";
 
-const HEADLINE = "❌ [ERROR] Failed to start the Rebase runtime: terminating connection due to administrator command";
+const HEADLINE = "❌ [ERROR] Failed to start the Corabase runtime: terminating connection due to administrator command";
 
 describe("BootRetry", () => {
     it("plans on the first line of a failure that names a passing cause, once per failure", () => {
@@ -35,7 +35,7 @@ describe("BootRetry", () => {
     ])("reads the cause from a line after the headline: %s", (cause) => {
         const retry = new BootRetry();
 
-        expect(retry.line("❌ [ERROR] Failed to start the Rebase runtime: Failed query: CREATE SCHEMA IF NOT EXISTS rebase")).toBeNull();
+        expect(retry.line("❌ [ERROR] Failed to start the Corabase runtime: Failed query: CREATE SCHEMA IF NOT EXISTS rebase")).toBeNull();
         expect(retry.line(cause)).toMatchObject({ attempt: 1 });
     });
 
@@ -47,7 +47,7 @@ describe("BootRetry", () => {
     ])("leaves a failure of the project's own alone: %s", (cause) => {
         const retry = new BootRetry();
 
-        retry.line("❌ [ERROR] Failed to start the Rebase runtime: something");
+        retry.line("❌ [ERROR] Failed to start the Corabase runtime: something");
         expect(retry.line(cause)).toBeNull();
     });
 

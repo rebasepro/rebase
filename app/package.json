@@ -1,7 +1,7 @@
 {
     "name": "@rebasepro/app-example",
     "version": "0.8.0",
-    "description": "Complete Rebase application example with PostgreSQL backend",
+    "description": "Complete Corabase application example with PostgreSQL backend",
     "private": true,
     "type": "module",
     "workspaces": [

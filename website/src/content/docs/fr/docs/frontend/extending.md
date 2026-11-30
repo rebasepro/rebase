@@ -1,13 +1,13 @@
 ---
-sourceHash: 26f6f53fc55b88dc
-title: Étendre Rebase
-sidebar_label: Étendre Rebase
+sourceHash: 7b184bd2f66df9a1
+title: Étendre Corabase
+sidebar_label: Étendre Corabase
 description: Un guide de décision pour choisir le bon mécanisme d'extension — plugins, slots, surcharges de composants, vues d'entités, actions, et plus encore.
 ---
 
 ## Vue d'ensemble
 
-Rebase propose une douzaine de mécanismes d'extension — plugins, slots, surcharges de composants, vues d'entités, actions, champs personnalisés, et bien plus. Chacun cible une portée différente (à l'échelle de l'application, par collection, par entité, par propriété) et une partie distincte de l'interface utilisateur.
+Corabase propose une douzaine de mécanismes d'extension — plugins, slots, surcharges de composants, vues d'entités, actions, champs personnalisés, et bien plus. Chacun cible une portée différente (à l'échelle de l'application, par collection, par entité, par propriété) et une partie distincte de l'interface utilisateur.
 
 Ce guide vous aide à choisir le bon mécanisme pour votre cas d'usage, puis renvoie vers la référence détaillée de chacun.
 
@@ -15,7 +15,7 @@ Ce guide vous aide à choisir le bon mécanisme pour votre cas d'usage, puis ren
 Sous le capot, chaque mécanisme ci-dessous repose sur le même principe : un composant React placé à un endroit précis. [Personnaliser l'administration](/docs/frontend/customizing) explique ce modèle en une page — blocs de construction, hooks, emplacements — avec des recettes éprouvées pour un singleton de paramètres, des paramètres par utilisateur, une action groupée, une vue calendrier, un tableau de bord et un écran de connexion personnalisé. Lisez-le d'abord, puis revenez ici pour choisir l'emplacement.
 :::
 
-Tout ce qui est décrit ici concerne le **panneau d'administration**. Pour le serveur — restreindre une lecture, ajouter une route, intégrer le driver dans votre propre processus, `rebase eject` — consultez [Rebase ne fait pas X](/docs/backend/extending), qui propose le même type de tableau pour le backend.
+Tout ce qui est décrit ici concerne le **panneau d'administration**. Pour le serveur — restreindre une lecture, ajouter une route, intégrer le driver dans votre propre processus, `rebase eject` — consultez [Corabase ne fait pas X](/docs/backend/extending), qui propose le même type de tableau pour le backend.
 
 ## Tableau de décision
 
@@ -235,7 +235,7 @@ Si ce que vous souhaitez modifier concerne le comportement du serveur plutôt qu
 | Permettre à la recherche de trouver des sous-chaînes *et* d'ignorer les accents | `search.mode: "hybrid"` | [Recherche](/docs/backend/search) |
 | Prendre le contrôle du processus serveur | Serveur personnalisé, puis `rebase eject` | [Étendre le serveur](/docs/backend/extending) |
 
-→ [Rebase ne fait pas X](/docs/backend/extending)
+→ [Corabase ne fait pas X](/docs/backend/extending)
 
 ## Résumé des priorités
 

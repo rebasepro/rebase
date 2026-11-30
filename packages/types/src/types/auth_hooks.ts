@@ -53,7 +53,7 @@ export interface AuthCollectionCreateResult {
  */
 export interface AuthCollectionResetResult {
     /**
-     * The account's new password. Rebase hashes and saves it, then shows it to
+     * The account's new password. Corabase hashes and saves it, then shows it to
      * the admin; leave it unset when the account keeps its password for now
      * (for example, because the hook emailed a link).
      */

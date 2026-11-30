@@ -1,5 +1,5 @@
 ---
-sourceHash: 26b5051f902a5fa7
+sourceHash: da80d083b797a5bd
 title: Database e bucket multipli
 sidebar_label: Più sorgenti
 description: Instrada le tabelle verso diversi database e le colonne di archiviazione verso diversi bucket, e configura ciascuno di essi dall'ambiente.
@@ -189,7 +189,7 @@ DB_POOL_MAX__ANALYTICS=5
 REBASE_DRIVER__ANALYTICS=@rebasepro/server-postgres
 ```
 
-Il driver viene scelto in base all'`engine` dichiarato — `postgres` è quello per cui Rebase
+Il driver viene scelto in base all'`engine` dichiarato — `postgres` è quello per cui Corabase
 fornisce un driver server, ed è l'unico verso cui una tabella può essere instradata — e
 `REBASE_DRIVER__<KEY>` ne esegue l'override per un driver personalizzato. Un database Firestore
 non è una risorsa di backend: il CMS lo legge dal browser, tramite
@@ -206,7 +206,7 @@ Le tabelle e i criteri di row-level security vengono sottoposti a provisioning *
 tabella instradata verso `analytics` ottiene la propria tabella e i propri criteri nel
 database analytics.
 
-Anche su Rebase Cloud non devi impostare nulla di tutto questo: consulta [Su Rebase Cloud](#su-rebase-cloud).
+Anche su Corabase Cloud non devi impostare nulla di tutto questo: consulta [Su Corabase Cloud](#su-corabase-cloud).
 
 ### Storage
 
@@ -413,9 +413,9 @@ rimane privo di binding e risponde 501.
 - [Configurazione dello storage](/docs/backend/storage/) — la stessa struttura per i bucket
 - [Ambiente e configurazione](/docs/getting-started/configuration/) — la convenzione `__SUFFIX` che associa una sorgente alle sue variabili
 
-## Su Rebase Cloud
+## Su Corabase Cloud
 
-Il PostgreSQL gestito di un progetto su [Rebase Cloud](/docs/deployment/cloud/) è un **server di database**
+Il PostgreSQL gestito di un progetto su [Corabase Cloud](/docs/deployment/cloud/) è un **server di database**
 e ospita ogni database dichiarato dal progetto. Al deploy successivo a
 `export const analytics = database("analytics")`, la piattaforma crea un database chiamato `analytics` su
 quel server e lo associa alla tua app come `DATABASE_URL__ANALYTICS`, la stessa variabile letta da un
@@ -444,7 +444,7 @@ server di database non viene creato alcun database; imposta invece una `DATABASE
 ciascuno.
 
 I bucket funzionano allo stesso modo. Una volta che il bucket predefinito del progetto è su
-[Rebase Storage](/docs/deployment/rebase-storage/), ogni `bucket("media")` ottiene un bucket e una chiave
+[Corabase Storage](/docs/deployment/rebase-storage/), ogni `bucket("media")` ottiene un bucket e una chiave
 dedicati al deploy successivo, associati come `S3_BUCKET__MEDIA` e le altre variabili `__MEDIA`. I byte
 archiviati vengono misurati per progetto, sommando tutti i suoi bucket. Con bucket propri, collega
 ciascuno con `rebase cloud storage attach --source <key>`.

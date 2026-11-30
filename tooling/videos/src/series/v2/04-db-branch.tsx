@@ -25,7 +25,7 @@ const CYAN = CHROMA.cyan;
 const SCRIPT = lines([
     ["hook", "Before an agent runs a risky migration or backfills ten thousand rows, clone the database."],
     ["clone", "One CLI command makes a full copy in under a second, with every table, index, row, and security policy."],
-    ["how", "It doesn't copy records one by one. Postgres clones the files on disk through native templates, right after Rebase evicts idle connection pools."],
+    ["how", "It doesn't copy records one by one. Postgres clones the files on disk through native templates, right after Corabase evicts idle connection pools."],
     ["wild", "Point your coding agent at that copy and let it work. Production never sees it."],
     ["merge", "Then inspect every changed row in the terminal diff, and merge back only the updates that look right."],
     ["close", "Instant database branches, without moving your Postgres to a proprietary vendor."],

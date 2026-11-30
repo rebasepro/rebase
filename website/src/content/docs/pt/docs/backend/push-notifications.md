@@ -1,5 +1,5 @@
 ---
-sourceHash: 1decbd73d73d8d9b
+sourceHash: e840124a76b29f53
 title: Notificações push
 sidebar_label: Notificações push
 description: Web Push para os navegadores dos seus usuários — Chrome, Firefox, Edge e Safari no iPhone, iPad e Mac — enviados a partir de funções e cron jobs com rebase.push.
@@ -7,7 +7,7 @@ description: Web Push para os navegadores dos seus usuários — Chrome, Firefox
 
 ## Visão geral
 
-O Web Push exibe uma notificação na tela de bloqueio ou na área de trabalho do usuário enquanto o seu aplicativo está fechado. O Rebase cuida do lado do servidor: ele armazena a inscrição de cada navegador, assina as mensagens com suas chaves VAPID, as criptografa para que apenas aquele navegador possa lê-las e remove os navegadores que cancelaram a inscrição.
+O Web Push exibe uma notificação na tela de bloqueio ou na área de trabalho do usuário enquanto o seu aplicativo está fechado. O Corabase cuida do lado do servidor: ele armazena a inscrição de cada navegador, assina as mensagens com suas chaves VAPID, as criptografa para que apenas aquele navegador possa lê-las e remove os navegadores que cancelaram a inscrição.
 
 Ele funciona em qualquer navegador que ofereça suporte à Push API: Chrome e Android, Firefox, Edge e Safari no macOS, iPadOS e iOS. No iOS e iPadOS, o aplicativo web deve ser adicionado à Tela de Início primeiro.
 
@@ -197,7 +197,7 @@ const browsers = await rebase.push.subscriptionsOf("user-123");
 
 ## Seus próprios dados por navegador
 
-O Rebase armazena o que precisa para entregar a mensagem e nada mais. Para configurações personalizadas por navegador, como um horário de lembrete, mantenha uma tabela indexada pelo ID da inscrição. `subscribe()` retorna esse ID no navegador, e `subscriptionsOf()` o retorna no servidor.
+O Corabase armazena o que precisa para entregar a mensagem e nada mais. Para configurações personalizadas por navegador, como um horário de lembrete, mantenha uma tabela indexada pelo ID da inscrição. `subscribe()` retorna esse ID no navegador, e `subscriptionsOf()` o retorna no servidor.
 
 ```typescript
 // backend/schema/reminder-settings.ts

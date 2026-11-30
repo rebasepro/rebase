@@ -1,5 +1,5 @@
 ---
-sourceHash: 17891e07d06b7df7
+sourceHash: 7487355277162edb
 title: Chaves de API
 sidebar_label: Chaves de API
 description: "Chaves de longa duração para scripts, CI, agentes e integrações: chaves de serviço e chaves pessoais, os escopos que elas possuem, como elas se compõem com a segurança em nível de linha (RLS) e as rotas que as gerenciam."
@@ -96,7 +96,7 @@ Isso é o RLS funcionando, não um bug. Conceda o papel `service` nas regras de
 #### Uma chave de serviço lê zero linhas até que uma regra conceda `service`
 
 Este é o detalhe que faz uma chave com os escopos corretos parecer não estar
-funcionando. A política de RLS que o Rebase adiciona a cada tabela por padrão é
+funcionando. A política de RLS que o Corabase adiciona a cada tabela por padrão é
 compilada para:
 
 ```sql

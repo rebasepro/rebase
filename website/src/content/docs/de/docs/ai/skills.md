@@ -1,11 +1,11 @@
 ---
-sourceHash: 62b7632c6d62c832
+sourceHash: df425136d4ce7e07
 title: Agent Skills
 sidebar_label: Agent Skills
-description: rebase skills install schreibt 24 Rebase-Referenz-Skills in Ihr Repository, genau in dem Layout, das Ihr KI-Assistent erwartet – Cursor, Claude Code, Windsurf, Gemini CLI und Antigravity.
+description: rebase skills install schreibt 24 Corabase-Referenz-Skills in Ihr Repository, genau in dem Layout, das Ihr KI-Assistent erwartet – Cursor, Claude Code, Windsurf, Gemini CLI und Antigravity.
 ---
 
-Ein KI-Assistent, der die Dokumentation von Rebase gelesen hat, schreibt besseren Rebase-Code als einer, der anhand der API-Struktur rät. `rebase skills install` kopiert 24 Markdown-Skill-Dateien in Ihr Repository – genau in dem Layout, das Ihr Assistent erwartet:
+Ein KI-Assistent, der die Dokumentation von Corabase gelesen hat, schreibt besseren Corabase-Code als einer, der anhand der API-Struktur rät. `rebase skills install` kopiert 24 Markdown-Skill-Dateien in Ihr Repository – genau in dem Layout, das Ihr Assistent erwartet:
 
 ```bash
 rebase skills install
@@ -15,7 +15,7 @@ Die Skills sind **Referenzmaterial, keine Werkzeuge**. Sie erklären einem Assis
 
 ## Über MCP, ohne lokale Installation
 
-Dieselben Skills erreichen Claude über MCP. Sowohl der [Rebase-Connector](/docs/ai/rebase-connector/#skills) als auch der [lokale MCP-Server](/docs/ai/mcp/#skills) stellen alle 24 bereit, und ein Client mit Protokollrevision 2026-07-28 oder neuer lädt einen Skill bei Bedarf. Claude Code benennt sie als `<server>:rebase-tables` und so weiter. Die Installation im Repository, wie unten beschrieben, stellt jedoch weiterhin sicher, dass sie jeden Assistenten erreichen – fixiert auf das Release, das das Projekt verwendet.
+Dieselben Skills erreichen Claude über MCP. Sowohl der [Corabase-Connector](/docs/ai/rebase-connector/#skills) als auch der [lokale MCP-Server](/docs/ai/mcp/#skills) stellen alle 24 bereit, und ein Client mit Protokollrevision 2026-07-28 oder neuer lädt einen Skill bei Bedarf. Claude Code benennt sie als `<server>:rebase-tables` und so weiter. Die Installation im Repository, wie unten beschrieben, stellt jedoch weiterhin sicher, dass sie jeden Assistenten erreichen – fixiert auf das Release, das das Projekt verwendet.
 
 Ihre eigene Anwendung kann ebenfalls Skills für deren Nutzer bereitstellen: siehe [den Remote-MCP-Endpunkt](/docs/ai/remote-mcp/#skills).
 
@@ -24,7 +24,7 @@ Ihre eigene Anwendung kann ebenfalls Skills für deren Nutzer bereitstellen: sie
 Ein neues Projekt benötigt diesen Befehl nicht. `rebase init` fragt, ob Ihre KI-Coding-Agents eingerichtet werden sollen, und listet dann diejenigen auf, die auf dem Rechner gefunden werden:
 
 ```text
-? Set up Rebase skills and the Rebase MCP server for your AI coding agent(s)? Yes
+? Set up Corabase skills and the Corabase MCP server for your AI coding agent(s)? Yes
 
 Detecting installed AI coding agents...
   ✓ Claude Code — ~/.claude
@@ -44,7 +44,7 @@ rebase init my-app --yes --agent claude,cursor
 
 ## Ein bestehendes Projekt
 
-`rebase init` bricht ab, wenn ein Verzeichnis bereits ein Projekt enthält. Daher erhält ein Projekt, das vor der Einführung des Agent-Setups erstellt wurde – oder bei dem die Eingabeaufforderung abgelehnt wurde – dasselbe Setup über `rebase skills install --mcp`: die Skills und den in der Projektkonfiguration jedes Agents registrierten [MCP-Server](/docs/ai/mcp). Bereits in der Datei vorhandene Server bleiben erhalten, und ein erneutes Ausführen belässt den Rebase-Eintrag unverändert.
+`rebase init` bricht ab, wenn ein Verzeichnis bereits ein Projekt enthält. Daher erhält ein Projekt, das vor der Einführung des Agent-Setups erstellt wurde – oder bei dem die Eingabeaufforderung abgelehnt wurde – dasselbe Setup über `rebase skills install --mcp`: die Skills und den in der Projektkonfiguration jedes Agents registrierten [MCP-Server](/docs/ai/mcp). Bereits in der Datei vorhandene Server bleiben erhalten, und ein erneutes Ausführen belässt den Corabase-Eintrag unverändert.
 
 ```bash
 rebase skills install --agent cursor --mcp
@@ -75,7 +75,7 @@ Es werden sieben Ziele unterstützt – eines für jede Verweisdatei, die `rebas
 | `copilot` | GitHub Copilot | `.github/instructions/rebase.instructions.md` + `<skill>/SKILL.md` |
 
 :::note[Cursor, Windsurf, Kiro und Copilot erhalten eine dauerhaft aktive Datei]
-Diese vier laden ihr gesamtes Regelverzeichnis in jede Anfrage. Eine Regeldatei pro Skill bedeutete etwa **84.000 Zeichen** an Rebase-Referenz vor jeder gestellten Frage, egal ob es um Rebase ging oder nicht – und eine Anweisung, die ein Assistent nur überfliegt, befolgt er meist nicht.
+Diese vier laden ihr gesamtes Regelverzeichnis in jede Anfrage. Eine Regeldatei pro Skill bedeutete etwa **84.000 Zeichen** an Corabase-Referenz vor jeder gestellten Frage, egal ob es um Corabase ging oder nicht – und eine Anweisung, die ein Assistent nur überfliegt, befolgt er meist nicht.
 
 Stattdessen erhalten sie `rebase.mdc` (oder `rebase.md`): einen ~3 KB großen Index mit `alwaysApply: true`, der auflistet, was jeder Skill abdeckt und welche Datei zu lesen ist. Die Inhalte liegen in Unterverzeichnissen pro Skill und werden bei Bedarf geladen.
 :::
@@ -106,7 +106,7 @@ Wenn Sie die Versionen auf andere Weise aktualisiert haben (über einen Dependen
 rebase skills install
 ```
 
-Ohne `--agent` werden die Assistenten aktualisiert, deren Verzeichnisse das Projekt bereits enthält. Befehle enden zudem mit einem Hinweis, wenn eine neuere Rebase-Version verfügbar ist, sodass ein im Projekt arbeitender Assistent von dem Release erfährt, ohne eigens informiert werden zu müssen.
+Ohne `--agent` werden die Assistenten aktualisiert, deren Verzeichnisse das Projekt bereits enthält. Befehle enden zudem mit einem Hinweis, wenn eine neuere Corabase-Version verfügbar ist, sodass ein im Projekt arbeitender Assistent von dem Release erfährt, ohne eigens informiert werden zu müssen.
 
 Jedes Zielverzeichnis enthält ein `.rebase-skills.json`-Manifest der vom Befehl geschriebenen Daten, sodass ein erneuter Durchlauf eine Bearbeitung von einer Kopie eines älteren Release unterscheiden kann. Committen Sie dieses zusammen mit den Skills.
 
@@ -117,7 +117,7 @@ Jedes Zielverzeichnis enthält ein `.rebase-skills.json`-Manifest der vom Befehl
 
 Projektspezifische Anweisungen gehören weiterhin in [`ai-instructions.md`](/docs/ai/instruction-files), die in Ihrer Hand liegt. Ein bearbeiteter Skill erhält keine Updates mehr, bis Sie ihn mit `--force` überschreiben.
 
-Der Befehl funktioniert auch außerhalb eines Rebase-Projekts und greift dann auf das Arbeitsverzeichnis zurück – nützlich für ein separates Frontend-Repository, das mit einem Rebase-Backend kommuniziert.
+Der Befehl funktioniert auch außerhalb eines Corabase-Projekts und greift dann auf das Arbeitsverzeichnis zurück – nützlich für ein separates Frontend-Repository, das mit einem Corabase-Backend kommuniziert.
 
 ## Die 24 Skills
 
@@ -144,16 +144,16 @@ Der Befehl funktioniert auch außerhalb eines Rebase-Projekts und greift dann au
 | `rebase-ui-components` | Die `@rebasepro/ui`-Komponentenbibliothek |
 | `rebase-design-language` | Die UI-Designsprache: Tokens, Farben, Typografie, Abstände, Anti-Patterns |
 | `rebase-studio` | Die Studio-Entwicklertools – SQL, RLS, Storage, Cron, Schema-Visualizer, Logs |
-| `rebase-cloud` | Deployment und Betrieb auf Rebase Cloud – Projekte, Managed Databases, Umgebungsvariablen, Domains, Logs, Rollbacks |
+| `rebase-cloud` | Deployment und Betrieb auf Corabase Cloud – Projekte, Managed Databases, Umgebungsvariablen, Domains, Logs, Rollbacks |
 | `rebase-deployment` | Self-Hosting: Docker, Kubernetes, AWS, GCP, Azure, Hetzner, Railway und Render |
 | `rebase-local-env-setup` | Ersteinrichtung: Node.js, pnpm, PostgreSQL, Docker |
 
-Zwei davon fordern dazu auf, ungefragt gelesen zu werden. `rebase-basics` gibt an, dass es immer konsultiert werden sollte, wenn ein Assistent überhaupt mit Rebase arbeitet, und `rebase-design-language` verlangt, dass ein Agent es liest, bevor er eine visuelle Benutzeroberfläche erstellt oder modifiziert – dieser Skill existiert, weil generierte Benutzeroberflächen schneller von einem Designsystem abweichen als alles andere in einer Codebasis.
+Zwei davon fordern dazu auf, ungefragt gelesen zu werden. `rebase-basics` gibt an, dass es immer konsultiert werden sollte, wenn ein Assistent überhaupt mit Corabase arbeitet, und `rebase-design-language` verlangt, dass ein Agent es liest, bevor er eine visuelle Benutzeroberfläche erstellt oder modifiziert – dieser Skill existiert, weil generierte Benutzeroberflächen schneller von einem Designsystem abweichen als alles andere in einer Codebasis.
 
 ## Wie ein Durchlauf aussieht
 
 ```text
-  Found 24 Rebase skills
+  Found 24 Corabase skills
 
   ✓ Claude Code — 24 skills installed (+ 8 reference files) to .claude/skills
 ```

@@ -5,18 +5,18 @@ import { CHROMA, FONT, GROUND, INK, RADIUS, SURFACE, TONE } from "../../theme";
 import { Body, checkFilm, Editor, Headline, Label, lines, Log, Prompt, useBodyFor, useCue, useStage, Window, type FilmSpec } from "../kit";
 
 /**
- * 00 — REBASE PRODUCT INTRODUCTION.
+ * 00 — CORABASE PRODUCT INTRODUCTION.
  *
- * The flagship ~75-second introduction to Rebase (MIT open source) and
- * Rebase Cloud (private beta). Replaces the old "desk film" with a crisp,
+ * The flagship ~75-second introduction to Corabase (MIT open source) and
+ * Corabase Cloud (private beta). Replaces the old "desk film" with a crisp,
  * modern 2026 narrative:
  *   1. Real `rls-check 0.18.1` audit of an agent-built Postgres database.
  *   2. One `defineTable` file compiling into real Postgres RLS + clean scan.
- *   3. Real HD footage of Rebase CMS (`demo/panel.mp4`) and Rebase Studio
+ *   3. Real HD footage of Corabase CMS (`demo/panel.mp4`) and Corabase Studio
  *      (`demo/studio.mp4`) running under the same `rebase_user` policies.
  *   4. Agents as first-class callers: scoped keys, staged review queue, and
  *      real Claude MCP App screenshots (`claude/1-table.png`, `2-edit-plan.png`).
- *   5. MIT self-hosting on any Postgres vs. Rebase Cloud (dedicated Postgres,
+ *   5. MIT self-hosting on any Postgres vs. Corabase Cloud (dedicated Postgres,
  *      hardware pricing, €0/seat CMS, same-day `pg_dump` + `rebase eject`).
  */
 
@@ -28,10 +28,10 @@ const AMBER = "#F59E0B";
 const SCRIPT = lines([
     ["hook", "A coding agent builds your backend in twenty minutes, and it ships with every table wide open."],
     ["problem", "That happens all the time now: writing the code got fast, and trusting it in production stayed hard."],
-    ["schema", "Rebase, an open source backend for Postgres, puts security inside the database, so there is nothing to forget."],
-    ["panel", "One definition gives you a typed REST API, realtime, auth, storage, functions, and an admin panel on day one, Rebase CMS for your team and Studio for developers, with every click obeying row-level security."],
+    ["schema", "Corabase, an open source backend for Postgres, puts security inside the database, so there is nothing to forget."],
+    ["panel", "One definition gives you a typed REST API, realtime, auth, storage, functions, and an admin panel on day one, Corabase CMS for your team and Studio for developers, with every click obeying row-level security."],
     ["agents", "Agents are first-class callers. They get scoped keys, their writes are staged for human approval, and the real admin table even opens inside Claude, where nothing saves until you confirm."],
-    ["cloud", "MIT licensed, it self-hosts on any Postgres you already have. But here's the catch: Rebase Cloud is in private beta, so you request access. We run the exact same image on dedicated hardware, no per-seat pricing, clean exit anytime."],
+    ["cloud", "MIT licensed, it self-hosts on any Postgres you already have. But here's the catch: Corabase Cloud is in private beta, so you request access. We run the exact same image on dedicated hardware, no per-seat pricing, clean exit anytime."],
     ["close", "Fast was solved; trust is the product. Start free, or request Cloud access, at rebase dot pro."],
 ]);
 
@@ -209,7 +209,7 @@ const Schema: React.FC = () => {
     const { x, y, w, format } = useBodyFor(H_SCHEMA);
     const tall = format === "tall";
 
-    const atDeclare = useCue({ line: "schema", word: "Rebase,", plus: -4 }) ?? 18;
+    const atDeclare = useCue({ line: "schema", word: "Corabase,", plus: -4 }) ?? 18;
     const atPush = useCue({ line: "schema", word: "security", plus: -4 }) ?? 55;
     const atEnforces = useCue({ line: "schema", word: "database,", plus: -4 }) ?? 70;
 
@@ -393,7 +393,7 @@ const Panel: React.FC = () => {
                                     color: studioBlend < 0.5 ? CYAN : INK.muted,
                                 }}
                             >
-                                Rebase CMS
+                                Corabase CMS
                             </span>
                             <span
                                 style={{
@@ -406,7 +406,7 @@ const Panel: React.FC = () => {
                                     color: studioBlend >= 0.5 ? CYAN : INK.muted,
                                 }}
                             >
-                                Rebase Studio
+                                Corabase Studio
                             </span>
                         </div>
                         <div
@@ -580,7 +580,7 @@ const Agents: React.FC = () => {
                             }}
                         >
                             <span style={{ fontFamily: FONT.mono, fontSize: tall ? 14 : 15, color: INK.high }}>
-                                claude.ai · <span style={{ color: CYAN }}>app.rebase.pro/mcp</span>
+                                claude.ai · <span style={{ color: CYAN }}>app.corabase.dev/mcp</span>
                             </span>
                             <span
                                 style={{
@@ -646,7 +646,7 @@ const Agents: React.FC = () => {
     );
 };
 
-/* ── Scene 5: cloud — MIT self-host vs Rebase Cloud (bright payoff) ── */
+/* ── Scene 5: cloud — MIT self-host vs Corabase Cloud (bright payoff) ── */
 
 const H_CLOUD = "Self-host MIT, or Cloud.";
 
@@ -703,7 +703,7 @@ const Cloud: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Right: Rebase Cloud */}
+                    {/* Right: Corabase Cloud */}
                     <div
                         style={{
                             flex: 1,
@@ -719,7 +719,7 @@ const Cloud: React.FC = () => {
                             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                 <span style={{ width: 6, height: 6, borderRadius: 99, background: GREEN }} />
                                 <span style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: tall ? 15 : 17, letterSpacing: "0.14em", color: INK.high }}>
-                                    REBASE CLOUD
+                                    CORABASE CLOUD
                                 </span>
                             </div>
                             <span
@@ -773,7 +773,7 @@ const Close: React.FC = () => null;
 export const INTRO_FILM: FilmSpec = checkFilm({
     id: "intro",
     number: 0,
-    title: "Rebase — Product Introduction",
+    title: "Corabase — Product Introduction",
     accent: CYAN,
     backdrop: "neat",
     palette: "dawn",

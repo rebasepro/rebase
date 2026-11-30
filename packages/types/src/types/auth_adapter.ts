@@ -1,11 +1,11 @@
 /**
  * @module AuthAdapter
  *
- * Pluggable authentication abstraction for Rebase.
+ * Pluggable authentication abstraction for Corabase.
  *
  * An `AuthAdapter` decouples authentication from the database layer,
  * allowing users to bring their own auth system (Clerk, Auth0, or other
- * external providers) while keeping the Rebase admin frontend fully functional.
+ * external providers) while keeping the Corabase admin frontend fully functional.
  *
  * @example Built-in auth (default — zero config change)
  * ```ts
@@ -293,9 +293,9 @@ export interface AuthAdapterCapabilities {
     /**
      * Whether this adapter mounts its own `/auth/*` routes.
      *
-     * - `true` for the built-in Rebase auth (login, register, refresh, etc.)
+     * - `true` for the built-in Corabase auth (login, register, refresh, etc.)
      * - `false` for external providers like Clerk or Auth0 that handle
-     *   auth flows outside of the Rebase backend.
+     *   auth flows outside of the Corabase backend.
      */
     hasBuiltInAuthRoutes: boolean;
 
@@ -364,7 +364,7 @@ export interface AuthAdapterCapabilities {
 
     /**
      * For external auth (Clerk, Auth0, etc.): the URL where the user should
-     * be redirected for login. The Rebase frontend will navigate here instead
+     * be redirected for login. The Corabase frontend will navigate here instead
      * of showing its own login form.
      */
     externalLoginUrl?: string;
@@ -410,8 +410,8 @@ export interface AuthConfigDocument extends AuthAdapterCapabilities {
     storage?: boolean;
     /**
      * Present when the platform hosting this backend can sign its project's
-     * owners in (Rebase Cloud sets it at deploy). The admin panel then offers
-     * "Continue with Rebase Cloud" instead of leaving an owner at a login form
+     * owners in (Corabase Cloud sets it at deploy). The admin panel then offers
+     * "Continue with Corabase Cloud" instead of leaving an owner at a login form
      * they hold no credentials for. `url` is where that button goes: the
      * project's page in the platform's console, which signs the owner in and
      * comes back. Absent on a self-hosted backend.
@@ -636,7 +636,7 @@ export interface TransformAuthResponseContext {
 // ─── Auth Adapter ────────────────────────────────────────────────────────────
 
 /**
- * Pluggable authentication adapter for Rebase.
+ * Pluggable authentication adapter for Corabase.
  *
  * This is the **key interface** that decouples authentication from the
  * database layer. Each auth adapter knows how to:
@@ -646,7 +646,7 @@ export interface TransformAuthResponseContext {
  * 3. Optionally mount auth-specific routes (login, register, etc.)
  * 4. Advertise its capabilities so the frontend can adapt
  *
- * The built-in Rebase auth implements this interface internally.
+ * The built-in Corabase auth implements this interface internally.
  * External providers (Clerk, Auth0, or others) provide their own adapters.
  * Users with custom auth can use `createCustomAuthAdapter()` for a minimal setup.
  *
@@ -667,7 +667,7 @@ export interface AuthAdapter {
      *
      * This replaces the hardcoded JWT verification in server's middleware.
      * Each adapter implements its own token verification strategy:
-     * - Built-in: verify Rebase JWT
+     * - Built-in: verify Corabase JWT
      * - Clerk: call Clerk's `verifyToken()`
      * - Auth0: validate Auth0 JWT with JWKS
      * - Custom: whatever logic the user provides
@@ -914,7 +914,7 @@ export interface AuthAdapter {
 /**
  * Options for creating a minimal custom auth adapter via `createCustomAuthAdapter()`.
  *
- * This is the simplest way to plug an existing auth system into Rebase.
+ * This is the simplest way to plug an existing auth system into Corabase.
  * Only `verifyRequest` is required — everything else is optional.
  *
  * @group Auth

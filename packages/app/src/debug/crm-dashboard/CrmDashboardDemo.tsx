@@ -276,8 +276,8 @@ const INITIAL_ACTIVITIES: Activity[] = [
             description: "Intro Email sent to Bob Smith",
             createdAt: new Date(Date.now() - 3600000).toISOString(),
             metadata: {
-                subject: "Welcome to Rebase — Pricing Tiers & Guidelines",
-                body: "Hi Bob,\n\nThanks for your interest in Rebase! I have attached our standard pricing sheet and product documentation for your review.\n\nLet's schedule a brief 15-minute call next week to answer any questions you might have.\n\nBest regards,\nFrancesco",
+                subject: "Welcome to Corabase — Pricing Tiers & Guidelines",
+                body: "Hi Bob,\n\nThanks for your interest in Corabase! I have attached our standard pricing sheet and product documentation for your review.\n\nLet's schedule a brief 15-minute call next week to answer any questions you might have.\n\nBest regards,\nFrancesco",
                 to: "bob@smith.co",
                 mode: "simulated"
             }
@@ -944,7 +944,7 @@ export function CrmDashboardDemo() {
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
                     <div>
                         <Typography variant="h4" className="tracking-tight">
-                            {/* No emoji: this demo renders inside the public rebase.pro/ui
+                            {/* No emoji: this demo renders inside the public corabase.dev/ui
                                 gallery, and emoji render differently on every platform,
                                 cannot be recoloured, and read as a placeholder for a design
                                 decision nobody made. The greeting carries itself. */}

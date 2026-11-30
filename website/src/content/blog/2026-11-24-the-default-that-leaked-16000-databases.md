@@ -46,7 +46,7 @@ The only thing that reliably closes this hole is making the unsafe state *imposs
 
 ## What fail-closed actually looks like
 
-I work on [Rebase](https://rebase.pro), a Postgres backend, so treat the rest of this as a worked example of the principle rather than a neutral survey. The principle is the point; we're just one implementation of it. (We argued the deeper case — that authorization belongs *in the database*, not in code you might forget to call — in [an earlier post](/blog/2026-08-23-security-that-does-not-depend-on-remembering/).)
+I work on [Corabase](https://corabase.dev), a Postgres backend, so treat the rest of this as a worked example of the principle rather than a neutral survey. The principle is the point; we're just one implementation of it. (We argued the deeper case — that authorization belongs *in the database*, not in code you might forget to call — in [an earlier post](/blog/2026-08-23-security-that-does-not-depend-on-remembering/).)
 
 Three rules, and they're the whole idea:
 
@@ -64,7 +64,7 @@ Most of those 16,000 projects weren't built by careless people. They were protot
 
 If that's you, the move is **not** to go scanning the internet for exposed projects — not even your own hunch about which ones. Reading data to confirm it's exposed is still reading data. The move is to check your own house, against a database you own, with a tool that only reads the catalog:
 
-- Point [`rls-check`](/docs/rls-check/) at your database. It reads the Postgres catalog and reports exactly what's actually exposed: tables served with RLS switched off, policies that are decorative because RLS was never enabled, and what the anonymous role can reach. It's read-only, needs no signup, and works on Supabase, Neon, RDS or your own server — you don't need Rebase to run it.
+- Point [`rls-check`](/docs/rls-check/) at your database. It reads the Postgres catalog and reports exactly what's actually exposed: tables served with RLS switched off, policies that are decorative because RLS was never enabled, and what the anonymous role can reach. It's read-only, needs no signup, and works on Supabase, Neon, RDS or your own server — you don't need Corabase to run it.
 - For every table it flags, make the call: is this genuinely public, or did it default into public? Then write that decision down as code.
 - Treat anything that's been fail-open in production as already seen, and rotate credentials and tokens accordingly.
 

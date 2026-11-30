@@ -1,11 +1,11 @@
 ---
-sourceHash: 1cb8519ab1fea20d
-title: Rebase auf InstaPods bereitstellen
+sourceHash: 6ae74645973d49c2
+title: Corabase auf InstaPods bereitstellen
 description: Bringen Sie ein frisches rebase init-Projekt auf eine Live-HTTPS-URL auf einem InstaPods-Pod – Node, PostgreSQL und Datei-Uploads auf derselben Maschine, ohne Docker.
 sidebar_label: InstaPods
 ---
 
-[InstaPods](https://instapods.com) führt Ihre App in einem persistenten Container aus – einem *Pod* – mit Node.js, einem optionalen PostgreSQL-Dienst auf `localhost`, automatischem HTTPS und Bereitstellungen aus einem GitHub-Repository. Ein Rebase-Backend besteht aus einem Node-Prozess und einer Postgres-Datenbank, sodass das Ganze auf einen einzigen Pod passt: die API, Authentifizierung, Echtzeitfunktionen, Cron-Jobs, das Admin-Panel und Dateispeicher.
+[InstaPods](https://instapods.com) führt Ihre App in einem persistenten Container aus – einem *Pod* – mit Node.js, einem optionalen PostgreSQL-Dienst auf `localhost`, automatischem HTTPS und Bereitstellungen aus einem GitHub-Repository. Ein Corabase-Backend besteht aus einem Node-Prozess und einer Postgres-Datenbank, sodass das Ganze auf einen einzigen Pod passt: die API, Authentifizierung, Echtzeitfunktionen, Cron-Jobs, das Admin-Panel und Dateispeicher.
 
 Diese Seite führt Sie von einem frisch mit `rebase init` erstellten Projekt zu einer Live-URL. Alles läuft auf dem Pod selbst; es gibt kein Docker-Image und nichts weiter bereitzustellen.
 
@@ -50,7 +50,7 @@ Der zweite Befehl gibt die Anmeldedaten aus: Host `localhost`, Port `5432`, Benu
 postgresql://instapod:<password>@localhost:5432/instapod
 ```
 
-Erstellen Sie anschließend die Rolle, unter der Rebase authentifizierte Anfragen ausführt. Rebase setzt Row-Level Security durch, indem jede Anfrage zu einer eingeschränkten Rolle, `rebase_user`, wechselt, und der Benutzer `instapod` benötigt die Berechtigung, zu dieser Rolle zu wechseln. Erstellen Sie sie einmalig als Postgres-Superuser vor dem ersten Deployment:
+Erstellen Sie anschließend die Rolle, unter der Corabase authentifizierte Anfragen ausführt. Corabase setzt Row-Level Security durch, indem jede Anfrage zu einer eingeschränkten Rolle, `rebase_user`, wechselt, und der Benutzer `instapod` benötigt die Berechtigung, zu dieser Rolle zu wechseln. Erstellen Sie sie einmalig als Postgres-Superuser vor dem ersten Deployment:
 
 ```bash
 instapods ssh my-app
@@ -105,7 +105,7 @@ Verbinden Sie im Reiter **Git** des Pods das Repository und den Branch und legen
 
 Warum die einzelnen Befehle so aufgebaut sind:
 
-- **Install** führt pnpm über `npx` aus, da das Projekt eine `pnpm-lock.yaml` mitliefert und auf dem Pod pnpm möglicherweise nicht vorinstalliert ist. `--prod=false` behält die Dev-Dependencies bei – die Rebase-CLI und TypeScript, die für den Build benötigt werden –, selbst wenn `NODE_ENV` während der Installation bereits auf `production` steht.
+- **Install** führt pnpm über `npx` aus, da das Projekt eine `pnpm-lock.yaml` mitliefert und auf dem Pod pnpm möglicherweise nicht vorinstalliert ist. `--prod=false` behält die Dev-Dependencies bei – die Corabase-CLI und TypeScript, die für den Build benötigt werden –, selbst wenn `NODE_ENV` während der Installation bereits auf `production` steht.
 - **Build** führt `rebase build` aus. Es kompiliert Ihre Tabellen, Funktionen und Cron-Jobs nach `dist-bundle/` und baut das Admin-Panel in dasselbe Bundle. Die Speichernutzung erreicht in der Spitze etwa 1 GB RAM.
 - **Start** führt das kompilierte Bundle aus. `NODE_ENV=production` wird direkt im Befehl gesetzt, damit die Runtime niemals im Entwicklungsmodus startet – in dem jeder beliebige erste Benutzer zum Administrator werden würde.
 

@@ -23,7 +23,7 @@ export const NOT_SERVED = "not_served";
  * Whether an error is the control plane saying it has no such route, rather
  * than a route refusing this request.
  *
- * A Rebase backend answers a function it does not mount, or a route its
+ * A Corabase backend answers a function it does not mount, or a route its
  * function does not have, with a 404 coded `FUNCTION_NOT_FOUND`; one from
  * before that envelope answers a bare `Not Found` or `No route for …`. A
  * function that is served and refuses an unknown project answers its own code

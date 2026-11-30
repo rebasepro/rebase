@@ -33,7 +33,7 @@ jest.mock("../src/utils/dynamic-import", () => ({
 /**
  * What a platform token reaches on a booted backend.
  *
- * A Rebase Cloud owner is signed in to the control plane, not to their app, so
+ * A Corabase Cloud owner is signed in to the control plane, not to their app, so
  * reading their own cron history needs a credential the app's admin gate
  * accepts and that is not the service key. The control plane signs a
  * minutes-long `rpt_` token for `cron:read`, and the app verifies it against a

@@ -21,7 +21,7 @@ import {
  * A Firestore collection as the admin mounts it: engine `firestore`, its
  * documents read and written in the browser by the Firestore driver of the
  * data source its `dataSource` names (`transport: "direct"`), never through
- * the Rebase backend.
+ * the Corabase backend.
  *
  * What {@link defineFirestoreCollection} returns.
  *

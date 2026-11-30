@@ -171,7 +171,7 @@ function assertNodeFloor() {
         if (now > min) return;
         if (now < min) {
             process.stderr.write(
-                `${red(`✗ rebase CLI: Node ${process.versions.node} is running, and Rebase needs ${required}.`)}\n` +
+                `${red(`✗ rebase CLI: Node ${process.versions.node} is running, and Corabase needs ${required}.`)}\n` +
                 `  Install Node ${declared[1]} or newer (nvm install ${declared[1]}), then reinstall dependencies.\n`
             );
             process.exit(1);
@@ -314,7 +314,7 @@ const { entry } = await import("../dist/index.es.js");
  * rooted in `dist/index.es.js`, with the CLI's bundled line numbers and no
  * exit code of its own. "Collections directory not found" is a sentence a
  * developer can act on; the same sentence under ten frames of bundle internals
- * reads as a crash in Rebase.
+ * reads as a crash in Corabase.
  *
  * The message is the error's own — commands that already print something
  * friendly and exit never reach here. The stack is available behind

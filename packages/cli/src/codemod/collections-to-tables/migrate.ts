@@ -385,7 +385,7 @@ async function migrateWithShims(options: MigrateOptions, shimDir: ShimDir): Prom
     for (const name of ["index.ts", "index.js"]) handled.add(path.join(legacy.collectionsDir, name));
     handled.add(path.join(configDir, "index.ts"));
     const backendWanted = ["schema/**/*"];
-    /** Rebase's own modules of config/ the run moves to backend/ (removed afterwards). */
+    /** Corabase's own modules of config/ the run moves to backend/ (removed afterwards). */
     const movedWiring: string[] = [];
     for (const [file, target] of [["resources.ts", "resources.ts"], ["storage.ts", "storage.ts"]] as const) {
         const from = path.join(configDir, file);
@@ -482,7 +482,7 @@ async function migrateWithShims(options: MigrateOptions, shimDir: ShimDir): Prom
         });
     }
 
-    // config/ minus what Rebase read: the project's own modules, which stay where they are.
+    // config/ minus what Corabase read: the project's own modules, which stay where they are.
     const configLeft = keptConfigModules(plan, configDir, legacy.collectionsDir, movedWiring);
     const configStays = configLeft.length > 0;
     const removed = [legacy.collectionsDir, ...movedWiring];
@@ -495,7 +495,7 @@ async function migrateWithShims(options: MigrateOptions, shimDir: ShimDir): Prom
         }
         report.notes.push({
             file: relativeToRoot(plan, configDir),
-            message: `keeps ${configLeft.length} module(s) of the project's own (${configLeft.join(", ")}): 0.31 stops reading ${relativeToRoot(plan, legacy.collectionsDir)}, not ${relativeToRoot(plan, configDir)}/. They stay where they are, importable as before; only what Rebase read is removed.`
+            message: `keeps ${configLeft.length} module(s) of the project's own (${configLeft.join(", ")}): 0.31 stops reading ${relativeToRoot(plan, legacy.collectionsDir)}, not ${relativeToRoot(plan, configDir)}/. They stay where they are, importable as before; only what Corabase read is removed.`
         });
     }
 

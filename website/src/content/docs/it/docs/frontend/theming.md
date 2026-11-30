@@ -126,7 +126,7 @@ Mantieni l'ordine: in ciascun tema, frame, sheet e card dovrebbero distanziarsi 
 
 Per impostazione predefinita, l'amministrazione segue il sistema operativo, mostra un selettore di tema e memorizza la scelta dell'utente.
 
-Per distribuire un tema singolo, gestisci la modalità autonomamente. Passa a `<Rebase>` un `modeController` il cui metodo `setMode` ignora il selettore, e applica la classe corrispondente a `<html>` — con un controller personalizzato, Rebase non modificherà le classi della pagina:
+Per distribuire un tema singolo, gestisci la modalità autonomamente. Passa a `<Rebase>` un `modeController` il cui metodo `setMode` ignora il selettore, e applica la classe corrispondente a `<html>` — con un controller personalizzato, Corabase non modificherà le classi della pagina:
 
 ```tsx
 import type { ModeController } from "@rebasepro/app";

@@ -1,13 +1,13 @@
 ---
-sourceHash: 03742ec4ecbebca1
-title: Rebase Storage
-sidebar_label: Rebase Storage
-description: "Object storage compatibile con S3 in Rebase Cloud: l'endpoint, bucket e chiavi, le operazioni S3 supportate, limiti, prezzi, dove sono archiviati i dati e come connettere aws-cli, rclone, boto3 e l'SDK AWS per JavaScript."
+sourceHash: 32fd4ecfc4e99b58
+title: Corabase Storage
+sidebar_label: Corabase Storage
+description: "Object storage compatibile con S3 in Corabase Cloud: l'endpoint, bucket e chiavi, le operazioni S3 supportate, limiti, prezzi, dove sono archiviati i dati e come connettere aws-cli, rclone, boto3 e l'SDK AWS per JavaScript."
 ---
 
-Rebase Storage è l'object storage in Rebase Cloud. Supporta l'API S3, quindi
+Corabase Storage è l'object storage in Corabase Cloud. Supporta l'API S3, quindi
 qualsiasi client o SDK S3 funziona fornendo semplicemente l'endpoint e una chiave.
-Un'app Rebase su Rebase Cloud lo utilizza senza alcuna configurazione; qualsiasi
+Un'app Corabase su Corabase Cloud lo utilizza senza alcuna configurazione; qualsiasi
 altra cosa — uno script, un processo di backup, un altro servizio — si connette
 tramite una chiave creata dall'utente.
 
@@ -31,7 +31,7 @@ rebase cloud storage create my-bucket
 rebase cloud storage delete my-bucket
 ```
 
-I nomi dei bucket sono globali in Rebase Storage: da 3 a 63 caratteri, lettere
+I nomi dei bucket sono globali in Corabase Storage: da 3 a 63 caratteri, lettere
 minuscole, cifre e trattini, nessun punto.
 
 I bucket non vengono creati tramite la chiamata S3 `CreateBucket`. La chiamata
@@ -39,7 +39,7 @@ I bucket non vengono creati tramite la chiamata S3 `CreateBucket`. La chiamata
 
 ## Chiavi
 
-Rebase emette le chiavi di accesso. Ciascuna chiave è in **sola lettura** o in
+Corabase emette le chiavi di accesso. Ciascuna chiave è in **sola lettura** o in
 **lettura e scrittura**, e si applica a un singolo bucket o a tutti i bucket del progetto.
 
 ```bash
@@ -52,9 +52,9 @@ La console esegue la stessa operazione. Il secret viene mostrato una sola volta,
 al momento della creazione o della rotazione della chiave, ed è memorizzato
 crittografato. Una chiave revocata smette di funzionare nel giro di pochi secondi.
 
-## App Rebase su Rebase Cloud
+## App Corabase su Corabase Cloud
 
-Un'app Rebase distribuita su Rebase Cloud ottiene automaticamente il proprio bucket
+Un'app Corabase distribuita su Corabase Cloud ottiene automaticamente il proprio bucket
 e una chiave. La piattaforma imposta queste variabili d'ambiente sull'app:
 
 | Variabile | Valore |
@@ -72,7 +72,7 @@ Un bucket che il codice dell'app dichiara oltre a quello predefinito — `bucket
 alle stesse variabili con il suffisso della sua chiave: `S3_BUCKET__MEDIA`,
 `S3_ACCESS_KEY_ID__MEDIA` e così via. Un progetto può avere fino a 100 bucket.
 
-Il traffico tra l'app e Rebase Storage rimane all'interno del cluster. Il modo in
+Il traffico tra l'app e Corabase Storage rimane all'interno del cluster. Il modo in
 cui l'app serve e autorizza i file è descritto in
 [File storage](/docs/backend/storage/) e
 [Managed backend runtime](/docs/deployment/managed-runtime/#storage-for-generated-files).
@@ -106,7 +106,7 @@ Tutto il resto restituisce `NotImplemented`. Ciò include:
 ### CORS
 
 Configura le regole CORS di un bucket nella console o con `rebase cloud storage cors`.
-Rebase Storage risponde alle richieste preflight in base a tali regole, consentendo a
+Corabase Storage risponde alle richieste preflight in base a tali regole, consentendo a
 un browser di eseguire richieste `GET` o `PUT` su un URL pre-firmato dal tuo sito.
 
 ## Limiti
@@ -151,36 +151,36 @@ Gli oggetti sono archiviati in Germania, a Falkenstein (regione del data center
 eu-central), su storage con codifica di cancellazione (erasure coding) gestito
 dal nostro fornitore di infrastruttura, Hetzner Online GmbH. Una seconda copia
 viene effettuata ogni ora in una sede separata a Norimberga. Tale copia esiste
-affinché Rebase possa eseguire un ripristino di emergenza (disaster recovery);
+affinché Corabase possa eseguire un ripristino di emergenza (disaster recovery);
 non è accessibile per il normale servizio.
 
-Rebase Storage non prevede uno SLA di uptime.
+Corabase Storage non prevede uno SLA di uptime.
 
 ## Crittografia
 
-Il traffico verso Rebase Storage è sempre crittografato tramite TLS.
+Il traffico verso Corabase Storage è sempre crittografato tramite TLS.
 
 Gli oggetti non sono crittografati a riposo (at rest): l'object storage del provider
-non applica la crittografia lato server predefinita e questa versione di Rebase Storage
+non applica la crittografia lato server predefinita e questa versione di Corabase Storage
 non ne aggiunge alcuna. Per i dati sensibili, è consigliabile crittografarli sul client
 prima del caricamento.
 
 ## Importare un bucket esistente
 
 `rebase cloud storage import` copia un bucket da qualsiasi servizio compatibile
-con S3 in Rebase Storage:
+con S3 in Corabase Storage:
 
 ```bash
 rebase cloud storage import --from s3://old-bucket --endpoint https://s3.example.com --to my-bucket
 ```
 
 Copia ogni oggetto, verifica la copia e non modifica mai la sorgente.
-Con `--switch-app`, reindirizza l'app Rebase verso il nuovo bucket (le sue
+Con `--switch-app`, reindirizza l'app Corabase verso il nuovo bucket (le sue
 impostazioni di archiviazione e le relative variabili `S3_*`, se definite). L'app
 utilizzerà il nuovo bucket a partire dalla distribuzione successiva; fino ad allora
 continuerà a scrivere su quello precedente.
 
-Per un'app su Rebase Cloud, `--from-app-storage` seleziona il bucket attualmente
+Per un'app su Corabase Cloud, `--from-app-storage` seleziona il bucket attualmente
 utilizzato dall'app, con la chiave già memorizzata dalla piattaforma, evitando di
 inserire informazioni sensibili nella riga di comando. Dopo il passaggio e la
 ridistribuzione, copia quanto pervenuto nel vecchio bucket nel frattempo con

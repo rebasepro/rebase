@@ -4,7 +4,7 @@ import { getFunctions, httpsCallable } from "firebase/functions";
 import { CollectionConfig } from "@rebasepro/cms-types";
 
 /**
- * Configuration returned by the Rebase Search Extension
+ * Configuration returned by the Corabase Search Extension
  */
 interface SearchConfig {
     host: string;
@@ -15,7 +15,7 @@ interface SearchConfig {
     path?: string;
 }
 /**
- * Options for building the Rebase Search Controller
+ * Options for building the Corabase Search Controller
  */
 export interface RebaseSearchControllerOptions {
     /**
@@ -50,7 +50,7 @@ export interface RebaseSearchControllerOptions {
 }
 
 /**
- * Creates a text search controller that uses the Rebase Search Extension.
+ * Creates a text search controller that uses the Corabase Search Extension.
  *
  * This requires the `rebase-search` extension to be installed in the user's
  * Firebase project. The extension automatically deploys Typesense to Cloud Run
@@ -134,7 +134,7 @@ export function buildRebaseSearchController(
                 } catch (error: unknown) {
                     console.error("Failed to get search config from extension:", error);
                     throw new Error(
-                        "Failed to initialize Rebase Search. " +
+                        "Failed to initialize Corabase Search. " +
                         "Make sure the rebase-search extension is installed and configured. " +
                         `Error: ${error instanceof Error ? error.message : String(error)}`
                     );
@@ -234,7 +234,7 @@ export function buildRebaseSearchController(
                 return searchConfig.collectionsToIndex.includes(collectionPattern) ||
                     searchConfig.collectionsToIndex.includes(rootCollection);
             } catch (error) {
-                console.error("Failed to initialize Rebase Search:", error);
+                console.error("Failed to initialize Corabase Search:", error);
                 return false;
             }
         };

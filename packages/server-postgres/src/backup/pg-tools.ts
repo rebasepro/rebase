@@ -199,7 +199,7 @@ export function joinStorageKey(prefix: string, fileName: string): string {
  * refused to run.
  *
  * So the flag is unreachable without a subject to evaluate the policies
- * against. Rebase's generated policies read `app.uid` and `app.user_roles`;
+ * against. Corabase's generated policies read `app.uid` and `app.user_roles`;
  * supplying an admin role satisfies the `admin_full_access` rule and the dump
  * sees everything that rule sees.
  */
@@ -291,7 +291,7 @@ export function diagnoseRowSecurityDumpFailure(error: unknown): string | null {
         "    • Grant the dumping role BYPASSRLS, or make it the owner, and run this again. The",
         "      dump then contains every row, which is what a backup should mean.",
         "",
-        "    • Re-run with --enable-row-security to dump as an admin subject instead. Rebase",
+        "    • Re-run with --enable-row-security to dump as an admin subject instead. Corabase",
         "      sets `app.uid`/`app.user_roles` so the generated `admin_full_access` policy",
         "      admits the dump. Read the warning it prints: the result contains exactly the",
         "      rows those policies admit, and any table whose policies do not include an",

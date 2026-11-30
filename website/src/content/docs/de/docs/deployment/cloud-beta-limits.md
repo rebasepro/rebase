@@ -1,11 +1,11 @@
 ---
-sourceHash: 77b432f86f85bc82
-title: Was die Rebase Cloud Beta nicht beinhaltet
+sourceHash: 7556104cf695e2dd
+title: Was die Corabase Cloud Beta nicht beinhaltet
 sidebar_label: Cloud-Beta-Einschränkungen
-description: Was die Private Beta von Rebase Cloud noch nicht bietet – Regionen, Self-Service-Zugang, ein SLA, Branch-Deployments, Maschinenidentitäten, ein öffentlicher Datenbank-Endpunkt – und was das Deployen mit Produktions-Secrets bedeutet.
+description: Was die Private Beta von Corabase Cloud noch nicht bietet – Regionen, Self-Service-Zugang, ein SLA, Branch-Deployments, Maschinenidentitäten, ein öffentlicher Datenbank-Endpunkt – und was das Deployen mit Produktions-Secrets bedeutet.
 ---
 
-[Rebase Cloud](/docs/deployment/cloud/) befindet sich in der Private Beta. Klar ausgedrückt, da es schlimmer ist, es erst später herauszufinden:
+[Corabase Cloud](/docs/deployment/cloud/) befindet sich in der Private Beta. Klar ausgedrückt, da es schlimmer ist, es erst später herauszufinden:
 
 - **Keine freie Wahl der Region.** Aktuell läuft alles in einer einzigen Region. Das Placement-Modell existiert in der Plattform, ein Projekt kann sich eine Region jedoch nicht aussuchen. `projects create --provider` und `--region` sind keine Ausnahmen, auch wenn es so aussieht: Sie halten fest, zu welchem der registrierten Deploy-Ziele der Control Plane ein Projekt gehört. Da es nur eines gibt, fallen beide standardmäßig darauf zurück, und keines von beiden verschiebt ein Projekt an einen anderen Ort. `rebase cloud projects create --help` besagt dasselbe.
 - **Kein Self-Service.** Der Zugriff wird schubweise gewährt; es gibt keine Registrierung mit direkter Bezahlung.
@@ -18,5 +18,5 @@ description: Was die Private Beta von Rebase Cloud noch nicht bietet – Regione
 
 ## Weiteres
 
-- [Rebase Cloud](/docs/deployment/cloud/): Verknüpfung, Deployment und der Rest des Funktionsumfangs.
+- [Corabase Cloud](/docs/deployment/cloud/): Verknüpfung, Deployment und der Rest des Funktionsumfangs.
 - [Self-Hosting](/docs/deployment/self-hosting/): Dasselbe Image und Bundle, von Ihnen selbst betrieben.

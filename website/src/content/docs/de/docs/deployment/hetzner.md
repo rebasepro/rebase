@@ -1,13 +1,13 @@
 ---
-sourceHash: 73fe22559c3855dd
-title: Rebase auf Hetzner Cloud bereitstellen
-description: Stellen Sie ein Rebase-Projekt auf einem einzelnen Hetzner-Cloud-Server mit eigener Docker-Compose-Datei und Caddy für HTTPS bereit oder provisionieren Sie es mit Terraform für Hosting in der EU.
+sourceHash: 1e294bbc007eb5c7
+title: Corabase auf Hetzner Cloud bereitstellen
+description: Stellen Sie ein Corabase-Projekt auf einem einzelnen Hetzner-Cloud-Server mit eigener Docker-Compose-Datei und Caddy für HTTPS bereit oder provisionieren Sie es mit Terraform für Hosting in der EU.
 sidebar_label: Hetzner Cloud
 ---
 
 Hetzner Cloud bietet ein außergewöhnlich gutes Preis-Leistungs-Verhältnis und ist mit Rechenzentren in Nürnberg, Falkenstein und Helsinki eine hervorragende Wahl für Projekte, die europäische Datensouveränität erfordern.
 
-An Ihrem Projekt ist hier nichts Hetzner-spezifisch. Ein Rebase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in Rebase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und auf einer Hetzner-Instanz. Der Wechsel zwischen ihnen ist eine Änderung der Infrastruktur, nicht der Anwendung.
+An Ihrem Projekt ist hier nichts Hetzner-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und auf einer Hetzner-Instanz. Der Wechsel zwischen ihnen ist eine Änderung der Infrastruktur, nicht der Anwendung.
 
 Zwei Wege dorthin:
 
@@ -120,7 +120,7 @@ Das manuelle Kopieren eines Verzeichnisses auf einen Server ist für eine einzel
 
 Das Modul `terraform-hcloud-rebase` provisioniert den Server, eine Firewall, eine feste IP und – der entscheidende Teil – ein Volume für die Postgres-Daten, sodass ein Austausch des Hosts die Datenbank nicht zerstört. Es führt die veröffentlichte Runtime unter Docker Compose mit vorgelagertem Caddy aus und ruft Ihr Bundle über eine URL ab.
 
-Das Modul befindet sich nicht in der Terraform Registry. Verwenden Sie es direkt aus dem Rebase-Repository, fixiert auf ein Release:
+Das Modul befindet sich nicht in der Terraform Registry. Verwenden Sie es direkt aus dem Corabase-Repository, fixiert auf ein Release:
 
 ```hcl
 module "rebase" {
@@ -181,7 +181,7 @@ pnpm exec rebase db push --dry-run \
 
 Prüfen Sie das ausgegebene SQL des Testlaufs (Dry-Run) und führen Sie den Befehl anschließend ohne `--dry-run` erneut aus. `sslmode=disable` wird verwendet, weil die Compose-Datenbank kein TLS nutzt; der SSH-Tunnel übernimmt die Verschlüsselung der Verbindung.
 
-Ein für das Internet offener Datenbank-Port führt dazu, dass Zeilen in einem Rebase-Deployment unter Umgehung der Row-Level-Security gelesen werden können, anstatt sie zu durchlaufen. Belassen Sie den Port auf Loopback und nutzen Sie den Tunnel.
+Ein für das Internet offener Datenbank-Port führt dazu, dass Zeilen in einem Corabase-Deployment unter Umgehung der Row-Level-Security gelesen werden können, anstatt sie zu durchlaufen. Belassen Sie den Port auf Loopback und nutzen Sie den Tunnel.
 
 ## Upgrade
 

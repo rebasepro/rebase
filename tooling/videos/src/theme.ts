@@ -2,7 +2,7 @@
  * The design system, as video tokens.
  *
  * These are not new values. Every one is lifted from the shipped system so a
- * frame of this video and a screenshot of rebase.pro are the same product:
+ * frame of this video and a screenshot of corabase.dev are the same product:
  *
  *   - grounds + chroma  →  website/src/styles/global.css  (@theme)
  *   - surfaces, primary →  packages/ui/src/theme.css

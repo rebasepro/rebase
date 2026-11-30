@@ -23,7 +23,7 @@ const proseClasses = {
 /**
  * Tailwind typography-plugin weight overrides.
  * The plugin defaults to very heavy weights (h1: 800, h2: 700, h3/h4: 600,
- * strong: 600, code: 600) which clash with the Rebase design-system that uses
+ * strong: 600, code: 600) which clash with the Corabase design-system that uses
  * font-light (300) / font-normal (400) for headings.
  * We reset them here so rendered markdown matches the rest of the UI.
  */

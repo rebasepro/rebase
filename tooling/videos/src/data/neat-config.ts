@@ -6,8 +6,8 @@
 //
 // The key is not a secret and copying it here leaks nothing: Neat verifies it
 // client-side (ECDSA P-256 over a payload naming the domain), so it already
-// ships in the public JS bundle of rebase.pro and is readable with view-source.
-// It is domain-locked to rebase.pro, and isDomainMatch() in the library allows
+// ships in the public JS bundle of corabase.dev and is readable with view-source.
+// It is domain-locked to corabase.dev, and isDomainMatch() in the library allows
 // localhost unconditionally — which is what a Remotion render is. An invalid or
 // missing key does not fail the render; it draws a watermark into the canvas.
 //

@@ -6,4 +6,4 @@
  * gone: every "Try the demo" now goes straight to the hosted backend. Keeping
  * the URL in one place is what stops the next CTA from inventing its own.
  */
-export const DEMO_URL = "https://demo.rebase.pro";
+export const DEMO_URL = "https://demo.corabase.dev";

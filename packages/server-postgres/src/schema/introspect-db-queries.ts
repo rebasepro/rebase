@@ -281,7 +281,7 @@ export const UNIQUE_CONSTRAINTS_QUERY = `
 
 /**
  * Every index on the schema's tables: its name, which tells a foreign key
- * Rebase already indexed apart from one it would index on the first push
+ * Corabase already indexed apart from one it would index on the first push
  * (see `foreignKeyIndexSpec`), and whether it serves an equality lookup on its
  * leading column — a btree with no predicate — which tells one the database
  * already indexes some other way apart from one with no index at all.

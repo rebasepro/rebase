@@ -1,5 +1,5 @@
 /**
- * The PostgreSQL type → Rebase property type mapping.
+ * The PostgreSQL type → Corabase property type mapping.
  *
  * Split out of `introspect-db-logic` so that the structural analysis can use it
  * without importing the generator, which imports the analysis. Re-exported from
@@ -7,7 +7,7 @@
  */
 
 /**
- * Map a PostgreSQL data type to a Rebase property type.
+ * Map a PostgreSQL data type to a Corabase property type.
  */
 export function mapPgType(dataType: string): string {
     const dt = dataType.toLowerCase();

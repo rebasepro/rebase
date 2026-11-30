@@ -205,7 +205,7 @@ await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(shown) });
 
 From a browser on another origin — a Vite frontend on its own port, an `app.`
 host calling an `api.` host — the `ETag` is readable only because the server
-names it in `Access-Control-Expose-Headers`. The Rebase runtime does, along
+names it in `Access-Control-Expose-Headers`. The Corabase runtime does, along
 with `Retry-After`, `X-Request-ID`, the `X-RateLimit-*` headers and
 `Preference-Applied`. A backend that wires its own `cors()` has to expose the
 same list, or `etagOf` is always `undefined` there and every conditional write

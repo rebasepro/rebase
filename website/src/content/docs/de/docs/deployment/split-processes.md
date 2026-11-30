@@ -1,5 +1,5 @@
 ---
-sourceHash: afeb7a05b191470d
+sourceHash: 080f57a9a0608cd6
 title: Aufteilung in mehrere Prozesse
 sidebar_label: Aufgeteilte Prozesse
 description: Führen Sie ein Bundle als mehrere kooperierende Prozesse aus – eine API, eine Functions-Ebene, ein Worker – aus demselben veröffentlichten Runtime-Image, sodass eine ressourcenintensive benutzerdefinierte Funktion nicht mehr mit der Daten-API konkurriert.
@@ -7,7 +7,7 @@ description: Führen Sie ein Bundle als mehrere kooperierende Prozesse aus – e
 
 ## Übersicht
 
-Ein Rebase-Deployment besteht normalerweise aus einem einzigen Prozess, der alles bedient: die Daten-API,
+Ein Corabase-Deployment besteht normalerweise aus einem einzigen Prozess, der alles bedient: die Daten-API,
 Authentifizierung (Auth), Storage, Ihre benutzerdefinierten Funktionen (Functions), Cron-Jobs und die Job-Queue. Dies ist die
 passende Struktur für nahezu jedes Deployment und bleibt der Standard.
 

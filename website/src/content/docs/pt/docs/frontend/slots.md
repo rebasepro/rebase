@@ -1,13 +1,13 @@
 ---
-sourceHash: 02aa0ee46111d905
+sourceHash: e7695316012aae04
 title: Slots
 sidebar_label: Slots
-description: Referência para todos os slots de pontos de extensão de UI disponíveis no Rebase — locais nomeados onde você pode injetar componentes personalizados.
+description: Referência para todos os slots de pontos de extensão de UI disponíveis no Corabase — locais nomeados onde você pode injetar componentes personalizados.
 ---
 
 ## Visão Geral
 
-Slots são pontos de extensão de UI nomeados onde você pode injetar componentes React personalizados. Cada slot possui props tipadas específicas para sua localização na UI. O Rebase vem com 27 slots integrados que abrangem a página inicial, navegação, visualizações de coleção, formulários de entidade, a barra de aplicativos (app bar) e muito mais.
+Slots são pontos de extensão de UI nomeados onde você pode injetar componentes React personalizados. Cada slot possui props tipadas específicas para sua localização na UI. O Corabase vem com 27 slots integrados que abrangem a página inicial, navegação, visualizações de coleção, formulários de entidade, a barra de aplicativos (app bar) e muito mais.
 
 Todos os slots na tabela abaixo são renderizados. Se você registrar um componente para um slot e não vir nada, a falha está no seu componente ou em suas props, não no slot — `UNRENDERED_SLOTS` em `@rebasepro/cms-types` está vazio, e um teste obtém essa lista verificando os locais de renderização, de modo que um slot não pode ser declarado aqui sem um local de renderização.
 
@@ -142,5 +142,5 @@ Cada tipo de props fornece acesso ao contexto relevante para a localização do 
 ## Relacionados
 
 - [Component Overrides (Swizzling)](/docs/frontend/component-overrides/) — quando um slot não é suficiente
-- [Extending Rebase](/docs/frontend/extending/) — o restante da superfície de extensão
+- [Extending Corabase](/docs/frontend/extending/) — o restante da superfície de extensão
 - [Plugins](/docs/plugins/) — distribuindo conteúdo de slot como um plugin

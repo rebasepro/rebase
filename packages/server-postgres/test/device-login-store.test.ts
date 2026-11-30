@@ -30,7 +30,7 @@ let store: DeviceLoginStore;
 
 const login = (userCode: string, expiresInSeconds = 600) => ({
     userCode,
-    clientName: "Rebase CLI on laptop",
+    clientName: "Corabase CLI on laptop",
     requestIp: "203.0.113.7",
     requestUserAgent: "rebase-cli/0.30.0",
     expiresAt: new Date(Date.now() + expiresInSeconds * 1000),
@@ -76,7 +76,7 @@ describe("the device sign-in store", () => {
         const record = await store.findByUserCode("BCDFGHJK");
         expect(record).toMatchObject({
             userCode: "BCDFGHJK",
-            clientName: "Rebase CLI on laptop",
+            clientName: "Corabase CLI on laptop",
             requestIp: "203.0.113.7",
             requestUserAgent: "rebase-cli/0.30.0",
             status: "pending",

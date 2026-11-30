@@ -28,7 +28,7 @@ export type BaselinePlan =
     | { kind: "already-recorded"; latest: string };
 
 /**
- * Atlas's version order for the versions Rebase writes: numeric timestamps,
+ * Atlas's version order for the versions Corabase writes: numeric timestamps,
  * compared as numbers so a shorter one is not read as later; anything else as
  * text.
  */

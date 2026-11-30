@@ -60,7 +60,7 @@ export { defineFunction } from "./define-function";
 export type { DefineFunctionOptions, RebaseFunctionContext } from "./define-function";
 
 /**
- * The app-scoped Rebase client: `dataAsAdmin`, `auth`, `storage`, `email`,
+ * The app-scoped Corabase client: `dataAsAdmin`, `auth`, `storage`, `email`,
  * `sql`.
  *
  * Re-exported here — the same object the package root exports, not a copy —
@@ -126,7 +126,7 @@ export type { BackgroundWork } from "./wait-until";
 
 // ── Types and errors ─────────────────────────────────────────────────────
 /**
- * The Hono environment a Rebase function runs in: `c.get("user")`,
+ * The Hono environment a Corabase function runs in: `c.get("user")`,
  * `c.get("driver")`, `c.get("apiKey")` and `c.get("requestId")` are typed
  * through it.
  *

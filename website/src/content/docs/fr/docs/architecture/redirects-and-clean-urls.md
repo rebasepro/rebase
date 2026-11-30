@@ -1,5 +1,5 @@
 ---
-sourceHash: bd5ca4ed0e47d867
+sourceHash: a76d47a7319790df
 title: Redirections et URLs propres
 sidebar_label: Redirections & URLs propres
 description: "Une application statique dans rebase.json peut répondre aux requêtes par des redirections (correspondance :param façon Vercel, conditions d'hôte, d'hôte exclu et de requête) et servir x.html à l'adresse /x avec cleanUrls."
@@ -85,7 +85,7 @@ le chemin et la requête :
 
 `root` et `output` désignent toujours un répertoire, dont le déploiement a besoin pour exister : conservez-y
 un fichier indicatif (placeholder), comme un `index.html`, puisque git ne conserve aucun
-répertoire vide. Aucune requête ne l'atteint. Sur Rebase Cloud, le déploiement enregistre
+répertoire vide. Aucune requête ne l'atteint. Sur Corabase Cloud, le déploiement enregistre
 `example.com` comme n'importe quel nom d'hôte d'application, et affiche l'enregistrement A dont
 l'apex du domaine a besoin. Contrairement à [`rebase cloud domains redirect`](/docs/cli/cloud/), qui
 envoie un domaine vers le domaine principal du projet, une redirection peut l'envoyer
@@ -152,11 +152,11 @@ fonction, qui peut répondre avec la redirection de son choix.
 ## Où ils s'appliquent
 
 Tous deux sont servis par le runtime, à partir du bundle compilé, quel que soit l'endroit où il s'exécute :
-`rebase start`, un serveur auto-hébergé, et sur Rebase Cloud chaque application statique que
+`rebase start`, un serveur auto-hébergé, et sur Corabase Cloud chaque application statique que
 `rebase cloud deploy` intègre dans le bundle du backend. Sous `rebase dev`, une
 application sans étape de build est servie par le backend de dev avec les deux. Une application avec un
 build s'exécute sur le serveur de dev de Vite, qui n'applique ni l'un ni l'autre ; testez-les par rapport à un
-build avec `rebase start`. Une application statique déployée seule sur Rebase Cloud
+build avec `rebase start`. Une application statique déployée seule sur Corabase Cloud
 (`rebase cloud deploy <app>`) est servie par l'hébergement statique, qui ne les applique
 pas encore, ce déploiement est donc refusé ; déployez le backend, qui intègre
 l'application.

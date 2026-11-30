@@ -15,7 +15,7 @@
  *
  * So a statement on T fails when a policy it applies reads, in a sub-select, a
  * table from which SELECT policies lead back to T, every table on the way — T
- * included — having a sub-select among its SELECT policies. Since 0.25 Rebase
+ * included — having a sub-select among its SELECT policies. Since 0.25 Corabase
  * writes `rebase.uid()` as `(SELECT rebase.uid())`, and the admin baseline is a
  * sub-select too, so nearly every table's policies qualify: a rule that reads
  * its own table, or two tables whose rules read each other, fails on every such
@@ -64,7 +64,7 @@ export interface PolicyRecursionOptions {
     /**
      * Where a table named without a schema resolves, first match wins: the
      * search path the policies were created under. Defaults to `["public"]`,
-     * the one Rebase pins on its connections.
+     * the one Corabase pins on its connections.
      */
     searchPath?: readonly string[];
 }

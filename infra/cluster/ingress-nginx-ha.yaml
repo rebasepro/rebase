@@ -9,7 +9,7 @@
 # front of all of them.
 #
 # That is not a hypothetical: on 2026-08-29 the autoscaler consolidated a node,
-# evicted an ingress pod, and the uptime check on app.rebase.pro fell to 0.861.
+# evicted an ingress pod, and the uptime check on app.corabase.dev fell to 0.861.
 # It was partial rather than total only because a second replica had been added
 # hours earlier.
 #

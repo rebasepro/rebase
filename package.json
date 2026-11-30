@@ -2,12 +2,12 @@
   "name": "rebase-parent",
   "private": true,
   "description": "Open-source backend-as-a-service for Postgres, with an optional headless CMS and admin panel",
-  "author": "Rebase",
+  "author": "Corabase",
   "repository": {
     "type": "git",
     "url": "https://github.com/rebasepro/rebase.git"
   },
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "scripts": {
     "prepare": "node tooling/scripts/install-git-hooks.mjs",
     "test": "pnpm -r --no-bail --workspace-concurrency=1 test",

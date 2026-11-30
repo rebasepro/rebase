@@ -1,5 +1,5 @@
 ---
-sourceHash: bad5fe6e295033b6
+sourceHash: a421719008cc9d4a
 title: Sobrescritura de componentes (Swizzling)
 sidebar_label: Sobrescritura de componentes
 description: Sobrescribe componentes de interfaz de usuario predeterminados con implementaciones personalizadas a nivel de aplicación o colección.
@@ -7,7 +7,7 @@ description: Sobrescribe componentes de interfaz de usuario predeterminados con 
 
 ## Descripción general
 
-Rebase le permite sobrescribir los componentes de interfaz de usuario (UI) predeterminados con sus propias implementaciones personalizadas. Esto implementa un modelo de swizzling de componentes al estilo de Docusaurus que admite dos patrones de personalización:
+Corabase le permite sobrescribir los componentes de interfaz de usuario (UI) predeterminados con sus propias implementaciones personalizadas. Esto implementa un modelo de swizzling de componentes al estilo de Docusaurus que admite dos patrones de personalización:
 - **Modo Eject** (predeterminado): Su componente reemplaza por completo al componente integrado.
 - **Modo Wrap** (`wrap: true`): Su componente envuelve al original. Lo que envuelve (generalmente el componente integrado) se pasa como la prop `OriginalComponent` para que pueda renderizarlo dentro de su diseño/lógica personalizada.
 
@@ -201,6 +201,6 @@ Consulte [Copia de una parte integrada](/docs/frontend/customizing#copying-a-bui
 ## Relacionado
 
 - [Temas y personalización de marca](/docs/frontend/theming/) — rediseño del panel de administración con tokens en lugar de componentes
-- [Extensión de Rebase](/docs/frontend/extending/) — puntos de extensión que no requieren una sobrescritura
+- [Extensión de Corabase](/docs/frontend/extending/) — puntos de extensión que no requieren una sobrescritura
 - [Campos personalizados](/docs/frontend/custom-fields/) — reemplazo del editor de una sola propiedad en lugar de un componente
 - [Slots](/docs/frontend/slots/) — agregar elementos a un componente en lugar de reemplazarlo

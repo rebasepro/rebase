@@ -1,8 +1,8 @@
 ---
-sourceHash: 5711b13e11b0b4c4
+sourceHash: 3c0c13a26922e0a9
 title: Cache de armazenamento e CDNs
 sidebar_label: Cache de armazenamento e CDNs
-description: Como o Rebase serve arquivos armazenados para que navegadores e CDNs possam armazená-los em cache — ETags e 304s, Cache-Control de acordo com quem pode ler um objeto, intervalos de bytes para busca em áudio e vídeo e o que configurar em uma CDN frontal.
+description: Como o Corabase serve arquivos armazenados para que navegadores e CDNs possam armazená-los em cache — ETags e 304s, Cache-Control de acordo com quem pode ler um objeto, intervalos de bytes para busca em áudio e vídeo e o que configurar em uma CDN frontal.
 ---
 
 Cada objeto passa por proxy através do servidor em vez de ser redirecionado para

@@ -7,7 +7,7 @@ import { AuthControllerContext } from "../contexts/AuthControllerContext";
  * Hook to retrieve the AuthContext.
  *
  * Consider that in order to use this hook you need to have a parent
- * `Rebase`
+ * `Corabase`
  *
  * @see AuthController
  * @group Hooks and utilities

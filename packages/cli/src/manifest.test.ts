@@ -1281,7 +1281,7 @@ describe("writeManifest preserves the whole file", () => {
     }
 
     const full = {
-        $schema: "https://rebase.pro/schemas/rebase.json",
+        $schema: "https://corabase.dev/schemas/rebase.json",
         rebase: "^1",
         apps: {
             backend: {

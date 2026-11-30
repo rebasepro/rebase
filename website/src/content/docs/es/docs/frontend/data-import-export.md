@@ -1,5 +1,5 @@
 ---
-sourceHash: 8984b70f55593a5d
+sourceHash: 075588346c8158d5
 title: Importación y exportación de datos
 sidebar_label: Importación y exportación de datos
 description: Importe datos desde archivos CSV, JSON y Excel a sus colecciones, y exporte datos de colecciones a CSV o JSON con campos calculados opcionales.
@@ -7,7 +7,7 @@ description: Importe datos desde archivos CSV, JSON y Excel a sus colecciones, y
 
 ## Información general
 
-Rebase incluye herramientas integradas de importación y exportación de datos accesibles directamente desde el panel de administración. La importación admite archivos CSV, JSON y Excel con un asistente de asignación de columnas. La exportación admite CSV y JSON con campos calculados opcionales.
+Corabase incluye herramientas integradas de importación y exportación de datos accesibles directamente desde el panel de administración. La importación admite archivos CSV, JSON y Excel con un asistente de asignación de columnas. La exportación admite CSV y JSON con campos calculados opcionales.
 
 Ambas funciones están disponibles en cada colección. La exportación se puede configurar por colección con campos calculados, o desactivarse con `exportable: false`; la importación no se puede desactivar por colección.
 

@@ -45,7 +45,7 @@ const CREATE_TABLE = new RegExp(
  * The tables a migration file creates with a plain `CREATE TABLE`, in order.
  *
  * `CREATE TABLE IF NOT EXISTS` is left out: it does not fail on a table that is
- * already there. An unqualified name is `public`'s, where Rebase puts tables.
+ * already there. An unqualified name is `public`'s, where Corabase puts tables.
  */
 export function tablesCreatedBy(sql: string): CreatedTable[] {
     const tables: CreatedTable[] = [];
@@ -106,7 +106,7 @@ export function provisionedWithoutHistoryProblem(state: {
     const version = state.newestVersion;
     return [
         "This database already has the tables your migrations create, and records no migration as applied. Nothing was run.",
-        `A Rebase boot or \`rebase db push\` set it up without migrations: ${listed} ${state.existing.length === 1 ? "is" : "are"} there, so the first migration would stop on "already exists".`,
+        `A Corabase boot or \`rebase db push\` set it up without migrations: ${listed} ${state.existing.length === 1 ? "is" : "are"} there, so the first migration would stop on "already exists".`,
         "Record once that it already holds the migrations, and migrate from the next one:",
         "",
         `  rebase db migrate${state.commandSuffix ?? ""} --baseline ${version}`,

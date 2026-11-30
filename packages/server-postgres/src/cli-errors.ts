@@ -230,7 +230,7 @@ function connectionRefusedFixes(source: string | undefined): string[] {
         case "last-dev": return ["docker compose up -d db          (the project's Postgres in Docker)"];
         case "managed": return ["Restart the managed development database: rebase db stop, then run the command again"];
         default: return [
-            "docker compose up -d db          (the service a Rebase scaffold ships)",
+            "docker compose up -d db          (the service a Corabase scaffold ships)",
             "brew services start postgresql@18",
             "Verify DATABASE_URL in your .env file"
         ];
@@ -345,14 +345,14 @@ function formatUntrustedCertificateBanner(databaseUrl: string): string {
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
         `\n` +
         `  The server's certificate is not signed by an authority Node trusts.\n` +
-        `  Rebase's Postgres driver reads ${chalk.bold("sslmode=require")} as "encrypt and verify\n` +
+        `  Corabase's Postgres driver reads ${chalk.bold("sslmode=require")} as "encrypt and verify\n` +
         `  the certificate", which is stricter than what ${chalk.bold("require")} means to psql.\n` +
         `\n` +
         `  To encrypt without verifying, as psql does, use ${chalk.bold("sslmode=no-verify")}:\n` +
         `\n` +
         `    DATABASE_URL=${suggestion ?? "postgresql://…?sslmode=no-verify"}\n` +
         `\n` +
-        `  Rebase's CLI passes it to Atlas, pg_dump and psql as sslmode=require.\n` +
+        `  Corabase's CLI passes it to Atlas, pg_dump and psql as sslmode=require.\n` +
         `  To verify instead, download the provider's CA certificate and use\n` +
         `  ${chalk.bold("sslmode=verify-full&sslrootcert=/path/to/ca.pem")}.\n` +
         `\n` +
@@ -628,7 +628,7 @@ export function formatBaselineRemedy(version: string | null, object?: string, fa
         `\n` +
         (object ? `  ${chalk.gray(`"${object}" is already there, so the migration cannot create it.`)}\n\n` : "") +
         `  Nothing is wrong with the migration — the database was provisioned\n` +
-        `  another way. Every Rebase boot ensures the schema, and ${chalk.bold("rebase db push")}\n` +
+        `  another way. Every Corabase boot ensures the schema, and ${chalk.bold("rebase db push")}\n` +
         `  applies it directly, so a database that has ever run either one is\n` +
         `  ahead of the migrations recorded on it.\n` +
         `\n` +
@@ -903,7 +903,7 @@ export interface GeneratedColumnBlocker {
 
 /**
  * PostgreSQL refusing to retype a column a `GENERATED ALWAYS AS … STORED`
- * expression reads (0A000). `db push` moves Rebase's own search columns out of
+ * expression reads (0A000). `db push` moves Corabase's own search columns out of
  * the way before the apply; this is what is left when it could not.
  */
 export function parseGeneratedColumnRefusal(text: string): { statement: string | null } | null {
@@ -958,7 +958,7 @@ async function generatedColumnsBlocking(
  * A collection's own search column should never reach this — `db push` drops
  * it before the apply and rebuilds it after — so seeing one named here means
  * that machinery missed it, which is a bug worth a report. Any other generated
- * column is somebody's, with an expression Rebase holds no copy of.
+ * column is somebody's, with an expression Corabase holds no copy of.
  */
 export function formatGeneratedColumnRefusalBanner(
     refusal: { statement: string | null },
@@ -1146,7 +1146,7 @@ async function countRows(databaseUrl: string | undefined, table: string): Promis
  * A hand-written generated column reading a column the plan wants to retype or
  * drop.
  *
- * Rebase's own generated columns are dropped and rebuilt around the apply — it
+ * Corabase's own generated columns are dropped and rebuilt around the apply — it
  * holds their definition in `search.sql`. This one it does not: PostgreSQL
  * stores a generated expression only in the catalogue, so dropping it to let
  * the apply through would destroy the only copy. Refuse instead, and say what
@@ -1173,7 +1173,7 @@ export function formatForeignGeneratedColumnBanner(
         `  transaction — so this refusal would roll back every other statement\n` +
         `  in the push with it.\n` +
         `\n` +
-        `  ${chalk.yellow("Nothing was applied.")} Rebase rebuilds the generated columns it made\n` +
+        `  ${chalk.yellow("Nothing was applied.")} Corabase rebuilds the generated columns it made\n` +
         `  itself (a table's ${chalk.bold("search")} block) around the apply. It has no\n` +
         `  definition for this one, and a dropped generated expression is not\n` +
         `  recoverable from anywhere but your own migration.\n` +
@@ -1184,7 +1184,7 @@ export function formatForeignGeneratedColumnBanner(
         `    ${chalk.gray("rebase db push")}\n` +
         `    ${chalk.gray("-- then re-create the column with its original expression")}\n` +
         `\n` +
-        `  Or declare it through a ${chalk.bold("search")} block, and Rebase will own it.\n` +
+        `  Or declare it through a ${chalk.bold("search")} block, and Corabase will own it.\n` +
         `\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`
     );

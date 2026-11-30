@@ -181,7 +181,7 @@ test.describe("BaaS Advanced Engine Features", () => {
                     {
                         op: "create",
                         table: "authors",
-                        values: { name: `Batch Author ${stamp}`, email: `batch-${stamp}@rebase.pro` },
+                        values: { name: `Batch Author ${stamp}`, email: `batch-${stamp}@corabase.dev` },
                         ref: "createdAuthor"
                     },
                     {

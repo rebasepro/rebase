@@ -14,7 +14,7 @@
  *
  * So this runs the real doors in order against a real Postgres:
  *
- *   1. a database Rebase built (`db push` of a column × relation matrix),
+ *   1. a database Corabase built (`db push` of a column × relation matrix),
  *      introspected into a fresh `backend/schema`, planned again — no changes;
  *   2. a hand-written legacy database, introspected and planned — no schema
  *      change. A table keyed on several columns is one composite key; one
@@ -246,7 +246,7 @@ describe("introspect, then push: adopting a database changes nothing", () => {
         return { introspected, planned, adopted };
     }
 
-    it("a database Rebase built plans no changes after a round trip", async () => {
+    it("a database Corabase built plans no changes after a round trip", async () => {
         await admin.query("CREATE DATABASE built");
         const made = scratchProject("built");
         for (const [file, source] of Object.entries(MATRIX)) fs.writeFileSync(path.join(made.schema, file), source);
@@ -264,7 +264,7 @@ describe("introspect, then push: adopting a database changes nothing", () => {
         // was planned as a replacement of itself.
         expect(planned.all).not.toMatch(/Planned row-level security changes/);
         expect(planned.all).not.toMatch(/replace policy/);
-        expect(planned.all).not.toMatch(/carry no stamp of Rebase's/);
+        expect(planned.all).not.toMatch(/carry no stamp of Corabase's/);
         // The junction's `categories_people_default_edge_write_*` policies are
         // derived from categories' update rule. Read back as SQL that did not
         // parse as a role check, the rule could not be carried into the

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, jest } from "@jest/globals";
 import { createTransport } from "./transport";
 
 /**
- * `baseUrl` is optional because the common production shape is a Rebase backend
+ * `baseUrl` is optional because the common production shape is a Corabase backend
  * serving its own SPA: the API is the page's origin. These pin the resolution,
  * because getting it wrong pushes apps into baking an absolute host — which
  * breaks the moment a custom domain points at the same app, and which CORS

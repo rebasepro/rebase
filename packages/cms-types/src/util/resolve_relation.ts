@@ -138,7 +138,7 @@ export function resolveRelation(
                 cardinality: relation.cardinality,
                 writable: isSingleHopVia(relation.cardinality, relation.joinPath),
                 // A join chain reaches rows that other parents reach too, and
-                // Rebase does not know which hop, if any, is a link it owns.
+                // Corabase does not know which hop, if any, is a link it owns.
                 shared: true,
                 joinPath: relation.joinPath
             };
@@ -154,7 +154,7 @@ export function resolveRelation(
 
 /**
  * Whether a `via` chain has a single link for a write to set — the chains
- * Rebase writes through a create or update:
+ * Corabase writes through a create or update:
  *
  * - **to-one, one step** (`{ table: target, on: { from, to } }`): the target
  *   row holds the key, and the write points it at this row, as a `hasOne`

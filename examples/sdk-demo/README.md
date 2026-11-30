@@ -1,4 +1,4 @@
-# Rebase SDK Demo
+# Corabase SDK Demo
 
 A sample React + Vite app demonstrating the `@rebasepro/client` SDK.
 
@@ -10,7 +10,7 @@ A sample React + Vite app demonstrating the `@rebasepro/client` SDK.
 - **Pagination** — Server-side pagination with page navigation
 - **Live queries** — Lists are driven by `observe()`, so writes appear without a refetch
 - **Offline & local-first sync** — `offline: true`, with a sync pill and a switch that cuts the network
-- **Dark Theme** — follows the Rebase UI design language (blue primary, neutral surfaces)
+- **Dark Theme** — follows the Corabase UI design language (blue primary, neutral surfaces)
 
 ## Trying offline
 

@@ -198,7 +198,7 @@ export async function entry(args: string[]) {
         ? undefined
         : resolveSubcommand(parsedArgs._.slice(commandAt + 1), (await commandVocabulary(command)).subcommands);
 
-    // "Rebase X is out", printed as the process exits — see release-notice.ts.
+    // "Corabase X is out", printed as the process exits — see release-notice.ts.
     // A notice is never worth a failed command, so nothing here may throw.
     try {
         installReleaseNotice({ command, current: cliVersion(), inProject: findProjectRoot() !== null });
@@ -555,13 +555,13 @@ async function dispatch(
 /** The global help. Exported so its Options block can be held against {@link ROOT_FLAGS}. */
 export function printHelp() {
     console.log(`
-${chalk.bold("Rebase CLI")} — Developer tools for Rebase projects
+${chalk.bold("Corabase CLI")} — Developer tools for Corabase projects
 
 ${chalk.green.bold("Usage")}
   rebase ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
-  ${chalk.blue.bold("init")}                    Create a new Rebase project
+  ${chalk.blue.bold("init")}                    Create a new Corabase project
   ${chalk.blue.bold("dev")}                     Start the development server
   ${chalk.blue.bold("build")}                   Build the apps declared in rebase.json into a bundle
   ${chalk.blue.bold("normalize-imports")}       Complete compiled output's relative imports for Node ESM
@@ -596,7 +596,7 @@ ${chalk.green.bold("Generate")}
   ${chalk.blue.bold("generate view")} ${chalk.gray("<slug>")}    Scaffold a custom admin screen ${chalk.gray("(--collection: a record tab)")}
   ${chalk.blue.bold("generate-sdk")}            Generate a typed TypeScript SDK from the tables
 
-${chalk.green.bold("A running app")}  ${chalk.gray("(rebase dev, --url <server>, or --project <slug> on Rebase Cloud)")}
+${chalk.green.bold("A running app")}  ${chalk.gray("(rebase dev, --url <server>, or --project <slug> on Corabase Cloud)")}
   ${chalk.blue.bold("api")} ${chalk.gray("[METHOD] <path>")}     Send any request to the app's API with the project's credential
   ${chalk.blue.bold("data")} ${chalk.gray("<action>")}           Rows: query, get, count, insert, update, delete, import, watch
   ${chalk.blue.bold("users")} ${chalk.gray("<action>")}          Accounts: list, create, roles, reset-password, guests
@@ -622,7 +622,7 @@ ${chalk.green.bold("Take ownership")}
 
 ${chalk.green.bold("AI agents")}
   ${chalk.blue.bold("mcp connect")}             Connect Claude, Cursor or VS Code to the app's MCP server
-  ${chalk.blue.bold("skills install")}          Install Rebase agent skills for your AI coding assistant
+  ${chalk.blue.bold("skills install")}          Install Corabase agent skills for your AI coding assistant
 
 ${chalk.green.bold("API Keys")}
   ${chalk.blue.bold("api-keys list")}           List the service API keys: kind, scopes, roles
@@ -640,7 +640,7 @@ ${chalk.green.bold("Stored files")}
 ${chalk.green.bold("Usage sharing")}
   ${chalk.blue.bold("telemetry")}               Anonymous usage sharing (opt-in, off by default)
 
-${chalk.green.bold("Rebase Cloud")}
+${chalk.green.bold("Corabase Cloud")}
   ${chalk.blue.bold("cloud login")}             Sign in to the hosted control plane
   ${chalk.blue.bold("cloud link")}              Link this directory to a cloud project
   ${chalk.blue.bold("cloud deploy")}            Deploy the linked project + stream logs
@@ -652,7 +652,7 @@ ${chalk.green.bold("Options")}
   ${chalk.blue("--help, -h")}      Show this help message
   ${chalk.blue("--debug")}         Print the stack trace when a command fails ${chalk.gray("(or REBASE_DEBUG=1)")}
 
-${chalk.gray("Documentation: https://rebase.pro/docs")}
+${chalk.gray("Documentation: https://corabase.dev/docs")}
 ${telemetryNotice()}`);
 }
 

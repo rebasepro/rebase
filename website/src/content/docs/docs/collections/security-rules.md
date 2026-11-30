@@ -1,10 +1,10 @@
 ---
 title: Row-level security
 sidebar_label: Row-level security
-description: "Every table declares its rls posture — admin-only, inherit or a list of rules — and Rebase compiles it to Postgres row-level security policies. Rule forms, shorthand conditions, defaultRls and what fails closed."
+description: "Every table declares its rls posture — admin-only, inherit or a list of rules — and Corabase compiles it to Postgres row-level security policies. Rule forms, shorthand conditions, defaultRls and what fails closed."
 ---
 
-Every table says who reaches its rows, in its `rls` key. Rebase compiles that
+Every table says who reaches its rows, in its `rls` key. Corabase compiles that
 into Postgres row-level security: `ENABLE ROW LEVEL SECURITY` on the table and
 one `CREATE POLICY` per rule and operation. Postgres then filters every
 statement, on every route — REST, realtime, MCP, the CMS and SQL run as the
@@ -45,8 +45,8 @@ release covers `defaultSecurityRules` and `disableDefaultPolicies`.
 | `rls` | Means |
 |---|---|
 | `"admin-only"` | Row-level security on, and only the admin baseline policies: the `admin` role and the server's own code reach rows. Every other caller gets no rows, and their writes are refused. |
-| `"external"` | Postgres enforces row-level security with policies managed outside Rebase: SQL migrations, Supabase, Terraform, a DBA. Rebase writes no RLS or policy DDL for the table and never prunes its policies; boot and `rebase doctor` still check that RLS is enabled on it. |
-| `"unmanaged"` | No row-level security in Postgres: the app enforces access with sign-in, roles, scopes and hooks. Rebase writes no RLS or policy DDL, serves the table, and names it once at boot. Refused on the users table and with `rlsRequired: true`. |
+| `"external"` | Postgres enforces row-level security with policies managed outside Corabase: SQL migrations, Supabase, Terraform, a DBA. Corabase writes no RLS or policy DDL for the table and never prunes its policies; boot and `rebase doctor` still check that RLS is enabled on it. |
+| `"unmanaged"` | No row-level security in Postgres: the app enforces access with sign-in, roles, scopes and hooks. Corabase writes no RLS or policy DDL, serves the table, and names it once at boot. Refused on the users table and with `rlsRequired: true`. |
 | `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`. Refused when there is none. |
 | a list of rules | The policies to generate, one or more. `[]` is refused: write `"admin-only"` to lock a table to admins. |
 
@@ -55,7 +55,7 @@ who should see it yet. Nothing is exposed until you write the rules that expose
 it.
 
 `"external"` and `"unmanaged"` generate no policies, so a table that says either
-cannot also set `tenant` (tenant isolation is a policy Rebase generates) or
+cannot also set `tenant` (tenant isolation is a policy Corabase generates) or
 `defaultPolicies: true`. [Another tool owns the schema](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)
 shows when to use each.
 
@@ -143,7 +143,7 @@ Every form also takes the shared keys:
 | `name` | derived | The policy name. Without it, the name is derived from the table, the operation and a hash of the rule, so editing a rule renames its policy. |
 | `pgRoles` | `["public"]` | Native Postgres roles: the `TO` clause of `CREATE POLICY`. Not the same as `roles`. |
 
-`roles` are Rebase application roles, stored in the users table's `roles`
+`roles` are Corabase application roles, stored in the users table's `roles`
 column and read inside a policy through `rebase.roles()`. They are not Postgres
 roles: names like `anon` or `authenticated` belong to `pgRoles`, and in `roles`
 they produce a condition no user meets. Almost every project wants `roles`.
@@ -332,7 +332,7 @@ subquery once per statement rather than once per row, and plans as though the
 check passes half the table rather than 1.5% of it, which keeps deep pages of a
 large table on their index. Who may read or write what is unchanged, with one exception below.
 
-Raw SQL gets the same treatment when Rebase can read its structure
+Raw SQL gets the same treatment when Corabase can read its structure
 (`owner_id = rebase.uid()` does). Anything else is inserted as written, so wrap
 the calls yourself: `(SELECT rebase.uid())`.
 

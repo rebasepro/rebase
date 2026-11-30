@@ -103,7 +103,7 @@ async function buildSlugMap(directoryPath, slugMap) {
     // This script used to write the entire documentation set to /llms.txt, and
     // later to /llms-full.txt beside the index. Both died the same way: 3 MB of
     // concatenated docs is several context windows, so anything fetching it read
-    // the first few pages and lost the rest — the admin panel, RLS and Rebase
+    // the first few pages and lost the rest — the admin panel, RLS and Corabase
     // Cloud were all past the cut. A reader that wants a page fetches that
     // page's `.md` twin, which is what the index links to.
     const indexFilePath = "./public/llms.txt";
@@ -130,12 +130,12 @@ async function buildSlugMap(directoryPath, slugMap) {
     }
 })();
 
-const intro = `# Rebase — the open-source Postgres BaaS
+const intro = `# Corabase — the open-source Postgres BaaS
 
-> Rebase is an open-source TypeScript backend built on Postgres: a REST API, authentication,
+> Corabase is an open-source TypeScript backend built on Postgres: a REST API, authentication,
 > row-level security, realtime subscriptions, storage, cron jobs, and an MCP server for AI agents —
 > all generated from your schema, with a full admin panel and SQL editor included on top.
-> Connect an existing PostgreSQL database or start fresh; Rebase uses Drizzle ORM under the hood and
+> Connect an existing PostgreSQL database or start fresh; Corabase uses Drizzle ORM under the hood and
 > keeps your TypeScript table definitions (defineTable, in backend/schema) as the single source of truth.
 > Scoped API keys with per-table permissions plus Postgres-enforced RLS make it safe for
 > autonomous agents to read and write production data.
@@ -143,7 +143,7 @@ const intro = `# Rebase — the open-source Postgres BaaS
 `;
 
 /**
- * The pages a model should read before it answers a question about Rebase.
+ * The pages a model should read before it answers a question about Corabase.
  *
  * Hand-maintained, and short on purpose. The docs list below is generated from
  * the sidebar and will grow on its own; this list is the answer to "what is
@@ -161,29 +161,29 @@ if (!RLS_CHECK_COUNT) {
 }
 
 const PRODUCT_PAGES = [
-    ["Rebase", "https://rebase.pro/", "What Rebase is: a Postgres backend with an admin panel generated from the same schema."],
-    ["Backend", "https://rebase.pro/backend", "The backend on its own — REST API, auth, RLS, realtime, storage, functions, cron."],
-    ["Admin panel (CMS)", "https://rebase.pro/cms", "The admin UI your non-technical teammates use, generated from the tables."],
-    ["Studio", "https://rebase.pro/studio", "The developer half of the admin panel: SQL console, RLS policies, schema diagram, branches, cron and logs."],
-    ["Pricing", "https://rebase.pro/pricing", "Open source and self-hosted, plus Rebase Cloud (private beta), priced per resource rather than per seat."],
-    ["Security", "https://rebase.pro/security", "Row-level security compiled from code to real Postgres policies, and how it is enforced."],
-    ["rls-check (free tool)", "https://rebase.pro/rls-check", `A free, read-only Row-Level Security audit for ANY Postgres database — Supabase, Neon, RDS, anything. ${RLS_CHECK_COUNT} checks, one command, no account, no Rebase required.`],
-    ["For agencies", "https://rebase.pro/agencies", "Shipping a client-ready admin panel from the backend you were going to build anyway."],
-    ["CLI", "https://rebase.pro/cli", "`npm i -g @rebasepro/cli` — scaffold, run, migrate and deploy a project."],
-    ["Compare", "https://rebase.pro/compare", "Side-by-side against the alternatives, including where a competitor is the better call."]
+    ["Corabase", "https://corabase.dev/", "What Corabase is: a Postgres backend with an admin panel generated from the same schema."],
+    ["Backend", "https://corabase.dev/backend", "The backend on its own — REST API, auth, RLS, realtime, storage, functions, cron."],
+    ["Admin panel (CMS)", "https://corabase.dev/cms", "The admin UI your non-technical teammates use, generated from the tables."],
+    ["Studio", "https://corabase.dev/studio", "The developer half of the admin panel: SQL console, RLS policies, schema diagram, branches, cron and logs."],
+    ["Pricing", "https://corabase.dev/pricing", "Open source and self-hosted, plus Corabase Cloud (private beta), priced per resource rather than per seat."],
+    ["Security", "https://corabase.dev/security", "Row-level security compiled from code to real Postgres policies, and how it is enforced."],
+    ["rls-check (free tool)", "https://corabase.dev/rls-check", `A free, read-only Row-Level Security audit for ANY Postgres database — Supabase, Neon, RDS, anything. ${RLS_CHECK_COUNT} checks, one command, no account, no Corabase required.`],
+    ["For agencies", "https://corabase.dev/agencies", "Shipping a client-ready admin panel from the backend you were going to build anyway."],
+    ["CLI", "https://corabase.dev/cli", "`npm i -g @rebasepro/cli` — scaffold, run, migrate and deploy a project."],
+    ["Compare", "https://corabase.dev/compare", "Side-by-side against the alternatives, including where a competitor is the better call."]
 ];
 
 /** Comparison pages, listed separately because they answer a distinct question. */
 const COMPARISON_PAGES = [
-    ["Rebase vs Supabase", "https://rebase.pro/rebase-vs-supabase"],
-    ["Rebase vs Firebase", "https://rebase.pro/rebase-vs-firebase"],
-    ["Rebase vs Appwrite", "https://rebase.pro/rebase-vs-appwrite"],
-    ["Rebase vs Directus", "https://rebase.pro/rebase-vs-directus"],
-    ["Rebase vs Strapi", "https://rebase.pro/rebase-vs-strapi"],
-    ["Rebase vs Payload", "https://rebase.pro/rebase-vs-payload"],
-    ["Rebase vs Retool", "https://rebase.pro/rebase-vs-retool"],
-    ["Rebase vs Hasura", "https://rebase.pro/rebase-vs-hasura"],
-    ["Rebase vs Django", "https://rebase.pro/rebase-vs-django"]
+    ["Corabase vs Supabase", "https://corabase.dev/rebase-vs-supabase"],
+    ["Corabase vs Firebase", "https://corabase.dev/rebase-vs-firebase"],
+    ["Corabase vs Appwrite", "https://corabase.dev/rebase-vs-appwrite"],
+    ["Corabase vs Directus", "https://corabase.dev/rebase-vs-directus"],
+    ["Corabase vs Strapi", "https://corabase.dev/rebase-vs-strapi"],
+    ["Corabase vs Payload", "https://corabase.dev/rebase-vs-payload"],
+    ["Corabase vs Retool", "https://corabase.dev/rebase-vs-retool"],
+    ["Corabase vs Hasura", "https://corabase.dev/rebase-vs-hasura"],
+    ["Corabase vs Django", "https://corabase.dev/rebase-vs-django"]
 ];
 
 /**
@@ -230,7 +230,7 @@ function buildIndex(sidebarSlugs, slugMap) {
     for (const slug of sidebarSlugs) {
         const entry = slugMap[slug];
         if (!entry) continue;
-        lines.push(link(entry.title, `https://rebase.pro/${docsMarkdownPath(slug)}`, entry.description));
+        lines.push(link(entry.title, `https://corabase.dev/${docsMarkdownPath(slug)}`, entry.description));
     }
     lines.push("");
 
@@ -238,7 +238,7 @@ function buildIndex(sidebarSlugs, slugMap) {
     lines.push("");
     lines.push(link(
         "sitemap.md",
-        "https://rebase.pro/sitemap.md",
+        "https://corabase.dev/sitemap.md",
         "Every page on the site, as markdown."
     ));
     lines.push("");

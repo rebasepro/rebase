@@ -1,5 +1,5 @@
 /**
- * The tables Rebase creates for its own bookkeeping, and the SQL that keeps the
+ * The tables Corabase creates for its own bookkeeping, and the SQL that keeps the
  * end-user role away from them.
  *
  * ## Why this exists
@@ -80,7 +80,7 @@ export const REBASE_USER_ROLE = "rebase_user";
  *
  * These names are unqualified, and the boot-time sweep applies them to every
  * schema a project uses — so an entry here is a claim on that name in `public`
- * as much as in `rebase`. `jobs` is Rebase's queue at `rebase.jobs` AND a
+ * as much as in `rebase`. `jobs` is Corabase's queue at `rebase.jobs` AND a
  * perfectly ordinary collection name, and revoking `public.jobs` from a project
  * that owns it leaves every read failing 42501 with correct policies applied
  * and nothing in the RLS logs to explain it. Two guards make a common noun
@@ -128,7 +128,7 @@ export const REBASE_INTERNAL_TABLES: readonly string[] = [
  * The auth user table, by schema and name: `rebase.users`.
  *
  * Kept off {@link REBASE_INTERNAL_TABLES}, which also says what Studio and a
- * branch diff treat as Rebase's plumbing, and the users are the project's
+ * branch diff treat as Corabase's plumbing, and the users are the project's
  * data. But its privileges follow the same rule. With the users collection
  * registered it has RLS and admin-only policies, and the revoke skips it.
  * Without it, it had RLS off, the schema-wide grant gave the request role
@@ -188,7 +188,7 @@ const SAFE_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_$]*$/;
  * Wrapped in a `DO` block guarded on `pg_roles` for two reasons, both of which
  * happen in practice:
  *
- *  - the role does not exist when the connection is unprivileged (Rebase then
+ *  - the role does not exist when the connection is unprivileged (Corabase then
  *    relies on native RLS rather than a role switch), and a bare `REVOKE` on a
  *    missing role is an error, not a no-op;
  *  - the table may not exist yet — `cron_logs` never appears in a project with
@@ -207,7 +207,7 @@ const SAFE_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_$]*$/;
  * `relrowsecurity` separates the two cleanly, and it is the same fact this
  * module already relies on. Framework-internal tables carry no RLS — that is the
  * premise stated at the top of this file, and the reason a revoke is needed at
- * all. Every collection table has it enabled, because that is how Rebase
+ * all. Every collection table has it enabled, because that is how Corabase
  * enforces `securityRules`. So "RLS is off" was exactly "this is not somebody's
  * collection" — until `rls: "unmanaged"` / `rlsRequired: false`, which serve a
  * declared table with RLS off; the boot's sweep now also skips every declared

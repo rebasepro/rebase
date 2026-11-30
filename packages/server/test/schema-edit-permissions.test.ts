@@ -102,7 +102,7 @@ describe("what a caller may do", () => {
 describe("attributing a machine's commit", () => {
     it("names the service key as what it is", () => {
         const author = machineCommitAuthor(classifyPrincipal({ uid: "service", roles: [] }));
-        expect(author.name).toBe("Rebase service key");
+        expect(author.name).toBe("Corabase service key");
     });
 
     it("names which API key it was", () => {
@@ -118,6 +118,6 @@ describe("attributing a machine's commit", () => {
         // git rejects a blank address and is unhappy with spaces and `<>`; the
         // uid comes from a database column, so it is sanitised rather than
         // trusted.
-        expect(author.email).toMatch(/^[A-Za-z0-9._-]+@machines\.noreply\.rebase\.pro$/);
+        expect(author.email).toMatch(/^[A-Za-z0-9._-]+@machines\.noreply\.corabase\.dev$/);
     });
 });

@@ -26,7 +26,7 @@ type:
 | `managed` | The platform's runtime image runs your bundle. You supply tables, functions, crons and schema. |
 | `custom` | You supply the server: your own Dockerfile and entrypoint. `rebase eject` sets this up. |
 
-This is independent of *where* it runs. Both run on Rebase Cloud and both
+This is independent of *where* it runs. Both run on Corabase Cloud and both
 self-host — the destination lives in `.rebase/cloud.json`, not in the manifest.
 
 The important part is what *owns* the list. A repository declares only the apps
@@ -66,7 +66,7 @@ and functions stay in TypeScript where a type system can check them.
 
 One process serves all of it: the API at `/api`, the site at `/`, the admin at
 `/admin`. That is the self-hosting story, and a perfectly good small tier on
-Rebase Cloud.
+Corabase Cloud.
 
 A static app's `path` takes one of two forms:
 
@@ -76,7 +76,7 @@ A static app's `path` takes one of two forms:
 | `"https://www.example.com"`, `"https://admin.example.com/cms"` | Only on that hostname, at the path after it. See [An app on its own hostname](#an-app-on-its-own-hostname). |
 
 The URL form is how a project with one site per domain, such as one Vercel or
-Netlify project per domain, becomes one Rebase project: one static app per
+Netlify project per domain, becomes one Corabase project: one static app per
 hostname, all served by the same deploy.
 
 ## Saying where the CMS is
@@ -94,7 +94,7 @@ panel is. If you do not write it down, nothing knows.
 
 What knows it, does something with it:
 
-- **Rebase Cloud** puts an *Open CMS* link in the project header and lists the
+- **Corabase Cloud** puts an *Open CMS* link in the project header and lists the
   address on the project's overview — on the app's own hostname when it has
   one. Without `cms`, the console can offer only the project host — which
   reaches the CMS only if the CMS happens to sit at the root of it.
@@ -148,7 +148,7 @@ rebase apps init      # write an inferred rebase.json
 
 Inference cannot know two things a scaffold's `rebase.json` declares. It names
 the static app `web`, where a scaffold names it `admin`, and it cannot know the
-app's `cms` route. The name does not change: Rebase Cloud registered `web` for
+app's `cms` route. The name does not change: Corabase Cloud registered `web` for
 every project that deployed without a `rebase.json`.
 `rebase apps init --force` keeps the names, `path`, `cms`, `routes`,
 `frameAncestors`, `redirects` and `cleanUrls` of the apps the file it replaces
@@ -184,7 +184,7 @@ own:
 ```
 
 `https://admin.example.com` serves `admin`. Every other hostname the project
-answers on — `example.com`, or the project's own address on Rebase Cloud —
+answers on — `example.com`, or the project's own address on Corabase Cloud —
 serves `web`, and `admin` is not reachable there at all. It is still one
 process and one deploy; the hostname only decides which app answers a request.
 
@@ -248,7 +248,7 @@ in front has to pass the original `Host` through — Caddy does by default,
 nginx needs `proxy_set_header Host $host;`. `X-Forwarded-Host` is not read,
 because any client can send one.
 
-### On Rebase Cloud
+### On Corabase Cloud
 
 `rebase cloud deploy` registers the hostname on the project — what
 `rebase cloud domains add` does — so there is no separate step to forget. What
@@ -447,7 +447,7 @@ what this repository contributes, and a link to the project:
 
 ```bash
 rebase cloud link https://api.example.com   # a self-hosted project
-rebase cloud link                           # or pick a Rebase Cloud project
+rebase cloud link                           # or pick a Corabase Cloud project
 ```
 
 The link is written to `.rebase/cloud.json` and is **not committed** — it is

@@ -1,5 +1,5 @@
 ---
-sourceHash: f9ad18cf03580c13
+sourceHash: b2bc352cb8a5c4b3
 title: Branching de Banco de Dados
 sidebar_label: Branching
 description: Crie branches de banco de dados isoladas para desenvolvimento, homologação e testes usando o CREATE DATABASE ... TEMPLATE do PostgreSQL — cópias instantâneas e de total fidelidade sem tempo de inatividade.
@@ -9,7 +9,7 @@ description: Crie branches de banco de dados isoladas para desenvolvimento, homo
 
 O branching de banco de dados permite criar **cópias instantâneas e isoladas** de todo o seu banco de dados (tanto o esquema quanto os dados) para realizar com segurança tarefas de desenvolvimento, testes de migração e procedimentos de garantia de qualidade (QA).
 
-Aproveitando os templates nativos do PostgreSQL, o Rebase provisiona bancos de dados clonados no nível do sistema de arquivos. Isso significa que você obtém uma réplica de fidelidade total contendo todas as tabelas, índices, tipos customizados, restrições (constraints) e políticas de Segurança em Nível de Linha (RLS, Row-Level Security) sem nenhuma sobrecarga de transferência de rede ou atrasos na configuração do esquema.
+Aproveitando os templates nativos do PostgreSQL, o Corabase provisiona bancos de dados clonados no nível do sistema de arquivos. Isso significa que você obtém uma réplica de fidelidade total contendo todas as tabelas, índices, tipos customizados, restrições (constraints) e políticas de Segurança em Nível de Linha (RLS, Row-Level Security) sem nenhuma sobrecarga de transferência de rede ou atrasos na configuração do esquema.
 
 ```
                   ┌────────────────────────┐
@@ -29,7 +29,7 @@ Aproveitando os templates nativos do PostgreSQL, o Rebase provisiona bancos de d
 
 ## Por Baixo dos Panos: Templating do PostgreSQL
 
-Quando uma branch de banco de dados é criada, o `BranchService` do Rebase executa o seguinte SQL:
+Quando uma branch de banco de dados é criada, o `BranchService` do Corabase executa o seguinte SQL:
 
 ```sql
 CREATE DATABASE "rb_feature_auth" TEMPLATE "rebase";
@@ -44,8 +44,8 @@ O PostgreSQL processa essa operação copiando os diretórios subjacentes do sis
 
 O PostgreSQL exige que **nenhuma outra conexão ativa** exista no banco de dados template (origem) ao executar o comando `CREATE DATABASE ... TEMPLATE`.
 
-Para evitar falhas, o `DatabasePoolManager` do Rebase executa um processo ativo de expulsão (eviction) antes de clonar ou excluir uma branch:
-1. **Loop de Expulsão**: Ele fecha e desconecta automaticamente todos os pools ociosos que apontam para o banco de dados de destino dentro do contexto da aplicação Rebase.
+Para evitar falhas, o `DatabasePoolManager` do Corabase executa um processo ativo de expulsão (eviction) antes de clonar ou excluir uma branch:
+1. **Loop de Expulsão**: Ele fecha e desconecta automaticamente todos os pools ociosos que apontam para o banco de dados de destino dentro do contexto da aplicação Corabase.
 2. **Bloqueio de Conexões Externas**: Se clientes externos (como DBeaver, pgAdmin ou processos de backend externos) mantiverem transações ativas no banco de dados de origem, o PostgreSQL rejeitará a operação de template com um erro `"being accessed by other users"`.
 
 A falha indica exatamente o que está conectado, em vez de deixar você adivinhando:
@@ -161,7 +161,7 @@ await admin.deleteBranch("feature_oauth");
 
 ## Integração com a CLI
 
-As branches de banco de dados podem ser gerenciadas diretamente usando a CLI do Rebase.
+As branches de banco de dados podem ser gerenciadas diretamente usando a CLI do Corabase.
 
 ```bash
 # Create a new branch named 'dev_sandbox'
@@ -232,11 +232,11 @@ Uma branch é onde um agente, ou uma migração sobre a qual você tem dúvidas,
 
 Revisar uma branch requer o escopo `database:write`, aquele que executa SQL como o proprietário do banco de dados: as amostras são linhas de ambos os bancos de dados, lidas fora da segurança em nível de linha (RLS). O escopo `database:read` lista branches, mas não lê suas linhas.
 
-O mesmo diff pode ser obtido com `rebase db branch diff <name>` no terminal, `GET /api/admin/branches/<name>/diff` via HTTP, a ferramenta MCP `rebase_db_branch_diff` e `admin.diffBranch(name)` no código. As tabelas do próprio Rebase (sessões, histórico, registro de branches) são deixadas de fora.
+O mesmo diff pode ser obtido com `rebase db branch diff <name>` no terminal, `GET /api/admin/branches/<name>/diff` via HTTP, a ferramenta MCP `rebase_db_branch_diff` e `admin.diffBranch(name)` no código. As tabelas do próprio Corabase (sessões, histórico, registro de branches) são deixadas de fora.
 
 ### Qual lado alterou uma linha
 
-O pai continua recebendo gravações enquanto a branch é trabalhada, portanto "os dois bancos de dados diferem" não é o mesmo que "a branch alterou": uma linha inserida pelo pai depois que a branch foi criada se parece exatamente com uma linha que a branch excluiu. O Rebase as diferencia pelo momento em que cada linha foi gravada. Os IDs de transação pertencem ao servidor, não a um banco de dados específico, e a cópia de template os preserva; assim, uma linha gravada após a criação da branch — em qualquer um dos lados — é mais recente do que a transação que criou o banco de dados da branch. Essa transação é lida no momento em que a branch é criada e mantida em seu registro, de modo que um `GRANT` ou `ALTER DATABASE` posterior no banco de dados da branch não a altere.
+O pai continua recebendo gravações enquanto a branch é trabalhada, portanto "os dois bancos de dados diferem" não é o mesmo que "a branch alterou": uma linha inserida pelo pai depois que a branch foi criada se parece exatamente com uma linha que a branch excluiu. O Corabase as diferencia pelo momento em que cada linha foi gravada. Os IDs de transação pertencem ao servidor, não a um banco de dados específico, e a cópia de template os preserva; assim, uma linha gravada após a criação da branch — em qualquer um dos lados — é mais recente do que a transação que criou o banco de dados da branch. Essa transação é lida no momento em que a branch é criada e mantida em seu registro, de modo que um `GRANT` ou `ALTER DATABASE` posterior no banco de dados da branch não a altere.
 
 | Linha da branch | Linha do pai | Contabilizada como |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ O pai continua recebendo gravações enquanto a branch é trabalhada, portanto "
 
 Dois casos se parecem e são interpretados de forma a não perder nada: uma linha que a branch excluiu e o pai alterou em seguida é mantida, e uma linha que o pai excluiu e a branch alterou em seguida é tratada como inserção da branch. Um `UPDATE` que grava os mesmos valores que uma linha já possuía ainda conta como uma gravação.
 
-Uma branch criada antes de o Rebase registrar essa transação a lê da linha correspondente em `pg_database` do banco de dados da branch como está agora; qualquer coisa que tenha reescrito a linha desde então a desloca. Quando o ponto de bifurcação (fork) não puder ser lido de forma alguma — uma branch de longa duração cuja linha foi congelada por um vacuum —, o diff informa isso e considera todas as diferenças como sendo da branch.
+Uma branch criada antes de o Corabase registrar essa transação a lê da linha correspondente em `pg_database` do banco de dados da branch como está agora; qualquer coisa que tenha reescrito a linha desde então a desloca. Quando o ponto de bifurcação (fork) não puder ser lido de forma alguma — uma branch de longa duração cuja linha foi congelada por um vacuum —, o diff informa isso e considera todas as diferenças como sendo da branch.
 
 ### O que um merge faz
 

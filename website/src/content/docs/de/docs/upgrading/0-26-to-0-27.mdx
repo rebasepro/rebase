@@ -1,5 +1,5 @@
 ---
-sourceHash: bf1ba2b0f0306da2
+sourceHash: 8d31bda68937de77
 slug: de/docs/upgrading/0-26-to-0-27
 title: Upgrade von 0.26 auf 0.27
 sidebar_label: 0.26 → 0.27
@@ -10,7 +10,7 @@ description: Die Breaking Changes, die 0.27 für eine App auf 0.26 mit sich brin
 
 Dies sind die `### Breaking`-Einträge, die 0.27 für eine App auf Version 0.26 mit sich bringt.
 
-Die beiden Cron-Änderungen sollten Sie zuerst lesen, da keine von beiden das Starten verhindert: Ein Job wird häufiger ausgeführt und der andere überhaupt nicht mehr. Die dritte Änderung betrifft nur eine Tabelle, die bereits existierte. Die vierte betrifft Rebase Cloud und begegnet Ihnen bei Ihrem nächsten Deployment. Die letzte betrifft das Client-SDK im Browser.
+Die beiden Cron-Änderungen sollten Sie zuerst lesen, da keine von beiden das Starten verhindert: Ein Job wird häufiger ausgeführt und der andere überhaupt nicht mehr. Die dritte Änderung betrifft nur eine Tabelle, die bereits existierte. Die vierte betrifft Corabase Cloud und begegnet Ihnen bei Ihrem nächsten Deployment. Die letzte betrifft das Client-SDK im Browser.
 
 ---
 
@@ -61,14 +61,14 @@ Ein abgelehnter Job wird nicht registriert und nicht ausgeführt; der Rest des B
 
 ## 100. Ein verwaltetes Deployment oder eine Vorschau schlägt fehl, wenn eine Funktions- oder Cron-Datei nicht geladen werden kann
 
-Eine Funktions- oder Cron-Datei, die beim Importieren einen Fehler auslöste oder nicht geparst werden konnte, wurde früher übersprungen. Dadurch meldete ein Deploy `✓ Live` und bestand seine Probes, obwohl jede Route dieser Datei mit 404 antwortete. Pods auf Rebase Cloud laufen jetzt mit `REBASE_REQUIRE_FILES_LOADED` auf einer Laufzeitumgebung, die dies unterstützt. Die neue Version geht daher niemals in den Status „ready“, die alte Version bedient weiterhin Anfragen und das Deployment bricht unter Nennung der Datei und des Grundes ab.
+Eine Funktions- oder Cron-Datei, die beim Importieren einen Fehler auslöste oder nicht geparst werden konnte, wurde früher übersprungen. Dadurch meldete ein Deploy `✓ Live` und bestand seine Probes, obwohl jede Route dieser Datei mit 404 antwortete. Pods auf Corabase Cloud laufen jetzt mit `REBASE_REQUIRE_FILES_LOADED` auf einer Laufzeitumgebung, die dies unterstützt. Die neue Version geht daher niemals in den Status „ready“, die alte Version bedient weiterhin Anfragen und das Deployment bricht unter Nennung der Datei und des Grundes ab.
 
 Ein Projekt, das bisher mit einer solchen Datei im Betrieb war, stößt bei seinem nächsten Deploy darauf. Fleet-Rollouts und Rollbacks sind davon nicht betroffen. Eine Datei, die sich fehlerfrei importieren lässt und keine Funktion oder keinen Job exportiert (wie z. B. ein Helper), wird weiterhin übersprungen.
 
-**Was zu ändern ist:** Führen Sie das Deployment durch und beheben oder löschen Sie anschließend die im Deploy genannte Datei. Außerhalb von Rebase Cloud ändert sich nichts, es sei denn, Sie setzen `REBASE_REQUIRE_FILES_LOADED=true` selbst. Siehe [Umgebung & Konfiguration](/docs/getting-started/configuration/).
+**Was zu ändern ist:** Führen Sie das Deployment durch und beheben oder löschen Sie anschließend die im Deploy genannte Datei. Außerhalb von Corabase Cloud ändert sich nichts, es sei denn, Sie setzen `REBASE_REQUIRE_FILES_LOADED=true` selbst. Siehe [Umgebung & Konfiguration](/docs/getting-started/configuration/).
 
 ## 101. Ein Browser-Client verwendet standardmäßig Cookie-Auth
 
-`createRebaseClient` ohne `auth.authFlowMode` nutzte bisher überall den JSON-Modus. Ein Backend, das von der Rebase-Laufzeitumgebung betrieben wird, behält das Refresh-Token immer in einem HttpOnly-Cookie und liefert im Response-Body `""` zurück. Ein Browser-Client mit diesem Standardwert hatte somit nichts, womit er die Session erneuern konnte, und wurde etwa eine Stunde nach dem Login wortlos abgemeldet. Im Browser ist der Standard jetzt der Cookie-Modus. Außerhalb des Browsers sowie bei einem Browser-Client, dem ein eigenes `auth.storage` übergeben wurde, bleibt es weiterhin JSON.
+`createRebaseClient` ohne `auth.authFlowMode` nutzte bisher überall den JSON-Modus. Ein Backend, das von der Corabase-Laufzeitumgebung betrieben wird, behält das Refresh-Token immer in einem HttpOnly-Cookie und liefert im Response-Body `""` zurück. Ein Browser-Client mit diesem Standardwert hatte somit nichts, womit er die Session erneuern konnte, und wurde etwa eine Stunde nach dem Login wortlos abgemeldet. Im Browser ist der Standard jetzt der Cookie-Modus. Außerhalb des Browsers sowie bei einem Browser-Client, dem ein eigenes `auth.storage` übergeben wurde, bleibt es weiterhin JSON.
 
-**Was zu ändern ist:** Nichts, wenn Ihr Backend auf der Rebase-Laufzeitumgebung läuft oder `auth.cookieAuth` setzt: Eine Browser-App, die zuvor nach einer Stunde abgemeldet wurde, bleibt nun angemeldet. Ein Backend ohne `auth.cookieAuth` benötigt `auth: { authFlowMode: "json" }` an seinem Browser-Client. Der Client gibt beim ersten Login, bei dem beide Seiten nicht übereinstimmen, einen Fehler im Log aus und nennt den zu verwendenden Modus. Im Cookie-Modus wird die Session nicht mehr im `localStorage` gespeichert; ein Neuladen der Seite stellt sie über eine einzelne `/auth/refresh`-Anfrage wieder her. Lesen Sie die Session daher erst nach `auth.isInitialized()` aus. Siehe [Wo die Session gespeichert wird](/docs/sdk/authentication/#where-the-session-lives-authflowmode).
+**Was zu ändern ist:** Nichts, wenn Ihr Backend auf der Corabase-Laufzeitumgebung läuft oder `auth.cookieAuth` setzt: Eine Browser-App, die zuvor nach einer Stunde abgemeldet wurde, bleibt nun angemeldet. Ein Backend ohne `auth.cookieAuth` benötigt `auth: { authFlowMode: "json" }` an seinem Browser-Client. Der Client gibt beim ersten Login, bei dem beide Seiten nicht übereinstimmen, einen Fehler im Log aus und nennt den zu verwendenden Modus. Im Cookie-Modus wird die Session nicht mehr im `localStorage` gespeichert; ein Neuladen der Seite stellt sie über eine einzelne `/auth/refresh`-Anfrage wieder her. Lesen Sie die Session daher erst nach `auth.isInitialized()` aus. Siehe [Wo die Session gespeichert wird](/docs/sdk/authentication/#where-the-session-lives-authflowmode).

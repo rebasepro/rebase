@@ -1,13 +1,13 @@
 ---
-sourceHash: ce7831be934cb96a
+sourceHash: d2c2b3b840ad0c6d
 title: "Rezept: Redaktionelles Publizieren"
 sidebar_label: Redaktionelles Publizieren
-description: "Betreiben Sie einen Blog oder Newsroom auf Rebase: Autoren und Redakteure, Review-Prozesse, geplante Veröffentlichungen, Entwürfe von Live-Beiträgen, Vorschauen, Übersetzungen, eine Medienbibliothek, Inhaltsblöcke, Feeds, redaktionelle Notizen und ein WordPress-Import."
+description: "Betreiben Sie einen Blog oder Newsroom auf Corabase: Autoren und Redakteure, Review-Prozesse, geplante Veröffentlichungen, Entwürfe von Live-Beiträgen, Vorschauen, Übersetzungen, eine Medienbibliothek, Inhaltsblöcke, Feeds, redaktionelle Notizen und ein WordPress-Import."
 ---
 
 ## Übersicht
 
-Dieses Rezept baut den redaktionellen Teil einer Publikation auf Rebase auf. Jeder Teil ist
+Dieses Rezept baut den redaktionellen Teil einer Publikation auf Corabase auf. Jeder Teil ist
 ein dokumentierter Erweiterungspunkt, sodass Sie nur die Komponenten verwenden können, die Sie tatsächlich benötigen:
 
 | Sie erhalten | Erstellt mit |
@@ -352,7 +352,7 @@ export default function PostPreview({ modifiedValues }: EntityCustomViewParams) 
 
 Um die Vorschau im tatsächlichen Design der Website darzustellen, können Sie die Artikelkomponente der
 Website in diesem Tab rendern oder die Vorschauseite der Website in einem Frame einbinden und ihr
-`modifiedValues` über `postMessage` übermitteln. Eine statische Website, die über Rebase bereitgestellt
+`modifiedValues` über `postMessage` übermitteln. Eine statische Website, die über Corabase bereitgestellt
 wird, kann nur von ihrem eigenen Origin aus in einem Frame geladen werden.
 
 ## Redaktionelle Notizen
@@ -499,7 +499,7 @@ sodass es erneut ausgeführt werden kann, ohne Duplikate zu erzeugen: siehe
 
 ## Zwei Publikationen in einer Installation
 
-Für einen Blog und eine Nachrichtenseite, die sich dieselbe Rebase-Instanz teilen, fügen Sie eine `site`-Spalte zu
+Für einen Blog und eine Nachrichtenseite, die sich dieselbe Corabase-Instanz teilen, fügen Sie eine `site`-Spalte zu
 `posts`, `post_drafts`, `post_notes` und `media` hinzu und deklarieren
 [`tenant`](/docs/collections/tenancy/) auf jeder dieser Tabellen über eine Membership-Tabelle. Ein
 Redakteur, der an beiden Seiten arbeitet, sieht dann beide; ein Autor auf einer Seite sieht nur diese

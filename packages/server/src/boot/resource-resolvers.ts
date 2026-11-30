@@ -116,7 +116,7 @@ export function assertEveryKindBindable(graph: ResourceGraph): void {
     throw new BundleError(
         `This runtime cannot bind resource kind(s) ${unknown.map(k => `"${k}"`).join(", ")}. ` +
             `It binds: ${known}.`,
-        "The project was built by a newer Rebase than this runtime. Upgrade @rebasepro/server, " +
+        "The project was built by a newer Corabase than this runtime. Upgrade @rebasepro/server, " +
             "or remove the declaration. Refused rather than ignored: a declaration this process " +
             "cannot honour would otherwise boot as if it were not there."
     );

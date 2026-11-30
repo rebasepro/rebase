@@ -1,5 +1,5 @@
 ---
-sourceHash: 7f09b99cbb85db3d
+sourceHash: 40ba7a704b88c071
 title: Relations
 sidebar_label: Relations
 description: "Liez des tables avec rel.belongsTo, hasOne, hasMany, manyToMany et via : clés étrangères liées ou dérivées, tables de jonction avec colonnes _pivot, règles de suppression, règles de nommage et jointures multi-sauts."
@@ -154,7 +154,7 @@ La colonne `sourceKey` doit être unique : un lien qui adresse plusieurs lignes 
 
 ## manyToMany — via une table de jonction
 
-`manyToMany` relie les lignes via une table de jonction créée par Rebase, disposant de sa propre sécurité au niveau des lignes (RLS). La suppression d'un lien supprime la ligne de jonction, jamais la cible.
+`manyToMany` relie les lignes via une table de jonction créée par Corabase, disposant de sa propre sécurité au niveau des lignes (RLS). La suppression d'un lien supprime la ligne de jonction, jamais la cible.
 
 ```ts
 import { defineTable, col, rel } from "@rebasepro/server/schema";

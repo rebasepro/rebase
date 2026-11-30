@@ -12,10 +12,10 @@ import { fakeDataDriver, fakeRealtimeProvider } from "./helpers/spg-c-socket";
  * The realtime socket shares the host's `http.Server` and answers ONE path.
  *
  * It used to be `new WebSocketServer({ server })` with no path, which in `ws`
- * means every upgrade on the server is Rebase's: a host app that ran its own
+ * means every upgrade on the server is Corabase's: a host app that ran its own
  * WebSocket on `/chat` had both servers answer the same socket, and the second
  * threw "handleUpgrade() was called more than once". The cloud control plane
- * worked round it by lifting Rebase's listener off and re-dispatching to it.
+ * worked round it by lifting Corabase's listener off and re-dispatching to it.
  *
  * Real sockets on a real `http.Server` throughout — the bug lived in how two
  * `upgrade` listeners share one, which a mocked `ws` cannot show.
@@ -97,7 +97,7 @@ function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
 
 describe("the realtime socket answers its own path, and only that", () => {
     it.each([
-        ["Rebase mounted first", "rebase-first"],
+        ["Corabase mounted first", "rebase-first"],
         ["the host's socket mounted first", "host-first"]
     ])("a host's own WebSocket on /chat works beside it (%s)", async (_label, order) => {
         const server = createServer();

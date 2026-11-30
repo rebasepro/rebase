@@ -14,7 +14,7 @@ export type { ProjectTelemetryPolicy } from "./project";
  * Where events go. Overridable so a fork can point at its own collector, and so
  * the tests never touch the network.
  */
-export const DEFAULT_TELEMETRY_ENDPOINT = "https://app.rebase.pro/api/functions/telemetry";
+export const DEFAULT_TELEMETRY_ENDPOINT = "https://app.corabase.dev/api/functions/telemetry";
 
 export function endpoint(): string {
     return process.env.REBASE_TELEMETRY_ENDPOINT?.trim() || DEFAULT_TELEMETRY_ENDPOINT;

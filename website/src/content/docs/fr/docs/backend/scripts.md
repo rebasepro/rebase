@@ -1,5 +1,5 @@
 ---
-sourceHash: 7357057de2408250
+sourceHash: aafa65179ee81797
 title: Scripts et la console
 sidebar_label: Scripts et la console
 description: Ouvrez les données d'un projet depuis un script, un test ou un REPL avec openRebase, ou depuis le terminal avec rebase console. Aucun serveur, aucune modification de schéma.
@@ -9,7 +9,7 @@ description: Ouvrez les données d'un projet depuis un script, un test ou un REP
 
 Pour examiner quelques lignes, en corriger une, tester un filtre ou vérifier ce
 qu'une politique permet à un utilisateur de voir, vous ne devriez pas avoir à
-démarrer un serveur. Rebase met à votre disposition les données du projet sous
+démarrer un serveur. Corabase met à votre disposition les données du projet sous
 forme d'objet, à deux endroits :
 
 - **`rebase console`**, un REPL Node dans votre terminal avec le projet ouvert ;
@@ -248,7 +248,7 @@ Un utilisateur est représenté par `{ uid, roles?, isAnonymous?, claims? }` ;
 `claims` correspond à ce que `rebase.jwt()` lit dans une politique.
 
 `withAuth` s'exécute sous le rôle restreint créé au démarrage du serveur
-(`rebase_user`). Sur une base de données sur laquelle aucun serveur Rebase n'a
+(`rebase_user`). Sur une base de données sur laquelle aucun serveur Corabase n'a
 jamais démarré, ce rôle n'existe pas, et les requêtes `withAuth` échouent avec
 l'erreur de rôle inconnu de Postgres plutôt que de s'exécuter sans filtrage.
 Exécutez d'abord `rebase db push`, ou démarrez le serveur une fois.
@@ -277,7 +277,7 @@ test("a signed-in user reads published posts only and writes none", async () => 
 
 Enregistrez-le sous `backend/scripts/posts.test.ts` et exécutez-le depuis
 `backend/` avec le lanceur de tests de Node, en faisant pointer
-`TEST_DATABASE_URL` vers une base de données sur laquelle un serveur Rebase a
+`TEST_DATABASE_URL` vers une base de données sur laquelle un serveur Corabase a
 déjà démarré :
 
 ```bash

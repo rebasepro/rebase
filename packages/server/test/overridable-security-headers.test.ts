@@ -7,7 +7,7 @@ import { consentPageHeaders } from "../src/mcp/consent-page";
 /**
  * The runtime used to send `secureHeaders()`' default, `Referrer-Policy:
  * no-referrer`, and Google's "Sign in with Google" button refused every
- * Rebase-hosted app for it: with no origin to compare against the OAuth
+ * Corabase-hosted app for it: with no origin to compare against the OAuth
  * client's authorized JavaScript origins, it answered "The given origin is not
  * allowed for the given client ID" however the client was configured.
  *

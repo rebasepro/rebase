@@ -49,7 +49,7 @@ export function App() {
                     labels, icons, enum colours, custom fields and actions. */}
                 <RebaseCMS tableCustomizations={[usersCms]} uiConfig={uiConfig} />
                 <RebaseStudio/>
-                <RebaseShell title="Rebase"/>
+                <RebaseShell title="Corabase"/>
             </Rebase>
         </ErrorBoundary>
     );

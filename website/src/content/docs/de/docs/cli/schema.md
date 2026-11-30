@@ -1,13 +1,13 @@
 ---
-sourceHash: 0201dc1a9ce575f7
+sourceHash: c814d66180779159
 title: Schema-Generierung
 sidebar_label: Schema-Generierung
-description: Generieren Sie Drizzle-ORM-Schemas aus den Tabellen in backend/schema, erstellen Sie SQL-Migrationen, introspektieren Sie eine bestehende Datenbank in defineTable-Dateien und halten Sie Ihre Datenbank mit der Rebase-CLI synchron.
+description: Generieren Sie Drizzle-ORM-Schemas aus den Tabellen in backend/schema, erstellen Sie SQL-Migrationen, introspektieren Sie eine bestehende Datenbank in defineTable-Dateien und halten Sie Ihre Datenbank mit der Corabase-CLI synchron.
 ---
 
 ## Übersicht
 
-Rebase verwendet eine **Schema-as-Code**-Pipeline, bei der die Tabellen, die Sie mit
+Corabase verwendet eine **Schema-as-Code**-Pipeline, bei der die Tabellen, die Sie mit
 `defineTable` in `backend/schema/` deklarieren, die einzige Quelle der Wahrheit (Single Source of Truth) sind. Die CLI
 transformiert sie über eine deterministische Pipeline:
 
@@ -25,7 +25,7 @@ Eine Tabellenänderung gelangt auf drei Wegen nach PostgreSQL:
 - **`rebase db push`, in der Entwicklung.** Es synchronisiert das Schema direkt mit der Datenbank, einschließlich Löschungen und Umbenennungen, abgesichert durch seine [Sperre für destruktive Änderungen](#rebase-db-push). Verwenden Sie es bei einer Datenbank, die Sie nicht über Migrationen verwalten.
 - **`rebase db generate` + `rebase db migrate`, in der Produktion.** Jede Änderung ist eine geprüfte SQL-Datei in der Versionskontrolle, die der Reihe nach angewendet wird.
 
-Eine Datenbank, die durch Boot oder `db push` bereits eingerichtet wurde, auf Migrationen umzustellen, erfordert eine Baseline, da sie die Tabellen, die die erste Migration anlegt, bereits enthält. `rebase db migrate` liest dies, bevor es etwas ausführt, stoppt und gibt den auszuführenden Befehl `rebase db migrate --baseline <version>` mit eingetragener Version aus; siehe [Erstellen einer Baseline für eine Datenbank, die Rebase bereits gebootet hat](#erstellen-einer-baseline-für-eine-datenbank-die-rebase-bereits-gebootet-hat). Umgekehrt weist `db push` auf einer Datenbank, die Migrationen aufzeichnet, in einer einzigen Zeile darauf hin: Die nächste Migration, die dieselbe Änderung vornimmt, bricht mit `already exists` ab.
+Eine Datenbank, die durch Boot oder `db push` bereits eingerichtet wurde, auf Migrationen umzustellen, erfordert eine Baseline, da sie die Tabellen, die die erste Migration anlegt, bereits enthält. `rebase db migrate` liest dies, bevor es etwas ausführt, stoppt und gibt den auszuführenden Befehl `rebase db migrate --baseline <version>` mit eingetragener Version aus; siehe [Erstellen einer Baseline für eine Datenbank, die Corabase bereits gebootet hat](#erstellen-einer-baseline-für-eine-datenbank-die-corabase-bereits-gebootet-hat). Umgekehrt weist `db push` auf einer Datenbank, die Migrationen aufzeichnet, in einer einzigen Zeile darauf hin: Die nächste Migration, die dieselbe Änderung vornimmt, bricht mit `already exists` ab.
 
 ## Die Pipeline
 
@@ -108,7 +108,7 @@ rebase schema reconcile --drop voice_cache.wav  # and drop a column no table dec
 ```
 
 **Was der Befehl tut:**
-- Bittet das laufende Backend, einen Plan gegen seine eigene Datenbank zu erstellen. Das ist der Endpunkt, auf den die Backend-`.env` und der Cloud-Link zeigen, sodass dies auch auf Rebase Cloud funktioniert, wo sonst nichts die Datenbank erreicht.
+- Bittet das laufende Backend, einen Plan gegen seine eigene Datenbank zu erstellen. Das ist der Endpunkt, auf den die Backend-`.env` und der Cloud-Link zeigen, sodass dies auch auf Corabase Cloud funktioniert, wo sonst nichts die Datenbank erreicht.
 - Plant `DROP NOT NULL` für jede Spalte, die eine Tabelle als nullable deklariert, die Datenbank jedoch weiterhin als Pflichtfeld erfordert.
 - Listet jede Spalte auf, die keine Tabelle deklariert. Eine Spalte, die `NOT NULL` ohne Standardwert ist, blockiert jedes Einfügen (Insert), weshalb auch sie gelockert wird und ihre Daten erhalten bleiben. Es werden nur die Spalten gelöscht, die Sie mit `--drop <table>.<column>` benennen, und es wird angezeigt, wie viele Zeilen in jeder Spalte einen Wert enthalten.
 - Wird angewendet, sobald Sie `yes` eingeben. Der Server führt den Plan nur auf Basis des Hashs/Digests des Plans aus, den Sie gelesen haben; falls sich die Datenbank oder die Tabellen in der Zwischenzeit geändert haben, verweigert er die Ausführung und Sie prüfen erneut. `--yes` überspringt die Bestätigungsabfrage.
@@ -134,7 +134,7 @@ rebase schema introspect
   (ein `pgEnum`, wenn der Typ geteilt wird), ein Array als `<item>.array()`,
   `col.vector({ dimensions })`, Identity- und Serial-Schlüssel, Standardwerte — genau so
   geschrieben, wie Drizzle sie schreibt. Ein Typ, den kein Builder benennt, wird zu
-  `col.custom({ dataType: "<sql type>" })`, was Rebase so ausliefert, wie der
+  `col.custom({ dataType: "<sql type>" })`, was Corabase so ausliefert, wie der
   Treiber es zurückgibt; `db generate` und `db push` verweigern ihn, bis der Planer
   ihn verarbeiten kann
 - Deklariert die Fremdschlüsselspalte, das dazugehörige `belongsTo` und das umgekehrte
@@ -142,7 +142,7 @@ rebase schema introspect
   Spalten zum `pivot`
 - Liest die Row-Level-Security-Richtlinien jeder Tabelle in ihr `rls` ein: Name,
   Befehl, Modus, `TO`-Liste, `USING` und `WITH CHECK`. Die `<table>_default_*`-Policies,
-  die Rebase selbst hinzufügt, werden weggelassen, sodass das nachfolgende `db push`
+  die Corabase selbst hinzufügt, werden weggelassen, sodass das nachfolgende `db push`
   jede Policy wieder so herstellt, wie sie war. Eine Tabelle mit aktivierter Row-Level-Security
   und ohne Policy wird als `rls: "admin-only"` geschrieben
 - Liest jeden Ausdruck (das `USING` einer Policy, ein CHECK, ein Spalten-Default) unter
@@ -150,7 +150,7 @@ rebase schema introspect
   `rebase` als `rebase.roles()` geschrieben wird
 - Wandelt ein lesbares CHECK (`total >= 0`) in das `.validate()` der Spalte um und belässt das Constraint selbst in der Datenbank, wo der nachfolgende Push es beibehält. Jedes CHECK wird außerdem unter "Not carried over" mit seinem SQL aufgeführt: Ein Push in eine *neue* Datenbank erstellt die Validierung, nicht das Constraint
 - Deklariert jeden einfachen Index (nur Spalten, btree, gin oder brin, kein Prädikat) in den `indexes` der Tabelle. Ein Index nur auf einer Fremdschlüsselspalte wird der Relation überlassen, die einen erstellt
-- Mit `--from supabase` übersetzt es die Konventionen von Supabase für eine Datenbank, von der Sie migrieren: Ein Spaltenstandardwert von `auth.uid()` wird zu `.onCreateUser()` (der Server schreibt die ID des Aufrufers), eine Spalte, die eine Supabase-Benutzer-ID enthält (dieser Standardwert oder ein Fremdschlüssel auf `auth.users`), wird zu `col.text().userId()`, da `rebase.users.id` und `rebase.uid()` Text sind, und eine Policy `TO authenticated` / `TO anon` verliert die Rolle (eine Rebase-Datenbank hat keines von beidem) und erfordert stattdessen einen angemeldeten / abgemeldeten Aufrufer; eine Policy nur für `service_role` wird verworfen. Jede Änderung wird oben in der Tabellendatei vermerkt. Ohne das Flag bleiben diese unverändert (Rebase, das auf derselben Datenbank neben Supabase läuft, benötigt sie weiterhin), und der Durchlauf gibt an, wann er sie gefunden hat
+- Mit `--from supabase` übersetzt es die Konventionen von Supabase für eine Datenbank, von der Sie migrieren: Ein Spaltenstandardwert von `auth.uid()` wird zu `.onCreateUser()` (der Server schreibt die ID des Aufrufers), eine Spalte, die eine Supabase-Benutzer-ID enthält (dieser Standardwert oder ein Fremdschlüssel auf `auth.users`), wird zu `col.text().userId()`, da `rebase.users.id` und `rebase.uid()` Text sind, und eine Policy `TO authenticated` / `TO anon` verliert die Rolle (eine Corabase-Datenbank hat keines von beidem) und erfordert stattdessen einen angemeldeten / abgemeldeten Aufrufer; eine Policy nur für `service_role` wird verworfen. Jede Änderung wird oben in der Tabellendatei vermerkt. Ohne das Flag bleiben diese unverändert (Corabase, das auf derselben Datenbank neben Supabase läuft, benötigt sie weiterhin), und der Durchlauf gibt an, wann er sie gefunden hat
 - Endet mit dem, was **nicht** übernommen wurde: Funktionen, Trigger, Extensions, CHECKs, Indizes, die `indexes` nicht ausdrücken kann, Fremdschlüssel über mehrere Spalten oder in ein anderes Schema. Das SQL zur Wiederherstellung jedes Elements, das Postgres ausgeben kann, wird in `backend/sql/_introspected-left-behind.sql` geschrieben, ein Entwurf: Prüfen Sie ihn, machen Sie ihn wiederholbar ausführbar und benennen Sie ihn ohne das führende `_` um; `rebase db push` und jedes Deploy wenden ihn an, wann immer er sich geändert hat
 - Erinnert Sie daran, dass `DATABASE_URL` weiterhin die gelesene Datenbank benennt: Bei einer Migration ist das die Quelle, und ein `db push` würde jetzt hineinschreiben
 - Ersetzt in einem Headless-Projekt die `ai-instructions.md` des Scaffolds ("the database is the schema") durch die Backend-only-Schema-in-Code-Regeln, sofern die Datei exakt so vorliegt, wie das Scaffold sie geschrieben hat; eine bearbeitete Datei bleibt unangetastet, und der Befehl gibt an, welche ihrer Regeln nicht mehr gelten
@@ -167,11 +167,11 @@ rebase schema introspect
 | `--force, -f` | Bereits vorhandene Tabellendateien überschreiben; ohne dieses Flag wird eine vorhandene Datei übersprungen |
 | `--database-url` | Diese Datenbank anstelle der projekteigenen lesen |
 | `--docker` | Die Compose-Datenbank lesen und bei Bedarf starten |
-| `--from supabase` | Supabase-Konventionen (`auth.uid()`-Defaults, `auth.users`-Fremdschlüssel, `TO anon` / `TO authenticated`) für eine Rebase-Datenbank übersetzen. Weglassen, wenn Rebase auf derselben Datenbank neben Supabase läuft |
+| `--from supabase` | Supabase-Konventionen (`auth.uid()`-Defaults, `auth.users`-Fremdschlüssel, `TO anon` / `TO authenticated`) für eine Corabase-Datenbank übersetzen. Weglassen, wenn Corabase auf derselben Datenbank neben Supabase läuft |
 | `--data-inference` / `--no-data-inference` | Bis zu 100 Zeilen pro Tabelle stichprobenartig untersuchen, um Formate, Constraints und Panel-Einstellungen zu erkennen, oder nur die Struktur lesen. Ohne Angabe erfolgt eine Abfrage, und ohne Terminal wird nur die Struktur gelesen |
 | `--users` | Zusätzlich `users.ts` für `rebase.users` als `defineAuthTable` schreiben, das der von Auth erstellten Tabelle entspricht: die Datei, mit der Sie der Benutzertabelle Spalten, Rollen und Hooks hinzufügen. Ohne dieses Flag wird `rebase.users` unverändert als Benutzertabelle bereitgestellt |
 
-Dies ist nützlich bei der Einführung von Rebase auf einer bestehenden Datenbank — führen Sie zuerst Introspect aus und bearbeiten Sie dann die generierten Tabellen. Eine Tabelle mit deaktivierter Row-Level-Security wird wie jede andere geschrieben, mit ihrem `rls`; der Push schaltet RLS ein, und der Probelauf weist darauf hin. Ein Backend, das ganz ohne `backend/schema` läuft, bedient die Datenbank stattdessen direkt — siehe [Backend only](/docs/getting-started/headless/). Sie wechseln von Supabase? Siehe [Migrating from Supabase](/docs/recipes/migrate-from-supabase/).
+Dies ist nützlich bei der Einführung von Corabase auf einer bestehenden Datenbank — führen Sie zuerst Introspect aus und bearbeiten Sie dann die generierten Tabellen. Eine Tabelle mit deaktivierter Row-Level-Security wird wie jede andere geschrieben, mit ihrem `rls`; der Push schaltet RLS ein, und der Probelauf weist darauf hin. Ein Backend, das ganz ohne `backend/schema` läuft, bedient die Datenbank stattdessen direkt — siehe [Backend only](/docs/getting-started/headless/). Sie wechseln von Supabase? Siehe [Migrating from Supabase](/docs/recipes/migrate-from-supabase/).
 
 ### `rebase db push`
 
@@ -209,7 +209,7 @@ rebase db push
 - Gleicht die Namen von allem, was unverändert bleibt, exakt ab, einschließlich
   darin enthaltener `.`, `[`, `]` oder `*`
 - Erstellt jeden
-  [Fremdschlüsselindex, den Rebase ableitet](/docs/backend/indexes#foreign-keys-are-indexed-for-you),
+  [Fremdschlüsselindex, den Corabase ableitet](/docs/backend/indexes#foreign-keys-are-indexed-for-you),
   der einer bestehenden Tabelle fehlt, **vor** der Planung mit
   `CREATE INDEX CONCURRENTLY`, sodass Schreibvorgänge auf die Tabelle während des Indexaufbaus
   weiterlaufen; Atlas findet ihn dann bereits vor Ort vor. `--dry-run` benennt diese und baut nichts auf
@@ -352,9 +352,9 @@ Eine Migration, die eine Suchspalte neu aufbaut, löscht diese zuerst, weshalb d
 diese Migration verweigert. Lesen Sie die ausgegebene Liste und führen Sie dann `rebase db migrate`
 ohne das Flag aus, um sie anzuwenden.
 
-#### Erstellen einer Baseline für eine Datenbank, die Rebase bereits gebootet hat
+#### Erstellen einer Baseline für eine Datenbank, die Corabase bereits gebootet hat
 
-Jeder Rebase-Boot stellt das Schema sicher (`ensure`), und `rebase db push` wendet es direkt an. Eine Datenbank, auf der jemals eines von beiden ausgeführt wurde, enthält daher bereits die Tabellen und Typen, die die erste Migration erstellen würde. Auf einer solchen Datenbank ohne Migrationshistorie führt `rebase db migrate` nichts aus: Es nennt die bereits vorhandenen Tabellen und den auszuführenden Befehl mit der Version der neuesten Migration. Es zeichnet die Baseline nicht selbstständig auf.
+Jeder Corabase-Boot stellt das Schema sicher (`ensure`), und `rebase db push` wendet es direkt an. Eine Datenbank, auf der jemals eines von beiden ausgeführt wurde, enthält daher bereits die Tabellen und Typen, die die erste Migration erstellen würde. Auf einer solchen Datenbank ohne Migrationshistorie führt `rebase db migrate` nichts aus: Es nennt die bereits vorhandenen Tabellen und den auszuführenden Befehl mit der Version der neuesten Migration. Es zeichnet die Baseline nicht selbstständig auf.
 
 Mit der Migration ist alles in Ordnung — die Datenbank wurde lediglich auf anderem Wege bereitgestellt. Erfassen Sie einmalig den aktuellen Stand; derselbe Befehl führt die nachfolgenden Migrationen aus, und jedes spätere `rebase db migrate` verhält sich ganz gewöhnlich:
 
@@ -541,8 +541,8 @@ rebase db generate
 git add backend/drizzle/migrations/
 
 # 6. Apply in production
-#    A database Rebase has already booted needs a baseline the first time —
-#    see "Baselining a database Rebase has already booted" above.
+#    A database Corabase has already booted needs a baseline the first time —
+#    see "Baselining a database Corabase has already booted" above.
 rebase db migrate
 ```
 

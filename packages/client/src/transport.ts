@@ -26,7 +26,7 @@ export interface RealtimeClientOptions {
 
 export interface RebaseClientConfig {
     /**
-     * Origin of the Rebase server — scheme, host and port **only**.
+     * Origin of the Corabase server — scheme, host and port **only**.
      *
      * {@link apiPath} is appended to this, so do not include it here:
      * `"http://localhost:3001"` is correct, while `"http://localhost:3001/api"`
@@ -60,7 +60,7 @@ export interface RebaseClientConfig {
      *
      * API *requests* always go to `baseUrl`; this only changes URLs the SDK
      * *returns* (e.g. `storage.getSignedUrl`). It exists for proxied setups:
-     * when `baseUrl` routes through an authenticated middleman (the Rebase
+     * when `baseUrl` routes through an authenticated middleman (the Corabase
      * console's Studio proxy), a plain `<img src>` or a copied link cannot
      * satisfy the middleman's auth — but the file route itself is reachable
      * directly at the origin server and secured by its own scoped `?token=`.
@@ -631,7 +631,7 @@ export interface Transport {
 /**
  * The base every request and every caller-built URL resolves against.
  *
- * `baseUrl` is optional because the common production shape is a Rebase
+ * `baseUrl` is optional because the common production shape is a Corabase
  * backend serving its own SPA, where the API is simply the page's origin.
  * Leaving it unset is therefore the *correct* configuration there — and the
  * one that keeps working when a second hostname (a custom domain) points at
@@ -650,7 +650,7 @@ export interface Transport {
  * a load balancer's 502, a crash page's 500 — anything without the server's
  * envelope. Without it `e.code` was `undefined` and the documented
  * `switch (e.code)` fell through to `default` on exactly the failures that are
- * not Rebase's own. Only codes the backend itself answers with, so a switch
+ * not Corabase's own. Only codes the backend itself answers with, so a switch
  * written against the error reference catches both.
  *
  * @internal
@@ -742,7 +742,7 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
         const trimmed = value.replace(/\/+$/, "");
         if (!trimmed.endsWith(apiPath)) continue;
         console.warn(
-            `[Rebase] ${field} ${JSON.stringify(value)} already ends with the API path ` +
+            `[Corabase] ${field} ${JSON.stringify(value)} already ends with the API path ` +
             `${JSON.stringify(apiPath)}, which is appended to it — requests will go to ` +
             `${trimmed}${apiPath}/… and 404. Pass the origin only ` +
             `(${JSON.stringify(trimmed.slice(0, trimmed.length - apiPath.length) || "/")}), or set ` +
@@ -755,7 +755,7 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
      *
      * `config.token` is read each time a token is needed rather than copied
      * here once, so a config that declares `token` as a getter hands over what
-     * its source holds at that moment: the Rebase console lends its own,
+     * its source holds at that moment: the Corabase console lends its own,
      * background-refreshed session to a tenant client that way. The realtime
      * socket resolves its token through this transport, so the two read it
      * alike.
@@ -833,7 +833,7 @@ export function createTransport(config: RebaseClientConfig, environment?: Transp
         const cause = deliberate
             ? `The body is ${type}. If this is a custom function that answers text or a file, ask for it ` +
               "with `functions.invoke(name, payload, { responseType: \"text\" | \"blob\" | \"response\" })`."
-            : "This usually means the request reached something other than the Rebase API — a single-page-app " +
+            : "This usually means the request reached something other than the Corabase API — a single-page-app " +
               "fallback serving index.html, or a proxy error page — so check the API URL configuration " +
               "(e.g. VITE_API_URL).";
         return new RebaseApiError(

@@ -194,9 +194,9 @@ export const revokeUserRoleSql = (schema: string, table: string): string => `
  * sends people to re-run a push that creates a *third* copy. The bootstrapper
  * has a whole branch dedicated to recognising the symptom after the fact.
  *
- * Rebase shipped straight into this: it creates a schema named `rebase` while
+ * Corabase shipped straight into this: it creates a schema named `rebase` while
  * every template named the database role `rebase` too. The scaffold uses
- * `rebase_app` now, and every pool Rebase opens pins `search_path=public`
+ * `rebase_app` now, and every pool Corabase opens pins `search_path=public`
  * (`pinSearchPath`), which covers the paths the framework controls. This covers
  * the ones it does not — `psql`, `pg_dump`, drizzle-kit, a colleague's script,
  * a hand-written migration — because the hazard is a property of the two NAMES,
@@ -221,7 +221,7 @@ export async function warnOnRoleSchemaCollision(run: RawSqlRunner): Promise<void
             `names through \`search_path\`, which defaults to \`"$user", public\` — so "${role}" is searched ` +
             `BEFORE public, and any unqualified \`CREATE TABLE\`/\`SELECT\` from a tool that does not pin the ` +
             `path (psql, pg_dump, drizzle-kit, a hand-written migration) silently lands in "${role}" instead. ` +
-            `Rebase's own connections pin \`search_path=public\`, so the server is unaffected. To remove the ` +
+            `Corabase's own connections pin \`search_path=public\`, so the server is unaffected. To remove the ` +
             `hazard entirely, connect as a role whose name is not also a schema — the scaffold uses ` +
             `"rebase_app".`
         );
@@ -409,7 +409,7 @@ export function appRoleSetupInstructions(
         `GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ${quoteIdent(s)} TO ${role};`
     ).join("\n");
     return (
-        `Rebase enforces row-level security by running authenticated requests as ` +
+        `Corabase enforces row-level security by running authenticated requests as ` +
         `the restricted role "${role}", but the connection role ` +
         `"${member}" bypasses RLS and cannot set that role up itself.\n` +
         `Run the following as a database administrator (a superuser, or the role that created ` +
@@ -567,7 +567,7 @@ export async function readRecordedRequestRoles(run: RawSqlRunner): Promise<strin
 
 /**
  * Record `roles` as this database's request roles, creating `rebase.schema_meta`
- * if nothing has yet. The table is one of Rebase's internal tables, so it is
+ * if nothing has yet. The table is one of Corabase's internal tables, so it is
  * taken back from the request roles here, as its every creator does.
  */
 export async function recordRequestRoles(run: RawSqlRunner, roles: readonly string[]): Promise<void> {
@@ -663,7 +663,7 @@ export interface EnsureAppRoleOptions {
     provisionRole?: ProvisionRoleMode;
     /** What the grant tier grants — see {@link ensureAppRoleGrants}. */
     grants?: GrantsMode;
-    /** The tables Rebase serves, for `grants: "managed"` — and the default for {@link declaredTables}. */
+    /** The tables Corabase serves, for `grants: "managed"` — and the default for {@link declaredTables}. */
     managedTables?: readonly ManagedTable[];
     /** The project's declared tables — see {@link AppRoleGrantOptions.declaredTables}. */
     declaredTables?: readonly ManagedTable[];
@@ -673,7 +673,7 @@ export interface EnsureAppRoleOptions {
     inheritRoles?: readonly string[];
 }
 
-/** A table Rebase serves, by schema and name. */
+/** A table Corabase serves, by schema and name. */
 export interface ManagedTable {
     schema: string;
     table: string;
@@ -718,7 +718,7 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
     // before anything is granted to it or runs as it.
     if (who?.role_exists !== true && !provision) {
         throw new AppRoleSetupError(
-            `The request role "${role}" does not exist, and rls.provisionRole is "never", so Rebase does not create it.`,
+            `The request role "${role}" does not exist, and rls.provisionRole is "never", so Corabase does not create it.`,
             instructions()
         );
     }
@@ -754,7 +754,7 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
         if (membership?.can_set !== true && !provision) {
             throw new AppRoleSetupError(
                 `The connection role "${connectionRole}" may not switch to "${role}", and rls.provisionRole is ` +
-                `"never", so Rebase does not grant itself that.`,
+                `"never", so Corabase does not grant itself that.`,
                 instructions()
             );
         }
@@ -803,7 +803,7 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
  * a declared table with RLS off by design, and withholding it then failed every
  * request to it with 42501 on every boot. So a table in `declared` is the
  * project's, never withheld — outside `rebase`, whose tables of these names
- * are Rebase's whatever a declaration says.
+ * are Corabase's whatever a declaration says.
  */
 const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[] = []): string => {
     const internal = `(${c}.relname = ANY(${textArray(REBASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ${sqlLiteral(AUTH_USERS_TABLE.table)}))`;
@@ -910,7 +910,7 @@ interface SchemaGrants {
     /**
      * Relations (`GRANT … ON ALL TABLES` reaches the same kinds) still missing
      * one of the four DML privileges from their owner, among those this
-     * connection may grant on. Rebase's own RLS-off tables are left out: they
+     * connection may grant on. Corabase's own RLS-off tables are left out: they
      * are never to have them.
      *
      * Only the grantable ones, because the rest can never be completed from
@@ -927,7 +927,7 @@ interface SchemaGrants {
     /** …and the sequence `USAGE, SELECT`. */
     defaultSequences: boolean;
     /**
-     * Rebase's own RLS-off tables a `REVOKE` would still change: the user role
+     * Corabase's own RLS-off tables a `REVOKE` would still change: the user role
      * holds a privilege on them, or the table has never had an ACL written —
      * `NULL`, which a `REVOKE` (like the grant-and-revoke it replaces) turns
      * into the owner's explicit default. Same access either way; the same
@@ -960,7 +960,7 @@ async function readSchemaGrants(
     managedTables?: readonly ManagedTable[],
     declared: readonly ManagedTable[] = []
 ): Promise<Map<string, SchemaGrants>> {
-    // `grants: "managed"`: only the tables Rebase serves, and the sequences
+    // `grants: "managed"`: only the tables Corabase serves, and the sequences
     // those tables own (serial and identity columns).
     const managed = managedTables
         ? `(SELECT * FROM unnest(${textArray(managedTables.map((t) => t.schema))}, ${textArray(managedTables.map((t) => t.table))}))`
@@ -1062,7 +1062,7 @@ export interface AppRoleGrantOptions {
     mode?: GrantsMode;
     managedTables?: readonly ManagedTable[];
     /**
-     * The tables the project declares. One named like a Rebase table
+     * The tables the project declares. One named like a Corabase table
      * (`public.jobs`) is the project's: granted, and never revoked by the
      * internal-table sweep, whatever its RLS. Defaults to
      * {@link managedTables}, which at boot is the same set.
@@ -1071,10 +1071,10 @@ export interface AppRoleGrantOptions {
     /**
      * The caller could not tell which tables the project declares — `rebase db
      * pull` before the project's schema loads, or one that declares none yet.
-     * Outside `rebase`, a table named like a Rebase table may then be the
+     * Outside `rebase`, a table named like a Corabase table may then be the
      * project's, so the internal-table sweep takes nothing back there. It is
      * not granted on that guess either (in a custom auth schema the same names
-     * ARE Rebase's tokens); the next boot, which knows, settles it.
+     * ARE Corabase's tokens); the next boot, which knows, settles it.
      */
     declaredTablesUnknown?: boolean;
 }
@@ -1151,7 +1151,7 @@ export async function ensureAdminRequestRole(
     if (present?.present !== true) {
         if (!provision) {
             throw new AppRoleSetupError(
-                `The role "${REBASE_ADMIN_ROLE}" does not exist, and rls.provisionRole is "never", so Rebase does not create it.`,
+                `The role "${REBASE_ADMIN_ROLE}" does not exist, and rls.provisionRole is "never", so Corabase does not create it.`,
                 `Run as a database administrator, then restart:\n\nCREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;`
             );
         }
@@ -1183,7 +1183,7 @@ export async function ensureAdminRequestRole(
     if (!provision) {
         throw new AppRoleSetupError(
             `The admin request role "${adminRole}" does not inherit ${missing.map((m) => `"${m}"`).join(" and ")}, and ` +
-            "rls.provisionRole is \"never\", so Rebase does not grant it.",
+            "rls.provisionRole is \"never\", so Corabase does not grant it.",
             instructions
         );
     }
@@ -1269,7 +1269,7 @@ export async function settleAdminRequestRoles(
         } catch (err) {
             // `failureReason`, not `.message`: a statement the runner refused
             // arrives as Drizzle's `Failed query: …`, which the logger redacts
-            // to nothing, and the reason (on Rebase Cloud: `app` may not create
+            // to nothing, and the reason (on Corabase Cloud: `app` may not create
             // `rebase_admin`) is in `.cause`. The line used to read `because
             // "rebase_user_admin": Failed query: [redacted …]`.
             failures.push(`"${adminRole}": ${failureReason(err).trim().replace(/\.$/, "")}`);
@@ -1294,7 +1294,7 @@ export async function settleAdminRequestRoles(
             `Admin requests run as the request role (${requestRoles}) and the server-or-admin policies are written ` +
             "TO public, where they still check the admin role. The cost: a signed-in user's owner-scoped reads cannot " +
             `use the owner index. To get it back, a database administrator creates ${REBASE_ADMIN_ROLE} and the admin ` +
-            "request role (https://rebase.pro/docs/deployment/existing-database/, `rebase doctor --database` shows " +
+            "request role (https://corabase.dev/docs/deployment/existing-database/, `rebase doctor --database` shows " +
             "what is missing); or declare adminPolicies \"public\" to keep this on purpose."
         );
         return settings.request;
@@ -1467,7 +1467,7 @@ async function adminRequestGroupHolders(
  * Whether a companion found in the database may stay: the admin switch would
  * be live for this database's request roles, and nothing but their admin
  * roles holds {@link REBASE_ADMIN_REQUEST_ROLE}. `db push` and `rebase doctor`
- * ask this before taking a live companion for Rebase's own — otherwise it is
+ * ask this before taking a live companion for Corabase's own — otherwise it is
  * an orphan, and push drops it. Anything it cannot read answers `false`.
  */
 export async function adminRequestCompanionsSafeForCli(run: RawSqlRunner): Promise<boolean> {
@@ -1503,7 +1503,7 @@ export async function adminPoliciesLiveForCli(run: RawSqlRunner): Promise<boolea
  * The grant tier of {@link ensureAppRole} on its own: `USAGE` on each existing
  * schema in `schemas`, DML on its tables and `USAGE, SELECT` on its
  * sequences, the default privileges that cover what this role creates later,
- * and Rebase's own tables taken back — for a role and membership already
+ * and Corabase's own tables taken back — for a role and membership already
  * provisioned.
  *
  * Every statement is issued only when the catalogue says it would change
@@ -1552,7 +1552,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
         for (const rows of state.viewRowsGranted) await run(`REVOKE ALL ON ${s}.${quoteIdent(rows)} FROM ${role}`);
         // Cover objects created later by the CURRENT role (the role that runs
         // migrations), so a migrate can never strand the user role. Not in
-        // `managed`: a default privilege cannot tell Rebase's next table from
+        // `managed`: a default privilege cannot tell Corabase's next table from
         // anybody else's.
         if (!state.defaultTables && mode === "schema") {
             await run(`ALTER DEFAULT PRIVILEGES IN SCHEMA ${s} GRANT ${USER_TABLE_PRIVILEGES} ON TABLES TO ${role}`);
@@ -1563,7 +1563,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
 
         // The grants above deliberately cover the whole schema — a project's own
         // tables may live in `rebase`, and future tables must be reachable
-        // or a migration strands the role. Rebase's OWN tables are the exception:
+        // or a migration strands the role. Corabase's OWN tables are the exception:
         // refresh tokens, MFA secrets, API keys and the rest carry no RLS and no
         // row an end user should ever address. The grant above leaves them out;
         // taking back what someone else gave them covers every table that
@@ -1583,7 +1583,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
 }
 
 /**
- * Rebase's own RLS-off tables in `schema` that a `revokeInternalTableAccess`
+ * Corabase's own RLS-off tables in `schema` that a `revokeInternalTableAccess`
  * sweep would change — the user role holds a privilege on them, or their ACL
  * has never been written. One read; the sweep it narrows is one `DO` per
  * table name.
@@ -1708,7 +1708,7 @@ function authContextSettings(auth: AuthContext, userRole?: string | RequestIdent
     // fails the whole statement, so the transaction aborts rather than
     // running on as the connection owner. auth-context-one-statement.test.ts.
     const role = typeof userRole === "object" ? userRole.roleFor(auth) : userRole;
-    // Another convention's identity settings (`rls.identity`), after Rebase's
+    // Another convention's identity settings (`rls.identity`), after Corabase's
     // own and before the switch, so the switch stays last.
     if (typeof userRole === "object" && role) {
         for (const [name, value] of userRole.settingsFor(auth, role)) settings.push([name, value]);

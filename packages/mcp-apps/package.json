@@ -2,7 +2,7 @@
   "name": "@rebasepro/mcp-apps",
   "version": "0.27.0",
   "private": true,
-  "description": "The MCP App view for Rebase: the admin panel's own collection views and record forms, in a client like Claude, over the server's tools.",
+  "description": "The MCP App view for Corabase: the admin panel's own collection views and record forms, in a client like Claude, over the server's tools.",
   "keywords": [
     "rebase",
     "mcp",
@@ -10,7 +10,7 @@
     "model-context-protocol",
     "ai"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },

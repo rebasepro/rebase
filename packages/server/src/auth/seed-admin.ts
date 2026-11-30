@@ -8,7 +8,7 @@ import { isBootstrapWindowOpen } from "./registration-policy";
  * Create the operator's admin account from the environment, before anyone else
  * can claim it.
  *
- * Every fresh Rebase deployment has a window between "the database is empty"
+ * Every fresh Corabase deployment has a window between "the database is empty"
  * and "the operator has registered", and the registration policy deliberately
  * admits the first registration and promotes it to admin — otherwise an empty
  * database is a dead end, since `POST /admin/bootstrap` needs a caller who is

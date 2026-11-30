@@ -2,7 +2,7 @@
 sourceHash: a76d8213b1ba989b
 title: Interrogazione dei dati
 sidebar_label: Interrogazione dei dati
-description: Operazioni CRUD, fluent query builder, operatori di filtro, ordinamento, selezione delle colonne e aggregazioni con l'SDK tipizzato di Rebase.
+description: Operazioni CRUD, fluent query builder, operatori di filtro, ordinamento, selezione delle colonne e aggregazioni con l'SDK tipizzato di Corabase.
 ---
 
 ## Accesso alle tabelle

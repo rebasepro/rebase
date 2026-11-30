@@ -169,7 +169,7 @@ with that message, and `details.sqlState`, `detail` and `hint`.
 `RAISE SQLSTATE 'PT404'` answers with the status after `PT`, as in PostgREST.
 Every RPC code is listed under [Errors](/docs/backend/errors/#sql-functions-as-rpc).
 
-## On the managed runtime and Rebase Cloud
+## On the managed runtime and Corabase Cloud
 
 Nothing to configure: the declarations are part of `backend/schema`, which
 `rebase build` puts in the bundle, and the runtime reads them where it reads

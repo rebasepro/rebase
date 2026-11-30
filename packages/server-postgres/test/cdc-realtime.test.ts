@@ -159,7 +159,7 @@ describe("RealtimeService — database-level CDC", () => {
         });
         ws.send.mockClear();
 
-        // App path (Rebase-API mutation) records the emit and schedules the
+        // App path (Corabase-API mutation) records the emit and schedules the
         // subscriber-scoped refetch. It no longer delivers the written row
         // inline, so the delivery only happens once the debounce fires.
         await service.notifyUpdate("posts", "1", { id: 1, path: "posts", values: { title: "via API" } }, undefined, true, "app");

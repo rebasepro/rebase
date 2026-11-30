@@ -7,7 +7,7 @@ import { pop, SPRING } from "./motion";
 /**
  * The one treatment every product surface gets — the same border, radius and
  * shadow stack the site's `frame` utility carries, so a window in this film
- * and a window on rebase.pro are the same object.
+ * and a window on corabase.dev are the same object.
  *
  * The rule that comes with it: a surface that draws its own window chrome must
  * NOT also get a frame head. One chrome per window.

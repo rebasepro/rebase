@@ -6,28 +6,28 @@ import {
 } from "./types/data_enhancement_controller";
 
 /**
- * The hosted service Rebase runs for this plugin.
+ * The hosted service Corabase runs for this plugin.
  *
  * **This is where the entity's field values go.** Autofill posts them to
  * generate a suggestion, and unless the host sets `endpoint`, they go to this
- * address — off their machine, to a service Rebase operates. That is disclosed
+ * address — off their machine, to a service Corabase operates. That is disclosed
  * on the plugins page rather than only here, because the person who needs to
  * know is the one deciding whether the data in those fields may leave.
  *
  * No credential travels with them; see the note below.
  *
- * The previous value here was `https://api.rebase.pro`, a FireCMS-era host that
+ * The previous value here was `https://api.corabase.dev`, a FireCMS-era host that
  * resolves but serves nothing — every path 404s — so Autofill had never worked
- * in a Rebase install. This one is served by the control plane
+ * in a Corabase install. This one is served by the control plane
  * (`saas/backend/functions/ai.ts`). Point `endpoint` somewhere else to run your
  * own; the wire format below is the whole contract.
  */
-export const DEFAULT_AI_ENDPOINT = "https://app.rebase.pro/api/functions/ai";
+export const DEFAULT_AI_ENDPOINT = "https://app.corabase.dev/api/functions/ai";
 
 /**
  * ## No credentials cross this boundary
  *
- * The old client sent the tenant's Rebase JWT as `Authorization: Basic <jwt>`
+ * The old client sent the tenant's Corabase JWT as `Authorization: Basic <jwt>`
  * plus a hardcoded `fcms-…` key compiled into the published package. Both were
  * wrong in the same way: a self-hosted backend signs its tokens with its own
  * secret, so no external service can verify one — sending it only handed a live

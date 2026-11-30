@@ -1,13 +1,13 @@
 ---
-sourceHash: a87db6edbca285bc
-title: Distribuire Rebase su Fly.io
-description: Scopri come distribuire Rebase a livello globale o limitarlo ai data center europei utilizzando Fly.io.
+sourceHash: 6a56fe0f4ac9a11a
+title: Distribuire Corabase su Fly.io
+description: Scopri come distribuire Corabase a livello globale o limitarlo ai data center europei utilizzando Fly.io.
 sidebar_label: Fly.io
 ---
 
-Fly.io esegue container Docker vicino ai tuoi utenti su una rete anycast globale ed è altamente configurabile riguardo a dove risiedono i dati: un'ottima soluzione per un deployment di Rebase focalizzato rigorosamente sull'Europa. Fly dispone di data center ad **Amsterdam (ams)**, **Francoforte (fra)**, **Madrid (mad)** e **Parigi (cdg)**.
+Fly.io esegue container Docker vicino ai tuoi utenti su una rete anycast globale ed è altamente configurabile riguardo a dove risiedono i dati: un'ottima soluzione per un deployment di Corabase focalizzato rigorosamente sull'Europa. Fly dispone di data center ad **Amsterdam (ams)**, **Francoforte (fra)**, **Madrid (mad)** e **Parigi (cdg)**.
 
-Nulla in questa pagina è specifico di Fly per quanto riguarda il tuo progetto. Un deployment di Rebase è costituito da due parti distinte: l'immagine di runtime pubblicata e il **bundle** prodotto da `rebase build`; lo stesso bundle può essere eseguito con Docker Compose su un computer portatile, su Rebase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
+Nulla in questa pagina è specifico di Fly per quanto riguarda il tuo progetto. Un deployment di Corabase è costituito da due parti distinte: l'immagine di runtime pubblicata e il **bundle** prodotto da `rebase build`; lo stesso bundle può essere eseguito con Docker Compose su un computer portatile, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
 
 ## 1. Inizializzare l'app Fly
 
@@ -68,7 +68,7 @@ primary_region = "fra"
 
 Usa `/livez` invece di `/health`: il secondo esegue un round-trip al database, quindi un controllo di liveness su di esso riavvierebbe una macchina integra durante una breve interruzione temporanea del database.
 
-Aggiornare Rebase in seguito richiederà solo una modifica a quella riga `FROM`. Il tuo bundle rimarrà invariato.
+Aggiornare Corabase in seguito richiederà solo una modifica a quella riga `FROM`. Il tuo bundle rimarrà invariato.
 
 ## 3. Impostare i secret di produzione
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 68cf15088ac8b29f
+sourceHash: b4c78b779456f531
 title: Commandes de base de données
 sidebar_label: Commandes de base de données
 description: Les commandes rebase db — push, generate et migrate, sauvegardes et restaurations, extraction d'une copie, chaîne de connexion, base de données de développement gérée et branches.
@@ -10,7 +10,7 @@ description: Les commandes rebase db — push, generate et migrate, sauvegardes 
 `rebase db` est la famille de commandes qui interagissent avec la base de données du projet. Chacune opère sur la base de données résolue par le projet, selon l'ordre listé dans [Création de branches de base de données](/docs/backend/branching/#cli-integration) :
 `--database-url`, puis `DATABASE_URL` dans le shell, la branche sur laquelle le checkout est positionné, `DATABASE_URL` dans `.env`, `--docker`, et sinon la base de données de développement gérée démarrée par `rebase dev`. `rebase db url` affiche de laquelle il s'agit.
 
-`request-role` et `provision` sont destinées aux bases de données que Rebase ne contrôle pas directement ; voir [Exécution sur une base de données existante ou partagée](/docs/deployment/existing-database/).
+`request-role` et `provision` sont destinées aux bases de données que Corabase ne contrôle pas directement ; voir [Exécution sur une base de données existante ou partagée](/docs/deployment/existing-database/).
 `push`, `generate` et `migrate` sont décrites en détail dans [Génération de schéma](/docs/cli/schema/), et toutes les autres commandes figurent dans la [Référence de la CLI](/docs/cli/).
 
 ## Commandes
@@ -98,7 +98,7 @@ Une colonne soumise à un index unique reçoit une valeur distincte par ligne, e
 Un indicateur non pris en charge par `pull` est rejeté avant toute lecture ou copie, en suggérant celui qui était probablement visé : `--anonymise` répond « did you mean --anonymize? » et sort avec le code 1.
 Sur `pull` comme sur toute autre commande, un commutateur auquel on attribue une valeur est interprété : `--anonymize=true` ou `=1` l'active, `--anonymize=false` ou `=0` le désactive, et toute autre valeur est rejetée.
 
-`pg_dump` omettant les privilèges, la copie arriverait avec les stratégies RLS de la source mais sans aucun des droits sous-jacents — chaque lecture en tant que `rebase_user` échouerait alors avec `permission denied`. Le pull reprovisionne ensuite le rôle applicatif en utilisant la même routine que le démarrage et `rebase db push`, garantissant ainsi que les tables internes de Rebase restent révoquées comme il se doit.
+`pg_dump` omettant les privilèges, la copie arriverait avec les stratégies RLS de la source mais sans aucun des droits sous-jacents — chaque lecture en tant que `rebase_user` échouerait alors avec `permission denied`. Le pull reprovisionne ensuite le rôle applicatif en utilisant la même routine que le démarrage et `rebase db push`, garantissant ainsi que les tables internes de Corabase restent révoquées comme il se doit.
 
 La cible est systématiquement la base de données de développement locale de ce projet et ne peut pas être changée : `--database-url` est refusée plutôt qu'acceptée, empêchant ainsi tout « pull vers la production ». `--from` est la seule direction possible.
 
@@ -173,7 +173,7 @@ rebase db branch prune [--older-than 14d] [--include-dev-diff]
 
 PostgreSQL refuse de copier ou de supprimer une base de données à laquelle un autre processus est connecté, cet « autre processus » étant généralement votre propre `rebase dev`. `create` et `delete` indiquent ce qui maintient la base de données ouverte ; `--force` déconnecte ces sessions préalablement.
 
-Chaque branche constituant une copie complète sur le disque, il est nécessaire de faire du nettoyage. `prune` supprime trois éléments : une entrée dont la base de données a été supprimée en dehors de Rebase, une base de données de branche dont l'entrée n'a jamais été inscrite, et — uniquement avec `--older-than` — les branches dépassant l'ancienneté spécifiée. Elle demande confirmation avant toute suppression sauf si vous passez `--yes`. Sans terminal interactif pour demander confirmation, par exemple dans un environnement de CI, elle ne supprime rien, indique de renseigner `--yes` et quitte avec le code 1.
+Chaque branche constituant une copie complète sur le disque, il est nécessaire de faire du nettoyage. `prune` supprime trois éléments : une entrée dont la base de données a été supprimée en dehors de Corabase, une base de données de branche dont l'entrée n'a jamais été inscrite, et — uniquement avec `--older-than` — les branches dépassant l'ancienneté spécifiée. Elle demande confirmation avant toute suppression sauf si vous passez `--yes`. Sans terminal interactif pour demander confirmation, par exemple dans un environnement de CI, elle ne supprime rien, indique de renseigner `--yes` et quitte avec le code 1.
 `list` et `info` sont en lecture seule : une base de données sur laquelle aucune branche n'a été créée n'en contient aucune, et ces commandes n'y créent aucun schéma `rebase`.
 
 `diff` met en évidence ce qu'une branche a modifié par rapport à la base de données dont elle est issue : les tables, colonnes, contraintes, index, déclencheurs (triggers), stratégies RLS, types énumérés, vues et fonctions ajoutés, supprimés ou modifiés, ainsi que par table les lignes insérées, mises à jour et supprimées. Les lignes modifiées indépendamment par le parent depuis la séparation sont décomptées à part, et les lignes modifiées des deux côtés constituent des conflits. `--json` affiche l'intégralité du diff, jusqu'à concurrence de `--sample-limit` lignes par table (100 par défaut). Elle lit les deux bases sans en modifier aucune ; la fusion s'effectue dans Studio — voir [Examiner et fusionner une branche](/docs/backend/branching/#reviewing-and-merging-a-branch).
@@ -190,7 +190,7 @@ Applique les lignes insérées, mises à jour et supprimées par une branche sur
 
 :::note[Sur la base de données de développement gérée]
 `push`, `generate` et `migrate` fonctionnent ici comme sur n'importe quelle base de données.
-`push` et `generate` planifient leurs opérations à l'aide d'Atlas, qui requiert une seconde base de données vide pour effectuer ses comparaisons — or l'instance PGlite gérée n'en fournit qu'une seule. Ainsi, sur la base gérée, chacune de ces commandes instancie une deuxième base PGlite éphémère en mémoire pour les besoins d'Atlas, puis l'arrête à la fin de la commande. C'est de cette manière qu'une colonne y est supprimée, renommée ou restreinte : `rebase dev` ne réalise que des ajouts. Le garde-fou pour les opérations destructives est identique partout ailleurs. Pour qu'Atlas réalise ses comparaisons sur une base de données vide de votre choix, définissez `REBASE_ATLAS_DEV_URL` en conséquence ; Rebase ne créera ni ne supprimera une base désignée de cette manière.
+`push` et `generate` planifient leurs opérations à l'aide d'Atlas, qui requiert une seconde base de données vide pour effectuer ses comparaisons — or l'instance PGlite gérée n'en fournit qu'une seule. Ainsi, sur la base gérée, chacune de ces commandes instancie une deuxième base PGlite éphémère en mémoire pour les besoins d'Atlas, puis l'arrête à la fin de la commande. C'est de cette manière qu'une colonne y est supprimée, renommée ou restreinte : `rebase dev` ne réalise que des ajouts. Le garde-fou pour les opérations destructives est identique partout ailleurs. Pour qu'Atlas réalise ses comparaisons sur une base de données vide de votre choix, définissez `REBASE_ATLAS_DEV_URL` en conséquence ; Corabase ne créera ni ne supprimera une base désignée de cette manière.
 
 `branch` y est refusée. L'instruction `CREATE DATABASE ... TEMPLATE` appliquée à PGlite crée une entrée dans le catalogue sans copier la moindre donnée ; la branche pointerait donc vers la base de données d'origine — chaque écriture censée être isolée atterrirait directement dans votre base de développement. `rebase dev --docker` vous fournit un serveur réel compatible avec les branches.
 :::

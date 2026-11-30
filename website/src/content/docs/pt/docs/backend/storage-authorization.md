@@ -1,5 +1,5 @@
 ---
-sourceHash: 20aec4c8317aa338
+sourceHash: e3ab7a7f88ba7f91
 title: Autorização de Armazenamento
 sidebar_label: Autorização de Armazenamento
 description: Decida quem pode ler, escrever, excluir ou listar cada objeto de armazenamento com storagePolicies e o hook storageAuthorize, e de quais escopos de armazenamento uma chave de API precisa.
@@ -40,7 +40,7 @@ As políticas satisfazem a proteção de inicialização de produção por conta
 
 ### Como dados: `STORAGE_POLICIES`
 
-O runtime gerenciado não consegue ler um predicado do seu código, e um projeto no backend padrão do Rebase Cloud não possui código para ler. Portanto, as mesmas regras podem ser definidas como JSON na variável de ambiente `STORAGE_POLICIES`, com os dois predicados que quase todo aplicativo escreve nomeados em vez de codificados:
+O runtime gerenciado não consegue ler um predicado do seu código, e um projeto no backend padrão do Corabase Cloud não possui código para ler. Portanto, as mesmas regras podem ser definidas como JSON na variável de ambiente `STORAGE_POLICIES`, com os dois predicados que quase todo aplicativo escreve nomeados em vez de codificados:
 
 ```bash
 STORAGE_POLICIES='[
@@ -57,7 +57,7 @@ STORAGE_POLICIES='[
 | `"owner"` | o chamador autenticado cujo uid seja o segmento `:uid` da chave — o `path` deve capturar um |
 | `{ "roles": [...] }` | um chamador autenticado que possua qualquer uma dessas funções (roles) |
 
-Elas são compiladas para `storagePolicies`, portanto a correspondência, a ordem e o fallback para `storageAuthorize` seguem a forma de código: uma chave que nenhuma regra cobre é consultada no hook se o projeto tiver um, e recusada caso contrário. Um valor que não seja uma lista válida impede a inicialização, detalhando cada problema; o Rebase Cloud se recusa a salvar um valor inválido, e seu console edita a lista em **File storage → Access rules**.
+Elas são compiladas para `storagePolicies`, portanto a correspondência, a ordem e o fallback para `storageAuthorize` seguem a forma de código: uma chave que nenhuma regra cobre é consultada no hook se o projeto tiver um, e recusada caso contrário. Um valor que não seja uma lista válida impede a inicialização, detalhando cada problema; o Corabase Cloud se recusa a salvar um valor inválido, e seu console edita a lista em **File storage → Access rules**.
 
 ## O hook
 

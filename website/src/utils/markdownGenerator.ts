@@ -37,12 +37,12 @@ export function generateMarkdownForPage(page: string, lang: string): string {
 
   if (page === "index" || page === "") {
     /*
-     * This is what an agent reads about Rebase — `/index.md` is what `llms.txt`
+     * This is what an agent reads about Corabase — `/index.md` is what `llms.txt`
      * is assembled from — so it must say what the page says.
      *
      * It once built "Key Benefits" from `howitworks.*`, copy that renders on NO
      * page (grep it), and whose bold term in each bullet named the PROBLEM
-     * rather than the benefit — so the file told a model that Rebase's key
+     * rather than the benefit — so the file told a model that Corabase's key
      * benefits were boilerplate admin UIs and brittle auth.
      *
      * It now follows the home page's spine, beat for beat, from keys the page
@@ -57,7 +57,7 @@ export function generateMarkdownForPage(page: string, lang: string): string {
 
 ${cleanHtml(tr("index.meta.description"))}
 
-## What Rebase is
+## What Corabase is
 
 ${cleanHtml(tr("hero.title.part1"))} ${cleanHtml(tr("hero.title.part2"))}
 
@@ -80,23 +80,23 @@ ${cleanHtml(tr("hero.subtitle"))}
 
 ## Three adoption modes
 
-Rebase is a backend, with an admin panel on top of it:
+Corabase is a backend, with an admin panel on top of it:
 
-- **Rebase Backend** — REST, a typed SDK, realtime, auth, storage, functions, cron and backups over your own Postgres, with or without the admin panel.
-- **Rebase CMS** — the team's side of the admin panel: tables, forms, media and roles, generated from the same table definitions and customized in your frontend.
-- **Rebase Studio** — the developers' side of the admin panel: SQL editor, schema visualizer, RLS editor, logs and an API explorer. Studio is the developer workspace. It registers inside the same panel as CMS.
+- **Corabase Backend** — REST, a typed SDK, realtime, auth, storage, functions, cron and backups over your own Postgres, with or without the admin panel.
+- **Corabase CMS** — the team's side of the admin panel: tables, forms, media and roles, generated from the same table definitions and customized in your frontend.
+- **Corabase Studio** — the developers' side of the admin panel: SQL editor, schema visualizer, RLS editor, logs and an API explorer. Studio is the developer workspace. It registers inside the same panel as CMS.
 
 Authorization is Postgres row-level security in every mode, and no panel changes the API.
 
 ## Real products built on it
 
-Built by the Rebase team, each on a Postgres database its owner controls.
+Built by the Corabase team, each on a Postgres database its owner controls.
 
 - **${cleanHtml(tr("showcase.case2.title"))}** (${cleanHtml(tr("showcase.case2.badge"))}) — ${cleanHtml(tr("showcase.case2.desc"))}
 - **${cleanHtml(tr("showcase.case.title"))}** (${cleanHtml(tr("showcase.case.badge"))}) — ${cleanHtml(tr("showcase.case.desc"))}
 - **${cleanHtml(tr("showcase.case0.title"))}** (${cleanHtml(tr("showcase.case0.badge"))}) — ${cleanHtml(tr("showcase.case0.desc"))}
 
-## Rebase Cloud
+## Corabase Cloud
 
 ${inline(tr("cloud.home.title"))} — ${cleanHtml(tr("cloud.home.subtitle"))}
 
@@ -168,7 +168,7 @@ ${cleanHtml(tr("cloud.page.bill.desc"))}
 - **${inline(tr("cloud.page.bill.p2.title"))}** — ${cleanHtml(tr("cloud.page.bill.p2.desc"))}
 - **${inline(tr("cloud.page.bill.p3.title"))}** — ${cleanHtml(fill(tr("cloud.page.bill.p3.desc"), { requests, files: String(CLOUD_PRICES.included.filesGb) }))}
 
-${inline(tr("cloud.page.bill.default.label"))}: ${eur(def.monthlyEur)} ${inline(tr("cloud.page.bill.default.per"))}. Every size and price: https://rebase.pro/pricing
+${inline(tr("cloud.page.bill.default.label"))}: ${eur(def.monthlyEur)} ${inline(tr("cloud.page.bill.default.per"))}. Every size and price: https://corabase.dev/pricing
 
 ## ${inline(tr("cloud.page.start.title"))}
 
@@ -184,9 +184,9 @@ ${cleanHtml(tr(offerKey("cloud.status")))}
 
 
   if (page === "compare") {
-    return `# Rebase compared to the alternatives
+    return `# Corabase compared to the alternatives
 
-Rebase eliminates the custom boilerplate work between database, API, and UI by generating your admin panel and type-safe APIs directly from your database schema.
+Corabase eliminates the custom boilerplate work between database, API, and UI by generating your admin panel and type-safe APIs directly from your database schema.
 
 - **${cleanHtml(tr("opensource.title"))}**: ${cleanHtml(tr("opensource.desc"))}
 - **${cleanHtml(tr("showcase.sync.title"))}**: ${cleanHtml(tr("showcase.sync.subtitle"))}
@@ -197,7 +197,7 @@ Rebase eliminates the custom boilerplate work between database, API, and UI by g
   }
 
   if (page === "agencies") {
-    return `# Rebase for Agencies
+    return `# Corabase for Agencies
 
 ## ${cleanHtml(tr("agencies.hero.title"))}
 ${cleanHtml(tr("agencies.hero.subtitle"))}
@@ -227,7 +227,7 @@ ${cleanHtml(tr("agencies.customize.title"))}
   }
 
   if (page === "about") {
-    return `# About Rebase
+    return `# About Corabase
 
 ## ${cleanHtml(tr("about.hero.title"))}
 ${cleanHtml(tr("about.hero.subtitle"))}
@@ -247,7 +247,7 @@ ${cleanHtml(tr("about.story.p3"))}
   }
 
   if (page === "backend") {
-    return `# Rebase — Backend & APIs
+    return `# Corabase — Backend & APIs
 
 Define your tables in TypeScript and get a complete API server.
 
@@ -261,9 +261,9 @@ Define your tables in TypeScript and get a complete API server.
   }
 
   if (page === "admin") {
-    return `# Rebase CMS
+    return `# Corabase CMS
 
-The admin panel that ships with a Rebase backend — a client of the same API, under the same policies.
+The admin panel that ships with a Corabase backend — a client of the same API, under the same policies.
 
 ## How it relates to the backend
 - **Derived from the tables**: the panel reads the tables the server serves at \`GET /api/schema/tables\` and builds a default view and form for each one.
@@ -282,7 +282,7 @@ The admin panel that ships with a Rebase backend — a client of the same API, u
   }
 
   if (page === "ai") {
-    return `# Rebase — AI & Agents
+    return `# Corabase — AI & Agents
 
 Let AI agents read, write, and act on your Postgres data autonomously.
 
@@ -294,9 +294,9 @@ Let AI agents read, write, and act on your Postgres data autonomously.
   }
 
   if (page === "studio") {
-    return `# Rebase Studio
+    return `# Corabase Studio
 
-The developer workspace inside the Rebase panel, running against your own Postgres.
+The developer workspace inside the Corabase panel, running against your own Postgres.
 
 ## Features
 - **SQL console**: Multiple tabs, autocomplete against your real schema, \`EXPLAIN\`, and results you can edit in place.
@@ -309,9 +309,9 @@ The developer workspace inside the Rebase panel, running against your own Postgr
   }
 
   if (page === "sdk") {
-    return `# Rebase typed SDK
+    return `# Corabase typed SDK
 
-A typed client library to interact with your Rebase backend from client-side or server-side TypeScript.
+A typed client library to interact with your Corabase backend from client-side or server-side TypeScript.
 
 ## Features
 - **Type Safety**: Automatic TypeScript types generated directly from your tables.
@@ -322,12 +322,12 @@ A typed client library to interact with your Rebase backend from client-side or 
   }
 
   if (page === "cli") {
-    return `# Rebase CLI & Tooling
+    return `# Corabase CLI & Tooling
 
-A powerful terminal CLI to scaffold, introspect, migrate, and deploy Rebase projects.
+A powerful terminal CLI to scaffold, introspect, migrate, and deploy Corabase projects.
 
 ## Core Commands
-- \`init\`: Initialize a new Rebase project in the current directory.
+- \`init\`: Initialize a new Corabase project in the current directory.
 - \`schema introspect\`: Read an existing PostgreSQL database and write \`defineTable\` files to \`backend/schema\`.
 - \`db push\`: Push schema changes to your database.
 - \`dev\`: Spin up the admin panel, API, and WebSocket server locally.
@@ -335,7 +335,7 @@ A powerful terminal CLI to scaffold, introspect, migrate, and deploy Rebase proj
   }
 
   if (page === "security") {
-    return `# Rebase — Security & Auth
+    return `# Corabase — Security & Auth
 
 Bulletproof, version-controlled access control for your PostgreSQL database.
 
@@ -348,7 +348,7 @@ Bulletproof, version-controlled access control for your PostgreSQL database.
   }
 
   if (page === "ui") {
-    return `# Rebase UI Components
+    return `# Corabase UI Components
 
 Tailwind-styled, accessible React components to build premium custom layouts.
 
@@ -360,7 +360,7 @@ Tailwind-styled, accessible React components to build premium custom layouts.
   }
 
   if (page === "startups") {
-    return `# Rebase for Startups
+    return `# Corabase for Startups
 
 Ship your product faster with schema-driven development. Eliminate backend boilerplate and focus on your core product.
 
@@ -373,27 +373,27 @@ Ship your product faster with schema-driven development. Eliminate backend boile
   }
 
   if (page === "developers") {
-    return `# Rebase — Developers Overview
+    return `# Corabase — Developers Overview
 
-Rebase is the open-source backend for Postgres, with an admin panel for your team. You declare Postgres tables in TypeScript; the schema, REST API, typed SDK and admin panel come out of them.
+Corabase is the open-source backend for Postgres, with an admin panel for your team. You declare Postgres tables in TypeScript; the schema, REST API, typed SDK and admin panel come out of them.
 
 ## Key Principles
 - **Schema-as-Code**: Your TypeScript definitions are the single source of truth.
-- **AST Generation**: Edits made in Rebase Studio are written back to your TypeScript files, and your files drive Studio.
+- **AST Generation**: Edits made in Corabase Studio are written back to your TypeScript files, and your files drive Studio.
 - **Extensible**: Override form fields and add custom dashboard views using standard React components.
 - **Lightweight**: Zero SSR, zero bloated monoliths — runs as a fast React SPA.
 `;
   }
 
   if (page === "product") {
-    return `# Rebase — Product overview
+    return `# Corabase — Product overview
 
-Rebase is the open-source backend for Postgres — REST, a typed SDK, realtime, auth, storage, functions and cron — with an admin panel for your team on top. Access rules compile to Postgres row-level security, so every client obeys them.
+Corabase is the open-source backend for Postgres — REST, a typed SDK, realtime, auth, storage, functions and cron — with an admin panel for your team on top. Access rules compile to Postgres row-level security, so every client obeys them.
 
 ## Key Components
-- **Rebase Backend**: a Hono server for REST, realtime over WebSocket, auth, storage, functions and cron.
-- **Rebase CMS**: the team's side of the admin panel — spreadsheet editing, forms, media and roles.
-- **Rebase Studio**: the developers' side — SQL editor, a visual schema editor that writes back to your TypeScript, RLS policies and logs.
+- **Corabase Backend**: a Hono server for REST, realtime over WebSocket, auth, storage, functions and cron.
+- **Corabase CMS**: the team's side of the admin panel — spreadsheet editing, forms, media and roles.
+- **Corabase Studio**: the developers' side — SQL editor, a visual schema editor that writes back to your TypeScript, RLS policies and logs.
 - **Typed SDK**: an isomorphic client for typed queries, auth, storage and realtime.
 - **Component library**: the React components the admin panel is built from.
 `;
@@ -423,13 +423,13 @@ Rebase is the open-source backend for Postgres — REST, a typed SDK, realtime, 
       `- **${tr("pricing.billing.resize.title")}**: ${cleanHtml(tr("pricing.billing.resize.app"))} ${cleanHtml(tr("pricing.billing.resize.db"))} ${cleanHtml(tr("pricing.billing.resize.db2"))}`,
       ...(burst ? [`- **${tr("pricing.billing.burst.title")}**: ${fill(tr("pricing.billing.burst.body"), burstValues)}`] : [])
     ].join("\n");
-    return `# Rebase pricing
+    return `# Corabase pricing
 
 ${tr("pricing.hero.headline")} ${burst ? tr("pricing.hero.headline2") : tr("pricing.hero.headline2.noburst")}
 
 ${lede} ${tr("pricing.hero.vat")}
 
-## Rebase Cloud: ${fill(tr("pricing.cloud.from"), { price: eur(from.amount) })}
+## Corabase Cloud: ${fill(tr("pricing.cloud.from"), { price: eur(from.amount) })}
 
 ${start}
 
@@ -450,7 +450,7 @@ ${start}
 - ${tr("pricing.dials.rate.disk")}: ${eur(rates.diskGbEur, 3)} ${tr("pricing.dials.per.gb")}
 - ${tr("pricing.dials.rate.secondCopy")}: ${tr("pricing.dials.rate.secondCopyValue")}
 
-${fill(tr("pricing.dials.rates.note"), { hours: String(HOURS_IN_MONTH) })} The calculator on https://rebase.pro/pricing uses the same list the console quotes from.
+${fill(tr("pricing.dials.rates.note"), { hours: String(HOURS_IN_MONTH) })} The calculator on https://corabase.dev/pricing uses the same list the console quotes from.
 
 ## ${tr("pricing.billing.title")}
 
@@ -468,23 +468,23 @@ ${tr("pricing.faq.trial.a")}
 
 ## Enterprise
 
-${cleanHtml(tr("pricing.ent.desc"))} Contact: hello@rebase.pro
+${cleanHtml(tr("pricing.ent.desc"))} Contact: hello@corabase.dev
 `;
   }
 
   if (page === "contact") {
-    return `# Contact Rebase Team
+    return `# Contact Corabase Team
 
 Get in touch for enterprise support, dedicated hosting plans, or custom database integrations.
 
-- **Email**: hello@rebase.pro
+- **Email**: hello@corabase.dev
 - **GitHub**: https://github.com/rebasepro/rebase
 - **Discord Community**: Join our developer community on Discord.
 `;
   }
 
   const pageTitle = page.charAt(0).toUpperCase() + page.slice(1).replace("-", " ");
-  return `# Rebase — ${pageTitle}
+  return `# Corabase — ${pageTitle}
 
 Manage your PostgreSQL database with a schema-driven admin panel and auto-generated APIs.
 

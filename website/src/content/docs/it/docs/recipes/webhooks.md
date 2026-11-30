@@ -1,5 +1,5 @@
 ---
-sourceHash: a5eff26fca2535c7
+sourceHash: 4df9715cc882c989
 title: "Ricetta: Integrazione webhook"
 sidebar_label: Webhooks
 description: Usa gli hook di tabella per inviare webhook a servizi esterni quando i dati cambiano, senza mantenere aperta la transazione di scrittura.
@@ -7,7 +7,7 @@ description: Usa gli hook di tabella per inviare webhook a servizi esterni quand
 
 ## Panoramica
 
-Usa gli [hook di tabella](/docs/collections/callbacks/) `afterSave` e `afterDelete` per notificare i servizi esterni quando i dati cambiano in Rebase.
+Usa gli [hook di tabella](/docs/collections/callbacks/) `afterSave` e `afterDelete` per notificare i servizi esterni quando i dati cambiano in Corabase.
 
 Due aspetti riguardanti questi hook determinano il modo in cui è scritta questa ricetta, e nessuno dei due è opzionale:
 

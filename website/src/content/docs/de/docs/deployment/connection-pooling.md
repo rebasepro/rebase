@@ -1,5 +1,5 @@
 ---
-sourceHash: 4561f107537e7ada
+sourceHash: 7440f5ca0c4bbcdc
 title: Connection-Pooling
 sidebar_label: Connection-Pooling
 description: Der pgbouncer-Dienst, den die selbstgehostete Compose-Datei für Aufrufer bereitstellt, die keine Verbindung aufrechterhalten können, und was durch Transaction-Pooling über seinen Port nicht mehr funktioniert.
@@ -29,7 +29,7 @@ Halten Sie die Summe von `PGBOUNCER_POOL_SIZE` über alle Pooler hinweg deutlich
 
 ## Was Transaction-Pooling ändert
 
-Ein gepoolter Client hält eine Serververbindung für die Dauer einer Transaktion und gibt sie anschließend wieder frei. Genau das ermöglicht es 500 Clients, sich 20 Verbindungen zu teilen. Drei Dinge funktionieren über diesen Port nicht mehr, und jedes davon wird von Rebase selbst genutzt – weshalb sich die Runtime direkt verbindet und dieser Port für andere Aufrufer gedacht ist:
+Ein gepoolter Client hält eine Serververbindung für die Dauer einer Transaktion und gibt sie anschließend wieder frei. Genau das ermöglicht es 500 Clients, sich 20 Verbindungen zu teilen. Drei Dinge funktionieren über diesen Port nicht mehr, und jedes davon wird von Corabase selbst genutzt – weshalb sich die Runtime direkt verbindet und dieser Port für andere Aufrufer gedacht ist:
 
 - **`LISTEN`/`NOTIFY`.** [Realtime](/docs/backend/realtime/) basiert darauf, und ein Listener benötigt eine Verbindung, die über eine Transaktion hinaus fortbesteht. `LISTEN` wird über den Pooler *akzeptiert* – er antwortet auf `LISTEN`, und danach kommt keine Benachrichtigung mehr an.
 - **Session-Status**: `SET` (im Gegensatz zu `SET LOCAL`), anweisungsübergreifend gehaltene Advisory Locks, `WITH HOLD`-Cursor, temporäre Tabellen. Die nächste Transaktion landet möglicherweise auf einer anderen Serververbindung, die nichts davon sieht. Beides schlägt auf dieselbe wenig hilfreiche Weise fehl: Mit einem einzelnen untätigen Client ist der Status meist noch vorhanden, sodass es beim Testen funktioniert und erst unter der Nebenläufigkeit fehlschlägt, für die der Pooler eigentlich eingeführt wurde.

@@ -26,7 +26,7 @@
  * function ("functions and procedures are available to logged-in users only"),
  * and a trigger is a function plus a binding. This is the same arrangement the
  * search helpers already have: excluded from Atlas's view by pattern, written
- * to a file Rebase applies itself, applied at boot by the schema ensure, and
+ * to a file Corabase applies itself, applied at boot by the schema ensure, and
  * appended to migrations by the CLI so a replay is complete.
  *
  * ## Why one function for every column

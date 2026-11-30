@@ -39,7 +39,7 @@ interface Shot {
     frames: number;
 }
 
-/* Rendered from the live demo at demo.rebase.pro rather than reused from the
+/* Rendered from the live demo at demo.corabase.dev rather than reused from the
    site's media library — dark mode at 1280x800, which is the size that keeps
    the app's own type readable once it sits in a window filling two thirds of a
    1920 frame. Rendered, not recorded: Playwright's recordVideo is locked to

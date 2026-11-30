@@ -1,8 +1,8 @@
 ---
-sourceHash: 3ef13c31e76183aa
+sourceHash: 07ff73af550670fb
 title: Authentifizierung
 sidebar_label: Authentifizierung
-description: Clientseitige Authentifizierung mit dem Rebase SDK — E-Mail/Passwort-Anmeldung, OAuth-Provider, Sitzungsverwaltung und Auth-Status-Listener.
+description: Clientseitige Authentifizierung mit dem Corabase SDK — E-Mail/Passwort-Anmeldung, OAuth-Provider, Sitzungsverwaltung und Auth-Status-Listener.
 ---
 
 ## Übersicht
@@ -190,7 +190,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 
 Ein Gast, der nie zurückkehrt, bleibt als Zeile bestehen. Ein Administrator bereinigt
 diese mit `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` und
-`client.admin.deleteGuests({ lastSeenBefore })` oder auf Rebase Cloud mit
+`client.admin.deleteGuests({ lastSeenBefore })` oder auf Corabase Cloud mit
 [`rebase cloud guests`](/docs/cli/cloud/#guests). Diese Methoden betreffen ausschließlich Gäste,
 und `deleteGuests` arbeitet in Batches: Wiederholen Sie den Aufruf, solange `remaining` nicht 0 ist, wobei
 `offset` auf die Anzahl der bisher übersprungenen Einträge gesetzt wird.
@@ -313,8 +313,8 @@ const client = createRebaseClient({
 | `"cookie"` | Ein vom Backend gesetztes **HttpOnly**-Cookie. Skripte auf Ihrer Seite können es nicht auslesen, was es XSS-sicher macht | Im Browser |
 | `"json"` | Im Response-Body zurückgegeben, im `storage` gespeichert (standardmäßig `localStorage`) | Außerhalb des Browsers (Node, Worker, React Native) und im Browser, wenn Sie einen eigenen `storage` übergeben |
 
-Der Cookie-Modus erfordert `auth.cookieAuth` im Backend: Die Rebase-Runtime (und damit
-Rebase Cloud) aktiviert dies immer, und seit Version 0.30 tut dies auch `initializeRebaseBackend`,
+Der Cookie-Modus erfordert `auth.cookieAuth` im Backend: Die Corabase-Runtime (und damit
+Corabase Cloud) aktiviert dies immer, und seit Version 0.30 tut dies auch `initializeRebaseBackend`,
 sofern nicht explizit `cookieAuth: false` gesetzt ist. Der Json-Modus funktioniert mit beiden: Seine Auth-Anfragen
 enthalten den Header `x-rebase-auth-flow: json`, worauf das Refresh-Token im Response-Body
 zurückgegeben wird. Ein Backend vor Version 0.29 liefert an einen Json-Client kein Token aus, sodass dessen Sitzung

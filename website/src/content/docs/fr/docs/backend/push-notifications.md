@@ -1,5 +1,5 @@
 ---
-sourceHash: 1decbd73d73d8d9b
+sourceHash: e840124a76b29f53
 title: Notifications push
 sidebar_label: Notifications push
 description: Web Push vers les navigateurs de vos utilisateurs — Chrome, Firefox, Edge et Safari sur iPhone, iPad et Mac — envoyé depuis des fonctions et des tâches cron avec rebase.push.
@@ -7,7 +7,7 @@ description: Web Push vers les navigateurs de vos utilisateurs — Chrome, Firef
 
 ## Vue d'ensemble
 
-Web Push affiche une notification sur l'écran de verrouillage ou le bureau d'un utilisateur lorsque votre application est fermée. Rebase prend en charge la partie serveur : il stocke l'abonnement de chaque navigateur, signe les messages avec vos clés VAPID, les chiffre afin que seul ce navigateur puisse les lire, et supprime les navigateurs qui se sont désabonnés.
+Web Push affiche une notification sur l'écran de verrouillage ou le bureau d'un utilisateur lorsque votre application est fermée. Corabase prend en charge la partie serveur : il stocke l'abonnement de chaque navigateur, signe les messages avec vos clés VAPID, les chiffre afin que seul ce navigateur puisse les lire, et supprime les navigateurs qui se sont désabonnés.
 
 Cela fonctionne dans tous les navigateurs prenant en charge l'API Push : Chrome et Android, Firefox, Edge, et Safari sur macOS, iPadOS et iOS. Sur iOS et iPadOS, l'application web doit d'abord être ajoutée à l'écran d'accueil.
 
@@ -197,7 +197,7 @@ const browsers = await rebase.push.subscriptionsOf("user-123");
 
 ## Vos propres données par navigateur
 
-Rebase stocke ce dont il a besoin pour distribuer un message et rien d'autre. Pour vos propres paramètres par navigateur, comme une heure de rappel, conservez une table indexée par l'identifiant d'abonnement. `subscribe()` renvoie cet identifiant dans le navigateur, et `subscriptionsOf()` le renvoie sur le serveur.
+Corabase stocke ce dont il a besoin pour distribuer un message et rien d'autre. Pour vos propres paramètres par navigateur, comme une heure de rappel, conservez une table indexée par l'identifiant d'abonnement. `subscribe()` renvoie cet identifiant dans le navigateur, et `subscriptionsOf()` le renvoie sur le serveur.
 
 ```typescript
 // backend/schema/reminder-settings.ts

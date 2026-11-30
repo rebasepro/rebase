@@ -30,7 +30,7 @@ const ID = "policy-anonymous-tautology";
  *     `auth.uid()`, not about Supabase: an anonymous caller there still carries
  *     the anon key's JWT, so `auth.role()` and `auth.jwt()` are non-null for it,
  *     and the same shape built on them is a bypass — see {@link CallerCall}.
- *   - Rebase / PostgREST-style stacks that coerce a missing id to a sentinel
+ *   - Corabase / PostgREST-style stacks that coerce a missing id to a sentinel
  *     (`'anonymous'`, `''`): the expression is true for signed-out callers, so it
  *     is a straight authentication bypass. This exact policy shipped in this
  *     project and granted anonymous access for weeks.
@@ -248,7 +248,7 @@ function unknownReading(shape: string): Reading {
  * Both schema spellings, deliberately.
  *
  * This runs over policy bodies read back from a live database, and those outlive
- * the release that wrote them: Rebase moved its helpers from `auth` to `rebase`
+ * the release that wrote them: Corabase moved its helpers from `auth` to `rebase`
  * at 1.0, so a database mid-migration holds both, and a Supabase database holds
  * `auth.*` for good. A security check that stops recognising a dangerous clause
  * because a schema was renamed is a check that silently turned itself off.
@@ -293,9 +293,9 @@ export interface CallerCall {
  * The ids that a signed-out caller can actually arrive with, so excluding one of
  * them is a real guard.
  *
- * `'anonymous'` is Rebase's `ANONYMOUS_USER_ID`; the empty string is what a
+ * `'anonymous'` is Corabase's `ANONYMOUS_USER_ID`; the empty string is what a
  * PostgREST-shaped stack leaves an unset claim as. Deliberately **not** the whole
- * of Rebase's `ANONYMOUS_USER_IDS`: that list also carries `'anon'`, the id the
+ * of Corabase's `ANONYMOUS_USER_IDS`: that list also carries `'anon'`, the id the
  * request path reported before the sentinel was unified, and a policy excluding
  * only `'anon'` does not exclude anyone on any server shipping today. Treating
  * `'anon'` as clearing is exactly the mistake this check now exists to catch.
@@ -317,7 +317,7 @@ const CALLER_ROLE: CallerCall = {
     sentinels: ["anon", "web_anon"]
 };
 
-/** Rebase's `roles()`, which coalesces an unset list to the empty string. */
+/** Corabase's `roles()`, which coalesces an unset list to the empty string. */
 const CALLER_ROLE_LIST: CallerCall = {
     onSupabase: "present",
     signedOutValue: "the empty string",
@@ -661,7 +661,7 @@ function excludedLiterals(conjunct: string): string[] | null {
     if (m) return [m[1]];
 
     // `ARRAY[` with no space is how Postgres stores it; `NOT IN (…)` reads
-    // back as this. Requiring `array [` missed every stored list, Rebase's own
+    // back as this. Requiring `array [` missed every stored list, Corabase's own
     // `authenticated()` included.
     m = /^callerid (?:<>|!=) all \( ?array ?\[(.*)\] ?\)$/.exec(conjunct);
     if (m) return literalList(m[1]);

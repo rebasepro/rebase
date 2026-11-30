@@ -121,7 +121,7 @@ export async function loadExtensions(): Promise<Record<string, unknown>> {
  *
  * Liveness cannot be answered by the pid — after a reboot the number belongs to
  * something else — nor by the port alone, for the same reason. Both would let
- * Rebase send a migration to a stranger. So the daemon publishes a token on a
+ * Corabase send a migration to a stranger. So the daemon publishes a token on a
  * second loopback port and the answer is only yes when the token matches.
  */
 /**

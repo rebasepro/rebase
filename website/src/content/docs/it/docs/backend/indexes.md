@@ -1,5 +1,5 @@
 ---
-sourceHash: f957d9b26ce4636f
+sourceHash: 25646b54ad705e13
 title: Indici
 sidebar_label: Indici
 description: Dichiara i normali indici Postgres su una tabella — btree, GIN e BRIN, parziali, compositi, covering e univoci — e perché quelli scritti a mano tendevano a scomparire.
@@ -37,14 +37,14 @@ dietro una clausola `where` — non aveva affatto una sede di dichiarazione.
 
 Quindi l'unico modo per averne uno era scriverlo a mano. E inoltre:
 
-:::caution[Se hai indici scritti a mano su una tabella gestita da Rebase]
+:::caution[Se hai indici scritti a mano su una tabella gestita da Corabase]
 `rebase db push` è dichiarativo. Un indice su una tabella gestita che risultava assente
 da `schema.sql` veniva conteggiato come deriva (drift), e Atlas pianificava un `DROP INDEX` per esso —
 che non è nella lista delle istruzioni distruttive, quindi l'applicazione approvata automaticamente lo
 eseguiva senza chiedere conferma. Ogni indice scritto a mano su una tabella gestita viveva con
 il tempo contato.
 
-Questo problema è stato risolto dalla regola di proprietà sottostante: un indice non creato da Rebase ora
+Questo problema è stato risolto dalla regola di proprietà sottostante: un indice non creato da Corabase ora
 è escluso dal diff in base al nome e non viene mai toccato. Dichiarare gli indici scritti a mano
 è comunque lo stato finale migliore — un indice dichiarato viene creato su un database pulito
 e su ogni tenant, mentre uno scritto a mano no — ma nel frattempo nulla andrà a eliminarli.
@@ -146,7 +146,7 @@ di operatori di un'estensione che il planner non è in grado di replicare.
 
 L'unicità su singola colonna si ottiene con `.unique()` sulla colonna stessa, e dichiararla anche
 qui viene rifiutato invece di essere accettato come sinonimo. `.unique()` compila in un vincolo
-`UNIQUE` inline il cui indice di supporto viene denominato da Postgres — non da Rebase — come
+`UNIQUE` inline il cui indice di supporto viene denominato da Postgres — non da Corabase — come
 `<table>_<column>_key`.
 
 ```ts
@@ -201,7 +201,7 @@ motivazione non comporta mai la ricostruzione di un indice.
 
 L'hash è calcolato sulla *semantica* dell'indice — metodo, colonne, ordine, unicità,
 colonne incluse, predicato — e non sul relativo codice SQL formattato, pertanto una modifica al modo in cui
-Rebase formatta il DDL non rinominerà mai alcunché nel tuo database.
+Corabase formatta il DDL non rinominerà mai alcunché nel tuo database.
 
 L'hash è fondamentale per il funzionamento. `CREATE INDEX IF NOT EXISTS` opera una corrispondenza sul **nome**,
 non sulla definizione: con un nome puramente leggibile, la modifica di una dichiarazione manterrebbe
@@ -222,20 +222,20 @@ La sequenza `_ix_`/`_ux_` seguita da sette caratteri esadecimali non è accessib
 `_gin`, `_trgm`, `_pkey`, `_key`, le distanze vettoriali, il prefisso `idx_` di auth. Di conseguenza,
 il nome da solo determina la proprietà:
 
-| L'indice | Nel piano? | Denominato da Rebase? | Cosa succede |
+| L'indice | Nel piano? | Denominato da Corabase? | Cosa succede |
 |---|---|---|---|
 | dichiarato | sì | sì | creato, poi mantenuto |
 | dichiarazione rimossa | no | sì | **eliminato (dropped)**, come previsto |
 | scritto a mano, o da introspezione | no | no | **escluso — non viene mai toccato** |
 
 In nessuno dei casi serve una conferma manuale. Rimuovere una dichiarazione *dovrebbe* eliminare l'indice
-in modo silenzioso; ciò che non deve mai essere eliminato è ciò che Rebase non ha creato. Questo è anche
+in modo silenzioso; ciò che non deve mai essere eliminato è ciò che Corabase non ha creato. Questo è anche
 ciò che rende sicuro il ciclo di introspezione: gli indici preesistenti di un database
-su cui hai puntato Rebase rimangono esterni finché qualcuno non li dichiara.
+su cui hai puntato Corabase rimangono esterni finché qualcuno non li dichiara.
 
 ### Dichiarare un indice già esistente
 
-Quando dichiari un indice che il database possiede già con un altro nome, Rebase
+Quando dichiari un indice che il database possiede già con un altro nome, Corabase
 ne assume la gestione anziché crearne un duplicato. Prima di creare un
 indice dichiarato mancante, `rebase db push`, `rebase db migrate` e il processo
 di boot cercano un indice preesistente sulla stessa tabella che corrisponda ad esso in ogni
@@ -254,11 +254,11 @@ Tutte queste parti devono coincidere:
 - il predicato. I caratteri di quoting, i cast letterali e le parentesi di Postgres vengono ignorati;
   qualsiasi altra discrepanza impedisce la corrispondenza.
 
-Rebase non tocca un indice preesistente, e compila quello dichiarato al suo fianco,
+Corabase non tocca un indice preesistente, e compila quello dichiarato al suo fianco,
 quando tale indice differisce in una qualsiasi di queste parti. Lo ignora anche quando una
 chiave è un'espressione, una chiave usa una classe di operatori o una collation non predefinita, l'indice
 è a supporto di un vincolo, l'indice risulta `INVALID`, oppure ha già un
-nome Rebase.
+nome Corabase.
 
 `rebase db generate` scrive ciascun indice dichiarato nella migrazione come
 `CREATE INDEX IF NOT EXISTS`, in modo tale che l'istruzione abbia successo nel caso in cui `rebase db migrate`
@@ -301,13 +301,13 @@ quella colonna: un include `hasMany` o `hasOne`, una lista nidificata come
 relazione `manyToMany`, e il controllo di `ON DELETE` quando una riga genitore viene rimossa. Senza
 un indice, ciascuna di queste operazioni esegue una scansione completa di ogni riga della tabella figlia.
 
-Per questo motivo Rebase ricava un btree standard per:
+Per questo motivo Corabase ricava un btree standard per:
 
 - il `localKey` di ogni [`belongsTo`](/docs/collections/relations/#belongsto--the-key-is-on-this-table)
   — che è anche la colonna letta dalla controparte `hasOne` / `hasMany`;
 - la colonna di destinazione di ogni tabella di giunzione `manyToMany`. La chiave primaria della giunzione
   `(source, target)` gestisce già le ricerche tramite la colonna di origine; il lato inverso
-  del collegamento necessita di questa. Essendo la giunzione una tabella gestita da Rebase, per questo caso
+  del collegamento necessita di questa. Essendo la giunzione una tabella gestita da Corabase, per questo caso
   non è prevista disattivazione.
 
 Misurazioni effettuate su Postgres 18 con cache calda, 1M di commenti distribuiti su 50k post:
@@ -344,7 +344,7 @@ relations: {
 `index` esiste unicamente su `belongsTo`: per le altre tipologie la foreign key è una
 colonna sulla tabella di destinazione (imposta `index` sulla relazione `belongsTo` della destinazione) o in una tabella di giunzione.
 
-Rebase esamina solo le tue tabelle per decidere questo aspetto, mai il database: sia `db
+Corabase esamina solo le tue tabelle per decidere questo aspetto, mai il database: sia `db
 push` che il boot devono ottenere il medesimo insieme di indici con gli stessi identici nomi, altrimenti
 il push successivo eliminerebbe ciò che il boot ha costruito. Un indice creato manualmente sulla
 stessa colonna, al di fuori di `indexes:`, non viene pertanto rilevato — dichiaralo in

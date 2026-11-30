@@ -13,7 +13,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import chalk from "chalk";
 import { hasCloudCredential, notLinkedGuidance } from "./context";
 
-const CP = "https://app.rebase.pro";
+const CP = "https://app.corabase.dev";
 
 /** A home directory whose credentials file holds `contexts`. */
 function homeWith(contexts: Record<string, { auth?: string }>): void {

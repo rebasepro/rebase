@@ -55,10 +55,10 @@ const CAPABILITIES: Capability[] = [
         Icon: ShieldCheck,
         title: "Agents draft. Humans approve.",
         desc: "Encode review boundaries directly in the table and its Postgres policies. An agent holding a scoped key can draft rows or stage updates, while only an operator in the panel can move a record to approved or sent.",
-        pills: ["schema-enforced states", "approval queues in Rebase CMS", "RLS write guards"],
+        pills: ["schema-enforced states", "approval queues in Corabase CMS", "RLS write guards"],
         screen: "backend/schema/outreach.ts",
         guardrailLabel: "Postgres WITH CHECK Gate",
-        guardrailDetail: "Agent INSERT with status='approved' → rejected by Postgres RLS · Operator approval required in Rebase CMS",
+        guardrailDetail: "Agent INSERT with status='approved' → rejected by Postgres RLS · Operator approval required in Corabase CMS",
         body: (
             <>
                 {line(0, <span className="text-tone-300">status: col.enum([</span>, <span className="text-emerald-300">"draft"</span>, <span className="text-tone-300">, </span>, <span className="text-emerald-300">"approved"</span>, <span className="text-tone-300">]),</span>)}
@@ -133,7 +133,7 @@ const CAPABILITIES: Capability[] = [
         label: "Agent skills",
         Icon: BookOpen,
         title: "Official agent skills",
-        desc: "Twenty-four maintained skills — tables, access rules, auth, realtime, storage, the SDK — written into your agent's own rules directory. It reads how Rebase works instead of guessing.",
+        desc: "Twenty-four maintained skills — tables, access rules, auth, realtime, storage, the SDK — written into your agent's own rules directory. It reads how Corabase works instead of guessing.",
         pills: ["Claude Code", "Cursor", "Windsurf", "Gemini CLI"],
         screen: "~/my-app",
         guardrailLabel: "24 Versioned Skills",
@@ -201,7 +201,7 @@ const CAPABILITIES: Capability[] = [
         pills: ["cron expressions", "typed handlers", "execution logs"],
         screen: "cron",
         guardrailLabel: "Audited Background Runs",
-        guardrailDetail: "Scheduled jobs run with explicit role bindings and structured execution logs visible in Rebase Studio",
+        guardrailDetail: "Scheduled jobs run with explicit role bindings and structured execution logs visible in Corabase Studio",
         body: (
             <div className="space-y-1.5">
                 <div className="grid grid-cols-[auto_1fr_auto] gap-4 text-tone-500 pb-1.5 border-b border-hairline">

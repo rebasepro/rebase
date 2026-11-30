@@ -1,7 +1,7 @@
 ---
-sourceHash: 97c35f9eb89a72e1
-title: Déployer Rebase sur Scaleway
-description: Découvrez comment déployer Rebase sur Scaleway pour une infrastructure cloud sécurisée et basée en France à l'aide de Serverless Containers.
+sourceHash: bd5e0d70cf0fcaf7
+title: Déployer Corabase sur Scaleway
+description: Découvrez comment déployer Corabase sur Scaleway pour une infrastructure cloud sécurisée et basée en France à l'aide de Serverless Containers.
 sidebar_label: Scaleway
 ---
 
@@ -9,7 +9,7 @@ Scaleway est un fournisseur de cloud européen basé en France, disposant de dat
 
 Utilisez les **Managed Databases** de Scaleway pour Postgres et les **Serverless Containers** pour le runtime.
 
-Rien sur cette page n'est spécifique à Scaleway concernant votre projet. Un déploiement Rebase est constitué de deux éléments distincts — l'image runtime publiée, et le **bundle** que `rebase build` génère — et ce même bundle s'exécute avec Docker Compose sur un ordinateur portable, sur Rebase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) ou ici même.
+Rien sur cette page n'est spécifique à Scaleway concernant votre projet. Un déploiement Corabase est constitué de deux éléments distincts — l'image runtime publiée, et le **bundle** que `rebase build` génère — et ce même bundle s'exécute avec Docker Compose sur un ordinateur portable, sur Corabase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) ou ici même.
 
 ## 1. Créer une base de données Postgres managée
 
@@ -47,7 +47,7 @@ docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
 docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
 ```
 
-Mettre à niveau Rebase ultérieurement consiste simplement à modifier cette ligne `FROM`. Votre bundle reste inchangé.
+Mettre à niveau Corabase ultérieurement consiste simplement à modifier cette ligne `FROM`. Votre bundle reste inchangé.
 
 ## 3. Déployer le Serverless Container
 

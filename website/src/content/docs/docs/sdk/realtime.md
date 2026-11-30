@@ -1,12 +1,12 @@
 ---
 title: Realtime Subscriptions
 sidebar_label: Realtime
-description: Subscribe to live data changes with the Rebase typed SDK using WebSocket-based realtime listeners.
+description: Subscribe to live data changes with the Corabase typed SDK using WebSocket-based realtime listeners.
 ---
 
 ## Overview
 
-The Rebase typed SDK provides real-time data subscriptions via WebSocket. When records change on the server, your subscribed callbacks fire immediately with the updated data.
+The Corabase typed SDK provides real-time data subscriptions via WebSocket. When records change on the server, your subscribed callbacks fire immediately with the updated data.
 
 The WebSocket connection is established automatically when a `websocketUrl` is available (derived from `baseUrl` by default). Reconnection and token refresh are handled for you. An outage that lasts more than about 15 seconds is reported once, to each subscription's `onError`, as `CONNECTION_LOST` — see [Authentication and Reconnection](#authentication-and-reconnection).
 
@@ -346,7 +346,7 @@ await client.realtime.channel(roomCode).join(); // opens with the key
 
 The key goes on the socket's address as `?affinity=`, and it replaces one already on a `websocketUrl` you set. `setAffinity(null)` clears it.
 
-- **It's an optimisation.** Rebase Cloud routes on it when a project runs more than one instance. Self-hosted, or behind a proxy that doesn't hash on it, it does nothing, and channels work the same: the bus still carries whatever spans instances, a group that is split by a scale-up included.
+- **It's an optimisation.** Corabase Cloud routes on it when a project runs more than one instance. Self-hosted, or behind a proxy that doesn't hash on it, it does nothing, and channels work the same: the bus still carries whatever spans instances, a group that is split by a scale-up included.
 - **It takes effect when the socket connects.** A socket already open stays where it is, and uses the new key the next time it connects. To move a client that is connected, make a new one, or set the key before its first `join()` or `listen()`.
 - **It decides where a socket lands, not what it may join.** Access to a channel doesn't depend on it, and the address ends up in access logs, so use a code rather than a secret or anything personal.
 

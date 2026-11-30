@@ -34,7 +34,7 @@ const CLOUD_RUN: EnvLike = {
     K_CONFIGURATION: "my-api"
 };
 
-/** GKE pod running the same image (app.rebase.pro shape). */
+/** GKE pod running the same image (app.corabase.dev shape). */
 const GKE: EnvLike = {
     NODE_ENV: "production",
     KUBERNETES_SERVICE_HOST: "10.0.0.1",

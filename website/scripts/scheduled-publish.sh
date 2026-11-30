@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Rebuilds and deploys rebase.pro from committed `origin/main`, on a schedule.
+# Rebuilds and deploys corabase.dev from committed `origin/main`, on a schedule.
 #
 # It exists because blog posts are date-gated (see src/utils/blog.ts): a post
 # with a future `pubDate` is not built at all until a build runs past that date.
@@ -57,12 +57,12 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 notify() {
 	local msg="$1"
 	if [ -x "$NOTIFIER" ]; then
-		"$NOTIFIER" -title "Rebase publish failed" -message "$msg" \
+		"$NOTIFIER" -title "Corabase publish failed" -message "$msg" \
 			-sound Basso -open "file://$LOG" >/dev/null 2>&1 || true
 	fi
-	/usr/bin/osascript -e "display notification \"$msg\" with title \"Rebase publish failed\" sound name \"Basso\"" >/dev/null 2>&1 || true
+	/usr/bin/osascript -e "display notification \"$msg\" with title \"Corabase publish failed\" sound name \"Basso\"" >/dev/null 2>&1 || true
 	{
-		echo "Rebase scheduled publish FAILED"
+		echo "Corabase scheduled publish FAILED"
 		echo "$(date '+%Y-%m-%d %H:%M:%S')"
 		echo
 		echo "$msg"
@@ -120,7 +120,7 @@ ln -sfn "$REPO/node_modules" "$WT/node_modules"
 ln -sfn "$REPO/website/node_modules" "$WT/website/node_modules"
 
 COMMIT=$("$GIT" -C "$WT" -c core.fsmonitor=false rev-parse --short HEAD)
-log "building rebase.pro at origin/main ($COMMIT)"
+log "building corabase.dev at origin/main ($COMMIT)"
 
 cd "$WT/website"
 "$PNPM" build || fail "site build failed"
@@ -176,7 +176,7 @@ log "deploying to firebase hosting (rebase-578f2)"
 # false alarm on a Tuesday morning is how a check earns its way to /dev/null.
 log "verifying the published JSON Schema matches $COMMIT"
 /usr/bin/env node "$WT/tooling/scripts/check-published-schema.mjs" --live --wait 90 \
-	|| fail "deployed, but rebase.pro is not serving this commit's rebase.json schema — every editor is validating against the old one"
+	|| fail "deployed, but corabase.dev is not serving this commit's rebase.json schema — every editor is validating against the old one"
 
 rm -f "$MARKER" 2>/dev/null || true
 log "──────── deployed $COMMIT ────────"

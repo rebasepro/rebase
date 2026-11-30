@@ -174,7 +174,7 @@ export class SDKQueryBuilder<M extends Record<string, unknown> = Record<string, 
      * `_distance` on each row, and any `where` / `orderBy` on the same query is
      * a filter applied before the ordering — distance decides the order.
      *
-     * You supply the query vector. Rebase stores and searches embeddings; it
+     * You supply the query vector. Corabase stores and searches embeddings; it
      * does not produce them, so this is where whatever model you already use
      * for the stored vectors gets called.
      *

@@ -1,11 +1,11 @@
 # The stock bundle
 
-What a new Rebase Cloud project runs before anybody deploys code to it — the
+What a new Corabase Cloud project runs before anybody deploys code to it — the
 reason a project created in the console (or provisioned for an agent with no
 account) is a working backend at once, the way a new Firebase or Supabase
 project is.
 
-It is an ordinary Rebase project with no code of its own:
+It is an ordinary Corabase project with no code of its own:
 
 - **`backend/`** has no `schema/`, so the runtime introspects the project's
   database and serves every table with row-level security on. A table created

@@ -1,8 +1,8 @@
 ---
-sourceHash: 14cb375a352ba487
+sourceHash: 16a76ee38e2288d4
 title: Armazenamento e Arquivos
 sidebar_label: Armazenamento
-description: Faça upload, download, listagem e exclusão de arquivos usando o módulo de armazenamento do SDK tipado do Rebase.
+description: Faça upload, download, listagem e exclusão de arquivos usando o módulo de armazenamento do SDK tipado do Corabase.
 ---
 
 ## Visão Geral

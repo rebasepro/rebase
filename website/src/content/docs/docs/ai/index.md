@@ -1,22 +1,22 @@
 ---
 title: AI & Agents
 sidebar_label: Overview
-description: What Rebase ships for AI coding assistants and autonomous agents — an MCP server, project-local agent skills, scaffolded instruction files, and the credential model that decides what an agent can actually reach.
+description: What Corabase ships for AI coding assistants and autonomous agents — an MCP server, project-local agent skills, scaffolded instruction files, and the credential model that decides what an agent can actually reach.
 ---
 
-**To use Claude with your Rebase projects, add the [Rebase connector](/docs/ai/rebase-connector/).**
+**To use Claude with your Corabase projects, add the [Corabase connector](/docs/ai/rebase-connector/).**
 In Claude, open **Settings → Connectors → Add custom connector**, enter
-`https://app.rebase.pro/mcp`, and sign in with your Rebase account. Your Rebase
+`https://app.corabase.dev/mcp`, and sign in with your Corabase account. Your Corabase
 Cloud projects are there at once; add each self-hosted server once with
 `rebase cloud connect https://your-app.com`. One connector reaches all of them.
 
-Beyond that, Rebase ships five separate things for AI assistants, and they solve
+Beyond that, Corabase ships five separate things for AI assistants, and they solve
 different problems. It is worth knowing which one you are reaching for:
 
 | | What it is | Who consumes it |
 |---|---|---|
-| [**Rebase connector**](/docs/ai/rebase-connector) | One hosted MCP connector at `app.rebase.pro/mcp` for every project you run, on Rebase Cloud or self-hosted: data, schema, cron, and on Cloud deploys, env and logs | Claude on the web, desktop and mobile, as you |
-| [**MCP server**](/docs/ai/mcp) | A stdio Model Context Protocol server with 53 tools over your schema, data, users, storage, cron, dev server and Rebase Cloud project | An assistant, at runtime |
+| [**Corabase connector**](/docs/ai/rebase-connector) | One hosted MCP connector at `app.corabase.dev/mcp` for every project you run, on Corabase Cloud or self-hosted: data, schema, cron, and on Cloud deploys, env and logs | Claude on the web, desktop and mobile, as you |
+| [**MCP server**](/docs/ai/mcp) | A stdio Model Context Protocol server with 53 tools over your schema, data, users, storage, cron, dev server and Corabase Cloud project | An assistant, at runtime |
 | [**Agent skills**](/docs/ai/skills) | 24 Markdown skill files written into your repo by `rebase skills install` | An assistant, as reference material |
 | [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus per-assistant pointer files, written by `rebase init` | An assistant, as always-on rules |
 | [**API keys**](/docs/backend/api-keys) | Machine credentials holding [scopes](/docs/backend/roles-and-scopes), per table and per operation | Anything calling the HTTP API |
@@ -27,12 +27,12 @@ fifth is the only one that decides what it may actually do.
 ## The part that matters: what an agent may touch
 
 An agent with tools over your database is an ordinary API caller that happens to
-decide its own next request. Rebase does not try to constrain it with
+decide its own next request. Corabase does not try to constrain it with
 instructions — a prompt is not an access-control mechanism, and an agent that
 reads your rows is reading text that somebody else may have written. The
 constraint has to live below the agent, in the credential it carries.
 
-Rebase gives that credential two independent gates:
+Corabase gives that credential two independent gates:
 
 1. **The key's scopes.** Declared per operation *and*, when you want, per
    table: `data:read:articles`, `data:write:articles`. `data:delete` is
@@ -67,7 +67,7 @@ before you point an assistant at anything you care about.
 
 ## Vector search
 
-Rebase has a first-class `vector` property type on Postgres and a
+Corabase has a first-class `vector` property type on Postgres and a
 `.vectorSearch()` query method with `cosine`, `l2` and `inner_product` distance.
 It is already documented, in two places rather than one:
 
@@ -77,9 +77,9 @@ It is already documented, in two places rather than one:
   `vector_search`, `vector`, `vector_distance` and `vector_threshold` query
   parameters
 
-Three things to know before designing around it. **Rebase stores and searches
+Three things to know before designing around it. **Corabase stores and searches
 embeddings; it does not compute them** — there is no embedding provider, model
-setting or API key anywhere in Rebase, so producing the vectors is your job.
+setting or API key anywhere in Corabase, so producing the vectors is your job.
 **pgvector is a prerequisite, and installing it is opt-in.**
 `database({ extensions: ["vector"] })` in `backend/resources.ts` lets `rebase db
 push` and the boot schema-ensure run `CREATE EXTENSION IF NOT EXISTS vector` for
@@ -99,7 +99,7 @@ mechanism and the two do not interact.
 
 ## Where to go next
 
-- [Rebase connector](/docs/ai/rebase-connector) — Claude, connected to every project you run
+- [Corabase connector](/docs/ai/rebase-connector) — Claude, connected to every project you run
 - [MCP Server](/docs/ai/mcp) — connect Claude Code, Cursor or any MCP client
 - [Agent Skills](/docs/ai/skills) — `rebase skills install` and the 24 skills
 - [AI Instruction Files](/docs/ai/instruction-files) — the scaffolded rules pattern

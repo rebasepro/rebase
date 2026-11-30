@@ -1,5 +1,5 @@
 ---
-sourceHash: c6b95df3140b1b02
+sourceHash: 5a1b0eaf68fab44e
 slug: de/docs/upgrading/0-21-to-0-23
 title: Upgrade von 0.21 auf 0.23
 sidebar_label: 0.21 → 0.23
@@ -75,7 +75,7 @@ grep -rnE "(EXPIRES_IN|ExpiresIn)" .env* config
 ## 36. Ein eigenes Auth-Repository braucht `unlinkUserIdentity`, sonst werden manche Anmeldungen abgelehnt
 
 Beim ersten Mal, dass jemand die Adresse eines nicht verifizierten Kontos nachweist, per Magic Link,
-E-Mail-Code oder Passwort-Reset, entfernt Rebase jede verknüpfte Anmelde-Identität, deren
+E-Mail-Code oder Passwort-Reset, entfernt Corabase jede verknüpfte Anmelde-Identität, deren
 Anbieter diese Adresse nicht verifiziert hat ([37](#37-ein-nicht-verifiziertes-konto-verliert-beim-ersten-verifizieren-seiner-adresse-alles-was-niemand-bewiesen-hat)).
 Es tut dies über das neue optionale `unlinkUserIdentity` des Repositorys. Ein
 Repository ohne dieses beantwortet eine solche Anmeldung mit `409 UNVERIFIED_IDENTITIES`,

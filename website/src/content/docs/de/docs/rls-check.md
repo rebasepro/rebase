@@ -1,8 +1,8 @@
 ---
-sourceHash: cd9f3ee19e982c40
+sourceHash: 4a3673a8f299bc6e
 slug: de/docs/rls-check
 title: rls-check
-description: Überprüfen Sie Row-Level Security auf jeder PostgreSQL-Datenbank – Supabase, Neon, RDS oder Ihrem eigenen Server. Schreibgeschützt, keine Registrierung, kein Rebase erforderlich.
+description: Überprüfen Sie Row-Level Security auf jeder PostgreSQL-Datenbank – Supabase, Neon, RDS oder Ihrem eigenen Server. Schreibgeschützt, keine Registrierung, kein Corabase erforderlich.
 ---
 
 # rls-check
@@ -12,7 +12,7 @@ Tabellen, die mit deaktivierter Row-Level Security bereitgestellt werden, Polici
 als wahr ausgewertet werden, Views, die direkt an der RLS ihrer Basistabellen vorbeilesen, und Join-Tabellen,
 die vergessen wurden, während ihre beiden Endpunkte abgesichert wurden.
 
-Es funktioniert mit **jedem** Postgres – Supabase, Neon, RDS, Cloud SQL oder einem Server, den Sie selbst betreiben. Es erfordert kein Rebase und ist nützlich, unabhängig davon, ob Sie es jemals einsetzen oder nicht.
+Es funktioniert mit **jedem** Postgres – Supabase, Neon, RDS, Cloud SQL oder einem Server, den Sie selbst betreiben. Es erfordert kein Corabase und ist nützlich, unabhängig davon, ob Sie es jemals einsetzen oder nicht.
 
 ```bash
 npx @rebasepro/rls-check
@@ -55,11 +55,11 @@ Passworts auszugeben, lehnt `rls-check` die Zeichenfolge ab und meldet dies.
 | Option | Bedeutung |
 | --- | --- |
 | `--json` | Maschinenlesbare Ausgabe auf stdout und sonst nichts auf stdout |
-| `--format <name>` | `text` (Standard), `json` (identisch mit `--json`) oder `agent`: ein einzelnes JSON-Dokument für einen Coding-Agenten, bei dem jeder Befund die fehlerhafte Tabelle und Policy, das behebende SQL sowie die entsprechenden Rebase-`securityRules` enthält |
+| `--format <name>` | `text` (Standard), `json` (identisch mit `--json`) oder `agent`: ein einzelnes JSON-Dokument für einen Coding-Agenten, bei dem jeder Befund die fehlerhafte Tabelle und Policy, das behebende SQL sowie die entsprechenden Corabase-`securityRules` enthält |
 | `--html <path>` | Schreibt zusätzlich einen in sich geschlossenen HTML-Bericht an diesen Pfad. Eine einzelne Datei, keine Netzwerkanfragen |
 | `--schema <name>` | Beschränkt den Scan auf ein Schema. Wiederholbar oder kommagetrennt |
 | `--role <name>` | Behandelt diese Rolle als eine, unter der ein nicht vertrauenswürdiger Aufrufer ankommt, zusätzlich zu `anon`, `authenticated`, `web_anon` und `rebase_user`. Wiederholbar oder kommagetrennt |
-| `--request-role <name>` | Die Rolle, unter der eine Rebase-App auf dieser Datenbank Anfragen ausführt, anstelle von `rebase_user` (die Einstellung `rls.requestRole`). Ohne diese Angabe werden die Rollen verwendet, die die Datenbank in `rebase.schema_meta` aufgezeichnet hat, danach `rebase_user`. Wiederholbar oder kommagetrennt |
+| `--request-role <name>` | Die Rolle, unter der eine Corabase-App auf dieser Datenbank Anfragen ausführt, anstelle von `rebase_user` (die Einstellung `rls.requestRole`). Ohne diese Angabe werden die Rollen verwendet, die die Datenbank in `rebase.schema_meta` aufgezeichnet hat, danach `rebase_user`. Wiederholbar oder kommagetrennt |
 | `--fail-on <severity>` | Beendet mit Exit-Code 1 ab diesem Schweregrad oder höher. Standard ist `high`; `none` schlägt nie fehl |
 | `--only <id>` | Führt nur diese Prüfungen aus. Wiederholbar oder kommagetrennt |
 | `--skip <id>` | Überspringt diese Prüfungen. Wiederholbar oder kommagetrennt |
@@ -108,7 +108,7 @@ Datenbank aussehen.
     DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
 
-**Ein neues Rebase-Projekt besteht dies am ersten Tag nicht, und das ist auch so beabsichtigt.** Das
+**Ein neues Corabase-Projekt besteht dies am ersten Tag nicht, und das ist auch so beabsichtigt.** Das
 `defaultRls` des Scaffolds öffnet den Lesezugriff für jeden – `{ operation: "select", access:
 "public" }` in `backend/schema/index.ts`, was `authors` und `tags` mit `rls: "inherit"` übernehmen –,
 sodass jeweils ein kritischer Befund `policy-always-true` gemeldet wird. (`posts` deklariert eigene
@@ -140,7 +140,7 @@ nur die halbe Antwort zu lesen.
 
 `--format agent` gibt ein einzelnes JSON-Dokument für einen Coding-Agenten aus, der das Gefundene behebt.
 Jeder Befund nennt seine Prüfungs-ID und das fehlerhafte Objekt (`target.table`, `target.policy`, …) und
-enthält eine `remediation`: `apply` (`sql`; `rebase-config`, wenn Rebase die Policy bei jedem Booten aus
+enthält eine `remediation`: `apply` (`sql`; `rebase-config`, wenn Corabase die Policy bei jedem Booten aus
 dem `rls` einer Tabelle neu erstellt; oder `manual`), ausführbares `sql`, das pro Prüfung generiert wird,
 die `placeholders`, die zuerst ausgefüllt werden müssen, und `rebase` – derselbe Fix als `rls` der Tabelle
 mit einem Auszug von `defineTable(…, { rls })` für `backend/schema/`, oder die Begründung, warum Regeln
@@ -237,9 +237,9 @@ tatsächlichen Katalog, was das Audit überhaupt erst möglich macht. Es bedeute
 nichts im Bericht beschreibt, was *diese* Verbindung erlebt. Die Befunde beziehen sich darauf,
 was andere Rollen erhalten.
 
-### Auf einer Rebase-Datenbank die Regel ändern, nicht die Policy
+### Auf einer Corabase-Datenbank die Regel ändern, nicht die Policy
 
-Jede Policy auf einem Rebase-Deployment wird aus dem `rls` einer Tabelle kompiliert, und die
+Jede Policy auf einem Corabase-Deployment wird aus dem `rls` einer Tabelle kompiliert, und die
 Runtime **überprüft diese bei jedem Start**: Jede generierte Policy trägt einen Stempel (einen
 `rebase:<hash>`-Kommentar) dessen, was kompiliert und was von Postgres gespeichert wurde. Eine
 Tabelle, deren Policies nicht mehr damit übereinstimmen, wird anhand der Konfiguration neu angewendet.
@@ -326,8 +326,8 @@ ALTER POLICY "your_policy" ON "public"."your_table"
     USING (user_id = rebase.uid());
 ```
 
-Auf einer Rebase-Datenbank ist der Fix die Regel der Tabelle anstelle dieses Statements – siehe
-[Ändern Sie die Regel, nicht die Policy](#auf-einer-rebase-datenbank-die-regel-ändern-nicht-die-policy). Ein
+Auf einer Corabase-Datenbank ist der Fix die Regel der Tabelle anstelle dieses Statements – siehe
+[Ändern Sie die Regel, nicht die Policy](#auf-einer-corabase-datenbank-die-regel-ändern-nicht-die-policy). Ein
 Standard-Scaffold meldet diese Prüfung für `posts`, `authors` und `tags` standardmäßig.
 
 ### policy-anonymous-tautology
@@ -335,7 +335,7 @@ Standard-Scaffold meldet diese Prüfung für `posts`, `authors` und `tags` stand
 **Policy prüft nur, ob eine Aufrufer-ID vorhanden ist.** Schweregrad hängt von der Plattform ab.
 
 Der Ausdruck hat die Form `rebase.uid() IS NOT NULL` (oder `auth.uid()` auf Supabase und auf einer vor
-Version 1.0 bereitgestellten Rebase-Datenbank): Er trennt angemeldete von nicht angemeldeten Aufrufern,
+Version 1.0 bereitgestellten Corabase-Datenbank): Er trennt angemeldete von nicht angemeldeten Aufrufern,
 grenzt jedoch keine Zeilen ein. Jeder angemeldete Benutzer erreicht jede Zeile, die die Policy abdeckt.
 
 Der Schweregrad ist plattformabhängig, und diese Unterscheidung ist wichtig:
@@ -347,13 +347,13 @@ Der Schweregrad ist plattformabhängig, und diese Unterscheidung ist wichtig:
   Anon-Key des Projekts, sodass `auth.role()` gleich `'anon'` ist und `auth.jwt()` den Claims dieses
   Schlüssels entspricht. Die gleiche Form, aufgebaut auf einem von beiden, ist *für nicht angemeldete
   Aufrufer wahr* und wird als **kritisch** gemeldet.
-- **Auf Rebase oder PostgREST**, wo eine leere Aufrufer-ID in einen `'anonymous'`-Sentinel umgewandelt
+- **Auf Corabase oder PostgREST**, wo eine leere Aufrufer-ID in einen `'anonymous'`-Sentinel umgewandelt
   wird, ist der Ausdruck *auch für nicht angemeldete Aufrufer wahr*. Gemeldet als **kritisch**.
 - **Auf einer nicht erkannten Plattform** wird dies als **mittel** gemeldet, da die Frage, ob es sich
   um eine Lücke handelt, davon abhängt, ob Ihr Stack einen solchen Sentinel verwendet.
 
-Eine Datenbank gilt als Rebase-Datenbank, wenn sie das `rebase`-Schema besitzt. Die Rolle `rebase_user`
-entscheidet dies nicht, da Rollen dem gesamten Server gehören und ein Server, der eine Rebase-App hostet,
+Eine Datenbank gilt als Corabase-Datenbank, wenn sie das `rebase`-Schema besitzt. Die Rolle `rebase_user`
+entscheidet dies nicht, da Rollen dem gesamten Server gehören und ein Server, der eine Corabase-App hostet,
 auch andere Datenbanken enthalten kann.
 
 ```sql
@@ -366,8 +366,8 @@ ALTER POLICY "your_policy" ON "public"."your_table"
 ```
 
 Das vorgeschlagene SQL wird mit der Funktion für die Aufrufer-ID ausgegeben, die Ihre Datenbank tatsächlich
-besitzt: `rebase.uid()` auf einer Rebase-Datenbank, `auth.uid()` auf Supabase und PostgREST. Beide Schreibweisen
-werden beim Lesen von Policies erkannt, sodass eine Rebase-Datenbank, die sich mitten in der Migration vom
+besitzt: `rebase.uid()` auf einer Corabase-Datenbank, `auth.uid()` auf Supabase und PostgREST. Beide Schreibweisen
+werden beim Lesen von Policies erkannt, sodass eine Corabase-Datenbank, die sich mitten in der Migration vom
 Vor-1.0-Schema `auth` befindet, weiterhin überprüft wird.
 
 ### policy-authenticated-tautology
@@ -378,7 +378,7 @@ Die korrigierte Form der obigen Prüfung – `rebase.uid() IS NOT NULL AND rebas
 'anonymous'` – und die Stelle, an der Entwickler oft stehenbleiben. Sie schließt nicht angemeldete Aufrufer
 tatsächlich aus. Was sie jedoch nicht tut, ist, Zeilen einzugrenzen: Übrig bleibt *jedes registrierte Konto
 darf jede Zeile dieser Tabelle lesen*, was eine andere Aussage ist als die, die normalerweise beabsichtigt
-war. In einem Rebase-Projekt ist dies eine Regel, deren `condition` aus `policy.authenticated()` und nichts
+war. In einem Corabase-Projekt ist dies eine Regel, deren `condition` aus `policy.authenticated()` und nichts
 anderem besteht, was die Datenbank als `rebase.uid() <> ALL (ARRAY['anonymous', 'anon'])` speichert.
 Eine Regel, deren Bedingung lediglich `policy.registered()` lautet, wird ebenfalls gemeldet: Ihr zusätzliches
 `NOT rebase.is_anonymous()` hält Gäste fern und grenzt ebenfalls keine Zeilen ein, sodass jedes Konto, das
@@ -468,10 +468,10 @@ Eine Policy erreicht einen nicht authentifizierten Aufrufer über `TO public`, �
 `anon` oder `web_anon` oder über eine Rolle, deren Mitglied eine dieser Rollen ist: `TO app_writer`
 zählt, wenn `anon` die Rolle `app_writer` erbt.
 
-Auf Rebase gibt es keine `anon`-Rolle. Jede Anfrage wird als `rebase_user` ausgeführt, einschließlich
+Auf Corabase gibt es keine `anon`-Rolle. Jede Anfrage wird als `rebase_user` ausgeführt, einschließlich
 einer nicht angemeldeten Anfrage, wenn die API dies zulässt (`AUTH_REQUIRE=false` oder `auth.requireAuth: false`),
 und jedes Gastkonto aus einer anonymen Anmeldung. Die Datenbank kann diese Einstellung nicht sehen, daher
-wird auf Rebase ein Schreibvorgang, den nur `rebase_user` erreicht, als heuristisch gemeldet. Wenn das API-Gate
+wird auf Corabase ein Schreibvorgang, den nur `rebase_user` erreicht, als heuristisch gemeldet. Wenn das API-Gate
 aktiviert und die Gast-Anmeldung deaktiviert ist, erreichen nur angemeldete Benutzer die Policy – und diese
 können weiterhin jede beliebige Zeile schreiben. Grenzen Sie die Schreibregel der Tabelle auf den Aufrufer
 (ein `ownerField`) oder auf `roles` ein.
@@ -611,7 +611,7 @@ ist schlechter als gar keines.
 
 ## Verwandte Themen
 
-- [Row-Level Security](/docs/collections/security-rules) – das `rls` einer Rebase-Tabelle, das zu den
+- [Row-Level Security](/docs/collections/security-rules) – das `rls` einer Corabase-Tabelle, das zu den
   von diesem Tool überprüften Policies kompiliert wird.
 - [Nur Backend](/docs/getting-started/headless/) – warum eine Tabelle ohne Policy in einem Headless-Projekt
   überhaupt nicht ausgeliefert wird.

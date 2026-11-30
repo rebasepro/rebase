@@ -11,7 +11,7 @@
  * That gap is not theoretical. It let a landing page ship `createClient()`
  * (never exported — the function is `createRebaseClient`), `client.orders
  * .retrieve(...)` and `.list(...)` (neither exists), `rebase.init({projectId})`
- * (a Firebase-shaped API Rebase never had), `.where("status", "eq", ...)`
+ * (a Firebase-shaped API Corabase never had), `.where("status", "eq", ...)`
  * (the operator is `"=="`), and `channel.on("message", ...)` — the exact call
  * `check-api-names.mjs` was built to catch, sitting on the page a reader is
  * most likely to copy from first.

@@ -440,7 +440,7 @@ async function stripCarvedOutFromNewestMigration(schemaDir: string): Promise<boo
     // destroys a column the developer never asked to lose.
     if (result.unhandled.length > 0) {
         outError(chalk.red(
-            `\n  ✗ ${newest} drops an object Rebase manages outside Atlas, in a form the CLI`
+            `\n  ✗ ${newest} drops an object Corabase manages outside Atlas, in a form the CLI`
         ));
         outError(chalk.red("    could not remove:"));
         for (const statement of result.unhandled) {
@@ -460,11 +460,11 @@ async function stripCarvedOutFromNewestMigration(schemaDir: string): Promise<boo
         fs.rmSync(file);
         out(chalk.gray(
             `  ✓ Dropped ${newest} — it planned nothing but the removal of columns\n` +
-            "    Atlas cannot see and Rebase applies itself."
+            "    Atlas cannot see and Corabase applies itself."
         ));
     } else {
         fs.writeFileSync(file, result.sql, "utf-8");
-        out(chalk.gray(`  ✓ Kept Rebase's own columns out of ${newest} (${result.removed.length} statement(s))`));
+        out(chalk.gray(`  ✓ Kept Corabase's own columns out of ${newest} (${result.removed.length} statement(s))`));
     }
 
     await runAtlas("migrate", ["hash", "--dir", migrationsDirArg()], schemaDir);
@@ -532,7 +532,7 @@ async function constraintsOrNone(databaseUrl: string | undefined): Promise<Exist
  * `db push` stops before a destructive change; `db generate` wrote the same
  * `DROP COLUMN` into a file without a word, and `db migrate` applied it. Only
  * the part Atlas planned is read: what is appended after it (the search
- * rebuild, policies, triggers) is Rebase's own and puts back what it drops.
+ * rebuild, policies, triggers) is Corabase's own and puts back what it drops.
  * A report, not a refusal — the exit code is unchanged.
  */
 async function reportDestructiveMigration(migrationSql: string, migrationFile: string, databaseUrl: string | undefined): Promise<void> {
@@ -699,7 +699,7 @@ async function dbSchemaCommand(
 ): Promise<void> {
     if (subcommand === "generate") {
         out("");
-        out(chalk.bold("  📦 Rebase DB Generate"));
+        out(chalk.bold("  📦 Corabase DB Generate"));
         out(chalk.gray("  Step 1/2: Generating Drizzle schema & Postgres DDL from backend/schema..."));
         out("");
         await schemaCommand("generate", rawArgs, { nextStep: false });
@@ -888,7 +888,7 @@ async function dbSchemaCommand(
         if (nextStep.length > 0) out("");
     } else {
         out("");
-        out(chalk.bold(`  🗄️  Rebase DB ${subcommand.charAt(0).toUpperCase() + subcommand.slice(1)}`));
+        out(chalk.bold(`  🗄️  Corabase DB ${subcommand.charAt(0).toUpperCase() + subcommand.slice(1)}`));
         out("");
 
         if (subcommand === "push") {
@@ -927,7 +927,7 @@ async function dbSchemaCommand(
             // push's one transaction never builds one while holding the
             // table's writes. See `schema/push-index-prebuild.ts`. A dry-run
             // only names them.
-            // First of all: relation columns a pre-0.13 Rebase named the old
+            // First of all: relation columns a pre-0.13 Corabase named the old
             // way (`categorie_id`) are renamed — the lossless, metadata-only
             // statement boot runs — so Atlas does not plan them as a drop and
             // an add. See `schema/push-legacy-renames.ts`.
@@ -988,7 +988,7 @@ async function dbSchemaCommand(
             // instruction to drop it. So the dependant is invisible exactly
             // where it would have to be visible.
             //
-            // Rebase owns those columns, so it takes them out of the way and
+            // Corabase owns those columns, so it takes them out of the way and
             // `applySearchDdl` puts them back below — the same drop-and-re-apply
             // the search stamp guard already prescribes when a block changes.
             const generatedConflicts = databaseUrl
@@ -1108,11 +1108,11 @@ async function dbSchemaCommand(
             }
 
             // Before the destructive gate, and separately from it: this is not a
-            // change the operator can approve their way through. Rebase has no
+            // change the operator can approve their way through. Corabase has no
             // copy of the expression, so there is nothing to put back.
             if (unowned.length > 0) {
                 outError(formatForeignGeneratedColumnBanner(unowned));
-                throw new CommandStopped("A generated column Rebase does not own blocks the push.");
+                throw new CommandStopped("A generated column Corabase does not own blocks the push.");
             }
 
             const optIn = destructiveOptInFlag(argsList);
@@ -1239,7 +1239,7 @@ async function dbSchemaCommand(
         } else if (subcommand === "migrate") {
             const databaseUrl = target.url;
             // `--baseline <version>` records the version as already applied and
-            // starts from the next one. The database a Rebase boot has
+            // starts from the next one. The database a Corabase boot has
             // provisioned is exactly the case it is for, and without it
             // `migrate apply` there is unusable — see `formatBaselineRemedy`,
             // which is what prints when it is missing. Atlas's own `--baseline`
@@ -1404,8 +1404,8 @@ async function renameLegacyForeignKeys(databaseUrl: string, schemaDir: string, d
     }
     if (renames.length === 0) return;
     out(chalk.gray(dryRun
-        ? `  ${renames.length} relation column(s) carry the name Rebase derived before 0.13; a push renames them first,`
-        : `  Renaming ${renames.length} relation column(s) that carry the name Rebase derived before 0.13 (data, indexes and`));
+        ? `  ${renames.length} relation column(s) carry the name Corabase derived before 0.13; a push renames them first,`
+        : `  Renaming ${renames.length} relation column(s) that carry the name Corabase derived before 0.13 (data, indexes and`));
     out(chalk.gray(dryRun
         ? "  keeping their data (the plan below still shows them as a drop and an add, because nothing ran):"
         : "  constraints are kept — the same rename `rebase dev` runs):"));
@@ -1683,7 +1683,7 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
         return;
     }
 
-    // The project's tables, so one named like a Rebase table (`public.jobs`,
+    // The project's tables, so one named like a Corabase table (`public.jobs`,
     // served with `rls: "unmanaged"`) is granted rather than taken back by the
     // internal-table sweep, as at boot. Unreadable here only means the sweep
     // falls back to RLS alone to tell them apart: the push has loaded these
@@ -2487,7 +2487,7 @@ ${chalk.green.bold("Why prune")}
   Every branch is a full-size copy — CREATE DATABASE ... TEMPLATE duplicates the
   files on disk, so five branches of a 100GB database cost 500GB. Prune also
   finds the two ways branches drift: an entry whose database was dropped
-  outside Rebase, and a branch database whose entry never got written.
+  outside Corabase, and a branch database whose entry never got written.
 
 ${chalk.green.bold("Options")}
   ${chalk.blue.bold("--force")}                           Disconnect other sessions first.
@@ -2715,7 +2715,7 @@ async function runAtlas(
     // `acceptsExcludeFlag`.
     const excludes: string[] = [];
     if (schemaDir && acceptsExcludeFlag(domain, args)) {
-        // Search and vector objects are Rebase's, not Atlas's: the desired state
+        // Search and vector objects are Corabase's, not Atlas's: the desired state
         // does not carry them, so an apply left to itself would drop them.
         excludes.push(...await getSearchExcludes(schemaDir));
         excludes.push(...await getVectorExcludes(schemaDir));
@@ -2731,7 +2731,7 @@ async function runAtlas(
             if (err instanceof ExcludeIntrospectionError) {
                 outError(chalk.red("\n✗ Aborting push: could not determine which tables to protect."));
                 outError(chalk.gray(`  ${err.message}`));
-                outError(chalk.gray("  Refusing to apply — a partial exclude list could drop tables Rebase does not manage."));
+                outError(chalk.gray("  Refusing to apply — a partial exclude list could drop tables Corabase does not manage."));
                 const hint = diagnoseDbError(err.cause ?? err, databaseUrl);
                 if (hint) outError(hint);
                 throw new CommandStopped("Could not determine which tables to protect.");
@@ -2739,7 +2739,7 @@ async function runAtlas(
             throw err;
         }
 
-        // And the indexes on those tables that Rebase did not create. Same
+        // And the indexes on those tables that Corabase did not create. Same
         // fail-closed contract as the table list above, for the same reason: a
         // partial answer here silently drops somebody's index.
         try {
@@ -2748,7 +2748,7 @@ async function runAtlas(
             if (err instanceof ExcludeIntrospectionError) {
                 outError(chalk.red("\n✗ Aborting push: could not determine which indexes to protect."));
                 outError(chalk.gray(`  ${err.message}`));
-                outError(chalk.gray("  Refusing to apply — a partial exclude list could drop an index Rebase does not manage."));
+                outError(chalk.gray("  Refusing to apply — a partial exclude list could drop an index Corabase does not manage."));
                 const hint = diagnoseDbError(err.cause ?? err, databaseUrl);
                 if (hint) outError(hint);
                 throw new CommandStopped("Could not determine which indexes to protect.");
@@ -3097,7 +3097,7 @@ async function schemaCommand(
         // every save — this process's module cache would not.
         if (!watch && generatesInProcess()) {
             out("");
-            out(chalk.bold("  🔧 Rebase Schema Generator"));
+            out(chalk.bold("  🔧 Corabase Schema Generator"));
             out("");
             await generateInProcess("schema generator", "Drizzle schema", async ({ writeDrizzleSchema }) => {
                 await writeDrizzleSchema({
@@ -3118,7 +3118,7 @@ async function schemaCommand(
         }
 
         out("");
-        out(chalk.bold("  🔧 Rebase Schema Generator"));
+        out(chalk.bold("  🔧 Corabase Schema Generator"));
         out("");
 
         const cmdParts = [
@@ -3179,7 +3179,7 @@ async function schemaCommand(
         const schemaDir = argsList["--schema-dir"] || DEFAULT_SCHEMA_DIR;
 
         out("");
-        out(chalk.bold("  🔍 Rebase Schema Introspector"));
+        out(chalk.bold("  🔍 Corabase Schema Introspector"));
         out("");
 
         const cmdParts = [

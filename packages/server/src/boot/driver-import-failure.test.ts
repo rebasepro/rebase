@@ -125,6 +125,6 @@ describe("a driver that fails to import", () => {
             .then(() => undefined, (error: Error) => error);
 
         expect(failure).toBeDefined();
-        expect(failure!.message).toMatch(/does not look like a Rebase database driver/);
+        expect(failure!.message).toMatch(/does not look like a Corabase database driver/);
     });
 });

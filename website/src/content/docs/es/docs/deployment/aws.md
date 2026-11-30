@@ -1,15 +1,15 @@
 ---
-sourceHash: 14f33a0add4e9f92
-title: Desplegar Rebase en AWS
-description: Despliegue su instancia de Rebase de forma segura en Amazon Web Services utilizando RDS y AWS App Runner con un fuerte enfoque europeo.
+sourceHash: 00f4b44cebe2f16f
+title: Desplegar Corabase en AWS
+description: Despliegue su instancia de Corabase de forma segura en Amazon Web Services utilizando RDS y AWS App Runner con un fuerte enfoque europeo.
 sidebar_label: AWS
 ---
 
-Amazon Web Services (AWS) proporciona una escala increíble y seguridad de nivel empresarial. Para un despliegue de Rebase en producción, recomendamos desacoplar la arquitectura utilizando **Amazon RDS** para la base de datos PostgreSQL y **AWS App Runner** (o ECS Fargate) para servir el runtime.
+Amazon Web Services (AWS) proporciona una escala increíble y seguridad de nivel empresarial. Para un despliegue de Corabase en producción, recomendamos desacoplar la arquitectura utilizando **Amazon RDS** para la base de datos PostgreSQL y **AWS App Runner** (o ECS Fargate) para servir el runtime.
 
 Para mantener un cumplimiento estricto de los datos europeos, asegúrese de operar completamente dentro de una región de la UE, como **eu-central-1 (Frankfurt)**, **eu-west-1 (Ireland)** o **eu-west-3 (Paris)**.
 
-Nada en esta página es específico de AWS con respecto a su proyecto. Un despliegue de Rebase consta de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `rebase build`; y el mismo bundle se ejecuta bajo Docker Compose en una laptop, en Rebase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí. Moverse entre ellos es un cambio de infraestructura, no de la aplicación.
+Nada en esta página es específico de AWS con respecto a su proyecto. Un despliegue de Corabase consta de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `rebase build`; y el mismo bundle se ejecuta bajo Docker Compose en una laptop, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí. Moverse entre ellos es un cambio de infraestructura, no de la aplicación.
 
 ## 1. Aprovisionar Amazon RDS (PostgreSQL)
 
@@ -47,7 +47,7 @@ COPY dist-bundle /bundle
    ```
 4. Etiquétela y súbala (push) a su repositorio de ECR.
 
-Actualizar Rebase más adelante es simplemente cambiar esa línea `FROM`. Su bundle no se modifica y no se recompila nada de su proyecto.
+Actualizar Corabase más adelante es simplemente cambiar esa línea `FROM`. Su bundle no se modifica y no se recompila nada de su proyecto.
 
 ## 3. Desplegar mediante AWS App Runner
 

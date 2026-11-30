@@ -1,17 +1,17 @@
 ---
-sourceHash: 70d7eb76c5784603
+sourceHash: ed719fe08083de90
 title: Despliegue
 sidebar_label: Visión general
-description: Dónde se puede ejecutar un proyecto de Rebase — Rebase Cloud, tu propio servidor, Kubernetes o una plataforma de contenedores administrada — y qué guía abrir para cada caso.
+description: Dónde se puede ejecutar un proyecto de Corabase — Corabase Cloud, tu propio servidor, Kubernetes o una plataforma de contenedores administrada — y qué guía abrir para cada caso.
 ---
 
 ## Qué despliegas
 
-Un despliegue de Rebase consta de dos piezas separables: la **imagen de runtime publicada**
+Un despliegue de Corabase consta de dos piezas separables: la **imagen de runtime publicada**
 (`rebasepro/server`) y el **bundle** que `rebase build` genera a partir de tu
-proyecto. No es necesario compilar ninguna imagen de aplicación, y actualizar Rebase es simplemente
+proyecto. No es necesario compilar ninguna imagen de aplicación, y actualizar Corabase es simplemente
 cambiar una etiqueta en lugar de recompilar. El mismo bundle se ejecuta en una laptop con Docker
-Compose, en Rebase Cloud y en cada una de las plataformas que figuran a continuación.
+Compose, en Corabase Cloud y en cada una de las plataformas que figuran a continuación.
 
 Si este es tu primer despliegue, lee primero la
 [guía de despliegue](/docs/getting-started/deployment/): explica lo que sirve el
@@ -20,7 +20,7 @@ administrador antes del primer inicio.
 
 ## Ejecútalo por mí
 
-- **[Rebase Cloud](/docs/deployment/cloud/)** — el mismo Rebase, operado para
+- **[Corabase Cloud](/docs/deployment/cloud/)** — el mismo Corabase, operado para
   ti: `rebase cloud deploy` desde tu proyecto, una base de datos por proyecto, copias de seguridad
   y TLS incluidos.
 - **[Runtime de backend administrado](/docs/deployment/managed-runtime/)** — lo que un

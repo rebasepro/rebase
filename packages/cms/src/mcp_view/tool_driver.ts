@@ -64,7 +64,7 @@ export interface ToolAction {
 
 /**
  * The tools the view reads and writes with. The server that served it may
- * name its own (`actions` in a show_* result): the hosted Rebase connector
+ * name its own (`actions` in a show_* result): the hosted Corabase connector
  * reads with `query` and writes with `write`, each with the project. Absent,
  * they are an app's own `/mcp` tools.
  */
@@ -874,6 +874,6 @@ export function describeChanges(changes: readonly ViewChange[]): string {
     const lines = changes.map(change => change.action === "updated"
         ? `updated ${change.fields?.join(", ") || "fields"} on ${rowForModel(change.id, change.label)} of ${change.collection}`
         : `${change.action} ${rowForModel(change.id, change.label)} of ${change.collection}`);
-    return `In the Rebase view, the user saved these changes: ${lines.join("; ")}. `
+    return `In the Corabase view, the user saved these changes: ${lines.join("; ")}. `
         + "Rows you read before them may be out of date.";
 }

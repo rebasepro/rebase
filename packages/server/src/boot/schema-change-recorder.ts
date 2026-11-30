@@ -5,7 +5,7 @@
  * ## Why a recording, not a plan
  *
  * The obvious tool is a dry run: compute the DDL boot would execute against a
- * database, print it, execute nothing. Rebase's bootstraps cannot be planned
+ * database, print it, execute nothing. Corabase's bootstraps cannot be planned
  * that way. Each one reads what it just created — the auth bootstrap
  * introspects the users table it made a statement earlier to choose the type of
  * every foreign key after it; the stores probe their own tables before they
@@ -336,7 +336,7 @@ export function renderSchemaChangeScript(
     context: { runtimeVersion?: string; database?: string }
 ): string {
     const header = [
-        "-- Schema changes made by a Rebase provisioning run (REBASE_PROVISION_ONLY=true).",
+        "-- Schema changes made by a Corabase provisioning run (REBASE_PROVISION_ONLY=true).",
         "--",
         ...(context.runtimeVersion ? [`-- Runtime: @rebasepro/server ${context.runtimeVersion}`] : []),
         ...(context.database ? [`-- Recorded against: ${context.database}`] : []),

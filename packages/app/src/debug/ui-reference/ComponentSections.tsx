@@ -543,7 +543,7 @@ export function DataDisplaySection() {
                 </div>
                 <div className="col-span-12">
                     <SpecimenLabel>Markdown · size=&quot;small&quot;</SpecimenLabel>
-                    <Markdown size="small" source={"### Release notes\n\nA **bold** claim, a [link](https://rebase.pro) and a list:\n\n- one\n- two\n\n`inline code`"}/>
+                    <Markdown size="small" source={"### Release notes\n\nA **bold** claim, a [link](https://corabase.dev) and a list:\n\n- one\n- two\n\n`inline code`"}/>
                 </div>
                 <div className="col-span-12">
                     <SpecimenLabel>VirtualTable · 200 rows, only the visible ones rendered</SpecimenLabel>

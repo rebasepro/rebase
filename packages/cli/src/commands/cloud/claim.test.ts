@@ -24,7 +24,7 @@ import { claimCommand, timeLeft, CLAIM_FLAGS } from "./claim";
 const NOW = Date.parse("2026-10-24T12:00:00.000Z");
 const GRANT = {
     token: "rpt_project_token",
-    claimUrl: `https://app.rebase.pro/claim/rcl_${"a".repeat(48)}`,
+    claimUrl: `https://app.corabase.dev/claim/rcl_${"a".repeat(48)}`,
     expiresAt: "2026-10-26T05:00:00.000Z"
 };
 const LINK: ProjectLink = { projectId: "proj_eph", slug: "todo-k3j9", url: "https://cp.example", mode: "cloud" };

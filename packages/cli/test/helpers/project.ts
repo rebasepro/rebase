@@ -1,5 +1,5 @@
 /**
- * A Rebase project on disk, in the layout `rebase init` writes, from a compact
+ * A Corabase project on disk, in the layout `rebase init` writes, from a compact
  * description — the one fixture every CLI test that needs a project builds.
  *
  *     const root = scaffoldProject({

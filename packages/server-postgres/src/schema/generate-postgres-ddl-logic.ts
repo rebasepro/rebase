@@ -74,7 +74,7 @@ export const generatePostgresPoliciesDdl = (tables: readonly CompiledTable[]): s
     renderPoliciesDdl(planSchema(tables));
 
 /**
- * `.rebase/sql/search.sql` — everything a `search` block needs, as a file Rebase
+ * `.rebase/sql/search.sql` — everything a `search` block needs, as a file Corabase
  * applies itself.
  *
  * Search is one of the parts of the schema Atlas does not own, for two
@@ -405,11 +405,11 @@ export interface PlannedPolicy {
     withCheck: string | null;
     /**
      * The rule it compiles from: the rule's `name`, or `#<index>` into the
-     * table's rules — its declared ones first, then the ones Rebase injects.
+     * table's rules — its declared ones first, then the ones Corabase injects.
      * An admin-request companion carries its base policy's.
      */
     ruleKey: string;
-    /** Rebase added the rule (the admin baseline, the auth table's, the tenant scope), not the author. */
+    /** Corabase added the rule (the admin baseline, the auth table's, the tenant scope), not the author. */
     injected: boolean;
     /** A junction table the planner derives for a many-to-many relation, not a declared table. */
     junction: boolean;

@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
-/** The packages whose built source a Rebase runtime loads. */
+/** The packages whose built source a Corabase runtime loads. */
 const RUNTIME_PACKAGES = ["server", "server-postgres", "common", "types", "utils"];
 
 const WIDE = /[\u0100-\uffff]/;

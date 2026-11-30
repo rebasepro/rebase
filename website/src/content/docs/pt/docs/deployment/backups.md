@@ -1,5 +1,5 @@
 ---
-sourceHash: cd3015585fe4e355
+sourceHash: e1f1324a2f5cde25
 title: Backups e restauração
 sidebar_label: Backups
 description: Crie, agende, liste e restaure backups de banco de dados com pg_dump — o que um backup contém, o arquivo de roles que o acompanha e a única coisa que ele não cobre, seus arquivos enviados.
@@ -7,7 +7,7 @@ description: Crie, agende, liste e restaure backups de banco de dados com pg_dum
 
 ## Visão geral
 
-O Rebase faz backup de um banco de dados Postgres com `pg_dump` e o restaura com
+O Corabase faz backup de um banco de dados Postgres com `pg_dump` e o restaura com
 `pg_restore`. Você pode fazer um backup manualmente, agendar um por meio de um cron job,
 listar o que possui a partir da CLI ou do painel **Backups** do Studio, e restaurar
 em um banco de dados novo sem tocar no banco ativo.
@@ -210,7 +210,7 @@ apenas as linhas que as políticas da role que faz o dump permitem. Há duas sa�
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** O Rebase define `app.uid` e
+2. **`rebase db backup --enable-row-security`.** O Corabase define `app.uid` e
    `app.user_roles` para que a política gerada `admin_full_access` permita o
    dump, e exibe um aviso informando a troca feita: uma tabela cujas
    políticas não incluam nenhuma regra de admin sairá incompleta, e nada alertará sobre isso.

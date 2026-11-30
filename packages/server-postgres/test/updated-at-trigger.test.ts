@@ -11,7 +11,7 @@
  * skipped the row.
  *
  * So the test is the one thing a unit test cannot fake: a raw `UPDATE`, issued
- * by nothing that knows about Rebase, has to move the column. PGlite is a real
+ * by nothing that knows about Corabase, has to move the column. PGlite is a real
  * Postgres, which is what makes the answer mean something — `jsonb_populate_record`
  * on `NEW`, `TG_ARGV`, and the `BEFORE UPDATE` timing are all server behaviour.
  */
@@ -60,7 +60,7 @@ describe("`autoValue: \"on_update\"` is a database trigger", () => {
         await db.close();
     });
 
-    it("bumps the column on a raw UPDATE nothing in Rebase issued", async () => {
+    it("bumps the column on a raw UPDATE nothing in Corabase issued", async () => {
         await db.exec('CREATE SCHEMA IF NOT EXISTS "rebase";');
         await db.exec(generatePostgresDdl(compileSet([posts]), { includePolicies: false }));
         await db.exec(generatePostgresTriggersDdl(compileSet([posts])));

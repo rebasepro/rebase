@@ -38,7 +38,7 @@
  * mentioning the type fails with `type "vector" does not exist` on every push,
  * for good. Search hit the same wall for its own reasons and took the same way
  * out: the objects leave `schema.sql`, Atlas is told to exclude them, and
- * Rebase applies them itself. See `generatePostgresVectorDdl`.
+ * Corabase applies them itself. See `generatePostgresVectorDdl`.
  */
 import type {
     TableDescriptor,
@@ -366,7 +366,7 @@ export const vectorIndexStatements = (plan: VectorIndexPlan): string[] =>
 export const vectorIndexNames = (plan: VectorIndexPlan): string[] =>
     plan.specs.map(spec => spec.indexName);
 
-// ── The column, for the file Rebase applies itself ──────────────────────────
+// ── The column, for the file Corabase applies itself ──────────────────────────
 
 const quote = (v: string): string => `'${v.replace(/'/g, "''")}'`;
 
@@ -382,16 +382,16 @@ const quote = (v: string): string => `'${v.replace(/'/g, "''")}'`;
  */
 export const VECTOR_EXTENSION_SCHEMA = "public";
 
-/** The extension name a database has to name to let Rebase install pgvector. */
+/** The extension name a database has to name to let Corabase install pgvector. */
 export const VECTOR_EXTENSION = "vector";
 
 /**
- * How a project says Rebase may install pgvector, quoted into the messages that
+ * How a project says Corabase may install pgvector, quoted into the messages that
  * have to name it. Spelled once so the option and the advice cannot drift.
  */
 export const VECTOR_EXTENSION_OPT_IN = `database({ extensions: ["${VECTOR_EXTENSION}"] })`;
 
-/** Did the project give Rebase leave to install pgvector? */
+/** Did the project give Corabase leave to install pgvector? */
 export const vectorExtensionDeclared = (extensions: readonly string[] | undefined): boolean =>
     (extensions ?? []).includes(VECTOR_EXTENSION);
 
@@ -401,7 +401,7 @@ export const vectorExtensionDeclared = (extensions: readonly string[] | undefine
  * Opt-in because installing an extension is a decision with a deployment behind
  * it: the image has to ship the library, the role has to be allowed to install
  * it, and a managed provider has to have it on an allow-list. None of that is
- * visible from inside the connection, so Rebase does not decide it. See
+ * visible from inside the connection, so Corabase does not decide it. See
  * `DatabaseOptions.extensions`.
  *
  * Withholding the statement is not withholding the *column*: the column is
@@ -445,10 +445,10 @@ export const vectorExtensionHint = (message: string): string => {
     }
     if (!/type "(vector|halfvec|sparsevec)" does not exist/i.test(message)) return "";
     return (
-        "\n  pgvector is not installed on this database, and Rebase installs it only where a database says it may: " +
+        "\n  pgvector is not installed on this database, and Corabase installs it only where a database says it may: " +
         `add \`${VECTOR_EXTENSION_OPT_IN}\` in config/resources.ts, or install it once by hand with ` +
         "`CREATE EXTENSION vector;`. Either way the server needs an image that ships the library — the scaffold's " +
-        "`pgvector/pgvector:pg18` does, a stock `postgres:18` does not. Rebase then creates the column and its ANN " +
+        "`pgvector/pgvector:pg18` does, a stock `postgres:18` does not. Corabase then creates the column and its ANN " +
         "index automatically — see the `index` option on the property."
     );
 };
@@ -523,7 +523,7 @@ BEGIN
       AND t.typname = 'vector';
     IF actual IS NOT NULL AND actual <> ${spec.dimensions} THEN
         IF EXISTS (SELECT 1 FROM ${relation} WHERE "${spec.column}" IS NOT NULL) THEN
-            RAISE EXCEPTION 'Rebase: ${spec.schema}.${spec.table}."${spec.column}" declares ${spec.dimensions} dimensions but the column is vector(%), and it already holds values of the old width. pgvector cannot convert them. Re-embed the rows at ${spec.dimensions} dimensions (or clear the column), then re-apply: ALTER TABLE ${relation} ALTER COLUMN "${spec.column}" TYPE ${vectorColumnType(spec)};', actual;
+            RAISE EXCEPTION 'Corabase: ${spec.schema}.${spec.table}."${spec.column}" declares ${spec.dimensions} dimensions but the column is vector(%), and it already holds values of the old width. pgvector cannot convert them. Re-embed the rows at ${spec.dimensions} dimensions (or clear the column), then re-apply: ALTER TABLE ${relation} ALTER COLUMN "${spec.column}" TYPE ${vectorColumnType(spec)};', actual;
         END IF;
         ALTER TABLE ${relation} ALTER COLUMN "${spec.column}" TYPE ${vectorColumnType(spec)};
     END IF;

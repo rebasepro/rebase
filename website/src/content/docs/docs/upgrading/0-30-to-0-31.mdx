@@ -96,7 +96,7 @@ It also carries what used to need hand work:
 
 What it cannot carry exactly is refused with its file and line, and nothing is written: a collection built by calling a function, a spread or accessor it cannot read through, an engine other than Postgres or Firestore, an output file that exists with other content (move it aside, or `--force`). A dirty git tree or a project outside git is refused too, so the migration is one reviewable diff. `--json` prints the whole report for a script or an agent. See [`rebase migrate`](/docs/cli/schema/#rebase-migrate) and [Tables](/docs/schema/).
 
-The tables it writes spell their columns as Drizzle's `pg-core` does — `col.varchar({ length: 160 })`, `col.timestamp({ withTimezone: true })`, `col.text().array()`, `pgEnum(...)`, `` .default(sql`…`) ``, `.generatedByDefaultAsIdentity()` — so its output needs nothing more; see [Columns](/docs/schema/columns/). A table written by hand against a 0.31 pre-release in the earlier spellings (`col.timestamptz()`, `col.varchar(160)`, `col.array(col.text())`, `col.enum(values, { name })`, `.defaultSql()`, `.identity()`, `.column("…")`) no longer compiles: `tooling/scripts/drizzle-sweep.mts` in the Rebase repository converts it, rewriting only the builder chains, and with `--verify` proves every converted table compiles to the same descriptor (`npx tsx drizzle-sweep.mts --verify backend/schema`).
+The tables it writes spell their columns as Drizzle's `pg-core` does — `col.varchar({ length: 160 })`, `col.timestamp({ withTimezone: true })`, `col.text().array()`, `pgEnum(...)`, `` .default(sql`…`) ``, `.generatedByDefaultAsIdentity()` — so its output needs nothing more; see [Columns](/docs/schema/columns/). A table written by hand against a 0.31 pre-release in the earlier spellings (`col.timestamptz()`, `col.varchar(160)`, `col.array(col.text())`, `col.enum(values, { name })`, `.defaultSql()`, `.identity()`, `.column("…")`) no longer compiles: `tooling/scripts/drizzle-sweep.mts` in the Corabase repository converts it, rewriting only the builder chains, and with `--verify` proves every converted table compiles to the same descriptor (`npx tsx drizzle-sweep.mts --verify backend/schema`).
 
 The `sdk-calls` pass that follows also rewrites rule sources: `existsIn({ collection })` and `membership: { collection }` become `table` (section 123); `--skip-sdk-calls` skips that too. What is left to you is printed as numbered manual steps, and when the project holds installed agent skills the last one is the `rebase skills install` line that refreshes them (section 128). A bare `rebase migrate` prints the help for both subcommands.
 
@@ -104,7 +104,7 @@ The `sdk-calls` pass that follows also rewrites rule sources: `existsIn({ collec
 
 **Who this hits:** every project — `config/` was a workspace of its own.
 
-0.31 stops reading `config/collections`; it does not forbid `config/`. The codemod removes what Rebase read — the collection files and the wiring it moves to `backend/` (`resources.ts`, `storage.ts`, `generated/register.ts`, and the re-exports of those in `config/index.ts`) — and leaves your own modules in `config/` where they are, importable as before: `config/` stays a workspace package, and the backend still compiles `../config/**/*`. Only imports of what goes are rewritten: a collection file imported by backend code points at the table module (a step lists the uses that read it as an object); imported by frontend code, it becomes a type import of the table where it is used only as a type, or a step naming the customization; a helper inside `config/collections` is copied next to the code that needs it.
+0.31 stops reading `config/collections`; it does not forbid `config/`. The codemod removes what Corabase read — the collection files and the wiring it moves to `backend/` (`resources.ts`, `storage.ts`, `generated/register.ts`, and the re-exports of those in `config/index.ts`) — and leaves your own modules in `config/` where they are, importable as before: `config/` stays a workspace package, and the backend still compiles `../config/**/*`. Only imports of what goes are rewritten: a collection file imported by backend code points at the table module (a step lists the uses that read it as an object); imported by frontend code, it becomes a type import of the table where it is used only as a type, or a step naming the customization; a helper inside `config/collections` is copied next to the code that needs it.
 
 **What changed:** what lived beside the collections moves into `backend/`:
 
@@ -170,13 +170,13 @@ See [Scripts](/docs/backend/scripts/#openrebase). See [Backend overview](/docs/b
 
 ## 112. Bundle format 3; format-2 bundles are refused
 
-**Who this hits:** every deployment of a built bundle — self-hosted with the runtime image, or on Rebase Cloud.
+**Who this hits:** every deployment of a built bundle — self-hosted with the runtime image, or on Corabase Cloud.
 
 **What changed:** a bundle's schema is `entry.tables`, beside `entry.resources`, `entry.storage` and `entry.hooks`; `bundleFormat` is 3 and the runtime contract 2. A format-1 or format-2 bundle carries `config/collections`, which a 0.31 runtime has nothing to read with, so it refuses to boot with the codemod in the message rather than introspecting the database and serving a different API.
 
-**What to do:** migrate the source, then `rebase build` and deploy. On Rebase Cloud, deploying the migrated repository rebuilds it. See [Runtime and bundles](/docs/architecture/runtime-and-bundles/).
+**What to do:** migrate the source, then `rebase build` and deploy. On Corabase Cloud, deploying the migrated repository rebuilds it. See [Runtime and bundles](/docs/architecture/runtime-and-bundles/).
 
-**On Rebase Cloud, a project still on 0.30 keeps running but cannot deploy.** The platform keeps serving the bundle it has, and its runtime updates stop there (the console says so), but it accepts format 3 only: a deploy from a 0.30 CLI uploads the whole bundle and is then refused with `BUNDLE_FORMAT_TOO_OLD`. The way forward is the same three commands on any project:
+**On Corabase Cloud, a project still on 0.30 keeps running but cannot deploy.** The platform keeps serving the bundle it has, and its runtime updates stop there (the console says so), but it accepts format 3 only: a deploy from a 0.30 CLI uploads the whole bundle and is then refused with `BUNDLE_FORMAT_TOO_OLD`. The way forward is the same three commands on any project:
 
 ```bash
 pnpm exec rebase upgrade --to latest
@@ -276,7 +276,7 @@ Studio's bridge follows: `StudioSchemaEditing.updateCollection` is `applyTablePa
 
 **What changed:** the package is gone, and so are the Mongo collection types and the rest of the Mongo model. Postgres is the only server engine: a server-transport source on another engine refuses the boot, naming it.
 
-**What to do:** move the data to Postgres. There is no migration path inside Rebase.
+**What to do:** move the data to Postgres. There is no migration path inside Corabase.
 
 ## 121. Firestore collections live in the frontend
 

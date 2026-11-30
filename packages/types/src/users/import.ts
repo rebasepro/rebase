@@ -6,7 +6,7 @@
  * still points at the same one, and sends no email. It carries no password,
  * except as the hash the other system stored, and only when the request names
  * the algorithm ({@link IMPORTED_PASSWORD_HASH_ALGORITHMS}): such an account
- * signs in with the password it had, and the hash is replaced by Rebase's own
+ * signs in with the password it had, and the hash is replaced by Corabase's own
  * on its first sign-in. Any other imported account signs in by magic link, an
  * email code, a provider, or a password reset.
  */

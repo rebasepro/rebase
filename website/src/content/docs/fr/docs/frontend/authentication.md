@@ -1,13 +1,13 @@
 ---
-sourceHash: defb682f50c5fd28
+sourceHash: e7967d4c27a9db2f
 title: Authentification et connexion
 sidebar_label: Authentification et connexion
-description: Configurez le contrôleur d'authentification, la vue de connexion et la simulation de rôles dans votre frontend React Rebase.
+description: Configurez le contrôleur d'authentification, la vue de connexion et la simulation de rôles dans votre frontend React Corabase.
 ---
 
 ## Présentation
 
-Rebase fournit des composants et des hooks React prêts à l'emploi pour l'authentification :
+Corabase fournit des composants et des hooks React prêts à l'emploi pour l'authentification :
 
 - **`useRebaseAuthController`** — Gère l'état d'authentification, les jetons et la persistance de session
 - **`LoginView`** — Formulaire de connexion/inscription préconçu avec prise en charge OAuth

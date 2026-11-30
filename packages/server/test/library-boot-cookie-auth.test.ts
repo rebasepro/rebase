@@ -7,7 +7,7 @@
  * sets `cookieAuth`, but `initializeRebaseBackend` left it off unless the app
  * passed it. Such a server answered the refresh token in the body, the client
  * dropped it, and every reload of a hand-wired backend's app showed the login
- * screen. The Rebase console was one.
+ * screen. The Corabase console was one.
  *
  * Booted for real through `initializeRebaseBackend`; the real
  * `createRebaseClient` talks to it through a `fetch` that keeps a cookie jar the

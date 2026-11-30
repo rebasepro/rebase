@@ -791,7 +791,7 @@ export class RebaseRealtimeChannel {
             // Not silence: an unobserved refusal is exactly the failure
             // this exists for.
             console.warn(
-                `[Rebase] Channel "${this.name}" error${error.code ? ` (${error.code})` : ""}: ${error.message}. ` +
+                `[Corabase] Channel "${this.name}" error${error.code ? ` (${error.code})` : ""}: ${error.message}. ` +
                 "Attach `channel.onError(...)` to handle it."
             );
             return;

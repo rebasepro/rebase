@@ -1,8 +1,8 @@
 ---
-sourceHash: b2a9f06096fbd45b
+sourceHash: e99254b334523a38
 title: Index des points de terminaison
 sidebar_label: Index des points de terminaison
-description: Toutes les routes HTTP montées par un backend Rebase — données, authentification, stockage, administration, méta — avec les conditions d'accès (gates) de chacune et la page associée.
+description: Toutes les routes HTTP montées par un backend Corabase — données, authentification, stockage, administration, méta — avec les conditions d'accès (gates) de chacune et la page associée.
 ---
 
 Toutes les routes montées par le serveur, réunies dans un tableau, avec les conditions requises pour y accéder.

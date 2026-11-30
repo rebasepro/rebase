@@ -119,7 +119,7 @@ export interface UpgradeResult {
  * that reason, not a step for the reader to remember.
  */
 export interface SkillsRefresh {
-    /** The assistants the project has Rebase skills for (`claude`, `cursor`, …). */
+    /** The assistants the project has Corabase skills for (`claude`, `cursor`, …). */
     agents: string[];
     refreshed: boolean;
     /**
@@ -446,7 +446,7 @@ export async function runningDatabaseNotice(projectRoot: string, target: string)
     const { daemonOutdated, findRunningDaemon } = await import("../dev-db/daemon");
     const state = await findRunningDaemon(projectRoot);
     if (!state || !daemonOutdated(state.cliVersion, target)) return [];
-    const startedBy = state.cliVersion ? `Rebase CLI ${state.cliVersion}` : "an earlier Rebase CLI";
+    const startedBy = state.cliVersion ? `Corabase CLI ${state.cliVersion}` : "an earlier Corabase CLI";
     return [
         `⚠ This project's development database is still running, started by ${startedBy}, and its database proxy is that CLI's until it restarts.`,
         `  The next command that needs it restarts it on ${target} when nothing is connected to it. ` +
@@ -457,7 +457,7 @@ export async function runningDatabaseNotice(projectRoot: string, target: string)
 /** Changes grouped by file, then what was left alone and why, then overrides. */
 function printSummary(plan: UpgradePlan, dryRun: boolean): void {
     console.log("");
-    console.log(`${chalk.bold("Rebase")} — ${dryRun ? "what upgrading" : "upgrading"} @rebasepro packages to ${chalk.cyan(plan.target)}${dryRun ? " would change" : ""}`);
+    console.log(`${chalk.bold("Corabase")} — ${dryRun ? "what upgrading" : "upgrading"} @rebasepro packages to ${chalk.cyan(plan.target)}${dryRun ? " would change" : ""}`);
 
     const byFile = new Map<string, ChangedPin[]>();
     for (const pin of plan.changed) byFile.set(pin.file, [...(byFile.get(pin.file) ?? []), pin]);

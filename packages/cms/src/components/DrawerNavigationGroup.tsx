@@ -69,7 +69,7 @@ export function DrawerNavigationGroup({
 }: DrawerNavigationGroupProps) {
     // The group name is the identifier everything else keys off — the icon
     // mapping, the collapse memory, `AppView.group`. Only the header is
-    // translated, and only for the groups Rebase itself ships.
+    // translated, and only for the groups Corabase itself ships.
     const groupLabel = useNavigationGroupLabel();
     const ResolvedDrawerNavigationItem = useComponentOverride("Shell.DrawerNavigationItem", DrawerNavigationItem);
 

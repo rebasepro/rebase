@@ -7,7 +7,7 @@ import { ACCENT, fitSize, GUTTER, LEAD, Sentence, SIZE } from "./kit";
 /**
  * The first two bars: the site's own headline, and the film's first frame.
  *
- * The words are rebase.pro's hero, verbatim — a teaser takes its words from
+ * The words are corabase.dev's hero, verbatim — a teaser takes its words from
  * the page it is selling. Since 2026-10-21 they ARE the opening: the wall of
  * product that came first read as an intro, and a feed gives a video about a
  * second before the thumb moves on. So the first word lands on frame one, on

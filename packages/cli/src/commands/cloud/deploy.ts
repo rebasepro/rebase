@@ -510,7 +510,7 @@ export const STATIC_UNDO_HINT =
  * process serves the app, its routes and the functions together.
  *
  * `redirects` and `cleanUrls` are refused for the same reason from the other
- * side: Rebase Cloud serves a static app deployed on its own from its static
+ * side: Corabase Cloud serves a static app deployed on its own from its static
  * hosting, which applies neither, so the deploy would succeed and every old
  * URL and clean address would answer 404. The runtime the backend's bundle
  * boots applies both.
@@ -532,7 +532,7 @@ export function standaloneStaticRefusal(
     ];
     if (unserved.length === 0) return undefined;
     return {
-        message: `"${name}" declares ${unserved.join(" and ")}, which Rebase Cloud's static hosting does not apply ` +
+        message: `"${name}" declares ${unserved.join(" and ")}, which Corabase Cloud's static hosting does not apply ` +
             "to a static app deployed on its own.",
         hint: "Deploy the project's backend instead: its bundle folds this app in, and the runtime serving it applies " +
             `${unserved.join(" and ")}.`
@@ -622,7 +622,7 @@ async function uploadAndTrigger(opts: {
     if (manifest.bundleFormat < BUNDLE_FORMAT_VERSION) {
         fail(
             `${path.relative(process.cwd(), bundleDir) || "."} is a format-${manifest.bundleFormat} bundle, built from ` +
-                `config/collections, and Rebase Cloud takes format ${BUNDLE_FORMAT_VERSION} (backend/schema). Nothing was uploaded.`,
+                `config/collections, and Corabase Cloud takes format ${BUNDLE_FORMAT_VERSION} (backend/schema). Nothing was uploaded.`,
             `In the project, run \`${MIGRATE_COMMAND}\`, commit, then \`rebase build\` with this CLI and deploy that bundle.`,
             "bundle_format_too_old"
         );
@@ -1545,7 +1545,7 @@ async function requirePaymentMethod(client: CloudClient, projectId: string): Pro
 /**
  * Whether this repository's backend declares the managed runtime.
  *
- * Deliberately quiet: a directory that is not a Rebase project, or whose
+ * Deliberately quiet: a directory that is not a Corabase project, or whose
  * manifest does not parse, simply does not route this way — `rebase build` is
  * where a broken manifest gets reported, and a deploy refusing on one before it
  * has even said what it is doing would be the wrong place to find out.
@@ -1795,7 +1795,7 @@ export async function deployCommand(rawArgs: string[], target: string | (() => P
         fail(
             "Previews are built from managed bundles, and this app builds a container image.",
             "Declare `runtime: \"managed\"` on the backend in rebase.json to preview it, with its static apps folded in. "
-                + "A static app cannot be previewed on its own on Rebase Cloud yet.",
+                + "A static app cannot be previewed on its own on Corabase Cloud yet.",
             "preview_unsupported"
         );
     }

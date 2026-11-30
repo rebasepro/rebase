@@ -10,7 +10,7 @@ import { warnDeprecated } from "@rebasepro/common";
  * name that replaced it, and warns once per process (via `warnDeprecated` from `@rebasepro/common`,
  * under `warnKey`) the first time anyone reads it.
  *
- * For an object Rebase hands to user code — a builder's props, a callback's
+ * For an object Corabase hands to user code — a builder's props, a callback's
  * context — after one of its keys was renamed: untyped code reading the old
  * name keeps getting the value instead of `undefined`. The alias is a
  * non-enumerable getter, so spreading the object, `Object.keys`, JSON and

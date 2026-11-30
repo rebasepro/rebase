@@ -1,7 +1,7 @@
 /**
  * CLI commands: rebase auth login | logout | whoami | emails | keys
  *
- * A person's session on a running app — not on Rebase Cloud's control plane,
+ * A person's session on a running app — not on Corabase Cloud's control plane,
  * which is `rebase cloud login`. Some of an app's routes answer a person and
  * never a machine: the RLS simulator, the impersonation and simulation
  * headers, live schema apply (a commit needs an author), personal API keys.
@@ -178,7 +178,7 @@ async function withSecondFactor(auth: ProjectAuth, code: string | undefined, sig
 
 /** The framework's device sign-in: show the link and code, then poll until it is approved. */
 async function signInWithBrowser(auth: ProjectAuth, openBrowser: boolean): Promise<SignedIn> {
-    const started = await auth.startDeviceLogin({ clientName: `Rebase CLI on ${(await import("os")).hostname()}` });
+    const started = await auth.startDeviceLogin({ clientName: `Corabase CLI on ${(await import("os")).hostname()}` });
     process.stderr.write(`To sign in, open ${started.verificationUriComplete}\n  and check that it shows the code ${started.userCode}.\n`);
     if (openBrowser && atTerminal()) {
         const { openUrl } = await import("./cloud/context");

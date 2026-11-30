@@ -1,5 +1,5 @@
 ---
-sourceHash: ceff4ba3bdacfb06
+sourceHash: 19721bf041ce6f0d
 title: Suche
 sidebar_label: Suche
 description: Wie sich .search() standardmäßig verhält und wie eine Tabelle die gerankte Volltextsuche über von Ihnen benannte Spalten aktiviert – einschließlich JSONB- und Array-Inhalten.
@@ -118,7 +118,7 @@ Ausdruck nicht direkt an Ort und Stelle ändern – das Hinzufügen eines Felds,
 oder das Aktivieren von `unaccent` ist also **nichts**, was `ADD COLUMN IF NOT EXISTS` auf
 eine bereits vorhandene Spalte anwenden kann.
 
-Rebase speichert beim Erstellen der Spalte einen Fingerprint des Ausdrucks
+Corabase speichert beim Erstellen der Spalte einen Fingerprint des Ausdrucks
 und vergleicht ihn bei jedem Start und jedem `db push`. Eine Änderung wird mit deutlicher Fehlermeldung verweigert,
 zusammen mit den zwei Anweisungen, die sie anwenden – einem `DROP COLUMN` und einem `ADD COLUMN`,
 die die Tabelle neu schreiben und den GIN-Index neu aufbauen. Führen Sie diese zu einem von Ihnen

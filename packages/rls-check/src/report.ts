@@ -241,7 +241,7 @@ export function compareFindings(a: Finding, b: Finding): number {
 const PLATFORM_LABEL: Record<ScanResult["platform"], string> = {
     supabase: "Supabase",
     neon: "Neon",
-    rebase: "Rebase",
+    rebase: "Corabase",
     postgrest: "PostgREST",
     unknown: "PostgreSQL (no platform markers)"
 };
@@ -626,7 +626,7 @@ function renderSummary(
     out.push(`  ${style.bold(`Exit code ${verdict.code}`)} ${style.dim(`— ${verdict.reason}`)}`);
     out.push(`  ${style.dim(`Scanned ${result.scannedAt} · read-only, and nothing left this machine.`)}`);
     out.push("");
-    out.push(style.dim("rls-check is free and maintained by the team behind Rebase — https://rebase.pro"));
+    out.push(style.dim("rls-check is free and maintained by the team behind Corabase — https://corabase.dev"));
 
     return out;
 }

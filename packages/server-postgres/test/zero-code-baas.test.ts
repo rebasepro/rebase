@@ -407,7 +407,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    email: "founder@rebase.pro",
+                    email: "founder@corabase.dev",
                     password: "StrongPassword123!",
                     displayName: "Founder"
                 })
@@ -431,7 +431,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
             const usersRes = await app.request("/api/data/users", { headers: authHeaders });
             expect(usersRes.status).toBe(200);
             const usersBody = await usersRes.json() as { data: Array<{ email: string }> };
-            expect(usersBody.data.map(u => u.email)).toContain("founder@rebase.pro");
+            expect(usersBody.data.map(u => u.email)).toContain("founder@corabase.dev");
 
             // 3. Create `tasks` table with RLS + policy + table_meta via POST /api/admin/db/tables
             const createTableRes = await app.request("/api/admin/db/tables", {
@@ -548,7 +548,7 @@ describe("Zero-code BaaS foundation (PGlite)", () => {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    email: "user2@rebase.pro",
+                    email: "user2@corabase.dev",
                     password: "StrongPassword123!",
                     displayName: "User Two"
                 })

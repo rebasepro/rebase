@@ -4,7 +4,7 @@
  * All three were raw database errors with no next step:
  *
  *  - `pq: type "posts_status" already exists (42710)` — every `rebase db
- *    migrate` against a database Rebase has ever booted, because boot-ensure
+ *    migrate` against a database Corabase has ever booted, because boot-ensure
  *    provisions the schema. It is the normal case, and `cli/schema.md`'s "apply
  *    in production" step was unreachable without the remedy below.
  *  - `pq: column "colour" of relation "tags" contains null values (23502)` —

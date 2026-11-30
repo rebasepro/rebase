@@ -4,7 +4,7 @@
  * The panel hides Create, Edit and Delete through `checkOperation`
  * (`@rebasepro/common`), which reads `securityRules` — and which treats a
  * collection with **no** rules as open to everyone. So the rules projected here
- * are the *effective* ones: what the author declared plus what Rebase injects
+ * are the *effective* ones: what the author declared plus what Corabase injects
  * into Postgres beside them, computed by the same `getEffectiveSecurityRules`
  * the policy generator uses. The panel then hides exactly what the database
  * refuses, and a protected table never projects to an empty list.

@@ -330,7 +330,7 @@ export function createAuthRoutes(config: AuthModuleConfig): Hono<HonoEnv> {
 
     const router = new Hono<HonoEnv>();
 
-    // Attach Rebase error handler to ensure ApiError exceptions are correctly
+    // Attach Corabase error handler to ensure ApiError exceptions are correctly
     // formatted instead of caught by Hono's default error handler.
     // Hono's onError does NOT propagate from parent to child routers.
     router.onError(errorHandler);
@@ -356,7 +356,7 @@ export function createAuthRoutes(config: AuthModuleConfig): Hono<HonoEnv> {
     /**
      * An account imported with another system's bcrypt hash
      * (`POST /admin/users/import`, `passwordHashAlgorithm: "bcrypt"`) gets
-     * Rebase's own scrypt hash the first time its password is proven, so the
+     * Corabase's own scrypt hash the first time its password is proven, so the
      * bcrypt path, and bcryptjs, are each account's once.
      *
      * Only when both password hooks are the built-in ones: a project with its

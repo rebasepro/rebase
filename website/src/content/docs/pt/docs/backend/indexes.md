@@ -1,5 +1,5 @@
 ---
-sourceHash: f957d9b26ce4636f
+sourceHash: 25646b54ad705e13
 title: Índices
 sidebar_label: Índices
 description: Declare índices comuns do Postgres em uma tabela — btree, GIN e BRIN, parciais, compostos, de cobertura e únicos — e por que um índice escrito manualmente costumava desaparecer.
@@ -37,14 +37,14 @@ por trás de uma cláusula `where` — não tinha local de declaração algum.
 
 Portanto, a única maneira de ter um era escrevendo-o manualmente. E:
 
-:::caution[Se você possui índices escritos manualmente em uma tabela gerenciada pelo Rebase]
+:::caution[Se você possui índices escritos manualmente em uma tabela gerenciada pelo Corabase]
 O `rebase db push` é declarativo. Um índice em uma tabela gerenciada que estivesse ausente
 do `schema.sql` era considerado drift, e o Atlas planejava um `DROP INDEX` para ele —
 o que não está na lista de instruções destrutivas, portanto a aplicação autoaprovada o
 executava sem perguntar. Todo índice escrito manualmente em uma tabela gerenciada estava com
 os dias contados.
 
-Isso foi corrigido pela regra de propriedade abaixo: um índice que o Rebase não criou agora
+Isso foi corrigido pela regra de propriedade abaixo: um índice que o Corabase não criou agora
 é excluído do diff pelo nome e nunca é tocado. Declarar seus índices escritos manualmente
 continua sendo o melhor estado final — um índice declarado é criado em um banco de dados novo
 e em cada tenant, enquanto um manual não é —, mas nada os removerá nesse meio-tempo.
@@ -147,7 +147,7 @@ de operador de extensão que o planejador não pode reproduzir.
 A unicidade de coluna única é feita com `.unique()` na coluna, e declará-la aqui
 também é recusado em vez de aceito como um sinônimo. `.unique()` compila para um
 `UNIQUE` inline cujo índice subjacente
-o Postgres — não o Rebase — nomeia como `<table>_<column>_key`.
+o Postgres — não o Corabase — nomeia como `<table>_<column>_key`.
 
 ```ts
 indexes: [{ columns: ["workspaceId", "slug"], unique: true, reason: "one slug per workspace" }]
@@ -201,7 +201,7 @@ justificativa nunca reconstrói um índice.
 
 O hash é sobre a *semântica* do índice — método, colunas, ordem, unicidade,
 colunas incluídas, predicado — e não sobre seu SQL renderizado, de modo que uma alteração na forma como o
-Rebase formata o DDL nunca renomeia nada em seu banco de dados.
+Corabase formata o DDL nunca renomeia nada em seu banco de dados.
 
 O hash é fundamental. O `CREATE INDEX IF NOT EXISTS` faz a correspondência pelo **nome**,
 não pela definição: com um nome legível, alterar uma declaração manteria o
@@ -222,20 +222,20 @@ Duas consequências que valem a pena mencionar:
 `_gin`, `_trgm`, `_pkey`, `_key`, as distâncias de vetores, o prefixo `idx_` de auth. Portanto,
 o nome sozinho decide a propriedade:
 
-| O índice | No plano? | Nomeado pelo Rebase? | O que acontece |
+| O índice | No plano? | Nomeado pelo Corabase? | O que acontece |
 |---|---|---|---|
 | declarado | sim | sim | criado, depois mantido |
 | declaração excluída | não | sim | **removido**, conforme o esperado |
 | manual, ou de introspecção | não | não | **excluído — nunca tocado** |
 
 Nenhum dos casos precisa de confirmação. Excluir uma declaração *deve* remover o índice
-silenciosamente; o que nunca deve ser removido é um índice que o Rebase não criou. Isso também
+silenciosamente; o que nunca deve ser removido é um índice que o Corabase não criou. Isso também
 é o que torna a viagem de ida e volta da introspecção segura: os índices existentes de um banco de dados
-para o qual você apontou o Rebase são estrangeiros até que alguém os declare.
+para o qual você apontou o Corabase são estrangeiros até que alguém os declare.
 
 ### Declarando um índice que você já possui
 
-Quando você declara um índice que o banco de dados já possui sob outro nome, o Rebase
+Quando você declara um índice que o banco de dados já possui sob outro nome, o Corabase
 assume o controle desse índice em vez de construir uma segunda cópia. Antes de construir um
 índice declarado que está ausente, o `rebase db push`, o `rebase db migrate` e a
 inicialização procuram por um índice existente na mesma tabela que corresponda a ele em todas
@@ -254,11 +254,11 @@ Todas estas partes devem coincidir:
 - o predicado. Aspas do Postgres, conversões literais (casts) e parênteses são ignorados;
   qualquer outra diferença significa que não há correspondência.
 
-O Rebase deixa um índice existente em paz e constrói o declarado ao lado dele
+O Corabase deixa um índice existente em paz e constrói o declarado ao lado dele
 quando esse índice diferir em qualquer uma dessas partes. Ele também o deixa em paz quando uma
 chave é uma expressão, uma chave usa uma classe de operador ou ordenação (collation) não padrão, o
 índice dá suporte a uma restrição, o índice é `INVALID` ou já possui um nome
-do Rebase.
+do Corabase.
 
 O `rebase db generate` grava cada índice declarado na migração como
 `CREATE INDEX IF NOT EXISTS`, de modo que a instrução tenha sucesso quando o `rebase db migrate`
@@ -301,13 +301,13 @@ essa coluna: uma inclusão `hasMany` ou `hasOne`, uma listagem aninhada como
 `manyToMany` e a verificação `ON DELETE` quando uma linha pai é excluída. Sem
 um índice, cada uma dessas operações lê todas as linhas da tabela filha.
 
-Portanto, o Rebase deriva uma btree simples para:
+Portanto, o Corabase deriva uma btree simples para:
 
 - a `localKey` de cada [`belongsTo`](/docs/collections/relations/#belongsto--the-key-is-on-this-table)
   — que também é a coluna que o `hasOne` / `hasMany` do outro lado lê;
 - a coluna de destino de cada junção `manyToMany`. A chave primária da junção
   `(source, target)` já atende às buscas pela coluna de origem; o lado
-  reverso do link precisa deste índice. Uma junção é uma tabela do Rebase, portanto esta
+  reverso do link precisa deste índice. Uma junção é uma tabela do Corabase, portanto esta
   não permite cancelamento (opt-out).
 
 Medido no Postgres 18 com cache aquecido, 1M de comentários em 50k posts:
@@ -344,7 +344,7 @@ relations: {
 `index` existe apenas em `belongsTo`: nos outros tipos, a chave estrangeira é uma
 coluna no destino (defina `index` no `belongsTo` do destino) ou em uma junção.
 
-O Rebase lê apenas suas tabelas para decidir isso, nunca o banco de dados: o `db
+O Corabase lê apenas suas tabelas para decidir isso, nunca o banco de dados: o `db
 push` e a inicialização precisam chegar ao mesmo conjunto de índices com os mesmos nomes, ou
 o próximo push removeria o que a inicialização construiu. Um índice que você escreveu manualmente na
 mesma coluna, fora de `indexes:`, portanto não é visto — declare-o em

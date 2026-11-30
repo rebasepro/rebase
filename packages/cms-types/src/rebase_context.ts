@@ -15,7 +15,7 @@ import type { User } from "@rebasepro/types";
 export type RebaseContext<USER extends User = User, AuthControllerType extends AuthController<USER> = AuthController<USER>> = RebaseCallContext<USER> & {
 
     /**
-     * The app's Rebase client, `data` included. Wider than the callback
+     * The app's Corabase client, `data` included. Wider than the callback
      * context's `client`, which leaves `data` off because a server-side
      * callback's client has none — a collection callback's queries go through
      * `context.data` on both sides.

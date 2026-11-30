@@ -61,7 +61,7 @@ export const STATIC_APP_CSP = staticAppCsp();
  * check then sees no origin at all. Google's "Sign in with Google" button is the
  * one that bit — it compares the page's origin with the OAuth client's
  * authorized JavaScript origins, and under `no-referrer` it refused every
- * Rebase-hosted app with "The given origin is not allowed for the given client
+ * Corabase-hosted app with "The given origin is not allowed for the given client
  * ID", whatever the client allowed.
  */
 export const DEFAULT_REFERRER_POLICY = "strict-origin-when-cross-origin";

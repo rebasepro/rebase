@@ -1,8 +1,8 @@
 ---
-sourceHash: 157b3967e59bc849
+sourceHash: d696e03432cf43f5
 title: Estrutura do Projeto
 sidebar_label: Estrutura do Projeto
-description: "A estrutura de um projeto Rebase — as tabelas em backend/schema, os módulos de backend que o runtime lê e as personalizações do painel administrativo em frontend/src/cms — com e sem o painel."
+description: "A estrutura de um projeto Corabase — as tabelas em backend/schema, os módulos de backend que o runtime lê e as personalizações do painel administrativo em frontend/src/cms — com e sem o painel."
 ---
 
 :::note[Seis termos que esta página utiliza]
@@ -100,7 +100,7 @@ aos `plugins` em `frontend/vite.config.ts`.
 E também não há `Dockerfile`. Um projeto gerado via scaffold declara `runtime: "managed"` no
 `rebase.json`, o que significa que a **imagem publicada de `rebasepro/server` inicializa o seu
 projeto como um bundle** — o mesmo artefato, quer você faça auto-hospedagem ou implante
-no Rebase Cloud. Você configura o servidor através do `rebase.json`, dos arquivos em
+no Corabase Cloud. Você configura o servidor através do `rebase.json`, dos arquivos em
 `backend/` e de variáveis de ambiente, em vez de escrever um ponto de entrada.
 
 Se você quiser assumir o controle total do processo — seus próprios middlewares, suas próprias rotas,
@@ -133,7 +133,7 @@ aborda todas as opções.
 
 ## Frontend (`frontend/`)
 
-O frontend é uma aplicação padrão **Vite + React + TypeScript**. O arquivo principal é o `App.tsx`, que conecta todos os controllers do Rebase:
+O frontend é uma aplicação padrão **Vite + React + TypeScript**. O arquivo principal é o `App.tsx`, que conecta todos os controllers do Corabase:
 
 ```tsx title="frontend/src/App.tsx"
 import "@fontsource/jetbrains-mono";
@@ -190,7 +190,7 @@ export function App() {
                     labels, icons, enum colours, custom fields and actions. */}
                 <RebaseCMS tableCustomizations={[postsCms, authorsCms, tagsCms, usersCms]} uiConfig={uiConfig} />
                 <RebaseStudio/>
-                <RebaseShell title="Rebase"/>
+                <RebaseShell title="Corabase"/>
             </Rebase>
         </ErrorBoundary>
     );
@@ -270,6 +270,6 @@ a migração — consulte [o guia de atualização](/docs/upgrading/0-30-to-0-31
 
 ## Próximos Passos
 
-- **[Início Rápido](/docs/getting-started/quickstart)** — Comece a usar um novo projeto Rebase
+- **[Início Rápido](/docs/getting-started/quickstart)** — Comece a usar um novo projeto Corabase
 - **[Tabelas](/docs/schema/)** — Declare seu modelo de dados
 - **[Configuração](/docs/getting-started/configuration)** — Todas as variáveis de ambiente e opções

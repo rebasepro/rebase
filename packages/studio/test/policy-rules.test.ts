@@ -34,7 +34,7 @@ function edit(rule: SecurityRule, change: Partial<PostgresPolicy>) {
 }
 
 describe("an edited policy written back to its rule", () => {
-    it("is refused for a policy Rebase generates, and for one only the database has", () => {
+    it("is refused for a policy Corabase generates, and for one only the database has", () => {
         const generated: ListedPolicy = { ...shown({ operation: "select", access: "public" }), rule: undefined, generated: true };
         const live: ListedPolicy = { ...shown({ operation: "select", access: "public" }), rule: undefined, status: "live" };
         expect(applyPolicyEdit([], generated, { ...generated, qual: "true" })).toEqual({ ok: false, reason: "generated" });

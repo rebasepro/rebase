@@ -1,12 +1,12 @@
 ---
 title: Slots
 sidebar_label: Slots
-description: Reference for all UI extension point slots available in Rebase — named locations where you can inject custom components.
+description: Reference for all UI extension point slots available in Corabase — named locations where you can inject custom components.
 ---
 
 ## Overview
 
-Slots are named UI extension points where you can inject custom React components. Each slot has typed props specific to its location in the UI. Rebase ships with 27 built-in slots covering the home page, navigation, collection views, entity forms, the app bar, and more.
+Slots are named UI extension points where you can inject custom React components. Each slot has typed props specific to its location in the UI. Corabase ships with 27 built-in slots covering the home page, navigation, collection views, entity forms, the app bar, and more.
 
 Every slot in the table below is rendered. If you register a component for one and see nothing, the fault is in your component or its props, not in the slot — `UNRENDERED_SLOTS` in `@rebasepro/cms-types` is empty, and a test derives that list by scanning for render sites, so a slot cannot be declared here without one again.
 
@@ -141,5 +141,5 @@ Each props type provides access to the context relevant to the slot's location �
 ## Related
 
 - [Component Overrides (Swizzling)](/docs/frontend/component-overrides/) — when a slot is not enough
-- [Extending Rebase](/docs/frontend/extending/) — the rest of the extension surface
+- [Extending Corabase](/docs/frontend/extending/) — the rest of the extension surface
 - [Plugins](/docs/plugins/) — shipping slot content as a plugin

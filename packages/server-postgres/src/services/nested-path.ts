@@ -104,7 +104,7 @@ export function isJunctionBackedRelation(relation: RelationDescriptor): boolean 
 }
 
 /**
- * Reject a create or update whose body names a relation Rebase does not write
+ * Reject a create or update whose body names a relation Corabase does not write
  * — a multi-hop `via`, or one whose step joins on either of several columns
  * (`writable: false`) — before anything is read or written.
  *

@@ -1,6 +1,6 @@
 # The bundle corpus
 
-Every shape of bundle Rebase has shipped, frozen, and booted against the current
+Every shape of bundle Corabase has shipped, frozen, and booted against the current
 runtime by `tooling/scripts/verify-bundle-corpus.mts`.
 
 ```bash

@@ -25,7 +25,7 @@ import { mockAuthRepository } from "./helpers/server-a-fakes";
 import { OPTIONAL_AUTH_METHODS, withoutMethods } from "./helpers/server-a-g2-auth";
 
 const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-    ({ NODE_ENV: "development", APP_NAME: "Rebase", ...overrides }) as RebaseBootEnv;
+    ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
 
 describe("resolveAuthOptions — passwordless flags", () => {
     it("leaves both off when the environment says nothing", () => {

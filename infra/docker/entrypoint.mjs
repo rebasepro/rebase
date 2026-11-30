@@ -1,5 +1,5 @@
 /**
- * Container entrypoint for the Rebase runtime image.
+ * Container entrypoint for the Corabase runtime image.
  *
  * Three steps, each of which can be skipped: make the bundle's dependencies
  * available, optionally reconcile the database schema, then hand off to the
@@ -85,7 +85,7 @@ const INSTALL_PENDING = fs.existsSync(path.join(BUNDLE, INSTALL_PENDING_FILE));
  *
  *     [entrypoint] the bundle on disk came from an unrecorded source,
  *                  not REBASE_BUNDLE_URL; re-fetching
- *     Failed to start the Rebase runtime
+ *     Failed to start the Corabase runtime
  *
  * while a complete, working bundle sat unused at /bundle. The staleness rule
  * itself is right — this is still a re-fetch — but the on-disk tree is now

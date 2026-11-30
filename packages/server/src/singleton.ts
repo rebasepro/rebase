@@ -114,7 +114,7 @@ export function _resetRebaseMock(): void {
 }
 
 /**
- * The server-side Rebase client, as a module-level handle.
+ * The server-side Corabase client, as a module-level handle.
  *
  * Inside a request, cron run or job a backend serves, it is that backend's
  * client (`backend.rebase`) — so with two backends in one process, each one's
@@ -178,7 +178,7 @@ export const rebase: RebaseServerClient = new Proxy({} as RebaseServerClient, {
         if (!instance) {
             throw new Error(
                 `rebase.${String(prop)}: server not initialized yet. ` +
-                "The singleton is available after Rebase starts — don't call it at import time."
+                "The singleton is available after Corabase starts — don't call it at import time."
             );
         }
         return instance[prop as keyof RebaseServerClient];

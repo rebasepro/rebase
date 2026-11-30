@@ -1,7 +1,7 @@
 import type { JSONValue } from "@modelcontextprotocol/server";
 
 /**
- * The Rebase Cloud tools past provisioning: status, deploy, logs, env,
+ * The Corabase Cloud tools past provisioning: status, deploy, logs, env,
  * deployment history and rollback.
  *
  * Each one is `rebase cloud <command> --json`, spawned in the active project
@@ -207,7 +207,7 @@ export function cloudToolCall(
 function requireConfirmed(name: CloudCommandTool, args: Record<string, unknown>, targetLabel?: string): void {
     if (args.confirm === true) return;
     const preview = args.preview === true || typeof args.previewName === "string";
-    const where = targetLabel ? `the Rebase Cloud project "${targetLabel}"` : "the linked Rebase Cloud project";
+    const where = targetLabel ? `the Corabase Cloud project "${targetLabel}"` : "the linked Corabase Cloud project";
     const again = `Ask the user, then call ${name} again with the same arguments and \`confirm: true\`.`;
     if (name === "rebase_cloud_deploy" && !preview) {
         throw new ToolArgumentError(
@@ -430,9 +430,9 @@ export function cloudRefusalNext(tool: CloudCommandTool, refusal: { code: string
     switch (refusal.code) {
         case "no_project":
             return CLOUD_TOOLS_FOLLOWING_SELECTION.has(tool)
-                ? "This directory is not linked to a Rebase Cloud project, and no project is selected. rebase_project_use_cloud " +
+                ? "This directory is not linked to a Corabase Cloud project, and no project is selected. rebase_project_use_cloud " +
                     "selects one for this tool; rebase_cloud_provision gives the directory one without an account."
-                : "This directory is not linked to a Rebase Cloud project. A deploy, an env change and a rollback act only on the " +
+                : "This directory is not linked to a Corabase Cloud project. A deploy, an env change and a rollback act only on the " +
                     "linked project, whatever rebase_project_use_cloud selected. rebase_cloud_provision gives this directory one " +
                     "without an account; otherwise ask the user to run `rebase cloud link` (or `rebase cloud projects create --link`) here.";
         case "not_logged_in":

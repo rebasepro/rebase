@@ -1,5 +1,5 @@
 ---
-sourceHash: a06dcf9dc5b9440c
+sourceHash: 24233bd54d041ff5
 slug: fr/docs/upgrading/0-12-to-0-13
 title: Mise à niveau de 0.12 vers 0.13
 sidebar_label: 0.12 → 0.13
@@ -17,7 +17,7 @@ données. Aucune d'entre elles ne se signale d'elle-même.
 
 ### Ce qui a changé
 
-Les fonctions d'aide RLS de Rebase ont été déplacées du schéma `auth` vers `rebase` :
+Les fonctions d'aide RLS de Corabase ont été déplacées du schéma `auth` vers `rebase` :
 
 | Avant | Maintenant |
 |---|---|
@@ -25,14 +25,14 @@ Les fonctions d'aide RLS de Rebase ont été déplacées du schéma `auth` vers 
 | `auth.roles()` | `rebase.roles()` |
 | `auth.jwt()` | `rebase.jwt()` |
 
-`auth` est le nom de schéma de Supabase. L'emprunter signifiait que Rebase ne pouvait pas pointer
+`auth` est le nom de schéma de Supabase. L'emprunter signifiait que Corabase ne pouvait pas pointer
 vers une base de données qui en possédait déjà un : appliquer
 `CREATE OR REPLACE FUNCTION auth.uid() RETURNS text` par-dessus le `RETURNS uuid` de Supabase
 est une opération que Postgres refuse catégoriquement, et ce refus était auparavant
 ignoré silencieusement — laissant une base de données avec des tables auth, aucune fonction d'aide, et
 des stratégies (policies) appelant des fonctions inexistantes.
 
-Rebase crée désormais un seul et unique schéma dans votre base de données : `rebase`. Rien d'autre.
+Corabase crée désormais un seul et unique schéma dans votre base de données : `rebase`. Rien d'autre.
 
 ### Ce que vous devez faire
 
@@ -58,7 +58,7 @@ securityRules: [{ operation: "select",
     condition: policy.compare(policy.field("owner_id"), "eq", policy.authUid()) }]
 ```
 
-**Les stratégies écrites à la main créées en dehors de Rebase** — une migration SQL, l'éditeur
+**Les stratégies écrites à la main créées en dehors de Corabase** — une migration SQL, l'éditeur
 Studio — sont la seule chose que rien ne peut réécrire pour vous. Tant que vous ne les mettez pas à
 jour, Postgres ne supprimera pas les fonctions dont elles dépendent, et le schéma `auth`
 restera. Le démarrage vous indique exactement quelles stratégies sont concernées, par leur nom :
@@ -72,7 +72,7 @@ be updated to `rebase.uid()` by hand, after which the schema goes on its own:
 
 ### Ce qu'il advient de l'ancien schéma
 
-Il est supprimé automatiquement dès que plus rien ne le référence, et uniquement si Rebase est
+Il est supprimé automatiquement dès que plus rien ne le référence, et uniquement si Corabase est
 bien celui qui l'a créé. Chaque fonction est identifiée par son type de retour et son corps avant
 d'être supprimée, et le schéma est supprimé via `DROP SCHEMA auth RESTRICT` — jamais
 CASCADE — ainsi une installation Supabase, ou tout autre élément résidant dans `auth`, reste
@@ -86,7 +86,7 @@ plaçait par conséquent le **schéma** `rebase` avant `public`, de sorte que le
 de tout outil qui ne verrouille pas le chemin (psql, `pg_dump`, drizzle-kit, une migration écrite à la main)
 atterrissait silencieusement dans le mauvais schéma.
 
-Les projets existants ne nécessitent aucune modification : chaque connexion ouverte par Rebase verrouille déjà
+Les projets existants ne nécessitent aucune modification : chaque connexion ouverte par Corabase verrouille déjà
 `search_path=public`. Les nouveaux projets reçoivent `rebase_app`, et le démarrage avertit désormais si votre
 rôle de connexion partage son nom avec un schéma.
 
@@ -366,7 +366,7 @@ manières différentes :
 Chaque suite de tests affectée échoue au **chargement du module, avec zéro test exécuté**, si bien que
 la sortie ressemble à une configuration Jest cassée plutôt qu'à un problème de format de dépendance.
 La solution consiste en un transformeur qui supprime la protection HMR après l'exécution de ts-jest et
-transpile les fichiers `.mjs` sous un nom de fichier `.js` ; celui de Rebase se trouve dans
+transpile les fichiers `.mjs` sous un nom de fichier `.js` ; celui de Corabase se trouve dans
 [`scripts/jest/react-router-esm-transform.cjs`](https://github.com/rebasepro/rebase/blob/main/scripts/jest/react-router-esm-transform.cjs)
 et est conçu pour être copié. Vous devrez également exclure react-router et `cookie-es`
 de l'exclusion globale de `node_modules` dans

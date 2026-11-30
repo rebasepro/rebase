@@ -1,6 +1,6 @@
 /**
  * A table the project declares is never withheld because it shares a name
- * with one of Rebase's own.
+ * with one of Corabase's own.
  *
  * The grant tier keeps the request role off every RLS-off table whose bare
  * name is in `REBASE_INTERNAL_TABLES` (`jobs`, `branches`, `api_keys`, …), in
@@ -17,13 +17,13 @@
 import { PGlite } from "@electric-sql/pglite";
 import { ensureAppRole, ensureAppRoleGrants, findExposedInternalTables, type ManagedTable } from "../src/security/rls-enforcement";
 
-describe("a declared table named like one of Rebase's own", () => {
+describe("a declared table named like one of Corabase's own", () => {
     let pg: PGlite;
     const run = async (text: string) => (await pg.query<Record<string, unknown>>(text)).rows;
     const canSelect = async (qualified: string): Promise<boolean> =>
         (await pg.query<{ ok: boolean }>(`SELECT has_table_privilege('rebase_user', '${qualified}', 'SELECT') AS ok`)).rows[0].ok;
 
-    /** `public.jobs` is the project's (RLS off: `rls: "unmanaged"`); `rebase.jobs` is Rebase's queue. */
+    /** `public.jobs` is the project's (RLS off: `rls: "unmanaged"`); `rebase.jobs` is Corabase's queue. */
     const declared: ManagedTable[] = [{ schema: "public", table: "jobs" }, { schema: "public", table: "notes" }];
 
     beforeEach(async () => {
@@ -58,9 +58,9 @@ describe("a declared table named like one of Rebase's own", () => {
         expect(await canSelect("public.jobs")).toBe(true);
     });
 
-    it("still withholds Rebase's own table of that name, and an undeclared one", async () => {
+    it("still withholds Corabase's own table of that name, and an undeclared one", async () => {
         await pg.exec("GRANT SELECT ON rebase.jobs, public.branches TO rebase_user");
-        // Even were `rebase.jobs` named as served: Rebase's schema is Rebase's.
+        // Even were `rebase.jobs` named as served: Corabase's schema is Corabase's.
         await ensureAppRoleGrants(run, ["public", "rebase"], {
             declaredTables: [...declared, { schema: "rebase", table: "jobs" }]
         });
@@ -74,7 +74,7 @@ describe("a declared table named like one of Rebase's own", () => {
         await ensureAppRole(run, ["public", "rebase"], { declaredTablesUnknown: true });
         // Maybe the project's: left as the restore found it rather than taken away.
         expect(await canSelect("public.jobs")).toBe(true);
-        // Rebase's own schema is Rebase's, known or not.
+        // Corabase's own schema is Corabase's, known or not.
         expect(await canSelect("rebase.jobs")).toBe(false);
     });
 

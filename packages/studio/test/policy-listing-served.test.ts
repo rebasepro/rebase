@@ -23,7 +23,7 @@ describe("the policies of a served table", () => {
     const [served] = servedTables([notes]);
     const declared = declaredPoliciesOf(served.rls);
 
-    it("carries the declared rule's index, and marks what Rebase injects as generated", () => {
+    it("carries the declared rule's index, and marks what Corabase injects as generated", () => {
         const listed = listPolicies([], declared, "notes");
         expect(listed.find(p => p.policyname === "own_notes")).toMatchObject({ status: "code_only", generated: false, rule: 0 });
         const baseline = listed.find(p => p.policyname === "notes_default_admin_read");

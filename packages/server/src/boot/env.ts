@@ -21,7 +21,7 @@ export const bootEnvExtension = z.object({
     SMTP_PASS: z.string().optional(),
     SMTP_FROM: z.string().optional(),
     SMTP_NAME: z.string().optional(),
-    APP_NAME: z.string().default("Rebase"),
+    APP_NAME: z.string().default("Corabase"),
     /**
      * Logo shown above the card in the default email templates, at 48x48.
      *
@@ -31,7 +31,7 @@ export const bootEnvExtension = z.object({
      * logo rather than a broken image — see `resolveEmailBranding`.
      *
      * Left unset, an app that still answers to the default `APP_NAME` gets the
-     * Rebase mark and one that has renamed itself gets nothing. This is the only
+     * Corabase mark and one that has renamed itself gets nothing. This is the only
      * way a managed tenant, which ships no code of its own, can set its own.
      */
     EMAIL_LOGO_URL: z.string().optional(),
@@ -448,7 +448,7 @@ export function loadBootEnv(): RebaseBootEnv {
         if (!(err instanceof EnvValidationError)) throw err;
         throw new BundleError(
             err.message,
-            "See https://rebase.pro/docs/deployment/self-hosting/ for the variables a deployment needs."
+            "See https://corabase.dev/docs/deployment/self-hosting/ for the variables a deployment needs."
         );
     }
 }

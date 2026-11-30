@@ -1,5 +1,5 @@
 ---
-sourceHash: bd5ca4ed0e47d867
+sourceHash: a76d47a7319790df
 title: Redirect e clean URL
 sidebar_label: Redirect & Clean URL
 description: "Un'app statica in rebase.json può rispondere alle richieste con dei redirect (matching dei :param in stile Vercel, condizioni su host, host negato e query) e servire x.html su /x con cleanUrls."
@@ -86,7 +86,7 @@ percorso e query:
 
 `root` e `output` indicano comunque una directory, che deve esistere per il deploy: mantieni
 un file segnaposto al suo interno, come un `index.html`, poiché git non tiene traccia delle
-directory vuote. Nessuna richiesta la raggiungerà. Su Rebase Cloud il deploy registra
+directory vuote. Nessuna richiesta la raggiungerà. Su Corabase Cloud il deploy registra
 `example.com` come l'hostname di qualsiasi app e stampa il record A richiesto dall'apex
 del dominio. A differenza di [`rebase cloud domains redirect`](/docs/cli/cloud/), che
 invia un dominio al dominio primario del progetto, un redirect può inviarlo
@@ -153,11 +153,11 @@ funzione, che può rispondere con qualsiasi redirect decida.
 ## Dove si applicano
 
 Entrambi sono serviti dal runtime, a partire dal bundle generato, ovunque venga eseguito:
-`rebase start`, un server self-hosted, e su Rebase Cloud ogni app statica che
+`rebase start`, un server self-hosted, e su Corabase Cloud ogni app statica che
 `rebase cloud deploy` include nel bundle del backend. Sotto `rebase dev`, un'app
 senza fase di build viene servita dal backend di sviluppo con entrambi. Un'app con una
 build viene eseguita sul server di sviluppo di Vite, che non applica nessuno dei due; provali a
-fronte di una build con `rebase start`. Un'app statica distribuita singolarmente su Rebase Cloud
+fronte di una build con `rebase start`. Un'app statica distribuita singolarmente su Corabase Cloud
 (`rebase cloud deploy <app>`) viene servita dall'hosting statico, che non li applica
 ancora, quindi tale deploy viene rifiutato; distribuisci il backend, che include l'app
 al suo interno.

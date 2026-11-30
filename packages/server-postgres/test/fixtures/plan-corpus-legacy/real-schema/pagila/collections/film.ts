@@ -9,7 +9,7 @@ import categoryCollection from "./category";
 // ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
 //   - "rental_duration" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).
 //   - "length" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).
-//   - "rating" uses the enum type "mpaa_rating", and Rebase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "mpaa_rating" RENAME TO "film_rating";
+//   - "rating" uses the enum type "mpaa_rating", and Corabase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "mpaa_rating" RENAME TO "film_rating";
 
 const filmCollection = defineCollection({
     name: "Film",

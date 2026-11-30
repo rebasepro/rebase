@@ -86,13 +86,13 @@ describe("the CLI's Node floor", () => {
     it("stands aside on a Node that satisfies the floor", async () => {
         const { stderr } = await runWithFloor(">=18.0.0");
 
-        expect(stderr).not.toContain("Rebase needs");
+        expect(stderr).not.toContain("Corabase needs");
     });
 
     it("stands aside on a range it cannot read, rather than guessing", async () => {
         const { stderr } = await runWithFloor("^22 || ^24");
 
-        expect(stderr).not.toContain("Rebase needs");
+        expect(stderr).not.toContain("Corabase needs");
     });
 
     it("agrees with `rebase doctor` about which versions are below a floor", async () => {

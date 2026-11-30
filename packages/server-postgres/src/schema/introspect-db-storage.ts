@@ -1,7 +1,7 @@
 /**
  * The sequence a `SERIAL` column owns, named the way Postgres names it — how
  * introspection tells a key whose default is its own serial sequence (declared
- * `col.serial()`) from one fed by a sequence Rebase did not create (a
+ * `col.serial()`) from one fed by a sequence Corabase did not create (a
  * `{ kind: "database" }` default).
  */
 

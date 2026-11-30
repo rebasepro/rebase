@@ -1,14 +1,14 @@
 ---
-sourceHash: bf0e0428a86e411f
+sourceHash: df27f3733e1f3c5f
 title: Cloud-Benachrichtigungen
 sidebar_label: Benachrichtigungen
-description: Wie Rebase Cloud Personen benachrichtigt, wenn ein Deployment fehlschlägt, Backups aufhören, eine Zahlung abgelehnt wird oder die Nutzung 80 % überschreitet – signierte Webhooks an Slack, Discord oder eine beliebige URL, und E-Mail pro Person.
+description: Wie Corabase Cloud Personen benachrichtigt, wenn ein Deployment fehlschlägt, Backups aufhören, eine Zahlung abgelehnt wird oder die Nutzung 80 % überschreitet – signierte Webhooks an Slack, Discord oder eine beliebige URL, und E-Mail pro Person.
 ---
 
 Die Plattform benachrichtigt Personen, wenn ein Deployment fehlschlägt, eine Datenbank
 nicht mehr gesichert wird, eine Zahlung abgelehnt wird oder ein Projekt 80 % und dann
 100 % seines Kontingents für den Monat überschreitet.
-Sie ist Teil von [Rebase Cloud](/docs/deployment/cloud/), und jeder Befehl hier
+Sie ist Teil von [Corabase Cloud](/docs/deployment/cloud/), und jeder Befehl hier
 steht in der [Cloud-Referenz der CLI](/docs/cli/cloud/).
 
 ## Webhooks

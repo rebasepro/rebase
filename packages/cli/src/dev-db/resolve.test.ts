@@ -2,7 +2,7 @@
  * The resolution order, which is the user-facing promise of this feature.
  *
  * The managed database is a convenience; the override is a contract. Someone
- * who points Rebase at their own Postgres — a staging box, a Neon branch, a
+ * who points Corabase at their own Postgres — a staging box, a Neon branch, a
  * container they manage themselves — must reach exactly that database, and the
  * failure this pins is the one that would be worst: a project that *has* a
  * `DATABASE_URL` being quietly served a local PGlite instead, so migrations

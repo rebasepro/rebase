@@ -1,5 +1,5 @@
 ---
-sourceHash: 5c1d614961675bb5
+sourceHash: 776516fd0baa7e40
 title: Mandantenfähigkeit
 sidebar_label: Mandantenfähigkeit
 description: Beschränken Sie jede Zeile einer Tabelle mit einer einzigen Tenant-Deklaration auf eine Site, Organisation oder einen Workspace, durchgesetzt durch Postgres-Row-Level-Security.
@@ -9,7 +9,7 @@ description: Beschränken Sie jede Zeile einer Tabelle mit einer einzigen Tenant
 
 `tenant` an einer Tabelle benennt die Spalte, die den Mandanten enthält, zu dem eine Zeile
 gehört (eine Site, eine Organisation, ein Workspace), und gibt an, woher der Mandant
-des Aufrufers stammt. Aus dieser einzigen Deklaration generiert Rebase:
+des Aufrufers stammt. Aus dieser einzigen Deklaration generiert Corabase:
 
 - **Eine restriktive RLS-Policy**, `<table>_tenant_scope`. Restriktive Policies
   werden mit jeder anderen Policy für die Tabelle per UND verknüpft, sodass Mandantenfähigkeit das einschränkt, was

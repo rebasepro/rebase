@@ -1,15 +1,15 @@
 ---
-sourceHash: af22f01225487809
+sourceHash: 39eb876cf888a6dc
 title: Benutzerdefinierte Auth-Adapter
 sidebar_label: Benutzerdefinierte Auth-Adapter
-description: Ersetzen Sie die integrierte Authentifizierung von Rebase durch Clerk, Firebase Auth oder Ihren eigenen Identity-Provider, indem Sie den AuthAdapter-Vertrag implementieren.
+description: Ersetzen Sie die integrierte Authentifizierung von Corabase durch Clerk, Firebase Auth oder Ihren eigenen Identity-Provider, indem Sie den AuthAdapter-Vertrag implementieren.
 ---
 
-Rebase wird mit einer eigenen Authentifizierung ausgeliefert – [konfigurieren Sie sie hier](/docs/backend/authentication/). Diese Seite behandelt den anderen Fall: einen Identity-Provider, den Sie bereits betreiben oder für den Sie bereits bezahlen.
+Corabase wird mit einer eigenen Authentifizierung ausgeliefert – [konfigurieren Sie sie hier](/docs/backend/authentication/). Diese Seite behandelt den anderen Fall: einen Identity-Provider, den Sie bereits betreiben oder für den Sie bereits bezahlen.
 
 ## Benutzerdefinierte Auth-Adapter
 
-Rebase ermöglicht das vollständige Ersetzen des integrierten Authentifizierungssystems über eine modulare Authentifizierungsarchitektur. Dadurch wird die Authentifizierungsprüfung von der Datenbank und den REST/WebSocket-Schichten entkoppelt, was eine nahtlose Integration mit externen Providern wie **Clerk**, **Auth0**, **Firebase Auth** oder benutzerdefinierten JWT-Identity-Diensten ermöglicht.
+Corabase ermöglicht das vollständige Ersetzen des integrierten Authentifizierungssystems über eine modulare Authentifizierungsarchitektur. Dadurch wird die Authentifizierungsprüfung von der Datenbank und den REST/WebSocket-Schichten entkoppelt, was eine nahtlose Integration mit externen Providern wie **Clerk**, **Auth0**, **Firebase Auth** oder benutzerdefinierten JWT-Identity-Diensten ermöglicht.
 
 ### Der AuthAdapter-Vertrag
 
@@ -76,13 +76,13 @@ export interface AuthAdapter {
 
 ### Der Adapter bestimmt den Aufrufer überall
 
-`verifyRequest` ist die einzige Stelle, an der das Backend abfragt, wer eine Anfrage gesendet hat. Die Daten- und Funktions-Routen fragen dies ab, ebenso wie `GET /api/schema/tables`, das OpenAPI-Dokument unter `/api/docs` und jede Admin-Oberfläche unter `/api/admin` (UI-Einstellungen, Live-Schema-Bearbeitung, der Schema-Editor, Cron, Logs, Backups und der Rest). Ein API-Schlüssel (`rk_`) oder ein Plattform-Token (`rpt_`) wird weiterhin von Rebase aufgelöst, bevor der Adapter abgefragt wird. Ein Credential, das der Adapter nicht erkennt, führt zu einem `401`, niemals als „Niemand“ interpretiert; eine Anfrage ohne Credentials gilt als „Niemand“, worauf der Schema-Endpunkt und das Dokument mit `401` antworten (außer bei `schemaTables.public`) und die Admin-Oberflächen immer mit `401` antworten. Die vom Adapter zurückgegebenen Rollen entscheiden darüber, wie der Aufrufer beschrieben wird und ob eine Admin-Oberfläche ihn zulässt (`403`, wenn ihm der entsprechende Scope fehlt). Wenn ein Adapter einen Fehler wirft, gilt dies als Zurückweisung des Aufrufers, niemals als `500`. Siehe [Schema](/docs/backend/endpoints/#schema).
+`verifyRequest` ist die einzige Stelle, an der das Backend abfragt, wer eine Anfrage gesendet hat. Die Daten- und Funktions-Routen fragen dies ab, ebenso wie `GET /api/schema/tables`, das OpenAPI-Dokument unter `/api/docs` und jede Admin-Oberfläche unter `/api/admin` (UI-Einstellungen, Live-Schema-Bearbeitung, der Schema-Editor, Cron, Logs, Backups und der Rest). Ein API-Schlüssel (`rk_`) oder ein Plattform-Token (`rpt_`) wird weiterhin von Corabase aufgelöst, bevor der Adapter abgefragt wird. Ein Credential, das der Adapter nicht erkennt, führt zu einem `401`, niemals als „Niemand“ interpretiert; eine Anfrage ohne Credentials gilt als „Niemand“, worauf der Schema-Endpunkt und das Dokument mit `401` antworten (außer bei `schemaTables.public`) und die Admin-Oberflächen immer mit `401` antworten. Die vom Adapter zurückgegebenen Rollen entscheiden darüber, wie der Aufrufer beschrieben wird und ob eine Admin-Oberfläche ihn zulässt (`403`, wenn ihm der entsprechende Scope fehlt). Wenn ein Adapter einen Fehler wirft, gilt dies als Zurückweisung des Aufrufers, niemals als `500`. Siehe [Schema](/docs/backend/endpoints/#schema).
 
 Vor Version 0.31 prüften der Schema-Endpunkt, das Dokument und die Admin-Oberflächen nur das JWT des Frameworks, sodass ein Backend mit eigenem Adapter mit `500` antwortete und dessen Admin-Panel nicht geladen werden konnte.
 
 ### Die Payload des authentifizierten Benutzers
 
-Unabhängig vom gewählten externen Authentifizierungsanbieter muss Ihr Adapter erfolgreiche Token-Überprüfungen in ein einheitliches `AuthenticatedUser`-Objekt auflösen. Der Rebase RLS Scope Injector bildet diese Werte innerhalb von Transaktionen direkt auf PostgreSQL-Sitzungsvariablen ab:
+Unabhängig vom gewählten externen Authentifizierungsanbieter muss Ihr Adapter erfolgreiche Token-Überprüfungen in ein einheitliches `AuthenticatedUser`-Objekt auflösen. Der Corabase RLS Scope Injector bildet diese Werte innerhalb von Transaktionen direkt auf PostgreSQL-Sitzungsvariablen ab:
 
 ```typescript
 export interface AuthenticatedUser {
@@ -107,7 +107,7 @@ Für Standardszenarien (wie die Validierung von JWTs eines Drittanbieterdienstes
 
 #### Beispiel: Integration mit Clerk
 
-Um ein Rebase-Backend mit **Clerk** zu verbinden, können Sie Clerk-JWT-Tokens mithilfe des JSON Web Key Set (JWKS) von Clerk verifizieren:
+Um ein Corabase-Backend mit **Clerk** zu verbinden, können Sie Clerk-JWT-Tokens mithilfe des JSON Web Key Set (JWKS) von Clerk verifizieren:
 
 ```typescript no-verify
 import { initializeRebaseBackend } from "@rebasepro/server";
@@ -213,7 +213,7 @@ const backend = await initializeRebaseBackend({
 
 #### Der clientseitige Teil
 
-Der Adapter verifiziert das Token des Anbieters; der Client muss es senden. Übergeben Sie dem Rebase-Client einmalig einen Getter dafür:
+Der Adapter verifiziert das Token des Anbieters; der Client muss es senden. Übergeben Sie dem Corabase-Client einmalig einen Getter dafür:
 
 ```typescript
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));

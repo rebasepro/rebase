@@ -453,7 +453,7 @@ describe("writing", () => {
         await driver.save({ path: "orders", id: "o1", values: { status: "sent" }, status: "existing" });
 
         expect(changes.at(-1)).toEqual([{ action: "updated", collection: "orders", id: "o1", fields: ["status"] }]);
-        expect(describeChanges(changes.at(-1) ?? [])).toBe("In the Rebase view, the user saved these changes: "
+        expect(describeChanges(changes.at(-1) ?? [])).toBe("In the Corabase view, the user saved these changes: "
             + "updated status on row o1 of orders. Rows you read before them may be out of date.");
     });
 });

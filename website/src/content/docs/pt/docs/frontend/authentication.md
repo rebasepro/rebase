@@ -1,13 +1,13 @@
 ---
-sourceHash: defb682f50c5fd28
+sourceHash: e7967d4c27a9db2f
 title: Autenticação & Login
 sidebar_label: Autenticação & Login
-description: Configure o controlador de autenticação, a tela de login e a simulação de papéis no seu frontend React do Rebase.
+description: Configure o controlador de autenticação, a tela de login e a simulação de papéis no seu frontend React do Corabase.
 ---
 
 ## Visão Geral
 
-O Rebase fornece componentes e hooks React prontos para uso para autenticação:
+O Corabase fornece componentes e hooks React prontos para uso para autenticação:
 
 - **`useRebaseAuthController`** — Gerencia o estado de autenticação, tokens e persistência de sessão
 - **`LoginView`** — Formulário pré-construído de login/cadastro com suporte a OAuth

@@ -1,8 +1,8 @@
 ---
-sourceHash: 6f9ed21db2b9e2a4
+sourceHash: 81fcf0d1037f2267
 title: Início rápido
 sidebar_label: Início rápido
-description: Crie um novo projeto Rebase e execute-o localmente em menos de 2 minutos.
+description: Crie um novo projeto Corabase e execute-o localmente em menos de 2 minutos.
 ---
 
 ## Criar um novo projeto
@@ -18,7 +18,7 @@ Isso cria o scaffold de um projeto com dois pacotes. Se termos como *table*, *co
 | Pasta | Descrição |
 |--------|-------------|
 | `backend/` | Suas tabelas (`backend/schema/`), o que o runtime lê além delas (`resources.ts`, `storage.ts`), suas funções e crons, e o schema Drizzle gerado. Não há arquivo de servidor — o runtime publicado inicializa o projeto |
-| `frontend/` | SPA React — Vite + TypeScript com a UI de administração do Rebase e suas personalizações de tabela em `src/cms/` |
+| `frontend/` | SPA React — Vite + TypeScript com a UI de administração do Corabase e suas personalizações de tabela em `src/cms/` |
 
 ## Pré-requisitos
 
@@ -52,11 +52,11 @@ cria as tabelas na inicialização — incluindo os exemplos `posts`, `authors` 
 Ele inicia ambas as partes juntas:
 
 - **Backend** — API REST, autenticação, storage, WebSocket
-- **Frontend** — o painel: Rebase CMS e Rebase Studio
+- **Frontend** — o painel: Corabase CMS e Corabase Studio
 - **Hot reload** para ambos
 
 Ambas as portas são **derivadas do caminho deste projeto** em vez de fixas, portanto vários
-projetos Rebase podem rodar lado a lado. O `rebase dev` imprime as duas URLs às quais se vinculou —
+projetos Corabase podem rodar lado a lado. O `rebase dev` imprime as duas URLs às quais se vinculou —
 **use essas**, não `localhost:3001` / `localhost:5173`. (`PORT` e `VITE_API_URL`
 no `.env` configuram o `rebase start`, que executa o bundle compilado, e são ignorados aqui.)
 Fixe uma porta com `rebase dev --port 3001`.
@@ -86,8 +86,8 @@ Em seguida, inicie os servidores de desenvolvimento como acima. Uma `DATABASE_UR
 ignorada.
 
 Os comandos de migração planejam alterações com o [Atlas](https://atlasgo.io/), o
-mecanismo de migração de schema utilizado pelo Rebase, que precisa de um segundo banco de dados vazio para
-comparação. No seu próprio banco de dados, o Rebase cria um ao lado dele; no gerenciado,
+mecanismo de migração de schema utilizado pelo Corabase, que precisa de um segundo banco de dados vazio para
+comparação. No seu próprio banco de dados, o Corabase cria um ao lado dele; no gerenciado,
 que serve exatamente a um banco de dados, ele inicia um PGlite descartável durante o
 tempo de execução do comando.
 De qualquer forma:
@@ -98,7 +98,7 @@ pnpm run db:push
 
 A inicialização já cria tabelas ausentes — e suas
 políticas de [RLS](/docs/collections/security-rules/), o row-level security do PostgreSQL,
-que é como o Rebase controla quem pode ler uma linha — de forma aditiva, portanto
+que é como o Corabase controla quem pode ler uma linha — de forma aditiva, portanto
 o `db push` serve para o que é deliberadamente ignorado: qualquer alteração que não seja
 puramente aditiva — uma coluna renomeada, um tipo restringido, um campo removido.
 

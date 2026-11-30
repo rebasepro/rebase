@@ -2,7 +2,7 @@
 sourceHash: a76d8213b1ba989b
 title: Consultar datos
 sidebar_label: Consultar datos
-description: Operaciones CRUD, constructor de consultas fluido, operadores de filtrado, ordenación, selección de columnas y agregaciones con el SDK tipado de Rebase.
+description: Operaciones CRUD, constructor de consultas fluido, operadores de filtrado, ordenación, selección de columnas y agregaciones con el SDK tipado de Corabase.
 ---
 
 ## Acceso a tablas

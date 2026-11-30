@@ -3,7 +3,7 @@
 `SKILL.md` defines the design *rules* (tokens, typography, spacing, anti-patterns).
 This file gives the *compositions*: whole views, ready to copy and fill in.
 
-Every pattern here is derived from the live UI reference that ships with Rebase
+Every pattern here is derived from the live UI reference that ships with Corabase
 (`UIReferenceView`, from `@rebasepro/app/debug`). When a pattern here and the
 reference disagree, **the reference wins** — see "Ground truth" in `SKILL.md`
 for where to read it and how to mount it at `/debug/ui`.

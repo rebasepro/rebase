@@ -1,6 +1,6 @@
 /**
  * Which organization an org-scoped command acts on, and `orgs members invite`
- * on the control plane Rebase Cloud runs today.
+ * on the control plane Corabase Cloud runs today.
  *
  * Pinned: `--org`, then `rebase cloud use`, then the linked project's
  * organization — read off the project record, the link's own `orgId` only when
@@ -194,7 +194,7 @@ describe("orgs members invite on a control plane without invitations", () => {
         expect(created).toEqual([]);
         const error = out().error;
         expect(error.code).toBe("no_account");
-        expect(error.message).toContain("nobody@example.com has no Rebase account with a verified email address");
+        expect(error.message).toContain("nobody@example.com has no Corabase account with a verified email address");
         expect(error.hint).toContain(`sign up at ${CP}/login`);
     });
 

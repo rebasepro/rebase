@@ -11,7 +11,7 @@ npm install @rebasepro/client
 
 - Works with **Postgres** and *SQLite*
 - Realtime subscriptions out of the box
-- [Read the docs](https://rebase.pro/docs)
+- [Read the docs](https://corabase.dev/docs)
 `;
 
 export const Basic = () => (

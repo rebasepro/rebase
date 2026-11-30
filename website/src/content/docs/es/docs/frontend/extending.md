@@ -1,13 +1,13 @@
 ---
-sourceHash: 26f6f53fc55b88dc
-title: Extender Rebase
-sidebar_label: Extender Rebase
+sourceHash: 7b184bd2f66df9a1
+title: Extender Corabase
+sidebar_label: Extender Corabase
 description: "Una guía de decisión para elegir el mecanismo de extensión adecuado: plugins, slots, reemplazos de componentes, vistas de entidad, acciones y más."
 ---
 
 ## Información general
 
-Rebase ofrece alrededor de una docena de mecanismos de extensión: plugins, slots, reemplazos de componentes (component overrides), vistas de entidad, acciones, campos personalizados y más. Cada uno apunta a un alcance diferente (a nivel de app, por colección, por entidad, por propiedad) y a una parte diferente de la interfaz de usuario.
+Corabase ofrece alrededor de una docena de mecanismos de extensión: plugins, slots, reemplazos de componentes (component overrides), vistas de entidad, acciones, campos personalizados y más. Cada uno apunta a un alcance diferente (a nivel de app, por colección, por entidad, por propiedad) y a una parte diferente de la interfaz de usuario.
 
 Esta guía te ayuda a elegir el mecanismo adecuado para tu caso de uso y luego te enlaza a la referencia detallada de cada uno.
 
@@ -15,7 +15,7 @@ Esta guía te ayuda a elegir el mecanismo adecuado para tu caso de uso y luego t
 En el fondo, cada mecanismo que se describe a continuación es lo mismo: un componente de React ubicado en un lugar. [Personalizar la administración](/docs/frontend/customizing) explica ese modelo en una sola página (bloques de construcción, hooks, ubicaciones) con recetas probadas para un singleton de configuración, ajustes por usuario, una acción por lotes, una vista de calendario, un panel de control (dashboard) y una pantalla de inicio de sesión personalizada. Léelo primero y regresa aquí para elegir el lugar.
 :::
 
-Todo lo que se describe aquí corresponde al **panel de administración**. Para el servidor —restringir una lectura, añadir una ruta, embeber el driver en tu propio proceso, `rebase eject`— consulta [Rebase no hace X](/docs/backend/extending), que ofrece un cuadro similar para el backend.
+Todo lo que se describe aquí corresponde al **panel de administración**. Para el servidor —restringir una lectura, añadir una ruta, embeber el driver en tu propio proceso, `rebase eject`— consulta [Corabase no hace X](/docs/backend/extending), que ofrece un cuadro similar para el backend.
 
 ## Tabla de decisiones
 
@@ -235,7 +235,7 @@ Si lo que quieres cambiar es lo que hace el servidor en lugar de lo que muestra 
 | Hacer que la búsqueda encuentre subcadenas *y* normalice acentos | `search.mode: "hybrid"` | [Búsqueda](/docs/backend/search) |
 | Tomar control del proceso del servidor | Servidor personalizado, luego `rebase eject` | [Extender el servidor](/docs/backend/extending) |
 
-→ [Rebase no hace X](/docs/backend/extending)
+→ [Corabase no hace X](/docs/backend/extending)
 
 ## Resumen de precedencia
 

@@ -1,11 +1,11 @@
 ---
-sourceHash: 996cbe765ac8af85
+sourceHash: 84edf24340c10d47
 title: Códigos de erro
 sidebar_label: Códigos de erro
-description: Todos os códigos de erro que um backend Rebase pode retornar, com seu status HTTP, o que significa e o que fazer a respeito — além do envelope de resposta, X-Request-ID e as regras de details.
+description: Todos os códigos de erro que um backend Corabase pode retornar, com seu status HTTP, o que significa e o que fazer a respeito — além do envelope de resposta, X-Request-ID e as regras de details.
 ---
 
-Toda falha retornada por um backend Rebase usa um único envelope e carrega um
+Toda falha retornada por um backend Corabase usa um único envelope e carrega um
 `code` estável. O código é o ponto no qual você deve basear sua lógica condicional: a mensagem é escrita para uma pessoa
 e pode ser reformulada, o status é compartilhado por dezenas de problemas diferentes, e o
 código não é nenhum dos dois.
@@ -90,7 +90,7 @@ o ID recebido. Leia o cabeçalho da resposta.
 | `ANONYMOUS_AUTH_DISABLED` | 403 | O login anônimo está desativado neste servidor. | Ative-o ou faça login com uma identidade real. |
 | `ANONYMOUS_NOT_ALLOWED` | 403 | Uma sessão de convidado tentou aprovar o login de um dispositivo. Um convidado não tem conta para vincular a um dispositivo. | Faça login com uma conta e depois aprove-o. |
 | `API_KEY_SELF_MANAGEMENT_FORBIDDEN` | 403 | Uma chave de API tentou listar, criar, alterar ou revogar chaves de API, sejam do seu próprio tipo ou pessoais. | Gerencie chaves como uma pessoa que possua `keys:write` ou utilizando a service key. |
-| `AUTH_MIDDLEWARE_MISSING` | 500 | Uma rota protegida foi executada sem nenhum middleware de autenticação do Rebase antes dela, portanto a credencial do chamador nunca foi inspecionada. | Monte a aplicação por meio do roteador de funções em vez de montá-la diretamente no seu próprio servidor. |
+| `AUTH_MIDDLEWARE_MISSING` | 500 | Uma rota protegida foi executada sem nenhum middleware de autenticação do Corabase antes dela, portanto a credencial do chamador nunca foi inspecionada. | Monte a aplicação por meio do roteador de funções em vez de montá-la diretamente no seu próprio servidor. |
 | `BOOTSTRAP_ANONYMOUS` | 403 | O bootstrap do primeiro administrador foi tentado por um chamador anônimo. | Faça login primeiro. |
 | `BOOTSTRAP_COMPLETED` | 403 | O primeiro administrador já existe. | Peça a um administrador existente para conceder a role. |
 | `BOOTSTRAP_NOT_FIRST_USER` | 403 | O bootstrap é apenas para o primeiríssimo usuário, e este não é ele. | Peça a um administrador existente para conceder a role. |
@@ -132,7 +132,7 @@ o ID recebido. Leia o cabeçalho da resposta.
 | `INVALID_CHALLENGE` | 400 | O desafio de MFA é desconhecido ou expirou. | Inicie um novo. |
 | `INVALID_CODE` | 400 / 401 | O código OTP ou MFA está incorreto: 400 para login por código de e-mail (`/auth/otp/verify`), 401 para cadastro ou desafio de MFA. | Tente novamente com o código atual. |
 | `INVALID_CREDENTIALS` | 401 | E-mail ou senha incorretos — deliberadamente sem especificar qual deles. | Tente novamente ou redefina a senha. |
-| `INVALID_PLATFORM_TOKEN` | 401 | Um token de plataforma `rpt_` foi recusado: assinatura inválida, audience incorreto, expirado ou com tempo de vida além do limite. A mensagem diz qual o motivo. | Solicite à plataforma a geração de um novo token — no Rebase Cloud, execute o comando novamente. |
+| `INVALID_PLATFORM_TOKEN` | 401 | Um token de plataforma `rpt_` foi recusado: assinatura inválida, audience incorreto, expirado ou com tempo de vida além do limite. A mensagem diz qual o motivo. | Solicite à plataforma a geração de um novo token — no Corabase Cloud, execute o comando novamente. |
 | `INVALID_SCOPES` | 400 | Uma chave foi solicitada com algo que não é um escopo: malformado, desconhecido ou com um destino não aceito pelo escopo. `details.problems` aponta quais e por quê; `details.validScopes` lista os escopos que uma chave pode conter. Ele omite `keys:read` e `keys:write`, que nenhuma chave pode ter. | Use um nome da lista. Veja [Roles and scopes](/docs/backend/roles-and-scopes/). |
 | `INVALID_TOKEN` | 400 / 401 | Um token de verificação, redefinição, magic link ou alteração de endereço está malformado, é desconhecido, já foi utilizado ou expirou (400). Uma credencial de provedor OAuth ou um token de atualização que falha na validação retorna 401. | Solicite um novo link ou faça login novamente. |
 | `INVALID_USER_CODE` | 400 | O que foi enviado como código de login do dispositivo não é válido: deve ter oito letras, como `BCDF-GHJK`. | Copie o código exibido no dispositivo. |
@@ -192,7 +192,7 @@ o ID recebido. Leia o cabeçalho da resposta.
 | `BATCH_UNSUPPORTED` | 400 | O driver deste backend não consegue realizar gravações atômicas entre múltiplas tabelas, e uma iteração de gravações individuais não seria atômica nem custaria apenas uma viagem de ida e volta (round-trip). | Envie as gravações como requisições separadas ou como chamadas `/bulk` por tabela. |
 | `BULK_TOO_LARGE` | 400 | O corpo da operação em massa (bulk) excede o limite configurado de itens. | Divida a requisição. |
 | `BULK_UNSUPPORTED` | 400 | Esta tabela ou driver não oferece suporte a gravações em massa. | Grave as linhas individualmente. |
-| `CALLBACK_REJECTED` | 400 / 403 | Um hook de tabela recusou a gravação. Um `throw` em `beforeSave`/`beforeDelete`/`after*` resulta em 400 trazendo a mensagem definida pelo autor; um `beforeDelete` que retorna `false` resulta em 403. `details.stage` informa qual hook, `details.path` a tabela. | Leia a mensagem — ela foi escrita por este projeto, não pelo Rebase. |
+| `CALLBACK_REJECTED` | 400 / 403 | Um hook de tabela recusou a gravação. Um `throw` em `beforeSave`/`beforeDelete`/`after*` resulta em 400 trazendo a mensagem definida pelo autor; um `beforeDelete` que retorna `false` resulta em 403. `details.stage` informa qual hook, `details.path` a tabela. | Leia a mensagem — ela foi escrita por este projeto, não pelo Corabase. |
 | `CALLBACK_RECURSION` | 500 | Gravações disparadas por hooks aninharam-se a mais de 16 níveis de profundidade: uma gravação `context.data` de um hook executa novamente os hooks daquela tabela, e nada na cadeia interrompe o ciclo — geralmente um `afterSave` atualizando sua própria linha incondicionalmente. Toda a gravação sofreu rollback. A mensagem nomeia o hook e a tabela; `details.chain` lista cada etapa de hook → gravação. | Torne a gravação do hook condicional: atue apenas em `status === "new"` ou ignore-a quando `values` já contiverem o que seria gravado. |
 | `COMPOSITE_KEY_ADDRESS` | 400 | A tabela possui uma chave composta e o endereço na URL possui uma quantidade diferente de componentes. | Enderece a linha como `<part1>:::<part2>`, com cada parte codificada para URL (URL-encoded), na ordem da chave; `details.primaryKey` lista as colunas. |
 | `TABLE_READ_ONLY` | 405 | Uma operação de escrita atingiu uma view (`defineView`). Uma view é somente leitura. Anteriormente `COLLECTION_READ_ONLY`. | Escreva nas tabelas das quais a view lê. Veja [Views](/docs/collections/views/). |

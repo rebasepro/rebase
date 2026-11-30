@@ -4,7 +4,7 @@ import { RebaseClientError } from "@rebasepro/types";
 /**
  * Client interface for invoking custom backend functions.
  *
- * Custom functions are Hono route files auto-mounted by the Rebase backend
+ * Custom functions are Hono route files auto-mounted by the Corabase backend
  * at `/api/functions/{name}`.  The `FunctionsClient` wraps the shared
  * transport so callers never need to manually construct URLs or inject
  * auth tokens.

@@ -77,7 +77,7 @@ One writer does not run them: **the auth system**. Registration, OAuth sign-in
 and an admin's user management write the users table directly. See
 [The users table](/docs/schema/auth-table/#what-does-not-run-for-auth-writes).
 
-A table written by the CMS directly in the browser, with no Rebase server in
+A table written by the CMS directly in the browser, with no Corabase server in
 the request path, never reaches these hooks. The CMS has browser-side hooks of
 its own for that case, described with the CMS customizations.
 

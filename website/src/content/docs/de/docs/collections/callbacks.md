@@ -1,5 +1,5 @@
 ---
-sourceHash: 1487ed768dd198b7
+sourceHash: bb446e0096fe665a
 title: Tabellen-Hooks
 sidebar_label: Tabellen-Hooks
 description: "Führen Sie mit Hooks serverseitigen Code bei jedem Schritt des Lebenszyklus einer Tabelle aus: Lesevorgänge einschränken, Felder maskieren, Schreibvorgänge validieren und vervollständigen, auf Speicher- und Löschvorgänge reagieren und einzelne Spalten transformieren."
@@ -66,7 +66,7 @@ Jeder Hook kann `async` sein. Jeder Hook empfängt:
 
 Ein Schreiber führt sie nicht aus: **das Authentifizierungssystem**. Registrierung, OAuth-Anmeldung und die Benutzerverwaltung durch Admins schreiben direkt in die Benutzertabelle. Siehe [Die Benutzertabelle](/docs/schema/auth-table/#what-does-not-run-for-auth-writes).
 
-Eine Tabelle, die vom CMS direkt im Browser ohne Rebase-Server im Anfragepfad beschrieben wird, erreicht diese Hooks nie. Das CMS verfügt für diesen Fall über eigene browserseitige Hooks, die bei den CMS-Anpassungen beschrieben sind.
+Eine Tabelle, die vom CMS direkt im Browser ohne Corabase-Server im Anfragepfad beschrieben wird, erreicht diese Hooks nie. Das CMS verfügt für diesen Fall über eigene browserseitige Hooks, die bei den CMS-Anpassungen beschrieben sind.
 
 ## `beforeQuery`
 

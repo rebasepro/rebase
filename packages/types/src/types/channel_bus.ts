@@ -157,7 +157,7 @@ export interface ChannelBus {
  * pass the {@link ChannelBus} instance itself instead of a config object.
  *
  * There are deliberately only two built in, and neither adds a service to a
- * deployment. Rebase deploys as Postgres + backend + frontend; a bus that
+ * deployment. Corabase deploys as Postgres + backend + frontend; a bus that
  * required a message broker would put a second stateful service into every
  * `docker-compose.yml` the CLI scaffolds, for a feature most applications never
  * use. Measured across two backend instances against one Postgres container,

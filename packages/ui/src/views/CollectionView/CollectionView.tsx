@@ -19,7 +19,7 @@ import type {
 
 /**
  * Once per page load. The kit cannot depend on `@rebasepro/common`, whose
- * `warnDeprecated` the rest of Rebase uses; this prints the same message the
+ * `warnDeprecated` the rest of Corabase uses; this prints the same message the
  * same way.
  */
 let warnedDeprecated = false;
@@ -27,7 +27,7 @@ let warnedDeprecated = false;
 function warnCollectionViewDeprecated(): void {
     if (warnedDeprecated) return;
     warnedDeprecated = true;
-    console.warn("[Rebase] Deprecated: `CollectionView` from @rebasepro/ui is deprecated; use `CollectionPanel` from @rebasepro/cms instead.");
+    console.warn("[Corabase] Deprecated: `CollectionView` from @rebasepro/ui is deprecated; use `CollectionPanel` from @rebasepro/cms instead.");
 }
 
 /**

@@ -1,13 +1,13 @@
 ---
-sourceHash: eb117d132ea516de
+sourceHash: 72e7a6c714154369
 title: Suscripciones en tiempo real
 sidebar_label: Tiempo real
-description: Suscríbase a los cambios de datos en vivo con el SDK tipado de Rebase mediante listeners en tiempo real basados en WebSocket.
+description: Suscríbase a los cambios de datos en vivo con el SDK tipado de Corabase mediante listeners en tiempo real basados en WebSocket.
 ---
 
 ## Descripción general
 
-El SDK tipado de Rebase proporciona suscripciones a datos en tiempo real a través de WebSocket. Cuando los registros cambian en el servidor, las callbacks suscritas se ejecutan inmediatamente con los datos actualizados.
+El SDK tipado de Corabase proporciona suscripciones a datos en tiempo real a través de WebSocket. Cuando los registros cambian en el servidor, las callbacks suscritas se ejecutan inmediatamente con los datos actualizados.
 
 La conexión WebSocket se establece automáticamente cuando un `websocketUrl` está disponible (derivado de `baseUrl` por defecto). La reconexión y la actualización del token se gestionan por usted. Una interrupción que dure más de unos 15 segundos se reporta una vez, al `onError` de cada suscripción, como `CONNECTION_LOST` — consulte [Autenticación y reconexión](#autenticación-y-reconexión).
 
@@ -293,7 +293,7 @@ await client.realtime.channel(roomCode).join(); // opens with the key
 
 La clave se añade a la dirección del socket como `?affinity=`, y reemplaza a la que ya esté presente en una `websocketUrl` que haya configurado. `setAffinity(null)` la elimina.
 
-- **Es una optimización.** Rebase Cloud enruta en función de ella cuando un proyecto ejecuta más de una instancia. En implementaciones autohospedadas (self-hosted), o detrás de un proxy que no realice hashing sobre ella, no hace nada y los canales funcionan igual: el bus continúa transportando lo que abarque diferentes instancias, incluido un grupo dividido por un escalado horizontal.
+- **Es una optimización.** Corabase Cloud enruta en función de ella cuando un proyecto ejecuta más de una instancia. En implementaciones autohospedadas (self-hosted), o detrás de un proxy que no realice hashing sobre ella, no hace nada y los canales funcionan igual: el bus continúa transportando lo que abarque diferentes instancias, incluido un grupo dividido por un escalado horizontal.
 - **Surte efecto cuando el socket se conecta.** Un socket ya abierto permanece donde está y utiliza la nueva clave la próxima vez que se conecte. Para mover un cliente que ya está conectado, cree uno nuevo o configure la clave antes de su primer `join()` o `listen()`.
 - **Decide dónde aterriza un socket, no a qué puede unirse.** El acceso a un canal no depende de ello, y la dirección termina en los registros de acceso (access logs), por lo que debe utilizar un código en lugar de un secreto o cualquier dato personal.
 

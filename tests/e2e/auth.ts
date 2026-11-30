@@ -22,7 +22,7 @@ export const AUTH_STATE = path.join(__dirname, ".auth", "user.json");
  * Bring up the login view's email and password form.
  *
  * When email is the backend's only sign-in method the view shows the form
- * directly; with another way in (Google, Rebase Cloud) it sits behind "Sign in
+ * directly; with another way in (Google, Corabase Cloud) it sits behind "Sign in
  * with email". The view decides once `/auth/config` lands, so this waits for
  * whichever of the two is on screen rather than assuming one.
  */
@@ -53,7 +53,7 @@ export async function freshSession(context: BrowserContext): Promise<void> {
     const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "demo@rebase.pro", password: "DemoRebase2026!" })
+        body: JSON.stringify({ email: "demo@corabase.dev", password: "DemoRebase2026!" })
     });
     if (!res.ok) throw new Error(`Signing in for this test at ${url} returned HTTP ${res.status}. ${await res.text()}`);
     const cookies = res.headers.getSetCookie().map((header) => {

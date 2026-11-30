@@ -1,8 +1,8 @@
 ---
-sourceHash: ac08953dfecf5543
+sourceHash: 2374079cecabb82b
 title: Integrazione Server Personalizzato
 sidebar_label: Server personalizzato
-description: Costruisci il backend di Rebase da componenti pubblici nel tuo server — createRebaseBackend, i suoi gruppi di route, mount, attachRealtime e start — oppure incorpora il driver Postgres in Express.
+description: Costruisci il backend di Corabase da componenti pubblici nel tuo server — createRebaseBackend, i suoi gruppi di route, mount, attachRealtime e start — oppure incorpora il driver Postgres in Express.
 ---
 
 # Integrazione Server Personalizzato
@@ -20,7 +20,7 @@ va oltre di un ulteriore passo e apre il solo driver Postgres in un'applicazione
 
 ## Configurazione dell'ambiente
 
-Rebase fornisce un'utilità centralizzata `loadEnv()` in `@rebasepro/server` che valida le tue variabili d'ambiente rispetto a uno schema Zod rigoroso. Chiamala **dopo** aver caricato il file `.env`:
+Corabase fornisce un'utilità centralizzata `loadEnv()` in `@rebasepro/server` che valida le tue variabili d'ambiente rispetto a uno schema Zod rigoroso. Chiamala **dopo** aver caricato il file `.env`:
 
 ```typescript
 import dotenv from "dotenv";
@@ -435,7 +435,7 @@ all'inizio di questa pagina.
 ## Incorporare il driver Postgres
 
 Scendendo di un ulteriore livello, `@rebasepro/server-postgres` funziona del tutto a prescindere
-dal server Rebase: apri il relativo data driver e il socket realtime all'interno di Express, Fastify
+dal server Corabase: apri il relativo data driver e il socket realtime all'interno di Express, Fastify
 o direttamente in Node, assemblando il resto autonomamente. Consulta
 [Incorporare il driver Postgres](/docs/backend/embedding-postgres-driver/).
 
@@ -468,7 +468,7 @@ superiori a 8 MiB) e `X-Rebase-Simulated-Context`, che indica il contesto di ese
 amministratore. Senza i tre header di upload, l'SDK non è in grado di tracciare un caricamento proveniente da un'altra origine,
 inviando ogni file come una singola richiesta multipart.
 
-Il runtime di Rebase e il backend generato tramite eject inviano già questo elenco.
+Il runtime di Corabase e il backend generato tramite eject inviano già questo elenco.
 
 ## Risorse correlate
 

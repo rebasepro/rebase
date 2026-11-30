@@ -1,13 +1,13 @@
 ---
-sourceHash: 96d3468f540e7260
+sourceHash: c00fbf2e01cbfce8
 title: Typed SDK — Per iniziare
 sidebar_label: Per iniziare
-description: Installa e configura l'SDK tipizzato di Rebase per interagire con il tuo backend da qualsiasi applicazione JavaScript o TypeScript.
+description: Installa e configura l'SDK tipizzato di Corabase per interagire con il tuo backend da qualsiasi applicazione JavaScript o TypeScript.
 ---
 
 ## Panoramica
 
-Il pacchetto `@rebasepro/client` fornisce un SDK JavaScript type-safe per interagire con il tuo backend Rebase. Gestisce:
+Il pacchetto `@rebasepro/client` fornisce un SDK JavaScript type-safe per interagire con il tuo backend Corabase. Gestisce:
 
 - **Operazioni sui dati** — CRUD con filtri, ordinamento e paginazione
 - **Recupero delle relazioni** — Includi le entità correlate con `.include()`
@@ -134,7 +134,7 @@ const unsubscribe = client.data.products.listen(
 
 ## Utilizzo con React
 
-In un frontend Rebase, il client viene creato una sola volta e condiviso tramite context:
+In un frontend Corabase, il client viene creato una sola volta e condiviso tramite context:
 
 ```tsx no-verify
 import { createRebaseClient } from "@rebasepro/client";

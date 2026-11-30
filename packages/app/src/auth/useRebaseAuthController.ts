@@ -113,7 +113,7 @@ export function useRebaseAuthController(
                 // rather than one that is broken — the hardest kind to report. Not
                 // promoted to `authError`, which blanks the whole app: a signed-in
                 // user is unaffected by this failing.
-                console.warn("[Rebase] Could not load the backend auth configuration; " +
+                console.warn("[Corabase] Could not load the backend auth configuration; " +
                     "the login view will fall back to defaults.", e);
                 if (isMountedRef.current && request === latestConfigRequest) setAuthConfigFailed(true);
             });
@@ -188,12 +188,12 @@ export function useRebaseAuthController(
         let current = true;
         scopeListing.listScopes()
             .then(({ held }) => { if (current) setHeldScopes(held); })
-            .catch((e: unknown) => console.warn("[Rebase] Could not read the scopes this user holds.", e));
+            .catch((e: unknown) => console.warn("[Corabase] Could not read the scopes this user holds.", e));
         return () => { current = false; };
     }, [signedInAs, scopeListing]);
 
     const getAuthToken = useCallback(async (): Promise<string> => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         let session = auth.getSession();
 
         // On load the session may still be being restored (in cookie mode it
@@ -238,7 +238,7 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const emailPasswordLogin = useCallback(async (email: string, password: string) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -253,7 +253,7 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const register = useCallback(async (email: string, password: string, displayName?: string) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -273,7 +273,7 @@ export function useRebaseAuthController(
     const googleLogin = useCallback(async (
         payload: { idToken: string } | { accessToken: string } | { code: string; redirectUri: string }
     ) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -288,7 +288,7 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const oauthLogin = useCallback(async (providerId: string, payload: Record<string, unknown>) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -303,7 +303,7 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const appleLogin = useCallback(async (options?: { clientId?: string; redirectUri?: string }) => {
-        if (!auth?.signInWithApplePopup) throw new Error("Rebase client with auth is required");
+        if (!auth?.signInWithApplePopup) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -329,7 +329,7 @@ export function useRebaseAuthController(
      * `authProviderError`, which is where the login view reads it from.
      */
     const startMfaChallenge = useCallback(async (mfaToken: string, factorId: string) => {
-        if (!auth?.mfa) throw new Error("Rebase client with MFA is required");
+        if (!auth?.mfa) throw new Error("Corabase client with MFA is required");
         const { challengeId } = await auth.mfa.challenge(factorId, { mfaToken });
         return challengeId;
     }, [auth]);
@@ -344,7 +344,7 @@ export function useRebaseAuthController(
      * factor.
      */
     const verifyMfaChallenge = useCallback(async (mfaToken: string, challengeId: string, code: string) => {
-        if (!auth?.mfa) throw new Error("Rebase client with MFA is required");
+        if (!auth?.mfa) throw new Error("Corabase client with MFA is required");
         setAuthLoading(true);
         try {
             await auth.mfa.verifyChallenge(challengeId, code, { mfaToken });
@@ -363,7 +363,7 @@ export function useRebaseAuthController(
     }, []);
 
     const forgotPassword = useCallback(async (email: string) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -378,7 +378,7 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const resetPassword = useCallback(async (token: string, password: string) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -393,7 +393,7 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const verifyEmail = useCallback(async (token: string, options?: { password?: string; removeUnproven?: boolean }) => {
-        if (!auth?.verifyEmail) throw new Error("Rebase client with email verification is required");
+        if (!auth?.verifyEmail) throw new Error("Corabase client with email verification is required");
         const result = await auth.verifyEmail(token, options);
         const isObject = typeof result === "object" && result !== null;
         return {
@@ -403,7 +403,7 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const changePassword = useCallback(async (oldPassword: string, newPassword: string) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -425,7 +425,7 @@ export function useRebaseAuthController(
      * sign-in's, which is how an `MFA_REQUIRED` reaches the code step.
      */
     const magicLinkLogin = useCallback(async (token: string) => {
-        if (!auth?.verifyMagicLink) throw new Error("Rebase client with magic links is required");
+        if (!auth?.verifyMagicLink) throw new Error("Corabase client with magic links is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -441,18 +441,18 @@ export function useRebaseAuthController(
 
 
     const changeEmail = useCallback(async (newEmail: string) => {
-        if (!auth?.changeEmail) throw new Error("Rebase client with email change is required");
+        if (!auth?.changeEmail) throw new Error("Corabase client with email change is required");
         return await auth.changeEmail(newEmail);
     }, [auth]);
 
     const confirmEmailChange = useCallback(async (token: string) => {
-        if (!auth?.confirmEmailChange) throw new Error("Rebase client with email change is required");
+        if (!auth?.confirmEmailChange) throw new Error("Corabase client with email change is required");
         const { email, removedProviders } = await auth.confirmEmailChange(token);
         return { email, removedProviders };
     }, [auth]);
 
     const updateProfile = useCallback(async (displayName?: string, photoURL?: string) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         setAuthLoading(true);
         setAuthProviderError(null);
         try {
@@ -468,17 +468,17 @@ export function useRebaseAuthController(
     }, [auth]);
 
     const fetchSessions = useCallback(async () => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         return await auth.getSessions();
     }, [auth]);
 
     const revokeSession = useCallback(async (sessionId: string) => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         await auth.revokeSession(sessionId);
     }, [auth]);
 
     const revokeAllSessions = useCallback(async () => {
-        if (!auth) throw new Error("Rebase client with auth is required");
+        if (!auth) throw new Error("Corabase client with auth is required");
         await auth.revokeAllSessions();
     }, [auth]);
 
@@ -516,7 +516,7 @@ export function useRebaseAuthController(
         // link's screen can tell a missing feature from a failed request.
         changeEmail: auth?.changeEmail ? changeEmail : undefined,
         magicLinkLogin: auth?.verifyMagicLink ? magicLinkLogin : undefined,
-        // Where "Continue with Rebase Cloud" goes, when the backend's platform
+        // Where "Continue with Corabase Cloud" goes, when the backend's platform
         // signs its project's owners in; see `platform-signin.ts`.
         platformSignIn: authConfig?.platformSignIn,
         confirmEmailChange: auth?.confirmEmailChange ? confirmEmailChange : undefined,

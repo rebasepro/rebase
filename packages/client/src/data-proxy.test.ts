@@ -168,7 +168,7 @@ describe("client.data proxy — untyped mode (no tables dictionary)", () => {
             readFirst();
             expect(warnSpy).toHaveBeenCalledTimes(1);
             expect(warnSpy).toHaveBeenCalledWith(
-                expect.stringContaining("[Rebase] Untyped data access detected")
+                expect.stringContaining("[Corabase] Untyped data access detected")
             );
             // It names the accessor, where it went, and the fix.
             const message = String(warnSpy.mock.calls[0][0]);

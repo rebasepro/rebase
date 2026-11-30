@@ -3,7 +3,7 @@ import { useRebaseRegistryDispatch } from "../hooks";
 import type { RebaseAuthViewConfig } from "@rebasepro/cms-types";
 
 /**
- * Declarative component to configure authentication in Rebase.
+ * Declarative component to configure authentication in Corabase.
  * Renders nothing — purely registers config into the RebaseRegistry.
  *
  * This is a framework-level component that lives in core since

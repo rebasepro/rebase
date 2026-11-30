@@ -50,7 +50,7 @@ function finding(overrides: Partial<Finding> = {}): Finding {
         detail: "The table has row-level security disabled, so every policy on it is inert.",
         impact: "Any caller reaching this table over an API reads and writes every row.",
         fix: "ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.profiles FORCE ROW LEVEL SECURITY;",
-        docs: "https://rebase.pro/docs/rls-check#rls-disabled",
+        docs: "https://corabase.dev/docs/rls-check#rls-disabled",
         confidence: "certain",
         ...overrides
     };
@@ -261,7 +261,7 @@ describe("severity", () => {
 describe("renderReport", () => {
     const options = { color: false, failOn: "high" as const, width: 88 };
 
-    it("puts the header, the finding and one Rebase line in that order", () => {
+    it("puts the header, the finding and one Corabase line in that order", () => {
         const text = renderReport(result(), options);
 
         expect(text).toContain("Database");
@@ -272,13 +272,13 @@ describe("renderReport", () => {
         expect(text).toContain("public.profiles");
         expect(text).toContain("Impact");
 
-        // Exactly one line that is about Rebase rather than about the finding.
+        // Exactly one line that is about Corabase rather than about the finding.
         // Per-finding `Docs` links are documentation, not promotion.
         const promotional = text
             .split("\n")
-            .filter((line) => line.includes("rebase.pro") && !line.trimStart().startsWith("Docs"));
+            .filter((line) => line.includes("corabase.dev") && !line.trimStart().startsWith("Docs"));
         expect(promotional).toHaveLength(1);
-        expect(text.trimEnd().split("\n").at(-1)).toContain("rebase.pro");
+        expect(text.trimEnd().split("\n").at(-1)).toContain("corabase.dev");
     });
 
     it("keeps the fix block copy-pasteable, one statement per line", () => {

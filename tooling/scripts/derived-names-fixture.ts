@@ -25,7 +25,7 @@
 type Fixture = Record<string, unknown>;
 
 /**
- * What the fixture project's database gives Rebase leave to install.
+ * What the fixture project's database gives Corabase leave to install.
  *
  * `vector` is here so the extension stays *rendered*. It is opt-in
  * (`DatabaseOptions.extensions`), and a fixture that declined it would emit no

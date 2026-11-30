@@ -1,7 +1,7 @@
 ---
 title: Multi-Factor Authentication
 sidebar_label: Multi-Factor Authentication
-description: "TOTP factors with the Rebase SDK: enrolling one, the second step of a sign-in, recovery codes, and removing a factor."
+description: "TOTP factors with the Corabase SDK: enrolling one, the second step of a sign-in, recovery codes, and removing a factor."
 ---
 
 TOTP factors — an authenticator app — plus the challenge that raises a session

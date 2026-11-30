@@ -1,9 +1,9 @@
 ---
 name: rebase-customize-admin
-description: How to customize the Rebase admin panel by writing React components — singletons and settings pages, per-user settings, dashboards, custom pages, master-detail pages, approval queues, bulk actions, toolbar buttons, record buttons and tabs, new collection view modes (calendar, map, gallery), custom fields, replacing the login screen or any built-in part, and rebranding it (brand colour, fonts, corners, surfaces, logo, light/dark mode). Use this skill whenever a user asks for something the admin does not do out of the box, before reaching for configuration options.
+description: How to customize the Corabase admin panel by writing React components — singletons and settings pages, per-user settings, dashboards, custom pages, master-detail pages, approval queues, bulk actions, toolbar buttons, record buttons and tabs, new collection view modes (calendar, map, gallery), custom fields, replacing the login screen or any built-in part, and rebranding it (brand colour, fonts, corners, surfaces, logo, light/dark mode). Use this skill whenever a user asks for something the admin does not do out of the box, before reaching for configuration options.
 ---
 
-# Customizing the Rebase admin
+# Customizing the Corabase admin
 
 The admin is built from parts you can use yourself. **Customizing it means
 writing an ordinary React component and putting it in a place.** Do not look

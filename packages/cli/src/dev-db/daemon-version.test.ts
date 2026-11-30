@@ -59,7 +59,7 @@ describe("outdatedDaemonNotice", () => {
 
     it("says when it cannot tell whether anything is connected", () => {
         const text = outdatedDaemonNotice({}, "0.26.0", null).join("\n");
-        expect(text).toContain("an earlier Rebase CLI");
+        expect(text).toContain("an earlier Corabase CLI");
         expect(text).toContain("cannot tell");
         expect(text).toContain("rebase db stop");
     });

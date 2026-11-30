@@ -1,5 +1,5 @@
 /**
- * The relation columns an aged database still holds under the name Rebase
+ * The relation columns an aged database still holds under the name Corabase
  * derived before 0.13 (`categorie_id`, `people_id`), for `db push` to rename
  * before Atlas plans.
  *

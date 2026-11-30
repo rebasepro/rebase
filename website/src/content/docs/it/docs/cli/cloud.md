@@ -1,12 +1,12 @@
 ---
-sourceHash: ea9a6d9deb4ba31b
+sourceHash: 63904aeeb439df61
 title: rebase cloud
 sidebar_label: rebase cloud
-description: I gruppi di comandi per Rebase Cloud nella CLI — autenticazione, collegamento del progetto, deploy, notifiche, configurazione, organizzazioni, database, risorse, compute, storage, cluster, fatturazione e utilizzo.
+description: I gruppi di comandi per Corabase Cloud nella CLI — autenticazione, collegamento del progetto, deploy, notifiche, configurazione, organizzazioni, database, risorse, compute, storage, cluster, fatturazione e utilizzo.
 ---
 
-Tutto ciò che riguarda Rebase Cloud, attualmente in versione beta privata. Consulta la
-[guida a Rebase Cloud](/docs/deployment/cloud/) per scoprire di cosa si tratta e cosa non include
+Tutto ciò che riguarda Corabase Cloud, attualmente in versione beta privata. Consulta la
+[guida a Corabase Cloud](/docs/deployment/cloud/) per scoprire di cosa si tratta e cosa non include
 la versione beta.
 
 Ogni gruppo risponde a `--help`, e `--help` non esegue mai il comando. La maggior parte dei comandi
@@ -55,7 +55,7 @@ piano di controllo. Se l'autenticazione a due fattori è attiva, richiede poi il
 dell'authenticator (o un codice di recupero); tramite browser, approva da una
 sessione della console che l'ha utilizzata. Senza un terminale non è possibile digitare nessuno dei due codici: imposta
 `REBASE_TOKEN` su un token di accesso creato nella console sotto Impostazioni → Access tokens.
-Vedi [Rebase Cloud](/docs/deployment/cloud#link-a-project).
+Vedi [Corabase Cloud](/docs/deployment/cloud#link-a-project).
 
 ## Collegamento del progetto
 
@@ -82,7 +82,7 @@ rebase cloud connect --list                    # the instances you added, and wh
 rebase cloud connect --remove https://your-app.com
 ```
 
-Il [Rebase connector](/docs/ai/rebase-connector/) (`https://app.rebase.pro/mcp`)
+Il [Corabase connector](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
 può quindi raggiungerla accanto ai tuoi progetti Cloud. `connect` stampa
 `REBASE_PLATFORM_TOKEN_KEY` e `REBASE_PLATFORM_TOKEN_AUDIENCE`; impostali sul
 server e riavvialo. Nella cartella del progetto propone di scriverli in
@@ -172,7 +172,7 @@ singolarmente non può ancora essere ripristinata; consulta
 `--preview` serve la build all'indirizzo `https://<project>--<name>.rebase.website` e
 lascia inalterata la produzione. Una preview del backend esegue un backend dedicato, su un
 database vuoto indipendente, integrando le sue app statiche. Un'app statica non può essere
-visualizzata in anteprima da sola su Rebase Cloud per ora: `rebase cloud deploy <app> --preview`
+visualizzata in anteprima da sola su Corabase Cloud per ora: `rebase cloud deploy <app> --preview`
 viene rifiutato con `PREVIEW_STATIC_UNSERVED` e non pubblica nulla. Una preview
 del backend viene fatturata come un'ulteriore unità applicativa alla dimensione predefinita per tutta la sua durata, e
 il deploy specifica a quanto ammonta al mese, in base al preventivo fornito dal piano di controllo stesso
@@ -202,7 +202,7 @@ rebase cloud logs --runtime --raw                 # the lines exactly as the pod
 - `--tail <n>` indica il numero di righe per pod da cui iniziare (il piano di controllo impone un limite massimo di 2000).
 - `--grep` mantiene le righe contenenti il testo, senza distinzione tra maiuscole e minuscole; usa `/re/flags` per un'espressione regolare.
 - Con `--grep` o `--level`, il filtro esamina ogni riga restituita dal piano di controllo per l'intervallo specificato (le 2000 più recenti di ciascun pod), e `--tail` conta le righe corrispondenti: le `n` corrispondenze più recenti per pod, 500 per impostazione predefinita. Se un pod presenta più righe nell'intervallo rispetto a tale limite, l'output segnala che le righe meno recenti non sono state esaminate (`filter.scanCapped` sotto `--json`).
-- `--level error|warn|info|debug` mantiene le righe con quel livello di gravità o superiore. Legge il valore strutturato `severity` registrato da un backend Rebase, una parola indicante il livello all'inizio di una riga di testo semplice, o una struttura di errore come `TypeError:`. Le righe che non contengono nulla di tutto ciò vengono escluse.
+- `--level error|warn|info|debug` mantiene le righe con quel livello di gravità o superiore. Legge il valore strutturato `severity` registrato da un backend Corabase, una parola indicante il livello all'inizio di una riga di testo semplice, o una struttura di errore come `TypeError:`. Le righe che non contengono nulla di tutto ciò vengono escluse.
 - Una riga strutturata viene stampata in modo leggibile: `14:30:32.126 WARN  [boot] Driver version skew …  fix="bump …"`, e una richiesta come `GET /api/data/rooms/RCTF 404 16ms  requestId=…`. `--raw` stampa invece ogni riga esattamente come scritta dal pod; le righe in testo normale vengono stampate invariate in entrambi i casi, e `--json` include sempre le righe originali.
 
 Il monitoraggio continuo (follow) esegue il polling ogni due secondi e stampa ogni riga una sola volta. Notifica i pod
@@ -298,9 +298,9 @@ rebase cloud orgs invites [list] | revoke <id|email> | resend <id|email>
 rebase cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
 ```
 
-`members invite <email>` aggiunge un utente che possiede già un account Rebase con un
+`members invite <email>` aggiunge un utente che possiede già un account Corabase con un
 indirizzo email verificato, esattamente come la funzione Add member della console. L'utente ottiene l'accesso
-immediatamente e non viene inviata alcuna email. Rebase Cloud non invia ancora inviti via email, pertanto una
+immediatamente e non viene inviata alcuna email. Corabase Cloud non invia ancora inviti via email, pertanto una
 persona priva di account non riceve alcun link: il comando rifiuta l'operazione con `no_account` e
 richiede che l'utente si registri prima di eseguirlo nuovamente. Un piano di controllo predisposto per
 la gestione degli inviti ne crea invece uno e ne stampa il link (monouso, valido 7
@@ -452,7 +452,7 @@ rebase cloud compute set        # change it
 `--scale-to-zero` è deprecato: ogni backend esegue almeno un'istanza, pertanto
 il valore `true` viene rifiutato e `false` viene ignorato con un avviso. Non esistono
 piani a livelli: il prezzo è calcolato singolarmente per risorsa. Consulta
-[Rebase Cloud](/docs/deployment/cloud/).
+[Corabase Cloud](/docs/deployment/cloud/).
 
 ## Storage, notifiche, cluster, fatturazione e utilizzo
 
@@ -497,7 +497,7 @@ viene memorizzata in forma protetta al momento della scrittura e non può più e
 richiede il ruolo platform-admin. L'operatore crea il repository ed entrambi
 gli account con Terraform (`saas/infra/gcp/registry-linked-clusters.tf`).
 
-`clusters add --platform-capacity` registra capacità gestita direttamente da Rebase: i progetti
+`clusters add --platform-capacity` registra capacità gestita direttamente da Corabase: i progetti
 assegnati a tale regione vi vengono distribuiti una volta pronta la relativa baseline. La regione non viene
 automaticamente proposta ai clienti. Per renderla disponibile ai clienti, specifica `--open-to-customers` in fase di registrazione, oppure usa
 successivamente `clusters open <id-or-name>`; `clusters close <id-or-name>` ne interrompe la disponibilità.

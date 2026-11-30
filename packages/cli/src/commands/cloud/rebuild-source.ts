@@ -333,7 +333,7 @@ function externalLinkTargets(units: SourceUnit[]): string[] {
  *
  * The project's repository first — or the project walked, outside git. Then
  * every repository a local `link:`/`file:` dependency reaches outside it, until
- * nothing new is reached. That is dadaki's shape: its Rebase project is a
+ * nothing new is reached. That is dadaki's shape: its Corabase project is a
  * repository of its own, and its frontend links `../../packages/editor`, a
  * package of another repository on the same machine. A listing of the
  * project's repository alone rebuilt into "Rollup failed to resolve import

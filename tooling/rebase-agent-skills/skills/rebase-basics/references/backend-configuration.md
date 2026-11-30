@@ -23,7 +23,7 @@ A scaffolded project builds neither: `rebase dev` and the published runtime boot
 from the bundle, reading the tables from `backend/schema/index.ts`, global hooks
 from `backend/hooks.ts`, `storageAuthorize` from `backend/storage.ts`, and
 everything else from environment variables. Pass these options directly only when you own the
-server process (an ejected project, or Rebase embedded in your own server).
+server process (an ejected project, or Corabase embedded in your own server).
 
 ### Options — `RebaseBackendOptions` / `RebaseBackendConfig`
 
@@ -302,7 +302,7 @@ server.listen(env.PORT, () => logger.info(`Server running at http://localhost:${
 This is the shape, not a whole scaffold server: the file that serves exactly
 what the runtime serves under `rebase dev` (the tables, functions, crons,
 buckets, CORS for the admin panel, health routes) is in the docs, at
-https://rebase.pro/docs/backend/custom-server/.
+https://corabase.dev/docs/backend/custom-server/.
 
 A group mounted on its own (`app.route(path, backend.routes.functions())`)
 carries its own auth context, rate limits and admin gate, so `getUser(c)` and

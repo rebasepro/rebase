@@ -1,5 +1,5 @@
 ---
-sourceHash: f9ad18cf03580c13
+sourceHash: b2bc352cb8a5c4b3
 title: Datenbank-Branching
 sidebar_label: Branching
 description: Erstellen Sie isolierte Datenbank-Branches für Entwicklung, Staging und Tests mithilfe von PostgreSQLs CREATE DATABASE ... TEMPLATE – sofortige, originalgetreue Kopien ohne Ausfallzeiten.
@@ -9,7 +9,7 @@ description: Erstellen Sie isolierte Datenbank-Branches für Entwicklung, Stagin
 
 Datenbank-Branching ermöglicht es Ihnen, **sofortige, isolierte Kopien** Ihrer gesamten Datenbank (sowohl Schema als auch Daten) zu erstellen, um Entwicklungsarbeiten, Migrationstests und QA-Verfahren sicher durchzuführen. 
 
-Durch die Nutzung nativer PostgreSQL-Templates stellt Rebase geklonte Datenbanken auf Dateisystemebene bereit. Das bedeutet, dass Sie ein originalgetreues Replikat erhalten, das alle Tabellen, Indizes, benutzerdefinierten Typen, Constraints und Row-Level Security (RLS)-Richtlinien enthält – ohne Netzwerkübertragungs-Overhead oder Verzögerungen bei der Schema-Erstellung.
+Durch die Nutzung nativer PostgreSQL-Templates stellt Corabase geklonte Datenbanken auf Dateisystemebene bereit. Das bedeutet, dass Sie ein originalgetreues Replikat erhalten, das alle Tabellen, Indizes, benutzerdefinierten Typen, Constraints und Row-Level Security (RLS)-Richtlinien enthält – ohne Netzwerkübertragungs-Overhead oder Verzögerungen bei der Schema-Erstellung.
 
 ```
                   ┌────────────────────────┐
@@ -29,7 +29,7 @@ Durch die Nutzung nativer PostgreSQL-Templates stellt Rebase geklonte Datenbanke
 
 ## Unter der Haube: PostgreSQL-Templating
 
-Wenn ein Datenbank-Branch erstellt wird, führt der Rebase `BranchService` das folgende SQL aus:
+Wenn ein Datenbank-Branch erstellt wird, führt der Corabase `BranchService` das folgende SQL aus:
 
 ```sql
 CREATE DATABASE "rb_feature_auth" TEMPLATE "rebase";
@@ -44,8 +44,8 @@ PostgreSQL verarbeitet diesen Vorgang durch Kopieren der zugrunde liegenden Date
 
 PostgreSQL erfordert, dass **keine weiteren aktiven Verbindungen** zur Template-(Quell-)Datenbank bestehen, wenn ein `CREATE DATABASE ... TEMPLATE`-Befehl ausgeführt wird.
 
-Um Fehler zu vermeiden, führt der Rebase `DatabasePoolManager` einen aktiven Bereinigungsprozess (Eviction) durch, bevor ein Branch geklont oder gelöscht wird:
-1. **Eviction-Schleife**: Schließt und trennt automatisch alle inaktiven Pools, die innerhalb des Rebase-Anwendungskontexts auf die Zieldatenbank verweisen.
+Um Fehler zu vermeiden, führt der Corabase `DatabasePoolManager` einen aktiven Bereinigungsprozess (Eviction) durch, bevor ein Branch geklont oder gelöscht wird:
+1. **Eviction-Schleife**: Schließt und trennt automatisch alle inaktiven Pools, die innerhalb des Corabase-Anwendungskontexts auf die Zieldatenbank verweisen.
 2. **Blockierung durch externe Verbindungen**: Wenn externe Clients (wie DBeaver, pgAdmin oder externe Backend-Prozesse) aktive Transaktionen auf der Quelldatenbank aufrechterhalten, weist PostgreSQL die Template-Operation mit dem Fehler `"being accessed by other users"` zurück.
 
 Die Fehlermeldung benennt, was verbunden ist, anstatt Sie raten zu lassen:
@@ -161,7 +161,7 @@ await admin.deleteBranch("feature_oauth");
 
 ## CLI-Integration
 
-Datenbank-Branches können direkt über die Rebase-CLI verwaltet werden.
+Datenbank-Branches können direkt über die Corabase-CLI verwaltet werden.
 
 ```bash
 # Create a new branch named 'dev_sandbox'
@@ -232,11 +232,11 @@ Auf einem Branch kann ein Agent oder eine Migration, bei der Sie sich nicht sich
 
 Das Überprüfen eines Branches erfordert den Scope `database:write`, der SQL als Datenbankeigentümer ausführt: Die Stichproben sind Zeilen beider Datenbanken, die außerhalb der Row-Level Security gelesen werden. `database:read` listet Branches auf, liest jedoch nicht deren Zeilen.
 
-Derselbe Diff ist über `rebase db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool `rebase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Rebase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
+Derselbe Diff ist über `rebase db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool `rebase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Corabase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
 
 ### Welche Seite eine Zeile geändert hat
 
-Die übergeordnete Datenbank nimmt weiterhin Schreibvorgänge entgegen, während auf dem Branch gearbeitet wird. Daher bedeutet „die beiden Datenbanken weichen voneinander ab“ nicht automatisch „der Branch hat es geändert“: Eine Zeile, die die übergeordnete Datenbank nach dem Erstellen des Branches eingefügt hat, sieht genauso aus wie eine Zeile, die der Branch gelöscht hat. Rebase unterscheidet sie anhand des Zeitpunkts, an dem jede Zeile geschrieben wurde. Transaktions-IDs gehören zum Server, nicht zu einer einzelnen Datenbank, und die Template-Kopie behält diese bei. Daher ist eine Zeile, die nach der Erstellung des Branches geschrieben wurde – auf beiden Seiten –, jünger als die Transaktion, die die Branch-Datenbank erstellt hat. Diese Transaktion wird beim Erstellen des Branches ausgelesen und in dessen Datensatz gespeichert, sodass ein späteres `GRANT` oder `ALTER DATABASE` auf der Branch-Datenbank diesen Zeitpunkt nicht verschiebt.
+Die übergeordnete Datenbank nimmt weiterhin Schreibvorgänge entgegen, während auf dem Branch gearbeitet wird. Daher bedeutet „die beiden Datenbanken weichen voneinander ab“ nicht automatisch „der Branch hat es geändert“: Eine Zeile, die die übergeordnete Datenbank nach dem Erstellen des Branches eingefügt hat, sieht genauso aus wie eine Zeile, die der Branch gelöscht hat. Corabase unterscheidet sie anhand des Zeitpunkts, an dem jede Zeile geschrieben wurde. Transaktions-IDs gehören zum Server, nicht zu einer einzelnen Datenbank, und die Template-Kopie behält diese bei. Daher ist eine Zeile, die nach der Erstellung des Branches geschrieben wurde – auf beiden Seiten –, jünger als die Transaktion, die die Branch-Datenbank erstellt hat. Diese Transaktion wird beim Erstellen des Branches ausgelesen und in dessen Datensatz gespeichert, sodass ein späteres `GRANT` oder `ALTER DATABASE` auf der Branch-Datenbank diesen Zeitpunkt nicht verschiebt.
 
 | Zeile des Branches | Zeile der übergeordneten DB | Gewertet als |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ Die übergeordnete Datenbank nimmt weiterhin Schreibvorgänge entgegen, während
 
 Zwei Fälle sehen ähnlich aus und werden so interpretiert, dass nichts verloren geht: Eine Zeile, die der Branch gelöscht und die übergeordnete Datenbank danach geändert hat, wird beibehalten; eine Zeile, die die übergeordnete Datenbank gelöscht und der Branch danach geändert hat, gilt als Insert des Branches. Ein `UPDATE`, das dieselben Werte schreibt, die eine Zeile bereits hatte, zählt dennoch als Schreibvorgang.
 
-Ein Branch, der erstellt wurde, bevor Rebase diese Transaktion aufzeichnete, liest sie aus der aktuellen `pg_database`-Zeile der Branch-Datenbank aus; jede Operation, die die Zeile seither neu geschrieben hat, verschiebt sie. Wenn der Fork-Zeitpunkt überhaupt nicht ausgelesen werden kann – etwa bei einem langlebigen Branch, dessen Zeile durch ein Vacuum eingefroren wurde –, weist der Diff darauf hin und wertet jeden Unterschied als Änderung des Branches.
+Ein Branch, der erstellt wurde, bevor Corabase diese Transaktion aufzeichnete, liest sie aus der aktuellen `pg_database`-Zeile der Branch-Datenbank aus; jede Operation, die die Zeile seither neu geschrieben hat, verschiebt sie. Wenn der Fork-Zeitpunkt überhaupt nicht ausgelesen werden kann – etwa bei einem langlebigen Branch, dessen Zeile durch ein Vacuum eingefroren wurde –, weist der Diff darauf hin und wertet jeden Unterschied als Änderung des Branches.
 
 ### Was ein Merge bewirkt
 

@@ -12,7 +12,7 @@ import {
 import { defaultCodeForStatus, Transport, type ResponseMeta } from "./transport";
 
 /**
- * Create a StorageSource that talks to the Rebase backend REST API.
+ * Create a StorageSource that talks to the Corabase backend REST API.
  *
  * @param transport - HTTP transport instance
  * @param storageId - Optional storage-source key for multi-backend routing.

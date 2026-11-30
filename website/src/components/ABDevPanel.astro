@@ -188,7 +188,7 @@ const experimentsJson = JSON.stringify(EXPERIMENTS);
         var a = {};
         if (m) try { a = JSON.parse(decodeURIComponent(m[2])); } catch(e) {}
         a[experimentId] = variant;
-        var dm = location.hostname.indexOf("rebase.pro") > -1 ? ";domain=.rebase.pro" : "";
+        var dm = location.hostname.indexOf("corabase.dev") > -1 ? ";domain=.corabase.dev" : "";
         document.cookie = "rb_ab=" + encodeURIComponent(JSON.stringify(a)) +
             ";path=/;max-age=7776000;samesite=lax" + dm;
 

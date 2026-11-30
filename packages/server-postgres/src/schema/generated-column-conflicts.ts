@@ -8,7 +8,7 @@
  *     cannot alter type of a column used by a generated column
  *
  * Atlas cannot see that coming. A search block's `tsvector` is *deliberately*
- * hidden from it (`searchExcludePatterns`) — Rebase owns that column, and an
+ * hidden from it (`searchExcludePatterns`) — Corabase owns that column, and an
  * Atlas that could see it would plan a `DROP COLUMN` for it on every push,
  * since the desired state it is given never mentions one. So Atlas plans an
  * alter against a column whose dependant is invisible to it, PostgreSQL
@@ -160,12 +160,12 @@ export function findGeneratedColumnConflicts(
 }
 
 /**
- * Split the conflicts into the ones Rebase can rebuild and the ones it cannot.
+ * Split the conflicts into the ones Corabase can rebuild and the ones it cannot.
  *
  * `managed` is decided by the very list that hid the column from Atlas: a
- * `schema.table.column` exclude pattern means Rebase generated the column and
+ * `schema.table.column` exclude pattern means Corabase generated the column and
  * `search.sql` will put it back. Anything else is somebody's hand-written
- * generated column — dropping it would destroy a definition Rebase has no copy
+ * generated column — dropping it would destroy a definition Corabase has no copy
  * of, so it is reported and the push stops instead.
  */
 export function partitionByOwnership(
@@ -215,7 +215,7 @@ export function migrationDropPreamble(conflicts: GeneratedColumnConflict[]): str
         return `--   ${describeConflict(c)} reads ${reads}`;
     });
     return [
-        "-- Rebase: generated columns removed so the statements below can run.",
+        "-- Corabase: generated columns removed so the statements below can run.",
         "-- PostgreSQL refuses to retype or drop a column while a GENERATED",
         "-- ALWAYS AS … STORED expression reads it.",
         ...reasons,

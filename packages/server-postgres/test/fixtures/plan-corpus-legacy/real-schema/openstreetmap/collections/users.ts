@@ -32,11 +32,11 @@ import userRolesCollection from "./user_roles";
 //   - "pass_salt" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "new_email" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "languages" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
-//   - "status" uses the enum type "user_status_enum", and Rebase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "user_status_enum" RENAME TO "users_status";
+//   - "status" uses the enum type "user_status_enum", and Corabase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "user_status_enum" RENAME TO "users_status";
 //   - "terms_agreed" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "auth_uid" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "preferred_editor" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
-//   - "description_format" uses the enum type "format_enum", which other columns share; Rebase gives each column its own type (<table>_<column>), so a push would plan "users_description_format" and a conversion Postgres cannot cast.
+//   - "description_format" uses the enum type "format_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "users_description_format" and a conversion Postgres cannot cast.
 //   - "auth_provider" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "tou_agreed" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "creation_address" is inet, which no property type stores; it is read as text, and a push would plan converting the column to text.

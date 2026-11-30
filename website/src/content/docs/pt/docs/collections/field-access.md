@@ -1,5 +1,5 @@
 ---
-sourceHash: d482e63c42ac3a1a
+sourceHash: caf07251f2cb579f
 title: Acesso a campos
 sidebar_label: Acesso a campos
 description: "Permissões de leitura e gravação por coluna por função com .access(), colunas que nunca saem do servidor com .private() e colunas que clientes não podem gravar com .readOnly(). Um chamador liberado pelas políticas da linha ainda assim não recebe uma coluna que suas funções não possam ler."
@@ -47,13 +47,13 @@ essa diferença é a essência do recurso.
 | `[]` | Ninguém, via API, sob qualquer privilégio — nem `admin`, nem a chave de serviço, nem uma leitura em processo. |
 | `["hr"]` | Um chamador com `hr`, **ou** `admin`, **ou** código de servidor confiável sem uma requisição por trás. |
 
-As funções são funções de aplicação do Rebase — as mesmas que `rebase.roles()` retorna
+As funções são funções de aplicação do Corabase — as mesmas que `rebase.roles()` retorna
 dentro de uma política e com as quais `policy.rolesOverlap` é compilado. Elas vêm do
 contexto da chamada: `user.roles` na requisição autenticada.
 
 ### Por que `admin` sempre passa
 
-Toda política de linha de base que o Rebase injeta carrega uma cláusula `rolesOverlap(['admin'])`, e
+Toda política de linha de base que o Corabase injeta carrega uma cláusula `rolesOverlap(['admin'])`, e
 `rebase.dataAsAdmin` é executado como `{ uid: "service", roles: ["admin"] }`. Uma regra de campo
 que pudesse bloquear um administrador de uma coluna do seu próprio banco de dados também
 bloquearia o Studio de renderizá-la e a CLI de exportá-la. Se você precisa de uma coluna que
@@ -202,7 +202,7 @@ obedece às regras de coluna dessa tabela: uma gravação que defina uma coluna 
 `.private()` ou bloqueada por `access.write` na junção é recusada (`VALIDATION_EXCLUDED_FIELDS` /
 `FIELD_NOT_WRITABLE`), assim como um campo `_pivot` bloqueado pela junção. O mesmo se aplica a rotas
 aninhadas (`POST`, `PATCH` e `DELETE /:table/:id/:relation/:targetId`, bem como edições de `_pivot`)
-e ao WebSocket. Uma junção criada automaticamente pelo Rebase não possui regras próprias.
+e ao WebSocket. Uma junção criada automaticamente pelo Corabase não possui regras próprias.
 
 A opção `strictWrites: false` em uma tabela apenas permite a passagem para o driver de chaves não declaradas
 pela tabela. Ela nunca afrouxa uma regra em uma coluna declarada, stamp, tenant, chave, destino de relação

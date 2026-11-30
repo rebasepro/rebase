@@ -623,7 +623,7 @@ const OpenBadge: React.FC = () => {
     const padX = tall ? 72 : 120;
     const { number, title, accent } = series.spec;
     const badgeLabel = number === 0 ? "POSTGRESQL — YOURS, OR ONE WE RUN FOR YOU" : `${String(number).padStart(2, "0")} · ${title}`;
-    const rightTag = number === 0 ? "00 / REBASE INTRODUCTION" : `SERIES · ${String(number).padStart(2, "0")} / 10`;
+    const rightTag = number === 0 ? "00 / CORABASE INTRODUCTION" : `SERIES · ${String(number).padStart(2, "0")} / 10`;
     return (
         <div data-audit="skip" style={{ position: "absolute", inset: 0, opacity: o, pointerEvents: "none" }}>
             <div
@@ -792,7 +792,7 @@ const EndCard: React.FC = () => {
                     }}
                 >
                     <Dot color={series.spec.accent} size={6} />
-                    <span>MIT OPEN SOURCE · REBASE CLOUD BETA</span>
+                    <span>MIT OPEN SOURCE · CORABASE CLOUD BETA</span>
                 </div>
                 <Mark size={tall ? 88 : 102} delay={at} spread={18} />
                 <div style={{ overflow: "hidden", marginTop: 26, paddingBottom: "0.12em" }}>
@@ -807,7 +807,7 @@ const EndCard: React.FC = () => {
                             transform: `translateY(${(1 - url) * 108}%)`,
                         }}
                     >
-                        rebase.pro
+                        corabase.dev
                     </div>
                 </div>
                 {command !== null && (
@@ -1206,7 +1206,7 @@ export const Window: React.FC<{
     );
 };
 
-/** The kit's own frame: a drafted panel matching rebase.pro (no macOS traffic
+/** The kit's own frame: a drafted panel matching corabase.dev (no macOS traffic
  *  lights — one 6px status dot, tracked mono title, 1px hairline). */
 const FrameBox: React.FC<{ title?: string; at: number; well: boolean; pad: string; accent?: string; children: React.ReactNode }> = ({ title, at, well, pad, accent, children }) => {
     const frame = useCurrentFrame();

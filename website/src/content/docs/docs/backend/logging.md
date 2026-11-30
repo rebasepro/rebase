@@ -1,10 +1,10 @@
 ---
 title: Logging
 sidebar_label: Logging
-description: "What a Rebase backend writes to its log, how to write your own lines from functions and crons, and where to read them: Studio, the CLI, and agents through MCP."
+description: "What a Corabase backend writes to its log, how to write your own lines from functions and crons, and where to read them: Studio, the CLI, and agents through MCP."
 ---
 
-A Rebase backend writes one line per event to stdout. In production (`NODE_ENV=production`, which Rebase Cloud sets) each line is a JSON object; in development it is a readable line in the terminal. `LOG_LEVEL` (`debug`, `info`, `warn`, `error`; default `info`) sets the lowest level written; see [Configuration](/docs/getting-started/configuration/).
+A Corabase backend writes one line per event to stdout. In production (`NODE_ENV=production`, which Corabase Cloud sets) each line is a JSON object; in development it is a readable line in the terminal. `LOG_LEVEL` (`debug`, `info`, `warn`, `error`; default `info`) sets the lowest level written; see [Configuration](/docs/getting-started/configuration/).
 
 ## The shape of a line
 
@@ -23,7 +23,7 @@ Some lines worth knowing:
 | Line | Fields |
 |---|---|
 | `request` (one per request) | `method`, `path`, `route` (the pattern that answered), `status`, `latencyMs`, `requestId`, `uid`, `collection`, `errorCode`, `errorMessage` |
-| `Rebase runtime listening on port …` | `runtimeVersion`, `builtAgainst`, `contract`, `node`, `instance`, and `deploymentId` on Rebase Cloud |
+| `Corabase runtime listening on port …` | `runtimeVersion`, `builtAgainst`, `contract`, `node`, `instance`, and `deploymentId` on Corabase Cloud |
 | `Cron job "x" completed in …ms` / `failed …` | `cron`, `outcome`, `durationMs`, `manual`, `scheduledAt`, and `result` when it is small |
 | `Loaded cron job: x (…)` | `cron`, `schedule`, `timezone` |
 | Boot warnings (driver version skew, schema drift) | the facts as fields, and `fix`: what to run or change |
@@ -66,8 +66,8 @@ export default defineCron({
 ## Reading the log
 
 - **Studio**, *Logs*: the running process's recent lines, live. Pick a level ("warn and above") and a source, search messages and field values, and open a line to see its fields. A request reads as `GET /path 404 · 16 ms`.
-- **Rebase Cloud console**, *Logs*: every pod's output, with level counts, search and the same readable rows. Presets show one kind of line at a time: requests, scheduled jobs, startup or the rest.
+- **Corabase Cloud console**, *Logs*: every pod's output, with level counts, search and the same readable rows. Presets show one kind of line at a time: requests, scheduled jobs, startup or the rest.
 - **CLI**: `rebase cloud logs --runtime` prints each record as one readable line (`14:30:32.126 WARN  [boot] Driver version skew …  fix="…"`); `--level warn`, `--grep`, `--since`, `-f` and `--raw` are on [the CLI page](/docs/cli/cloud/#logs). `rebase logs` reads one local process the same way.
-- **Agents**: the Rebase Cloud MCP `logs` tool takes `level`, `grep`, `sinceTime` and `previous`, and returns one compact line per record; pass its `nextSinceTime` back as `sinceTime` to read on from where it stopped.
+- **Agents**: the Corabase Cloud MCP `logs` tool takes `level`, `grep`, `sinceTime` and `previous`, and returns one compact line per record; pass its `nextSinceTime` back as `sinceTime` to read on from where it stopped.
 
 A pod's log lives as long as the pod: a redeploy starts a new one. The cron history (`rebase cron logs`, Studio's *Cron jobs*) is kept in the database.

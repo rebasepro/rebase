@@ -1,5 +1,5 @@
 /**
- * Builds a small Rebase-shaped project once per import form, with Vite —
+ * Builds a small Corabase-shaped project once per import form, with Vite —
  * the repository's own — and reports what happened, as JSON on stdout.
  *
  * Run by `backend_guard_build.test.ts` in a child process: Vite 8 is ESM

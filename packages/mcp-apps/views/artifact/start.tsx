@@ -1,7 +1,7 @@
 /**
  * A show_app app as a Claude artifact: a page that keeps, that its owner can
  * share inside their organization, and that reads the project as whoever
- * opens it, through their own Rebase connector.
+ * opens it, through their own Corabase connector.
  *
  * The page carries the app and loads this script:
  *
@@ -32,7 +32,7 @@ import { startGenericView } from "../app/main";
 import { ArtifactBridge, documentTheme, type ArtifactMcp } from "./artifact_bridge";
 
 export interface ArtifactAppConfig {
-    /** The connector's display name in claude.ai. "Rebase" by default. */
+    /** The connector's display name in claude.ai. "Rebase" by default: the connector is still listed under that name. */
     connector?: string;
     /** The project, by id or name, on the hosted connector. */
     project?: string;
@@ -55,7 +55,7 @@ export async function startArtifactApp(config: ArtifactAppConfig): Promise<void>
     const runtime = claudeRuntime();
     const mcp = runtime ? await runtime.use("mcp") : null;
     if (!mcp) {
-        status.show(<Alert color="warning" size="small">Open this page in Claude, signed in, to load the app. It reads the project through your own Rebase connector.</Alert>);
+        status.show(<Alert color="warning" size="small">Open this page in Claude, signed in, to load the app. It reads the project through your own Corabase connector.</Alert>);
         return;
     }
 

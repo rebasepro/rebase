@@ -226,7 +226,7 @@ leur à partir des tables à chaque exécution, dans `.rebase/sql/`, qui est ign
 
 Le message de commit décrit le changement plutôt que de simplement l'annoncer, et il est
 attribué à la personne qui l'a effectué, via le nom d'affichage et l'adresse e-mail du compte
-(un utilisateur ne possédant ni l'un ni l'autre est commité en tant que `<uid>@users.noreply.rebase.pro`).
+(un utilisateur ne possédant ni l'un ni l'autre est commité en tant que `<uid>@users.noreply.corabase.dev`).
 
 Un changement de schéma accompagné d'un auteur et d'un diff dans l'historique de votre projet est quelque chose
 que ni Firebase ni Supabase ne vous offrent — leurs modifications de tables sont invisibles pour
@@ -262,7 +262,7 @@ initializeRebaseBackend({
 ```
 
 ou `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. Le commit est alors attribué
-à l'identifiant par son nom — `Rebase API key (7c3f)` — de sorte que la lecture de `git log` un
+à l'identifiant par son nom — `Corabase API key (7c3f)` — de sorte que la lecture de `git log` un
 mois plus tard vous indique toujours quelles modifications ont été faites par une personne.
 
 `GET /api/admin/schema/status` indique ce que *vous* avez le droit de faire, et pas seulement ce que le
@@ -442,7 +442,7 @@ remplace celui-ci. La vérification lit le dépôt et non la mémoire de ce proc
 elle reste donc valable après un redémarrage, sur l'ensemble des réplicas, et pour un changement qu'un développeur
 a poussé qui n'est pas encore déployé. La planification reste accessible pendant ce temps.
 
-Les copies diffèrent également lorsque le fichier a été généré par une autre version de Rebase,
+Les copies diffèrent également lorsque le fichier a été généré par une autre version de Corabase,
 reformaté ou modifié à la main. Si rien n'est en attente de déploiement, exécutez
 `rebase schema generate` avec la version qu'utilise le déploiement, commitez le
 résultat et déployez-le. Les fins de ligne et les espaces en fin de ligne ne sont pas considérés comme une
@@ -498,7 +498,7 @@ auth: {
 Utilisez le jeton pour un projet unique commitant dans un dépôt que vous possédez déjà —
 créer une App pour que votre propre serveur puisse y commiter représente beaucoup de formalités pour
 un identifiant d'une seule ligne. Utilisez l'App pour un plan de contrôle gérant une seule clé à travers
-de nombreux projets, ce que fait Rebase Cloud : une seule App, une installation par
+de nombreux projets, ce que fait Corabase Cloud : une seule App, une installation par
 projet, et aucun secret par client à renouveler.
 
 Le jeton requiert les permissions `contents: read and write` sur ce dépôt, et rien d'autre.

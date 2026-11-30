@@ -181,7 +181,7 @@ describe("CLI Helpers — Extended", () => {
         // Only the DB introspection is stubbed: the includes are derived from
         // real tables by the real `getTableIncludesFromTables`, so the
         // whole collections → includes → excludes chain runs. `--exclude` is the
-        // only thing keeping `db push` from dropping tables Rebase doesn't own,
+        // only thing keeping `db push` from dropping tables Corabase doesn't own,
         // so "some table went missing from the exclude list" has to fail here.
         const collections: LegacyCollectionConfig[] = [
             {

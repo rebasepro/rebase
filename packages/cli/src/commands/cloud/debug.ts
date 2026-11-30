@@ -135,7 +135,7 @@ meaning: "the backend is up and serving" };
                 return {
                     verdict: "fail",
                     meaning:
-                        "something answered but it is not a Rebase backend — the ingress is routing this host elsewhere"
+                        "something answered but it is not a Corabase backend — the ingress is routing this host elsewhere"
                 };
             }
             if (status >= 500) return serverError("its health endpoint is failing");

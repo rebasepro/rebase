@@ -1,14 +1,14 @@
 # Compatibility
 
-What Rebase promises across versions, and what it does not.
+What Corabase promises across versions, and what it does not.
 
 This is the document to read before changing anything a deployed project or a
-running Rebase Cloud tenant already depends on. It is also the honest answer to
-"if I build on Rebase today, what breaks under me later?"
+running Corabase Cloud tenant already depends on. It is also the honest answer to
+"if I build on Corabase today, what breaks under me later?"
 
 ## What "beta" means here
 
-Rebase is in public beta. Most projects use that word to mean "anything may
+Corabase is in public beta. Most projects use that word to mean "anything may
 break", which tells a reader nothing they can plan around, so here is the line
 this project actually draws:
 
@@ -63,12 +63,12 @@ The three ratings mean:
 | Entity history | Stable | Snapshot-based, gated by its own suite |
 | Functions and crons | Stable | The portable entry point (`@rebasepro/server/functions`) is a versioned contract with its own API-surface section |
 | MCP server + agent skills | Beta | `@rebasepro/mcp` runs over stdio: fifty-three tools, bearer auth per project, destructive tools refuse non-local targets unless opted in. Since 0.21 the server can also mount a remote `/mcp` endpoint — OAuth 2.1, seventeen data tools (the four for saved apps experimental), every call under the signed-in person's own RLS — off unless `REBASE_MCP_ENABLED=true`, and Postgres only |
-| Studio (SQL, schema, RLS, API explorer) | Beta | Used daily against real projects. Branching is present in the OSS package and deliberately not exposed in Rebase Cloud, because moving a running deployment onto a branch has no story yet |
+| Studio (SQL, schema, RLS, API explorer) | Beta | Used daily against real projects. Branching is present in the OSS package and deliberately not exposed in Corabase Cloud, because moving a running deployment onto a branch has no story yet |
 | CMS + admin panel | Beta | Complete for CRUD, relations, storage fields and roles. **The data table has no grid semantics** — no `role`, no `aria-rowindex`, `tabIndex` stripped — so keyboard and screen-reader users cannot operate the main view. No drafts, no per-locale content, no block rich-text |
 | PGlite managed dev database | Beta | Zero-setup `rebase dev` with no Docker. One session at a time, so requests serialize and concurrency cannot be reproduced against it; Atlas-backed commands (`db push`, `generate`, `migrate`) plan against a throwaway second PGlite started for the command; `db branch` does not work there and says so |
 | Helm chart | Beta | Renders the split-process topology and is published to the OCI registry at each release. The default remains a single container |
 | `@rebasepro/firebase` | Experimental | Firestore as a source the admin panel reads directly, beside the backend's tables: `defineFirestoreCollection` in `frontend/src/cms`, passed as `externalCollections`. No RLS, no SQL surface; the Postgres feature set does not carry over. The Firestore driver ignores `or(...)`/`and(...)` filter groups, so a query that uses one reads every row its plain filters allow |
-| Rebase Cloud | **Private beta** | Live, running real tenants, opened in batches. Not self-serve |
+| Corabase Cloud | **Private beta** | Live, running real tenants, opened in batches. Not self-serve |
 
 Two entries above are the honest cost of publishing this table at all: the
 realtime fan-out for lists narrowed only by RLS and the data table's
@@ -76,12 +76,12 @@ accessibility are open limits, not roadmap items, and both are listed rather
 than left for a reader to discover.
 
 This table is what exists. What does not yet is on the
-[roadmap](https://rebase.pro/roadmap), one entry per GitHub issue, with the
+[roadmap](https://corabase.dev/roadmap), one entry per GitHub issue, with the
 subset required for 1.0 marked.
 
 ## The 0.x promise
 
-Rebase is `0.x`. This section is written to hold for every 0.x release rather
+Corabase is `0.x`. This section is written to hold for every 0.x release rather
 than for one of them, so it does not go stale on each cut. **Breaking changes to
 the authored TypeScript API are still allowed in a minor**, and the changelog is
 where they are announced. What is
@@ -94,7 +94,7 @@ error and five minutes. A bundle that boots against the wrong runtime and serves
 subtly wrong data costs you an incident, and the contracts exist so that the
 second category cannot happen quietly.
 
-Rebase Cloud consumes exactly these contracts and nothing else. Anything not
+Corabase Cloud consumes exactly these contracts and nothing else. Anything not
 listed here is an implementation detail the platform does not depend on.
 
 ### Version badges and canaries
@@ -343,7 +343,7 @@ Said plainly, so nobody infers a promise that was never made:
 - Anything under a package's `src/` that is not re-exported from its barrel.
   `packages/client/src/index.ts` carries a note explaining that its export list
   is curated precisely so an internal export cannot become public by accident.
-- The database schema of *your* tables. That is yours; Rebase only owns the
+- The database schema of *your* tables. That is yours; Corabase only owns the
   `rebase` schema (and, on a database provisioned before 0.13, the old `auth`
   schema until boot retires it).
 
@@ -374,7 +374,7 @@ backfilled after the fact.
 The table above is what holds. These are the parts of the policy nothing holds
 yet, listed so that nobody reads a promise into them:
 
-- **No deprecation or support window.** While Rebase is `0.x` there is no written
+- **No deprecation or support window.** While Corabase is `0.x` there is no written
   rule for how long a deprecated export survives before removal, or how long an
   older minor receives fixes. Security fixes land on the latest minor only.
 - **The HTTP wire format has no gate.** No `check:*` script diffs request and

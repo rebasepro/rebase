@@ -5,7 +5,7 @@ description: "Show Firestore collections in the CMS next to your Postgres tables
 ---
 
 `@rebasepro/firebase` lets the CMS read and write Firestore collections in the
-browser, through the Firebase SDK, next to the tables your Rebase backend
+browser, through the Firebase SDK, next to the tables your Corabase backend
 serves. One navigation, one search, one reference picker: an operator does not
 need to know which engine a record lives in.
 
@@ -14,7 +14,7 @@ Firestore collection is declared in `frontend/src/cms/`, never in
 `backend/schema`.
 
 :::caution[Firestore collections are read directly from the browser]
-Nothing between the browser and Firestore is Rebase's: row-level security, the
+Nothing between the browser and Firestore is Corabase's: row-level security, the
 REST API, the generated SDK, functions, crons and the storage access model do
 not apply to a Firestore collection. Who may read and write its documents is
 decided by **Firebase Security Rules**, written and deployed in Firebase.
@@ -139,7 +139,7 @@ options are the same, so it can sit inline in `dataSources`. Its options:
 | `firebaseApp` | The initialised Firebase app. Until it is set, the source reports itself not ready. |
 | `databaseId` | The Firestore database, when it is not the app's default. A collection's own `databaseId` wins. |
 | `label` | A label for the source, where the panel names data sources. |
-| `textSearchControllerBuilder` | Answers text searches with document ids (Algolia, Typesense, Pinecone, Rebase search). |
+| `textSearchControllerBuilder` | Answers text searches with document ids (Algolia, Typesense, Pinecone, Corabase search). |
 | `localTextSearchEnabled` | Search in the browser over the documents themselves when no controller covers a collection. Reads every document: fine for a small collection. |
 | `firestoreIndexesBuilder` | The composite indexes the database has, so the panel offers only the filters and sorts Firestore can answer. |
 
@@ -157,7 +157,7 @@ A Firestore collection is its `defineFirestoreCollection({...})` call in
 `customerId: { type: "reference", target: "customers" }` points at the
 `customers` table. When an operator opens an event and clicks the customer chip,
 or picks a customer, the lookup is routed by the target's data source: the
-`customers` collection is a table, so it goes to the Rebase backend, under the
+`customers` collection is a table, so it goes to the Corabase backend, under the
 caller's row-level security.
 
 A reference to a record on another data source is stored in the document as the
@@ -207,7 +207,7 @@ development.
 ## A Firestore-only panel
 
 `RebaseFirebaseApp` is a complete panel over Firebase alone: Firebase Auth
-sign-in, routing and the collections you pass, with no Rebase backend at all.
+sign-in, routing and the collections you pass, with no Corabase backend at all.
 
 ```tsx
 import React from "react";

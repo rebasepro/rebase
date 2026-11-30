@@ -109,7 +109,7 @@ export const anonymousWriteAllowed: Check = {
                         `check pass for a request that carries no credentials.` +
                         (certain
                             ? ""
-                            : ` On Rebase every request runs as ${listAnd(requestRolesOf(snapshot))} — a signed-out one ` +
+                            : ` On Corabase every request runs as ${listAnd(requestRolesOf(snapshot))} — a signed-out one ` +
                               `too when the API admits it (\`AUTH_REQUIRE=false\`, or \`auth.requireAuth: false\`), ` +
                               `and every guest account from anonymous sign-in. The database cannot see that ` +
                               `switch, so this is heuristic: with the API gate on and guests off, only ` +
@@ -140,7 +140,7 @@ export const anonymousWriteAllowed: Check = {
 };
 
 /**
- * The role(s) a Rebase app runs every request as, signed-in or not: what the
+ * The role(s) a Corabase app runs every request as, signed-in or not: what the
  * scan resolved (`--request-role`, the roles recorded in `rebase.schema_meta`),
  * or `rebase_user` for a snapshot that carries none.
  */
@@ -150,7 +150,7 @@ const requestRolesOf = (snapshot: DbSnapshot): string[] =>
 interface AnonymousIdentity {
     role: string;
     /**
-     * Anonymous only when the deployment admits signed-out callers — Rebase's
+     * Anonymous only when the deployment admits signed-out callers — Corabase's
      * `rebase_user`, which the API gate decides about, not the database.
      */
     conditional: boolean;
@@ -166,8 +166,8 @@ interface AnonymousIdentity {
  *
  * A named role covers an anonymous one that is a member of it: `TO app_writer`
  * applies to `anon` when anon inherits app_writer, which a comparison of names
- * missed. And on Rebase, which has no `anon`, the role a signed-out request
- * runs as is `rebase_user` — so a Rebase database used to scan clean here
+ * missed. And on Corabase, which has no `anon`, the role a signed-out request
+ * runs as is `rebase_user` — so a Corabase database used to scan clean here
  * whatever its write policies said.
  */
 function anonymousIdentities(snapshot: DbSnapshot, policyRoles: string[]): AnonymousIdentity[] {

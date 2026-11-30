@@ -56,7 +56,7 @@ export function mapsTable(descriptor: TableDescriptor, table: { schemaName: stri
 
 /**
  * A table the project's own schema maps is the CUSTOMER'S, whatever schema
- * Postgres put it in: Rebase creates a tenant's collection tables in the
+ * Postgres put it in: Corabase creates a tenant's collection tables in the
  * `rebase` schema, so the schema can never decide this on its own. `users`
  * and `branches` are both platform tables AND, on a project that defines
  * them, collections the customer writes policies for. The mapping is the only
@@ -262,7 +262,7 @@ export function TablePolicies({ schemaName, tableName, rlsEnabled, policies, isJ
 
     /**
      * The junction a relation derives this table as, when it is one. Its
-     * policies are Rebase's — derived from the endpoints' relations — and the
+     * policies are Corabase's — derived from the endpoints' relations — and the
      * server re-creates them on every start, like a declared table's.
      */
     const activeJunction = useMemo(() => {
@@ -353,7 +353,7 @@ export function TablePolicies({ schemaName, tableName, rlsEnabled, policies, isJ
             return;
         }
 
-        // A policy Rebase generates is re-created on the next start, and what
+        // A policy Corabase generates is re-created on the next start, and what
         // the database holds for it is a compiled condition the form only
         // shows as text: rewriting it here cannot last, and one slip in that
         // text drops the condition. The source path refuses the same edit.
@@ -468,7 +468,7 @@ export function TablePolicies({ schemaName, tableName, rlsEnabled, policies, isJ
                     <Typography variant="body2" className="mb-1 font-semibold">External Row-Level Security</Typography>
                     <Typography variant="caption" className="opacity-80">
                         This table declares <code>rls: &quot;external&quot;</code>. Postgres enforces row-level security using
-                        policies managed outside Rebase (SQL migrations, Supabase, or a DBA); Rebase does not generate or
+                        policies managed outside Corabase (SQL migrations, Supabase, or a DBA); Corabase does not generate or
                         overwrite policies for it.
                     </Typography>
                 </Alert>
@@ -477,16 +477,16 @@ export function TablePolicies({ schemaName, tableName, rlsEnabled, policies, isJ
                 <Alert color="info">
                     <Typography variant="body2" className="mb-1 font-semibold">Unmanaged Row-Level Security</Typography>
                     <Typography variant="caption" className="opacity-80">
-                        This table declares <code>rls: &quot;unmanaged&quot;</code>. Rebase does not enable row-level security
+                        This table declares <code>rls: &quot;unmanaged&quot;</code>. Corabase does not enable row-level security
                         or generate policies for it; access is enforced in application code (hooks, scopes, or routes).
                     </Typography>
                 </Alert>
             )}
             {activeTableCategory === "internal" && (
                 <Alert color="info">
-                    <Typography variant="body2" className="mb-1 font-semibold">Rebase System Table</Typography>
+                    <Typography variant="body2" className="mb-1 font-semibold">Corabase System Table</Typography>
                     <Typography variant="caption" className="opacity-80">
-                        This table is managed internally by Rebase. Its security policies are configured automatically.
+                        This table is managed internally by Corabase. Its security policies are configured automatically.
                         Editing policies on system tables is an advanced operation.
                     </Typography>
                 </Alert>
@@ -496,7 +496,7 @@ export function TablePolicies({ schemaName, tableName, rlsEnabled, policies, isJ
                     <Typography variant="body2" className="mb-1 font-semibold">Junction Table</Typography>
                     <Typography variant="caption" className="opacity-80">
                         This is an auto-generated junction table for a many-to-many relation.
-                        Rebase derives its policies: rows are readable when both related rows
+                        Corabase derives its policies: rows are readable when both related rows
                         are, and writable following the declaring table&apos;s update rules
                         (plus the server/admin baseline). You can still add RLS policies
                         directly to broaden access.

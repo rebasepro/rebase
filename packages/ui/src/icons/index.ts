@@ -18,7 +18,7 @@ export * from "./LucideIconByName";
  *
  * It used to be reached by this package's own navigation chrome, which put
  * that 822 kB in the entry chunk, modulepreloaded on the login screen, for
- * every visitor of every Rebase admin panel. Those call sites now use
+ * every visitor of every Corabase admin panel. Those call sites now use
  * {@link LucideIconByName}, so the weight is no longer anybody's by default —
  * it is yours only if you import this binding.
  *

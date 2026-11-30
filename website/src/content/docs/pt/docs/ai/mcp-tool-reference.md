@@ -1,8 +1,8 @@
 ---
-sourceHash: c84938b646f4ea6d
+sourceHash: 36c23a213e974593
 title: Referência de ferramentas MCP
 sidebar_label: Referência de ferramentas MCP
-description: Todas as ferramentas que o servidor MCP do Rebase registra, por grupo — o que cada uma precisa e faz, e quais o loopback gate recusa contra um projeto não local.
+description: Todas as ferramentas que o servidor MCP do Corabase registra, por grupo — o que cada uma precisa e faz, e quais o loopback gate recusa contra um projeto não local.
 ---
 
 As ferramentas que o [`@rebasepro/mcp`](/docs/ai/mcp) oferece a um assistente. Como ele se conecta,
@@ -20,7 +20,7 @@ do Cloud do diretório da sessão antes de serem executadas. Consulte
 
 ## Schema e banco de dados (13)
 
-Executa a Rebase CLI no diretório do projeto ativo.
+Executa a Corabase CLI no diretório do projeto ativo.
 
 | Ferramenta | Obrigatório | Descrição |
 |---|---|---|
@@ -126,7 +126,7 @@ pelo modelo. Seu raio de impacto é tudo o que suas funções fazem.
 | `rebase_project_remove` | `name` | Remover um projeto (o projeto padrão não pode ser removido) |
 | `rebase_project_current` | — | Mostrar o projeto ativo e seu status de autenticação |
 | `rebase_project_status` | — | Verificar a integridade (health-check) do backend ativo |
-| `rebase_project_use_cloud` | `project` | Apontar para um projeto do Rebase Cloud da conta conectada por id, slug ou nome, por meio do proxy do Studio no console |
+| `rebase_project_use_cloud` | `project` | Apontar para um projeto do Corabase Cloud da conta conectada por id, slug ou nome, por meio do proxy do Studio no console |
 
 `rebase_project_switch` não passa pelo gate, porque ele redireciona todo o restante
 em vez de atuar diretamente sobre um alvo. Portanto, um assistente pode alternar para um
@@ -135,11 +135,11 @@ destrutiva lá. `rebase_project_use_cloud` é o mesmo tipo de alternância: ele 
 ferramentas de dados e administração para um projeto de produção, onde as leituras funcionam
 e o gate recusa as gravações.
 
-## Rebase Cloud (9)
+## Corabase Cloud (9)
 
 Executa `rebase cloud … --json` no diretório do projeto ativo, contra o
 projeto ao qual está vinculado, com a própria credencial da CLI. Consulte
-[Rebase Cloud](/docs/ai/mcp#rebase-cloud) para ver sobre o que atuam e por que nenhuma
+[Corabase Cloud](/docs/ai/mcp#corabase-cloud) para ver sobre o que atuam e por que nenhuma
 delas passa pelo gate.
 
 | Ferramenta | Obrigatório | Descrição |

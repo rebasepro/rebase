@@ -1,8 +1,8 @@
 ---
-sourceHash: a63ce157610d02d8
+sourceHash: feef9a5f5738153f
 title: Campos personalizados
 sidebar_label: Campos personalizados
-description: Construye campos de formulario personalizados para la edición de entidades con acceso total al contexto del formulario, los valores de la entidad y los hooks de Rebase.
+description: Construye campos de formulario personalizados para la edición de entidades con acceso total al contexto del formulario, los valores de la entidad y los hooks de Corabase.
 ---
 
 <video className="intro_video" loop autoPlay muted>

@@ -1,6 +1,6 @@
 # @rebasepro/common
 
-The schema compiler, the table helpers, the data driver adapter and the fluent query builder shared across Rebase packages.
+The schema compiler, the table helpers, the data driver adapter and the fluent query builder shared across Corabase packages.
 
 ## Installation
 
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/common` is the lowest-level shared logic layer in the Rebase frontend stack. It provides:
+`@rebasepro/common` is the lowest-level shared logic layer in the Corabase frontend stack. It provides:
 
 - **The schema compiler** — `compileTables` / `compileSchema` turn `defineTable` results into the descriptors the backend serves
 - **Table helpers** — column codecs, write defaults and stamps, storage and user-column positions, field-operation bounds, read over a `TableDescriptor`
@@ -56,7 +56,7 @@ This package has no React dependency — it's pure TypeScript and can be used in
 
 | Export | Description |
 |---|---|
-| `warnDeprecated(key, message)` | Prints `[Rebase] Deprecated: <message>` once per process per key. What Rebase's own deprecated aliases call, and usable by a plugin or library for its own. New in 0.25. |
+| `warnDeprecated(key, message)` | Prints `[Corabase] Deprecated: <message>` once per process per key. What Corabase's own deprecated aliases call, and usable by a plugin or library for its own. New in 0.25. |
 
 ### Table helpers
 
@@ -87,7 +87,7 @@ it. New in 0.31.
 | `tenant` | Tenant scoping of reads and writes |
 | `identity`, `email` | Identity and email-address helpers |
 | `resumable-upload`, `download-url-cache` | Storage upload and download helpers |
-| `internal-tables`, `sql-rows`, `sql-redaction` | Rebase's own tables, raw SQL rows, redacting SQL for logs |
+| `internal-tables`, `sql-rows`, `sql-redaction` | Corabase's own tables, raw SQL rows, redacting SQL for logs |
 
 The panel's helpers over the collection view model — conditions, permissions,
 property resolution, relation resolution, the collection-shaped policy

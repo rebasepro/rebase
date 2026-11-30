@@ -9,7 +9,7 @@
  *
  *     kubectl port-forward svc/postgres-rw -n rebase-tenant-… 5432:5432
  *
- * which nobody outside the platform can run: a tenant of Rebase Cloud has no
+ * which nobody outside the platform can run: a tenant of Corabase Cloud has no
  * kubeconfig for our cluster, and there is no product that sells one. So the
  * platform reaches into the cluster instead, and this command is the local end
  * of that reach.
@@ -90,7 +90,7 @@ type TunnelFrame =
     | { type: "ready" }
     | { type: "error"; code?: string; message?: string };
 
-/** `https://app.rebase.pro` → `wss://app.rebase.pro/api/db-tunnel/p1`. */
+/** `https://app.corabase.dev` → `wss://app.corabase.dev/api/db-tunnel/p1`. */
 export function tunnelUrl(cloudUrl: string, projectId: string): string {
     const url = new URL(cloudUrl);
     url.protocol = url.protocol === "http:" ? "ws:" : "wss:";

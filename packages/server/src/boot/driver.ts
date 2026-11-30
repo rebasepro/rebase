@@ -290,7 +290,7 @@ async function importDriver(packageName: string, resolveFrom: string[] = []): Pr
 
     if (!createConnection || !createAdapter) {
         throw new BundleError(
-            `"${packageName}" does not look like a Rebase database driver.`,
+            `"${packageName}" does not look like a Corabase database driver.`,
             "A driver must export `createDatabaseConnection` and `createAdapter`."
         );
     }

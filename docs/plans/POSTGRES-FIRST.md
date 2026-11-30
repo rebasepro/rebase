@@ -1,4 +1,4 @@
-# Rebase Architecture Spec: Postgres-First BaaS Core + Optional CMS Layer
+# Corabase Architecture Spec: Postgres-First BaaS Core + Optional CMS Layer
 
 > **Status:** being implemented on branch `feat/postgres-first-baas`. Part I is the
 > spec as given (2026-11-12), unchanged except that file links are written as
@@ -9,7 +9,7 @@
 
 ## 1. Purpose & Non-Negotiable Invariants
 
-Rebase is transitioning from a CMS-originated unified `CollectionConfig` model to a **Postgres-native Backend-as-a-Service (BaaS) for Europe** with an **optional, strictly layered CMS and Studio** on top.
+Corabase is transitioning from a CMS-originated unified `CollectionConfig` model to a **Postgres-native Backend-as-a-Service (BaaS) for Europe** with an **optional, strictly layered CMS and Studio** on top.
 
 Every design choice in this specification is bound by five invariants:
 
@@ -34,7 +34,7 @@ flowchart TD
         CLIENT["@rebasepro/client<br/>(Typed REST, Realtime, Storage, Offline SDK)"]
     end
 
-    subgraph BaaS["Layer 1: Rebase Postgres BaaS (Node / Docker / Cloud)"]
+    subgraph BaaS["Layer 1: Corabase Postgres BaaS (Node / Docker / Cloud)"]
         SERVER["@rebasepro/server + @rebasepro/server-postgres<br/>(defineTable, defineView, col.*, rel.*, Hono, Auth, Storage, Cron, MCP)"]
         CODEGEN["@rebasepro/codegen<br/>(Typed SDK from TableDefs or DB)"]
         RLSCHECK["@rebasepro/rls-check<br/>(Standalone Postgres RLS Auditor)"]
@@ -44,7 +44,7 @@ flowchart TD
     subgraph CMSLayer["Layer 2: Optional Admin Panel, Studio & Direct Client Drivers (React)"]
         UI["@rebasepro/ui + @rebasepro/forms"]
         CMSTYPES["@rebasepro/cms-types<br/>(CollectionViewConfig, AdminFieldConfig, EntityAction)"]
-        APP["@rebasepro/app<br/>(Rebase provider, Auth UI, Studio Bridge)"]
+        APP["@rebasepro/app<br/>(Corabase provider, Auth UI, Studio Bridge)"]
         CMS["@rebasepro/cms<br/>(Auto-derived table views + customizeTable)"]
         STUDIO["@rebasepro/studio<br/>(SQL, RLS editor, Schema visualizer, Logs, Backups)"]
         FIREBASE["@rebasepro/firebase<br/>(defineFirestoreCollection + direct Firestore DataDriver)"]
@@ -225,7 +225,7 @@ All five relation kinds in `packages/types/src/types/relations.ts` are preserved
 
 ### 4.4 Mandatory Security Model (`rls` by Default)
 
-> **Warning — Security Invariant:** A table can never accidentally become public or unprotected. Every path into Rebase enforces RLS fail-closed.
+> **Warning — Security Invariant:** A table can never accidentally become public or unprotected. Every path into Corabase enforces RLS fail-closed.
 
 1. **In `defineTable`:** `rls` is a **required property** on the TypeScript interface (not optional!). Three explicit values are accepted:
    * `rls: "admin-only"` — Enables RLS on the table and generates only the baseline `default_admin` policy (only `admin` role and server-internal `dataAsAdmin` can access rows; ordinary authenticated and anonymous callers get 0 rows / 403).
@@ -552,7 +552,7 @@ Universal modifiers of §4.2, plus **(gap)**:
 | `.access({ read?, write? })` | `access` — per-role column access, enforced on every door. |
 | `.private()` | `excludeFromApi` — never on the wire, in the SDK or in OpenAPI. |
 | `.onCreateUser()` / `.onUpdateUser()` | `autoValue: "user_on_create" \| "user_on_update"`. |
-| `.dbDefault()` | `databaseDefault: true` — the database owns a default Rebase does not state. |
+| `.dbDefault()` | `databaseDefault: true` — the database owns a default Corabase does not state. |
 | `.describe(text)` | Column description for OpenAPI/MCP. |
 | `.oneOf([...])` | A closed value set that is *not* a Postgres enum type, on a number column. On text it is Drizzle's `col.text({ enum: [...] })`, also for `TEXT[]` of known strings (`col.text({ enum: [...] }).array()`). |
 | `.validate({...})` extras | `length`, `uppercase`, `lessThan`, `moreThan`, `positive`, `negative`, date `min`/`max`, `requiredMessage`, `matchesMessage`, `uniqueItems`. |

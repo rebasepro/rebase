@@ -1,5 +1,5 @@
 ---
-sourceHash: af88a900323a0f86
+sourceHash: f3677636caef0b53
 title: Applications et dépôts
 sidebar_label: Applications & Dépôts
 description: Un projet est un backend plus les applications qui communiquent avec lui, chacune pouvant vivre dans son propre dépôt.
@@ -27,7 +27,7 @@ d'application distinct :
 | `managed` | L'image d'exécution de la plateforme exécute votre bundle. Vous fournissez les tables, fonctions, crons et le schéma. |
 | `custom` | Vous fournissez le serveur : votre propre Dockerfile et point d'entrée. `rebase eject` configure cela. |
 
-Cela est indépendant de l'endroit *où* il s'exécute. Les deux fonctionnent sur Rebase Cloud et les deux
+Cela est indépendant de l'endroit *où* il s'exécute. Les deux fonctionnent sur Corabase Cloud et les deux
 s'auto-hébergent — la destination réside dans `.rebase/cloud.json`, pas dans le manifeste.
 
 L'élément important est ce qui *possède* la liste. Un dépôt ne déclare que les applications
@@ -67,7 +67,7 @@ et les fonctions restent en TypeScript où un système de types peut les vérifi
 
 Un seul processus sert l'ensemble : l'API à `/api`, le site à `/`, l'administration à
 `/admin`. C'est le principe de l'auto-hébergement, et une excellente formule de base sur
-Rebase Cloud.
+Corabase Cloud.
 
 Le `path` d'une application statique prend l'une des deux formes suivantes :
 
@@ -77,7 +77,7 @@ Le `path` d'une application statique prend l'une des deux formes suivantes :
 | `"https://www.example.com"`, `"https://admin.example.com/cms"` | Uniquement sur ce nom d'hôte, au chemin qui suit. Voir [Une application sur son propre nom d'hôte](#une-application-sur-son-propre-nom-dhôte). |
 
 La forme URL est la manière dont un projet avec un site par domaine, comme un projet Vercel ou
-Netlify par domaine, devient un seul projet Rebase : une application statique par nom d'hôte,
+Netlify par domaine, devient un seul projet Corabase : une application statique par nom d'hôte,
 toutes servies par le même déploiement.
 
 ## Indiquer l'emplacement du CMS
@@ -95,7 +95,7 @@ votre panneau d'administration. Si vous ne l'écrivez pas, rien ne le sait.
 
 Ce qui le sait en fait usage :
 
-- **Rebase Cloud** place un lien *Open CMS* dans l'en-tête du projet et liste
+- **Corabase Cloud** place un lien *Open CMS* dans l'en-tête du projet et liste
   l'adresse dans la vue d'ensemble du projet — sur le nom d'hôte propre à l'application
   lorsqu'elle en possède un. Sans `cms`, la console ne peut proposer que l'hôte du projet — qui
   n'atteint le CMS que si celui-ci se trouve par hasard à sa racine.
@@ -149,7 +149,7 @@ rebase apps init      # write an inferred rebase.json
 
 L'inférence ne peut pas savoir deux choses qu'un `rebase.json` échafaudé déclare. Elle nomme
 l'application statique `web`, là où un échafaudage la nomme `admin`, et elle ne peut pas connaître
-la route `cms` de l'application. Le nom ne change pas : Rebase Cloud a enregistré `web` pour
+la route `cms` de l'application. Le nom ne change pas : Corabase Cloud a enregistré `web` pour
 chaque projet déployé sans `rebase.json`.
 `rebase apps init --force` conserve les noms, `path`, `cms`, `routes`,
 `frameAncestors`, `redirects` et `cleanUrls` des applications déclarées par le fichier qu'il remplace,
@@ -185,7 +185,7 @@ dédié :
 ```
 
 `https://admin.example.com` sert `admin`. Tous les autres noms d'hôte auxquels le projet
-répond — `example.com`, ou la propre adresse du projet sur Rebase Cloud —
+répond — `example.com`, ou la propre adresse du projet sur Corabase Cloud —
 servent `web`, et `admin` n'y est pas accessible du tout. Il s'agit toujours d'un seul
 processus et d'un seul déploiement ; le nom d'hôte décide uniquement de quelle application répond à une requête.
 
@@ -249,7 +249,7 @@ en amont doit transmettre le `Host` d'origine — Caddy le fait par défaut,
 nginx nécessite `proxy_set_header Host $host;`. `X-Forwarded-Host` n'est pas lu,
 car n'importe quel client peut en envoyer un.
 
-### Sur Rebase Cloud
+### Sur Corabase Cloud
 
 `rebase cloud deploy` enregistre le nom d'hôte sur le projet — ce que
 fait `rebase cloud domains add` — il n'y a donc aucune étape séparée à oublier. Ce qui
@@ -448,7 +448,7 @@ ce à quoi ce dépôt contribue, et un lien vers le projet :
 
 ```bash
 rebase cloud link https://api.example.com   # a self-hosted project
-rebase cloud link                           # or pick a Rebase Cloud project
+rebase cloud link                           # or pick a Corabase Cloud project
 ```
 
 Le lien est écrit dans `.rebase/cloud.json` et n'est **pas commité** — il est

@@ -1,5 +1,5 @@
 ---
-sourceHash: dd9910d58ec5bf33
+sourceHash: 0d04661120aa2994
 title: Tabelle nel CMS
 sidebar_label: Tabelle nel CMS
 description: "Come il CMS mostra ogni tabella Postgres senza configurazione frontend: etichette, il widget assegnato a ciascun tipo di colonna, campi obbligatori e di sola lettura, relazioni, display slot e controlli Crea, Modifica ed Elimina che seguono la row-level security della tabella."
@@ -173,7 +173,7 @@ Il pannello nasconde **Crea**, **Modifica** ed **Elimina** quando l'utente auten
 non è autorizzato a eseguire tali azioni. Lo determina valutando la row-level security
 della tabella nel browser, con lo stesso modello di policy compilato per Postgres:
 
-- le regole dichiarate in `rls`, più le policy aggiunte da Rebase: la baseline
+- le regole dichiarate in `rls`, più le policy aggiunte da Corabase: la baseline
   per l'amministratore (a meno che non sia specificato `defaultPolicies: false`), la
   lettura autonoma della tabella utenti e il controllo di scrittura per l'amministratore,
   oltre alla regola di tenancy

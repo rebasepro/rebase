@@ -5,7 +5,7 @@ import { useTranslatedPath } from '../../i18n/ui';
 
 const translatePath = useTranslatedPath(lang);
 
-// Four archetypes, because "what is Rebase like?" has four different honest
+// Four archetypes, because "what is Corabase like?" has four different honest
 // answers depending on which tool the visitor is already holding.
 const families = [
     {
@@ -136,7 +136,7 @@ import ChapterRule from "../ChapterRule.astro";
                                     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                                         {family.tools.map(tool => (
                                                 <a href={translatePath(tool.href)}
-                                                   aria-label={`Rebase vs ${tool.name}`}
+                                                   aria-label={`Corabase vs ${tool.name}`}
                                                    class="inline-flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
                                                     <img src={tool.logo} {...imgDims(tool.logo)} alt={tool.name} class={`${tool.cls} w-auto`}/>
                                                 </a>
@@ -169,7 +169,7 @@ import ChapterRule from "../ChapterRule.astro";
                 <span class="text-tone-500">{t("comparepage.06")}</span>
                 {headToHead.map(link => (
                         <a href={translatePath(link.href)}
-                           class="text-primary-light hover:underline">Rebase vs {link.name}</a>
+                           class="text-primary-light hover:underline">Corabase vs {link.name}</a>
                 ))}
             </div>
         </div>
@@ -191,7 +191,7 @@ import ChapterRule from "../ChapterRule.astro";
                 <div class="hidden md:grid grid-cols-12 border-b border-tone-800/80 bg-tone-900/40">
                     <p class="col-span-3 px-6 py-3 text-2xs font-semibold uppercase tracking-[0.18em] text-tone-500">{t("comparepage.26")}</p>
                     <p class="col-span-4 px-6 py-3 text-2xs font-semibold uppercase tracking-[0.18em] text-tone-500">{t("comparepage.10")}</p>
-                    <p class="col-span-5 px-6 py-3 text-2xs font-semibold uppercase tracking-[0.18em] text-tone-500">Rebase</p>
+                    <p class="col-span-5 px-6 py-3 text-2xs font-semibold uppercase tracking-[0.18em] text-tone-500">Corabase</p>
                 </div>
                 {axes.map((row, i) => (
                         <div class={`grid grid-cols-1 md:grid-cols-12 ${i > 0 ? "border-t border-tone-800/60" : ""}`}>
@@ -303,7 +303,7 @@ import ChapterRule from "../ChapterRule.astro";
     <!-- Round-ups.
          The head-to-heads above only work on somebody who already knows our
          name. These are the pages for the much larger group who do not: they
-         start from the incumbent and the reason for leaving it, and Rebase is
+         start from the incumbent and the reason for leaving it, and Corabase is
          one entry among several. Generated from the same data as the pages
          themselves, so this list cannot advertise one that is not built. -->
     <section class="py-chapter border-t border-tone-900/60">

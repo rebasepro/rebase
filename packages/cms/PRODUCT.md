@@ -2,8 +2,8 @@
 
 <!-- impeccable:product-schema 1 -->
 
-`@rebasepro/cms` — the CMS layer of Rebase. Inherits
-[`/PRODUCT.md`](../../docs/PRODUCT.md) for shared Rebase truth. This file records only
+`@rebasepro/cms` — the CMS layer of Corabase. Inherits
+[`/PRODUCT.md`](../../docs/PRODUCT.md) for shared Corabase truth. This file records only
 what is specific to the panel.
 
 ## Platform
@@ -16,7 +16,7 @@ Two people use this package, and they are not the same person:
 
 1. **The operator** — the editor, ops, or support person the developer hands the
    panel to. They live in it daily, on production data. They did not choose
-   Rebase, will not read its docs, and judge it against the spreadsheet they were
+   Corabase, will not read its docs, and judge it against the spreadsheet they were
    using before. Speed, scanability, undo-ability, and not being surprised matter
    more to them than anything expressive.
 2. **The developer who configures it** — writes the collection definitions,
@@ -72,7 +72,7 @@ being confined to pre-built widgets.
 - Product UI must not use type below `text-xs` (12px). The sub-`xs` tier in the
   token file is marketing-only.
 - Extensibility is a headline promise: "if you can build it in React, you can
-  build it in Rebase". Custom fields, custom collection views, and custom actions
+  build it in Corabase". Custom fields, custom collection views, and custom actions
   are first-class, so panel chrome must not assume it owns the content area.
 - Terminology: *collection*, *entity* (a record), *side dialog*, *CMS mode* /
   *Studio mode*.
@@ -85,7 +85,7 @@ it.
 
 ## Evidence on Hand
 
-- Live at `demo.rebase.pro`; real screenshots at `https://rebase.pro/img/`.
+- Live at `demo.corabase.dev`; real screenshots at `https://corabase.dev/img/`.
 - `app/` is a runnable example app wired to this package.
 - The package README enumerates the actual public exports and is current.
 - **Absences:** no usability research, no operator interviews, no analytics on

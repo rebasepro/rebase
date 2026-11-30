@@ -122,7 +122,7 @@ export type RpcArgs<D> = D extends { readonly config: { readonly args?: infer A 
     ? [NonNullable<A>] extends [RpcArgsShape] ? JsonObjectOf<NonNullable<A>> : Record<never, never>
     : Record<string, unknown>;
 
-/** A SQL identifier as Rebase writes one: letters, digits, `_`, not starting with a digit. */
+/** A SQL identifier as Corabase writes one: letters, digits, `_`, not starting with a digit. */
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** Schemas whose functions are the database's or the server's own, never an RPC. */

@@ -1,11 +1,11 @@
 ---
-sourceHash: 996cbe765ac8af85
+sourceHash: 84edf24340c10d47
 title: Codes d'erreur
 sidebar_label: Codes d'erreur
-description: Chaque code d'erreur qu'un backend Rebase peut renvoyer, avec son statut HTTP, sa signification et la marche à suivre — ainsi que l'enveloppe de réponse, X-Request-ID et les règles applicables aux détails.
+description: Chaque code d'erreur qu'un backend Corabase peut renvoyer, avec son statut HTTP, sa signification et la marche à suivre — ainsi que l'enveloppe de réponse, X-Request-ID et les règles applicables aux détails.
 ---
 
-Chaque échec renvoyé par un backend Rebase utilise une enveloppe unique et comporte un `code` stable. C'est sur ce code qu'il convient d'effectuer des branchements conditionnels : le message est rédigé pour un être humain et peut être reformulé, le statut est partagé par une douzaine de problèmes différents, et le code n'est ni l'un ni l'autre.
+Chaque échec renvoyé par un backend Corabase utilise une enveloppe unique et comporte un `code` stable. C'est sur ce code qu'il convient d'effectuer des branchements conditionnels : le message est rédigé pour un être humain et peut être reformulé, le statut est partagé par une douzaine de problèmes différents, et le code n'est ni l'un ni l'autre.
 
 ## L'enveloppe
 
@@ -66,7 +66,7 @@ Envoyer votre propre identifiant permet à une trace de traverser un saut de ré
 | `ANONYMOUS_AUTH_DISABLED` | 403 | La connexion anonyme est désactivée sur ce serveur. | Activez-la, ou connectez-vous avec une véritable identité. |
 | `ANONYMOUS_NOT_ALLOWED` | 403 | Une session invité a tenté d'approuver une connexion par appareil. Un invité n'a pas de compte à associer à un appareil. | Connectez-vous avec un compte, puis approuvez la demande. |
 | `API_KEY_SELF_MANAGEMENT_FORBIDDEN` | 403 | Une clé API a tenté de lister, créer, modifier ou révoquer des clés API, qu'il s'agisse de sa propre catégorie ou de clés personnelles. | Gérez les clés en tant qu'utilisateur disposant de `keys:write`, ou avec la clé de service. |
-| `AUTH_MIDDLEWARE_MISSING` | 500 | Une route protégée a été exécutée sans middleware d'authentification Rebase en amont, les identifiants de l'appelant n'ont donc jamais été vérifiés. | Montez l'application via le routeur de fonctions plutôt que directement sur votre propre serveur. |
+| `AUTH_MIDDLEWARE_MISSING` | 500 | Une route protégée a été exécutée sans middleware d'authentification Corabase en amont, les identifiants de l'appelant n'ont donc jamais été vérifiés. | Montez l'application via le routeur de fonctions plutôt que directement sur votre propre serveur. |
 | `BOOTSTRAP_ANONYMOUS` | 403 | L'initialisation (bootstrap) du premier administrateur a été tentée par un appelant anonyme. | Connectez-vous d'abord. |
 | `BOOTSTRAP_COMPLETED` | 403 | Le premier administrateur existe déjà. | Demandez à un administrateur existant d'accorder le rôle. |
 | `BOOTSTRAP_NOT_FIRST_USER` | 403 | Le bootstrap est réservé au tout premier utilisateur, et il ne s'agit pas de celui-ci. | Demandez à un administrateur existant d'accorder le rôle. |
@@ -108,7 +108,7 @@ Envoyer votre propre identifiant permet à une trace de traverser un saut de ré
 | `INVALID_CHALLENGE` | 400 | Le challenge MFA est inconnu ou a expiré. | Démarrez-en un nouveau. |
 | `INVALID_CODE` | 400 / 401 | Le code OTP ou MFA est incorrect : 400 pour la connexion par code e-mail (`/auth/otp/verify`), 401 pour un enregistrement ou un challenge MFA. | Réessayez avec le code en cours. |
 | `INVALID_CREDENTIALS` | 401 | E-mail ou mot de passe incorrect — sans préciser lequel par mesure de sécurité. | Réessayez, ou réinitialisez le mot de passe. |
-| `INVALID_PLATFORM_TOKEN` | 401 | Un jeton de plateforme `rpt_` a été refusé : signature invalide, mauvaise audience, expiré, ou durée de vie supérieure au plafond. Le message indique la cause précise. | Faites générer un nouveau jeton par la plateforme — sur Rebase Cloud, réexécutez la commande. |
+| `INVALID_PLATFORM_TOKEN` | 401 | Un jeton de plateforme `rpt_` a été refusé : signature invalide, mauvaise audience, expiré, ou durée de vie supérieure au plafond. Le message indique la cause précise. | Faites générer un nouveau jeton par la plateforme — sur Corabase Cloud, réexécutez la commande. |
 | `INVALID_SCOPES` | 400 | Une clé a été demandée pour un élément qui n'est pas un scope : malformé, inconnu, ou avec une cible non prise en charge par le scope. `details.problems` indique les erreurs et leurs raisons ; `details.validScopes` liste les scopes qu'une clé peut détenir. Il exclut `keys:read` et `keys:write`, qu'aucune clé ne peut détenir. | Utilisez un nom présent dans la liste. Voir [Rôles et scopes](/docs/backend/roles-and-scopes/). |
 | `INVALID_TOKEN` | 400 / 401 | Un jeton de vérification, de réinitialisation, de lien magique ou de changement d'adresse est malformé, inconnu, consommé ou expiré (400). Un identifiant de fournisseur OAuth ou un refresh token non vérifié renvoie 401. | Demandez un nouveau lien, ou reconnectez-vous. |
 | `INVALID_USER_CODE` | 400 | Ce qui a été envoyé comme code de connexion d'appareil n'en est pas un : il doit comporter huit lettres, par exemple `BCDF-GHJK`. | Copiez le code affiché sur l'appareil. |
@@ -168,7 +168,7 @@ Envoyer votre propre identifiant permet à une trace de traverser un saut de ré
 | `BATCH_UNSUPPORTED` | 400 | Le pilote de ce backend ne peut pas écrire de manière atomique sur plusieurs tables, et une boucle d'écritures individuelles ne serait ni atomique ni exécutée en un seul aller-retour réseau. | Envoyez les écritures sous forme de requêtes séparées, ou via des appels `/bulk` par table. |
 | `BULK_TOO_LARGE` | 400 | Le corps de la requête groupée (bulk) dépasse la limite d'éléments configurée. | Fractionnez la requête. |
 | `BULK_UNSUPPORTED` | 400 | Cette table ou ce pilote ne gère pas les écritures groupées (bulk). | Écrivez les lignes une par une. |
-| `CALLBACK_REJECTED` | 400 / 403 | Un hook de table a refusé l'écriture. Une instruction `throw` depuis `beforeSave`/`beforeDelete`/`after*` renvoie un 400 avec le message personnalisé de l'auteur ; un `beforeDelete` renvoyant `false` produit un 403. `details.stage` indique le hook concerné, `details.path` la table. | Lisez le message — il a été rédigé par ce projet, pas par Rebase. |
+| `CALLBACK_REJECTED` | 400 / 403 | Un hook de table a refusé l'écriture. Une instruction `throw` depuis `beforeSave`/`beforeDelete`/`after*` renvoie un 400 avec le message personnalisé de l'auteur ; un `beforeDelete` renvoyant `false` produit un 403. `details.stage` indique le hook concerné, `details.path` la table. | Lisez le message — il a été rédigé par ce projet, pas par Corabase. |
 | `CALLBACK_RECURSION` | 500 | Les écritures déclenchées par les hooks ont dépassé une imbrication de 16 niveaux : l'écriture de `context.data` d'un hook réexécute les hooks de cette table, et rien dans la chaîne ne l'interrompt — généralement un `afterSave` qui met à jour sa propre ligne sans condition. L'ensemble de l'écriture a été annulé (rollback). Le message nomme le hook et la table ; `details.chain` détaille chaque étape hook → écriture. | Rendez l'écriture du hook conditionnelle : n'agissez que sur `status === "new"`, ou ignorez-la quand `values` contient déjà ce qu'il écrirait. |
 | `COMPOSITE_KEY_ADDRESS` | 400 | La table a une clé composite, et l'adresse dans l'URL ne comporte pas le bon nombre de composants. | Adressez la ligne sous la forme `<part1>:::<part2>`, chaque partie étant encodée pour l'URL, dans l'ordre de la clé ; `details.primaryKey` énumère les colonnes. |
 | `TABLE_READ_ONLY` | 405 | Une écriture a ciblé une vue (`defineView`). Une vue est en lecture seule. Anciennement `COLLECTION_READ_ONLY`. | Écrivez dans les tables que la vue consulte. Voir [Vues](/docs/collections/views/). |

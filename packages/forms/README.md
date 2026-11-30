@@ -16,7 +16,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-Formex is a minimal, Formik-inspired form library used throughout the Rebase admin panel. It manages form values, validation, touched/dirty state, submission, and provides built-in undo/redo history tracking. It uses `fast-equals` for deep equality checks and avoids unnecessary re-renders.
+Formex is a minimal, Formik-inspired form library used throughout the Corabase admin panel. It manages form values, validation, touched/dirty state, submission, and provides built-in undo/redo history tracking. It uses `fast-equals` for deep equality checks and avoids unnecessary re-renders.
 
 ## Key Exports
 
@@ -106,4 +106,4 @@ function SubmitButton() {
 ## Related Packages
 
 - `@rebasepro/cms` — Uses Formex for all entity editing forms
-- `@rebasepro/app` — Core Rebase framework
+- `@rebasepro/app` — Core Corabase framework

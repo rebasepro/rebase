@@ -39,7 +39,7 @@ it). In JSON mode the result carries
 | The backend (`deploy --preview`), with every static app folded in | `preview` | Its own backend pod, on an **empty database of its own** |
 | A static app by name (`deploy game --preview`) | `production` | Production's backend, with `/api` forwarded from the preview's host |
 
-**Static previews are not served on Rebase Cloud yet.** They need the static
+**Static previews are not served on Corabase Cloud yet.** They need the static
 front door, which is not running in production (no `REBASE_STATIC_BUCKET`), so
 the control plane refuses them with `PREVIEW_STATIC_UNSERVED` before
 publishing anything, and the CLI says so. Preview the backend instead: the

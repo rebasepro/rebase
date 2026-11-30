@@ -189,7 +189,7 @@ export async function rlsRuntimeIsCurrent(run: (sql: string) => Promise<Record<s
 
 /** The same statements as one script, for migration files and raw clients. */
 export const RLS_BOOTSTRAP_SQL =
-    "-- Rebase schema + RLS helper functions (required by the policies below)\n" +
+    "-- Corabase schema + RLS helper functions (required by the policies below)\n" +
     RLS_BOOTSTRAP_STATEMENTS.map(s => `${s};`).join("\n\n") + "\n";
 
 /** One of the helpers the pre-1.0 `auth` schema held. */
@@ -204,18 +204,18 @@ interface LegacyAuthHelper {
  * The three functions every pre-1.0 release put in `auth`. (The auth tables
  * lived in `rebase`, or wherever the users collection was declared.)
  *
- * `uid()` is matched on either spelling of the principal because Rebase wrote
+ * `uid()` is matched on either spelling of the principal because Corabase wrote
  * both. Until v0.10.0 its body was
  * `SELECT NULLIF(current_setting('app.user_id', true), '')`; v0.10.0 renamed
  * the GUC to `app.uid` and kept `app.user_id` as a fallback; v0.14.0 moved the
  * helpers to `rebase`. A database last booted before v0.10.0 therefore holds an
  * `auth.uid()` that reads `app.user_id` alone — as does anything that copied
- * that body, the Rebase control plane included — and matching `app.uid` only
+ * that body, the Corabase control plane included — and matching `app.uid` only
  * left every one of them in place, with the schema around it.
  *
  * This is the one place either spelling is listed: the drop and the report of
  * what it left are both generated from it, so they cannot disagree about which
- * functions are Rebase's.
+ * functions are Corabase's.
  */
 const LEGACY_AUTH_HELPERS: readonly LegacyAuthHelper[] = [
     { name: "uid", returns: "text", reads: ["app.uid", "app.user_id"] },
@@ -224,7 +224,7 @@ const LEGACY_AUTH_HELPERS: readonly LegacyAuthHelper[] = [
 ];
 
 /**
- * `pg_proc p` has a Rebase helper's name, arity and result type: what
+ * `pg_proc p` has a Corabase helper's name, arity and result type: what
  * `CREATE OR REPLACE` would have left, whatever the body.
  *
  * Two things that share that shape are excluded outright: a body reading
@@ -241,13 +241,13 @@ const isLegacyHelperShaped = (helper: LegacyAuthHelper): string => `(
               WHERE e.classid = 'pg_proc'::regclass AND e.objid = p.oid AND e.deptype = 'e'
           ))`;
 
-/** `pg_proc p` is a helper Rebase wrote: its shape, and a body reading one of its GUCs. */
+/** `pg_proc p` is a helper Corabase wrote: its shape, and a body reading one of its GUCs. */
 const isLegacyHelper = (helper: LegacyAuthHelper): string =>
     `${isLegacyHelperShaped(helper)}
           AND (${helper.reads.map(guc => `strpos(p.prosrc, '${guc}') > 0`).join(" OR ")})`;
 
 /**
- * Removes the pre-1.0 `auth` schema, but only when Rebase is what put it there.
+ * Removes the pre-1.0 `auth` schema, but only when Corabase is what put it there.
  *
  * ## Why this is safe against a Supabase database
  *
@@ -311,7 +311,7 @@ export interface LegacyAuthSchemaObject {
      */
     object: string | null;
     /**
-     * `ours` is a helper Rebase wrote, which the drop removes. `lookalike` has a
+     * `ours` is a helper Corabase wrote, which the drop removes. `lookalike` has a
      * helper's name and result type but a body no release wrote, so the drop
      * leaves it alone. `null` for everything else.
      */
@@ -364,7 +364,7 @@ export interface LegacyRlsDependent {
  * Policies whose body still calls `auth.uid()` / `auth.roles()` / `auth.jwt()`.
  *
  * Postgres will not drop a function a policy depends on, so this is exactly the
- * set standing between a database and losing the legacy schema. Rebase's own
+ * set standing between a database and losing the legacy schema. Corabase's own
  * policies leave the list on the next push or boot, when they are recompiled —
  * anything still here afterwards is hand-written, will never be recompiled by
  * anybody, and is the reason the drop keeps being skipped. Silence there would
@@ -397,7 +397,7 @@ export interface LegacyRlsFunctionDependent {
  * The drop succeeds and the caller is left pointing at a function that no longer
  * exists, which fails at *query* time rather than at boot.
  *
- * A downstream project building on these helpers is not hypothetical: the Rebase
+ * A downstream project building on these helpers is not hypothetical: the Corabase
  * control plane defined `auth.is_org_member(uuid)` and `auth.is_org_admin(uuid)`
  * in this very schema, each calling `auth.uid()` in a string body, and eleven of
  * its row-level-security policies went through them. Every one of those would
@@ -430,13 +430,13 @@ export const LEGACY_RLS_FUNCTION_DEPENDENTS_SQL = `
  * and nothing ever says why.
  *
  * The drop itself had the same blind spot. A helper it did not recognise as
- * Rebase's stayed, and so did anything else in the schema, behind a
+ * Corabase's stayed, and so did anything else in the schema, behind a
  * `DROP SCHEMA … RESTRICT` whose failure is swallowed so the helpers it did
  * drop stay dropped. The control plane's `auth.uid()` was one such: it read
  * `app.user_id` alone, the drop looked for `app.uid`, and the schema stayed
  * with no word said. So the schema is read twice. Before, so that one with no
- * Rebase helper in it is left alone: one already gone, as on every boot after
- * the drop, or one that was never Rebase's, like Supabase's — whose own
+ * Corabase helper in it is left alone: one already gone, as on every boot after
+ * the drop, or one that was never Corabase's, like Supabase's — whose own
  * policies the checks below would otherwise report as blockers. After, to name
  * whatever is still there.
  */
@@ -470,7 +470,7 @@ export async function dropLegacyAuthSchema(
             `The pre-1.0 \`${LEGACY_RLS_SCHEMA}\` schema cannot be removed yet: ${blockers.length} ` +
             `${blockers.length === 1 ? "policy still calls" : "policies still call"} ` +
             `\`${LEGACY_RLS_SCHEMA}.uid()\` and friends, and Postgres will not drop a function a policy ` +
-            `depends on. Rebase's own policies are ` +
+            `depends on. Corabase's own policies are ` +
             `rewritten automatically — anything listed here is hand-written SQL that has to be updated to ` +
             `\`${REBASE_SCHEMA}.uid()\` by hand, after which the schema goes on its own:\n` +
             blockers.map(b => `  • ${b.schema}.${b.table} → "${b.policy}"`).join("\n")
@@ -532,9 +532,9 @@ const MAX_LEFTOVERS_NAMED = 20;
 /**
  * The warning for an `auth` schema the drop left standing.
  *
- * Said once for objects that are not Rebase's: on the next boot the schema holds
+ * Said once for objects that are not Corabase's: on the next boot the schema holds
  * no helper, so {@link dropLegacyAuthSchema} leaves it alone — it is somebody
- * else's schema by then. A helper that is still there, Rebase's or a lookalike,
+ * else's schema by then. A helper that is still there, Corabase's or a lookalike,
  * keeps it said on every boot until it goes.
  */
 function describeLegacyAuthLeftovers(left: LegacyAuthSchemaObject[], failure: string | undefined): string {
@@ -547,15 +547,15 @@ function describeLegacyAuthLeftovers(left: LegacyAuthSchemaObject[], failure: st
     }
 
     const why = failure
-        ? `dropping Rebase's old helpers from it failed: ${failure}.`
-        : `\`DROP SCHEMA … RESTRICT\` refuses a schema that is not empty, and Rebase drops only the helpers it ` +
+        ? `dropping Corabase's old helpers from it failed: ${failure}.`
+        : `\`DROP SCHEMA … RESTRICT\` refuses a schema that is not empty, and Corabase drops only the helpers it ` +
           `can tell are its own.`;
 
     const lines = objects.slice(0, MAX_LEFTOVERS_NAMED).map(o =>
         o.helper === "ours"
-            ? `  • ${o.object} — Rebase's old helper, which could not be dropped`
+            ? `  • ${o.object} — Corabase's old helper, which could not be dropped`
             : o.helper === "lookalike"
-                ? `  • ${o.object} — named and typed like Rebase's old helper, but no release wrote this body, ` +
+                ? `  • ${o.object} — named and typed like Corabase's old helper, but no release wrote this body, ` +
                   `so it was left alone; drop it by hand if nothing of yours calls it`
                 : `  • ${o.object}`
     );
@@ -563,7 +563,7 @@ function describeLegacyAuthLeftovers(left: LegacyAuthSchemaObject[], failure: st
 
     return `The pre-1.0 \`${schema}\` schema is still here: ${why} Still in it:\n` +
         lines.join("\n") + "\n" +
-        `Anything of yours can stay where it is — Rebase no longer uses this schema — or move out with ` +
+        `Anything of yours can stay where it is — Corabase no longer uses this schema — or move out with ` +
         `\`ALTER … SET SCHEMA\`. Once the schema is empty, \`DROP SCHEMA ${schema};\` removes it.`;
 }
 
@@ -632,7 +632,7 @@ BEGIN
 EXCEPTION
     WHEN duplicate_object OR unique_violation THEN NULL;
     WHEN insufficient_privilege THEN
-        RAISE EXCEPTION 'Rebase writes its server-or-admin policies TO ${REBASE_ADMIN_ROLE}, which does not exist, and % may not create it.', current_user
+        RAISE EXCEPTION 'Corabase writes its server-or-admin policies TO ${REBASE_ADMIN_ROLE}, which does not exist, and % may not create it.', current_user
             USING HINT = 'Run CREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (REBASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
 END
 $rebase_admin_role$`;

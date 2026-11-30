@@ -2,7 +2,7 @@
  * The rules a project below its repository's root leaves at that root.
  *
  * The shape these tests build is the one that went wrong: a repository holding
- * a site, with the Rebase project in `cloud/`, and an assistant started at the
+ * a site, with the Corabase project in `cloud/`, and an assistant started at the
  * repository root that never loaded anything in `cloud/`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
@@ -66,7 +66,7 @@ describe("root pointer", () => {
     it("writes the scaffold's rules into the root's CLAUDE.md and AGENTS.md", () => {
         expect(changedNames(project)).toEqual(["AGENTS.md", "CLAUDE.md"]);
         const claude = fs.readFileSync(path.join(repo, "CLAUDE.md"), "utf8");
-        expect(claude).toContain("`cloud/` is a Rebase project");
+        expect(claude).toContain("`cloud/` is a Corabase project");
         expect(claude).toContain("`cloud/ai-instructions.md`");
         expect(claude).toContain("### Before you write any code in `cloud/`");
         expect(claude).toContain("**A table is a file in `backend/schema/`.**");

@@ -9,7 +9,7 @@ import gpxFileTagsCollection from "./gpx_file_tags";
 //   - "name" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "timestamp" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "description" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
-//   - "visibility" uses the enum type "gpx_visibility_enum", and Rebase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "gpx_visibility_enum" RENAME TO "gpx_files_visibility";
+//   - "visibility" uses the enum type "gpx_visibility_enum", and Corabase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "gpx_visibility_enum" RENAME TO "gpx_files_visibility";
 
 const gpxFilesCollection = defineCollection({
     name: "Gpx Files",

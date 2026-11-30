@@ -2,7 +2,7 @@
 #
 # `rebase eject` wrote this. It builds the image described by ./Dockerfile and
 # runs YOUR backend/src/index.ts, rather than mounting a bundle into the
-# published Rebase runtime.
+# published Corabase runtime.
 #
 #   docker compose -f docker-compose.custom.yml up -d db
 #   rebase db push                                    # once

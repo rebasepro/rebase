@@ -6,7 +6,7 @@ description: Add file upload fields to your collections, manage files programmat
 
 ## Overview
 
-Rebase provides built-in file upload support in collection forms:
+Corabase provides built-in file upload support in collection forms:
 
 - **Drag-and-drop** file upload fields
 - **Image previews** in forms and table cells
@@ -62,7 +62,7 @@ import type { RebaseStorageSource } from "@rebasepro/app";
 | `transport` | `"server" \| "direct"` | `"server"` proxies through the backend; `"direct"` uploads from the browser |
 | `source` | `StorageSource` | Client-side `StorageSource` implementation (required for `"direct"` transport) |
 
-The system automatically resolves the correct source per-property — collection properties with `storageSource: "firebase"` will use the matching direct source, while properties without `storageSource` (or with `transport: "server"`) will proxy through the Rebase backend.
+The system automatically resolves the correct source per-property — collection properties with `storageSource: "firebase"` will use the matching direct source, while properties without `storageSource` (or with `transport: "server"`) will proxy through the Corabase backend.
 
 ## useStorageSource Hook
 

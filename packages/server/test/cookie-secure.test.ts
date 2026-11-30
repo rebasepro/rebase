@@ -99,7 +99,7 @@ describe("refresh cookie Secure flag", () => {
  */
 describe("AUTH_COOKIE_SECURE", () => {
     const env = (overrides: Partial<RebaseBootEnv>): RebaseBootEnv =>
-        ({ NODE_ENV: "development", APP_NAME: "Rebase", ...overrides }) as RebaseBootEnv;
+        ({ NODE_ENV: "development", APP_NAME: "Corabase", ...overrides }) as RebaseBootEnv;
 
     // Captured for every case, not only the two that assert on it: the warning
     // is the point of the setting, so a test that turned it off would print it.

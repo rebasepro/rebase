@@ -1,4 +1,4 @@
-# Rebase — EIC Accelerator video — script and recording
+# Corabase — EIC Accelerator video — script and recording
 
 The pitch video for the EIC Accelerator short proposal. Francesco and Marian
 on camera together, in English, with burned-in subtitles, under 3:00.
@@ -67,7 +67,7 @@ scripts/mix-bed.sh out/REBASE_EIC_Video-mastered.mp4 out/REBASE_EIC_Video-final.
 
 | Line | Who | Script |
 |------|-----|--------|
-| intro | Francesco | Hi, I'm Francesco Gatti, co-founder and CEO of Rebase. |
+| intro | Francesco | Hi, I'm Francesco Gatti, co-founder and CEO of Corabase. |
 | marian | Marian | And I'm Marian Moldovan, co-founder and CTO. |
 | firecms | Francesco | Together we created FireCMS, an open-source CMS used in over ten thousand projects. |
 | health | Marian | Between us, we've built the technology behind a certified medical device, and a healthcare platform serving a hundred million patients. |
@@ -76,17 +76,17 @@ scripts/mix-bed.sh out/REBASE_EIC_Video-mastered.mp4 out/REBASE_EIC_Video-final.
 | leak | Francesco | And most backends leak the same way. |
 | paths | Francesco | Access rules live in application code, so cron jobs, scripts, dashboards and AI agents go straight around them. |
 | forgotten | Francesco | One forgotten check exposes every customer's data. And the leading platforms are American. |
-| schema | Marian | With Rebase, you describe your data in one small schema file. |
-| generate | Marian | Rebase generates the whole backend: APIs, a typed SDK, realtime, authentication, storage, and an admin panel. |
+| schema | Marian | With Corabase, you describe your data in one small schema file. |
+| generate | Marian | Corabase generates the whole backend: APIs, a typed SDK, realtime, authentication, storage, and an admin panel. |
 | breakthrough | Marian | The breakthrough is where security lives. Your rules compile into native Postgres row-level security. |
 | every | Marian | The database enforces them on every path: API, jobs, scripts, admin panel and AI agents. |
 | policy | Marian | A table without a policy simply isn't served. |
 | agents | Marian | Agents edit one verified file, not thousands of lines, and act through scoped keys and human approval. |
-| own | Marian | Rebase is open source and runs on your own Postgres: self-hosted, or on Rebase Cloud on European infrastructure. |
+| own | Marian | Corabase is open source and runs on your own Postgres: self-hosted, or on Corabase Cloud on European infrastructure. |
 | production | Marian | It's already in production: the full backend of a certified medical device, a retail loyalty programme and a marketplace. |
 | profitable | Francesco | And we're profitable and bootstrapped. |
 | market | Francesco | Backend-as-a-service is heading for thirty billion dollars, and Europe has no leader. |
-| scale | Francesco | Now we need to scale: launch Rebase Cloud across Europe, certify it for health, public sector and finance, and build our sales team. |
+| scale | Francesco | Now we need to scale: launch Corabase Cloud across Europe, certify it for health, public sector and finance, and build our sales team. |
 | eic | Francesco | That's why we're applying to the EIC. |
 | help | Marian | Help us build Europe's sovereign backend. |
 | thanks | Both | Thank you. |
@@ -104,12 +104,12 @@ scripts/mix-bed.sh out/REBASE_EIC_Video-mastered.mp4 out/REBASE_EIC_Video-final.
 | breakthrough | on blue: the rule and the native Postgres policy it compiles to |
 | every, policy | the same five callers, every one through the policy inside the database; a table without one, not served |
 | agents | coding agents (one verified file) and runtime agents (scoped key, awaiting review) |
-| own | MIT, your own Postgres, Rebase Cloud on Hetzner, OVHcloud and Scaleway |
+| own | MIT, your own Postgres, Corabase Cloud on Hetzner, OVHcloud and Scaleway |
 | production, profitable | MedicalMotion, Unfeigned, SustenTalent; profitable, bootstrapped, revenue |
 | market | $8.4B to $31.1B; Supabase and Firebase US-based, no European leader |
 | scale | €1.5M grant + €1M equity to TRL 9 in 24 months, and the three steps |
 | eic – thanks | both of you, large |
-| end | the mark, rebase.pro, FireCMS S.L. · Madrid, Spain |
+| end | the mark, corabase.dev, FireCMS S.L. · Madrid, Spain |
 
 From "A backend-as-a-service is" to "bootstrapped", the camera sits in the
 corner, cropped to whoever is speaking, with their name on it.

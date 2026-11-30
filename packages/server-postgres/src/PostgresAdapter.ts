@@ -3,7 +3,7 @@ import { createPostgresBootstrapper } from "./PostgresBootstrapper";
 import type { PostgresDriverConfig } from "./PostgresBootstrapper";
 
 /**
- * Creates a Postgres database adapter for Rebase.
+ * Creates a Postgres database adapter for Corabase.
  */
 export function createPostgresAdapter(pgConfig: PostgresDriverConfig): DatabaseAdapter {
     const bootstrapper = createPostgresBootstrapper(pgConfig);

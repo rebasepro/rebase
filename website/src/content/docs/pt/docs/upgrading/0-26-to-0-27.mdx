@@ -1,5 +1,5 @@
 ---
-sourceHash: bf1ba2b0f0306da2
+sourceHash: 8d31bda68937de77
 slug: pt/docs/upgrading/0-26-to-0-27
 title: Atualizando de 0.26 para 0.27
 sidebar_label: 0.26 → 0.27
@@ -10,7 +10,7 @@ description: As breaking changes que a 0.27 traz para um app na 0.26 — agendam
 
 Estas são as entradas `### Breaking` que a versão 0.27 traz para um app na 0.26.
 
-As duas alterações do cron são as primeiras que devem ser lidas, pois nenhuma delas impede a inicialização de nada: um job começa a rodar com mais frequência e o outro para completamente de rodar. A terceira afeta apenas tabelas que já existiam. A quarta é o Rebase Cloud, e você a encontrará no seu próximo deploy. A última é o SDK do cliente em um navegador.
+As duas alterações do cron são as primeiras que devem ser lidas, pois nenhuma delas impede a inicialização de nada: um job começa a rodar com mais frequência e o outro para completamente de rodar. A terceira afeta apenas tabelas que já existiam. A quarta é o Corabase Cloud, e você a encontrará no seu próximo deploy. A última é o SDK do cliente em um navegador.
 
 ---
 
@@ -61,14 +61,14 @@ Um job recusado não é registrado e não é executado, e o restante do backend 
 
 ## 100. Um deploy ou preview gerenciado falha quando um arquivo de função ou cron não carrega
 
-Um arquivo de função ou cron que lançava erro ou não fazia parse durante a importação costumava ser ignorado, fazendo com que o deploy reportasse `✓ Live` e passasse em suas sondagens (probes), enquanto todas as rotas daquele arquivo respondiam 404. Os pods no Rebase Cloud agora rodam com `REBASE_REQUIRE_FILES_LOADED`, em um runtime que possui essa opção, de modo que a nova versão nunca fica pronta (ready), a versão antiga continua respondendo às requisições, e o deploy falha indicando o arquivo e o motivo.
+Um arquivo de função ou cron que lançava erro ou não fazia parse durante a importação costumava ser ignorado, fazendo com que o deploy reportasse `✓ Live` e passasse em suas sondagens (probes), enquanto todas as rotas daquele arquivo respondiam 404. Os pods no Corabase Cloud agora rodam com `REBASE_REQUIRE_FILES_LOADED`, em um runtime que possui essa opção, de modo que a nova versão nunca fica pronta (ready), a versão antiga continua respondendo às requisições, e o deploy falha indicando o arquivo e o motivo.
 
 Um projeto que vinha funcionando com um arquivo assim se deparará com isso em seu próximo deploy. Rollouts e rollbacks da frota não estão sujeitos a isso. Um arquivo que é importado sem erros e não exporta nenhuma função ou job, como um helper, continua sendo ignorado.
 
-**O que alterar:** faça o deploy e, em seguida, corrija ou exclua o arquivo indicado pelo deploy. Fora do Rebase Cloud, nada muda, a menos que você mesmo defina `REBASE_REQUIRE_FILES_LOADED=true`. Consulte [Ambiente e Configuração](/docs/getting-started/configuration/).
+**O que alterar:** faça o deploy e, em seguida, corrija ou exclua o arquivo indicado pelo deploy. Fora do Corabase Cloud, nada muda, a menos que você mesmo defina `REBASE_REQUIRE_FILES_LOADED=true`. Consulte [Ambiente e Configuração](/docs/getting-started/configuration/).
 
 ## 101. O cliente de navegador passa a usar autenticação por cookie por padrão
 
-`createRebaseClient` sem nenhum `auth.authFlowMode` usava o modo json em todos os lugares. Um backend executado pelo runtime do Rebase sempre mantém o refresh token em um cookie HttpOnly e responde o corpo da resposta com `""`, de modo que um cliente de navegador nesse padrão não tinha nada com que renovar e era desconectado sem aviso cerca de uma hora após o login. Em um navegador, o padrão agora é o modo cookie. Fora do navegador, e em um cliente de navegador configurado com seu próprio `auth.storage`, ele continua sendo json.
+`createRebaseClient` sem nenhum `auth.authFlowMode` usava o modo json em todos os lugares. Um backend executado pelo runtime do Corabase sempre mantém o refresh token em um cookie HttpOnly e responde o corpo da resposta com `""`, de modo que um cliente de navegador nesse padrão não tinha nada com que renovar e era desconectado sem aviso cerca de uma hora após o login. Em um navegador, o padrão agora é o modo cookie. Fora do navegador, e em um cliente de navegador configurado com seu próprio `auth.storage`, ele continua sendo json.
 
-**O que alterar:** nada, caso seu backend rode no runtime do Rebase ou defina `auth.cookieAuth`: uma aplicação de navegador que estava sendo desconectada após uma hora permanecerá conectada. Um backend sem `auth.cookieAuth` precisa de `auth: { authFlowMode: "json" }` em seu cliente de navegador. O cliente registra um erro indicando o modo a ser usado no primeiro login onde houver divergência entre os dois. No modo cookie, a sessão não é mais mantida no `localStorage`; um recarregamento da página a restaura com uma requisição para `/auth/refresh`, portanto leia a sessão após `auth.isInitialized()`. Consulte [Onde a Sessão Fica Armazenada](/docs/sdk/authentication/#where-the-session-lives-authflowmode).
+**O que alterar:** nada, caso seu backend rode no runtime do Corabase ou defina `auth.cookieAuth`: uma aplicação de navegador que estava sendo desconectada após uma hora permanecerá conectada. Um backend sem `auth.cookieAuth` precisa de `auth: { authFlowMode: "json" }` em seu cliente de navegador. O cliente registra um erro indicando o modo a ser usado no primeiro login onde houver divergência entre os dois. No modo cookie, a sessão não é mais mantida no `localStorage`; um recarregamento da página a restaura com uma requisição para `/auth/refresh`, portanto leia a sessão após `auth.isInitialized()`. Consulte [Onde a Sessão Fica Armazenada](/docs/sdk/authentication/#where-the-session-lives-authflowmode).

@@ -1,8 +1,8 @@
 ---
-sourceHash: fa700834543b9475
+sourceHash: 63e96cae804d4f99
 title: Sistema de Plugins
 sidebar_label: Plugins
-description: Estenda o Rebase com plugins — injete componentes de interface, modifique coleções, adicione ações na barra de ferramentas e crie construtores de campos personalizados.
+description: Estenda o Corabase com plugins — injete componentes de interface, modifique coleções, adicione ações na barra de ferramentas e crie construtores de campos personalizados.
 ---
 
 ## Visão Geral
@@ -228,7 +228,7 @@ o `EditorAIControllerProvider` do `@rebasepro/cms` em um provider com escopo de 
 O Autofill envia (POST) os valores dos campos da entidade para um serviço hospedado para gerar uma
 sugestão: apenas os valores das propriedades declaradas, nunca de propriedades somente leitura,
 desabilitadas ou ocultas, com `dynamicProps`, ou de uma coluna não declarada pela coleção. Por padrão,
-esse serviço é **`https://app.rebase.pro/api/functions/ai`**, operado pelo Rebase — gratuito para uso,
+esse serviço é **`https://app.corabase.dev/api/functions/ai`**, operado pelo Corabase — gratuito para uso,
 sem configuração e sem credencial anexada: as requisições são anônimas, limitadas por rate limit
 e não por identidade. Seu JWT não é enviado. O autocompletar por barra do editor também envia texto:
 até 8.000 caracteres em cada lado do cursor, nunca o documento inteiro.

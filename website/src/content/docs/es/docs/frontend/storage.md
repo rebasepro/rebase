@@ -1,5 +1,5 @@
 ---
-sourceHash: 11a70a4f7a976bf5
+sourceHash: 7388f52715d2a5f1
 title: Almacenamiento y subida de archivos
 sidebar_label: Almacenamiento y subida de archivos
 description: Añade campos de subida de archivos a tus colecciones, gestiona archivos de forma programática y enruta subidas a diferentes backends de almacenamiento.
@@ -7,7 +7,7 @@ description: Añade campos de subida de archivos a tus colecciones, gestiona arc
 
 ## Visión general
 
-Rebase proporciona compatibilidad integrada para la subida de archivos en formularios de colecciones:
+Corabase proporciona compatibilidad integrada para la subida de archivos en formularios de colecciones:
 
 - Campos de subida de archivos con **arrastrar y soltar**
 - **Vistas previas de imágenes** en formularios y celdas de tablas
@@ -60,7 +60,7 @@ import type { RebaseStorageSource } from "@rebasepro/app";
 | `transport` | `"server" \| "direct"` | `"server"` actúa como proxy a través del backend; `"direct"` sube desde el navegador |
 | `source` | `StorageSource` | Implementación de `StorageSource` del lado del cliente (obligatorio para el transporte `"direct"`) |
 
-El sistema resuelve automáticamente la fuente correcta para cada propiedad: las propiedades de la colección con `storageSource: "firebase"` utilizarán la fuente directa correspondiente, mientras que las propiedades sin `storageSource` (o con `transport: "server"`) pasarán como proxy a través del backend de Rebase.
+El sistema resuelve automáticamente la fuente correcta para cada propiedad: las propiedades de la colección con `storageSource: "firebase"` utilizarán la fuente directa correspondiente, mientras que las propiedades sin `storageSource` (o con `transport: "server"`) pasarán como proxy a través del backend de Corabase.
 
 ## Hook useStorageSource
 

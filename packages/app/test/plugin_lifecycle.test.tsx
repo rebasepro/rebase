@@ -18,7 +18,7 @@ const storageSource = fakeStorageSource();
 const client = fakeClient({ fetchStorageSources: async () => [] });
 
 function user(uid: string): User {
-    return { uid, email: `${uid}@rebase.pro`, displayName: uid, photoURL: null, providerId: "password", isAnonymous: false };
+    return { uid, email: `${uid}@corabase.dev`, displayName: uid, photoURL: null, providerId: "password", isAnonymous: false };
 }
 
 function renderWithProbePlugin() {

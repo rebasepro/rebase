@@ -19,7 +19,7 @@
  *
  *  1. **Order by reason, not by rank.** Each page opens with the real reasons
  *     people leave the incumbent, and each reason names the tool that best
- *     answers it. Rebase is named where it is genuinely the answer and absent
+ *     answers it. Corabase is named where it is genuinely the answer and absent
  *     where it is not. On the Firebase page the first reason — "we need SQL" —
  *     does not point at us.
  *     No row answers with the incumbent itself: the "Stay." rows were removed
@@ -78,8 +78,8 @@ export interface AlternativesPage {
 /* ── Entries reused across pages, so their descriptions cannot drift ───────── */
 
 const REBASE = (bestFor: string): Alternative => ({
-    name: "Rebase",
-    href: "https://rebase.pro",
+    name: "Corabase",
+    href: "https://corabase.dev",
     bestFor,
     description:
         "alt.tool.rebase.desc",
@@ -289,12 +289,12 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         reasons: [
             {
                 reason: "alt.page.supabase.r0.reason",
-                answer: "Rebase",
+                answer: "Corabase",
                 why: "alt.page.supabase.r0.why"
             },
             {
                 reason: "alt.page.supabase.r1.reason",
-                answer: "Rebase",
+                answer: "Corabase",
                 why: "alt.page.supabase.r1.why"
             },
             {
@@ -357,7 +357,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         reasons: [
             {
                 reason: "alt.page.firebase.r0.reason",
-                answer: "Supabase or Rebase",
+                answer: "Supabase or Corabase",
                 why: "alt.page.firebase.r0.why"
             },
             {
@@ -377,7 +377,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
             },
             {
                 reason: "alt.page.firebase.r4.reason",
-                answer: "Rebase",
+                answer: "Corabase",
                 why: "alt.page.firebase.r4.why"
             },
             {
@@ -426,7 +426,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         reasons: [
             {
                 reason: "alt.page.retool.r0.reason",
-                answer: "Rebase, Budibase or Appsmith",
+                answer: "Corabase, Budibase or Appsmith",
                 why: "alt.page.retool.r0.why"
             },
             {
@@ -436,7 +436,7 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
             },
             {
                 reason: "alt.page.retool.r2.reason",
-                answer: "Rebase",
+                answer: "Corabase",
                 why: "alt.page.retool.r2.why"
             },
             {
@@ -489,17 +489,17 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         reasons: [
             {
                 reason: "alt.page.directus.r0.reason",
-                answer: "Rebase, NocoDB or Payload",
+                answer: "Corabase, NocoDB or Payload",
                 why: "alt.page.directus.r0.why"
             },
             {
                 reason: "alt.page.directus.r1.reason",
-                answer: "Rebase",
+                answer: "Corabase",
                 why: "alt.page.directus.r1.why"
             },
             {
                 reason: "alt.page.directus.r2.reason",
-                answer: "Rebase or Payload",
+                answer: "Corabase or Payload",
                 why: "alt.page.directus.r2.why"
             },
             {
@@ -552,17 +552,17 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         reasons: [
             {
                 reason: "alt.page.strapi.r0.reason",
-                answer: "Payload or Rebase",
+                answer: "Payload or Corabase",
                 why: "alt.page.strapi.r0.why"
             },
             {
                 reason: "alt.page.strapi.r1.reason",
-                answer: "Rebase or Directus",
+                answer: "Corabase or Directus",
                 why: "alt.page.strapi.r1.why"
             },
             {
                 reason: "alt.page.strapi.r2.reason",
-                answer: "Rebase",
+                answer: "Corabase",
                 why: "alt.page.strapi.r2.why"
             },
             {
@@ -611,12 +611,12 @@ export const ALTERNATIVES_PAGES: AlternativesPage[] = [
         reasons: [
             {
                 reason: "alt.page.hasura.r0.reason",
-                answer: "Rebase or Supabase",
+                answer: "Corabase or Supabase",
                 why: "alt.page.hasura.r0.why"
             },
             {
                 reason: "alt.page.hasura.r1.reason",
-                answer: "Rebase",
+                answer: "Corabase",
                 why: "alt.page.hasura.r1.why"
             },
             {

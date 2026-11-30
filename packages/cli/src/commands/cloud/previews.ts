@@ -168,7 +168,7 @@ function previewsUnavailable(e: unknown): void {
 
 /**
  * The intake code a control plane refuses a static app's own preview with when
- * nothing on it serves static sites by themselves (no front door). Rebase Cloud
+ * nothing on it serves static sites by themselves (no front door). Corabase Cloud
  * is one, today: every host is served by the project's own pod.
  */
 export const PREVIEW_STATIC_UNSERVED = "PREVIEW_STATIC_UNSERVED";
@@ -250,7 +250,7 @@ export function previewLines(preview: Preview): string[] {
 }
 
 /** Where the docs state what a backend preview costs. */
-export const PREVIEW_PRICING_DOCS = "https://rebase.pro/docs/deployment/cloud/#preview-a-change";
+export const PREVIEW_PRICING_DOCS = "https://corabase.dev/docs/deployment/cloud/#preview-a-change";
 
 /** The billing rule in words: what is printed when the control plane cannot put a number on it. */
 export const PREVIEW_PRICING_RULE =

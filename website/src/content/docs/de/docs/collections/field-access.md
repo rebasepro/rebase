@@ -1,5 +1,5 @@
 ---
-sourceHash: d482e63c42ac3a1a
+sourceHash: caf07251f2cb579f
 title: Feldzugriff
 sidebar_label: Feldzugriff
 description: "Lese- und Schreibberechtigungen pro Spalte nach Rolle mit .access(), Spalten, die den Server nie verlassen mit .private(), und Spalten, die Clients nicht schreiben können mit .readOnly(). Ein Aufrufer, den die Richtlinien der Zeile durchlassen, erhält dennoch keine Spalte, die seine Rollen nicht lesen dürfen."
@@ -47,13 +47,13 @@ dieser Unterschied macht das gesamte Feature aus.
 | `[]` | Niemand, über die API, mit keinem Privileg — nicht `admin`, nicht der Service-Schlüssel, kein prozessinternes Lesen. |
 | `["hr"]` | Ein Aufrufer mit `hr` **oder** `admin` **oder** vertrauenswürdiger Servercode ohne dahinterstehenden Request. |
 
-Rollen sind Rebase-Anwendungsrollen — dieselben, die `rebase.roles()` innerhalb
+Rollen sind Corabase-Anwendungsrollen — dieselben, die `rebase.roles()` innerhalb
 einer Richtlinie zurückgibt und gegen die `policy.rolesOverlap` kompiliert. Sie stammen aus dem
 Aufrufkontext: `user.roles` im authentifizierten Request.
 
 ### Warum `admin` immer durchkommt
 
-Jede von Rebase injizierte Baseline-Richtlinie enthält einen `rolesOverlap(['admin'])`-Zweig, und
+Jede von Corabase injizierte Baseline-Richtlinie enthält einen `rolesOverlap(['admin'])`-Zweig, und
 `rebase.dataAsAdmin` wird als `{ uid: "service", roles: ["admin"] }` ausgeführt. Eine Feldregel,
 die einen Administrator von einer Spalte seiner eigenen Datenbank aussperren könnte,
 würde auch das Studio daran hindern, sie zu rendern, und die CLI daran, sie zu exportieren. Wenn Sie
@@ -209,7 +209,7 @@ die auf der Junction `.readOnly()`, `.private()` oder durch `access.write` gesch
 wird verweigert (`VALIDATION_EXCLUDED_FIELDS` / `FIELD_NOT_WRITABLE`), ebenso wie ein
 `_pivot`-Feld, das die Junction schließt. Dasselbe gilt über die verschachtelten Routen
 (`POST`, `PATCH` und `DELETE /:table/:id/:relation/:targetId` und eine `_pivot`-Bearbeitung)
-und den WebSocket. Eine von Rebase erstellte Verknüpfungstabelle hat keine eigenen Regeln.
+und den WebSocket. Eine von Corabase erstellte Verknüpfungstabelle hat keine eigenen Regeln.
 
 `strictWrites: false` an einer Tabelle lässt lediglich einen Schlüssel, den die Tabelle nicht deklariert,
 zum Treiber durch. Es lockert niemals eine Regel für eine deklarierte Spalte, einen Zeitstempel,

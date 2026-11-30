@@ -187,7 +187,7 @@ describe("serializeColumnToServer", () => {
         });
     });
 
-    // ── A type Rebase does not create ──
+    // ── A type Corabase does not create ──
     describe("custom column", () => {
         it("passes the value through as sent", () => {
             const inet = columnOf(col.custom({ dataType: "inet" }));

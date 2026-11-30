@@ -1,9 +1,9 @@
 ---
 name: rebase-dashboards
-description: How to add KPIs, charts and dashboards to a Rebase admin — headline figures with their change on the previous period, revenue over time, counts by status, top-N rankings — the same way in every project. Covers the SQL route that computes each number, `useInsightData`, the `KpiTile` / `TimeSeriesChart` / `BarChart` blocks from `@rebasepro/ui`, where to put them (home page, above a collection, a page of its own), and linking a chart to the records it counts. Use it whenever someone asks for metrics, analytics, a chart or a dashboard in the admin.
+description: How to add KPIs, charts and dashboards to a Corabase admin — headline figures with their change on the previous period, revenue over time, counts by status, top-N rankings — the same way in every project. Covers the SQL route that computes each number, `useInsightData`, the `KpiTile` / `TimeSeriesChart` / `BarChart` blocks from `@rebasepro/ui`, where to put them (home page, above a collection, a page of its own), and linking a chart to the records it counts. Use it whenever someone asks for metrics, analytics, a chart or a dashboard in the admin.
 ---
 
-# Dashboards in the Rebase admin
+# Dashboards in the Corabase admin
 
 A dashboard is three small pieces, written in the project, every time the same
 way:
@@ -24,7 +24,7 @@ this skill may not: `useInsightData` in
 types under `node_modules/@rebasepro/ui` (the "Metrics and charts" section of
 the UI reference shows each one).
 
-The Rebase repository's demo app is the complete reference: its
+The Corabase repository's demo app is the complete reference: its
 `app/backend/functions/insights.ts` (the routes) and
 `app/frontend/src/InsightSlots.tsx` (the components and places).
 
@@ -79,7 +79,7 @@ function windowQuery(): string {
 function useDailyRevenue() {
     const client = useRebaseClient<RebaseClient>();
     return useInsightData("orders/daily", () => {
-        if (!client) throw new Error("No Rebase client");
+        if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<DailyRow[]>("insights", undefined, { method: "GET", path: `orders/daily?${windowQuery()}` });
     });
 }

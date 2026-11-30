@@ -1,8 +1,8 @@
 ---
-sourceHash: 07ccdb7d3bcc566d
+sourceHash: a8b85fb92057e104
 title: Votre propre fournisseur d'authentification
 sidebar_label: Votre propre fournisseur d'authentification
-description: "Authentifier le SDK Rebase avec votre propre fournisseur — Clerk, Firebase Auth ou une session existante — via un getter de token, sur HTTP et le socket temps réel."
+description: "Authentifier le SDK Corabase avec votre propre fournisseur — Clerk, Firebase Auth ou une session existante — via un getter de token, sur HTTP et le socket temps réel."
 ---
 
 Lorsque les utilisateurs se connectent avec votre propre fournisseur (Clerk, Firebase Auth ou une session déjà existante dans votre application), `client.auth` n'intervient pas. Fournissez plutôt au client un getter pour le token du fournisseur. Il est sollicité chaque fois qu'un token est nécessaire : pour chaque requête HTTP et chaque fois que le socket temps réel s'authentifie.

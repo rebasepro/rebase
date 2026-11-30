@@ -1,5 +1,5 @@
 ---
-title: "Rebase 0.29: your admin panel, in parts"
+title: "Corabase 0.29: your admin panel, in parts"
 description: "Claude now opens your admin panel's own views and builds apps from its parts. The same parts are yours for your own pages, and every hook hands you the server's row. Plus the breaking change to read before you upgrade."
 pubDate: 2026-11-09
 authors: francesco
@@ -77,7 +77,7 @@ The `style={{ height: 560 }}` is deliberate, and the next section explains why.
 
 ## The same code, in Claude
 
-Rebase has served MCP at `/mcp` for a while, so the people who use your app can connect Claude as themselves. In 0.29, in a client that renders MCP Apps, three of those tools draw things instead of returning rows.
+Corabase has served MCP at `/mcp` for a while, so the people who use your app can connect Claude as themselves. In 0.29, in a client that renders MCP Apps, three of those tools draw things instead of returning rows.
 
 - `show_collection` opens the collection view the admin draws (table, list, cards or kanban) with its search, filters, sorting and paging. A row opens its form.
 - `show_record` opens one record's form, or a form for a new record that starts from values Claude filled in, for the person to check and save.

@@ -1,8 +1,8 @@
 ---
-sourceHash: c84938b646f4ea6d
+sourceHash: 36c23a213e974593
 title: Référence des outils MCP
 sidebar_label: Référence des outils MCP
-description: Tous les outils enregistrés par le serveur MCP Rebase, par groupe — ce dont chacun a besoin et ce qu'il fait, et ceux que la loopback gate refuse face à un projet non local.
+description: Tous les outils enregistrés par le serveur MCP Corabase, par groupe — ce dont chacun a besoin et ce qu'il fait, et ceux que la loopback gate refuse face à un projet non local.
 ---
 
 Les outils que [`@rebasepro/mcp`](/docs/ai/mcp) met à la disposition d'un assistant. La façon dont il se connecte, les identifiants qu'il détient et la manière dont la [loopback gate](/docs/ai/mcp#the-loopback-gate) détermine ce que signifie ⚠ sont décrits sur la page [serveur MCP](/docs/ai/mcp).
@@ -13,7 +13,7 @@ Chaque outil en dehors du groupe registre de projets, de `rebase_cloud_projects_
 
 ## Schéma et base de données (13)
 
-Exécute la CLI Rebase dans le répertoire du projet actif.
+Exécute la CLI Corabase dans le répertoire du projet actif.
 
 | Outil | Requis | Description |
 |---|---|---|
@@ -112,13 +112,13 @@ Ceci appelle du code que le serveur MCP n'a jamais vu, avec une méthode et un c
 | `rebase_project_remove` | `name` | Supprime un projet (le projet par défaut ne peut pas être supprimé) |
 | `rebase_project_current` | — | Affiche le projet actif et son statut d'authentification |
 | `rebase_project_status` | — | Vérifie l'état de santé du backend actif |
-| `rebase_project_use_cloud` | `project` | Cible un projet Rebase Cloud du compte connecté par ID, slug ou nom, via le proxy Studio de la console |
+| `rebase_project_use_cloud` | `project` | Cible un projet Corabase Cloud du compte connecté par ID, slug ou nom, via le proxy Studio de la console |
 
 `rebase_project_switch` n'est pas soumis à la gate, car il redirige tout le reste au lieu d'agir directement sur une cible. Un assistant peut donc basculer vers un projet distant sans déclencher la gate — il ne pourra simplement pas y exécuter ensuite d'outil destructif. `rebase_project_use_cloud` est le même type de bascule : il fait pointer les outils de données et d'administration vers un projet de production, où les lectures fonctionnent et où la gate refuse les écritures.
 
-## Rebase Cloud (9)
+## Corabase Cloud (9)
 
-Exécute `rebase cloud … --json` dans le répertoire du projet actif, ciblant le projet auquel il est associé, avec les propres identifiants de la CLI. Consultez [Rebase Cloud](/docs/ai/mcp#rebase-cloud) pour savoir sur quoi ils agissent et pourquoi aucun d'entre eux n'est soumis à la gate.
+Exécute `rebase cloud … --json` dans le répertoire du projet actif, ciblant le projet auquel il est associé, avec les propres identifiants de la CLI. Consultez [Corabase Cloud](/docs/ai/mcp#corabase-cloud) pour savoir sur quoi ils agissent et pourquoi aucun d'entre eux n'est soumis à la gate.
 
 | Outil | Requis | Description |
 |---|---|---|

@@ -1,8 +1,8 @@
 ---
-sourceHash: 5711b13e11b0b4c4
+sourceHash: 3c0c13a26922e0a9
 title: Mise en cache du stockage et CDN
 sidebar_label: Mise en cache du stockage et CDN
-description: Comment Rebase sert les fichiers stockés pour que les navigateurs et les CDN puissent les mettre en cache — ETags et 304, Cache-Control selon qui peut lire un objet, plages d'octets pour la navigation audio/vidéo, et configuration d'un CDN en amont.
+description: Comment Corabase sert les fichiers stockés pour que les navigateurs et les CDN puissent les mettre en cache — ETags et 304, Cache-Control selon qui peut lire un objet, plages d'octets pour la navigation audio/vidéo, et configuration d'un CDN en amont.
 ---
 
 Chaque objet transite par un proxy via le serveur plutôt que d'être redirigé vers une URL signée — une URL signée échoue en cas de contenu mixte (une page HTTPS, un MinIO en HTTP) et sur les points de terminaison accessibles uniquement par le cluster. Ce sont donc les en-têtes de réponse qui permettent à la mise en cache de fonctionner.

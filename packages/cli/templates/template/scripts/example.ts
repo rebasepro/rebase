@@ -1,5 +1,5 @@
 /**
- * Example Rebase Script
+ * Example Corabase Script
  *
  * Scripts run OUTSIDE the server and need explicit authentication. This one
  * sends the project's service key as a Bearer token, which the API treats as

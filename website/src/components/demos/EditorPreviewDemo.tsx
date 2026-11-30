@@ -15,7 +15,7 @@ export function EditorPreviewDemo() {
 
                 // Start typing
                 setStep(1);
-                const textToType = "## Welcome to the new Rebase editor\n\nIt supports **Markdown** out of the box!";
+                const textToType = "## Welcome to the new Corabase editor\n\nIt supports **Markdown** out of the box!";
                 for (let i = 1; i <= textToType.length; i++) {
                     if (!isMounted) return;
                     setTypingText(textToType.slice(0, i));
@@ -91,7 +91,7 @@ export function EditorPreviewDemo() {
                         <div className="whitespace-pre-wrap">
                             {step >= 2 ? (
                                 <>
-                                    ## Welcome to the new Rebase editor<br/><br/>
+                                    ## Welcome to the new Corabase editor<br/><br/>
                                     It supports <span className="bg-primary/30 text-primary-light selection:bg-primary/30 px-0.5 rounded">**Markdown**</span> out of the box!
                                 </>
                             ) : (

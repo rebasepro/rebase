@@ -9,7 +9,7 @@ import notesCollection from "./notes";
 // ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "author_ip" is inet, which no property type stores; it is read as text, and a push would plan converting the column to text.
-//   - "event" uses the enum type "note_event_enum", and Rebase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "note_event_enum" RENAME TO "note_comments_event";
+//   - "event" uses the enum type "note_event_enum", and Corabase names a column's enum type <table>_<column>. Rename it before pushing: ALTER TYPE "note_event_enum" RENAME TO "note_comments_event";
 
 const noteCommentsCollection = defineCollection({
     name: "Note Comments",

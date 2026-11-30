@@ -1,13 +1,13 @@
 ---
-sourceHash: 02aa0ee46111d905
+sourceHash: e7695316012aae04
 title: Slot
 sidebar_label: Slot
-description: Riferimento per tutti gli slot dei punti di estensione UI disponibili in Rebase — posizioni con nome in cui è possibile inserire componenti personalizzati.
+description: Riferimento per tutti gli slot dei punti di estensione UI disponibili in Corabase — posizioni con nome in cui è possibile inserire componenti personalizzati.
 ---
 
 ## Panoramica
 
-Gli slot sono punti di estensione della UI con nome in cui è possibile inserire componenti React personalizzati. Ciascun slot dispone di prop tipizzate specifiche per la sua posizione nell'interfaccia utente. Rebase include 27 slot integrati che coprono la home page, la navigazione, le viste delle collezioni, i form delle entità, la barra dell'applicazione e altro ancora.
+Gli slot sono punti di estensione della UI con nome in cui è possibile inserire componenti React personalizzati. Ciascun slot dispone di prop tipizzate specifiche per la sua posizione nell'interfaccia utente. Corabase include 27 slot integrati che coprono la home page, la navigazione, le viste delle collezioni, i form delle entità, la barra dell'applicazione e altro ancora.
 
 Tutti gli slot presenti nella tabella seguente vengono renderizzati. Se registri un componente per uno di essi e non vedi nulla, il problema risiede nel tuo componente o nelle sue prop, non nello slot — `UNRENDERED_SLOTS` in `@rebasepro/cms-types` è vuoto, e un test ricava tale elenco scansionando i punti di rendering, quindi uno slot non può essere dichiarato qui senza averne uno.
 
@@ -142,5 +142,5 @@ Ciascun tipo di props fornisce l'accesso al contesto pertinente alla posizione d
 ## Correlati
 
 - [Override dei componenti (Swizzling)](/docs/frontend/component-overrides/) — quando uno slot non è sufficiente
-- [Estendere Rebase](/docs/frontend/extending/) — il resto dell'area di estensione
+- [Estendere Corabase](/docs/frontend/extending/) — il resto dell'area di estensione
 - [Plugin](/docs/plugins/) — distribuire contenuti per gli slot come plugin

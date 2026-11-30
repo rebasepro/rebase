@@ -1,15 +1,15 @@
 ---
-sourceHash: 8db3310038827635
-title: Distribuzione di Rebase su Microsoft Azure
-description: Distribuisci la tua istanza Rebase in modo sicuro su Azure utilizzando Azure Database for PostgreSQL e Azure Container Apps.
+sourceHash: 5357b4e1a5e8e5f0
+title: Distribuzione di Corabase su Microsoft Azure
+description: Distribuisci la tua istanza Corabase in modo sicuro su Azure utilizzando Azure Database for PostgreSQL e Azure Container Apps.
 sidebar_label: Azure
 ---
 
-Microsoft Azure offre integrazioni avanzate e conformità aziendale di livello enterprise. L'architettura ottimale per l'esecuzione di Rebase su Azure utilizza **Azure Database for PostgreSQL – Flexible Server** per il livello dati e **Azure Container Apps** per il runtime.
+Microsoft Azure offre integrazioni avanzate e conformità aziendale di livello enterprise. L'architettura ottimale per l'esecuzione di Corabase su Azure utilizza **Azure Database for PostgreSQL – Flexible Server** per il livello dati e **Azure Container Apps** per il runtime.
 
 Per rispettare la conformità europea sui dati e garantire tempi di risposta locali rapidi, esegui il provisioning delle risorse in regioni come **West Europe (Amsterdam)**, **North Europe (Ireland)** o **France Central (Paris)**.
 
-Nulla in questa pagina riguarda nello specifico Azure per quanto concerne il tuo progetto. Un deployment di Rebase è composto da due parti separabili — l'immagine di runtime pubblicata e il **bundle** generato da `rebase build` — e lo stesso bundle può essere eseguito con Docker Compose su un portatile, su Rebase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) o qui.
+Nulla in questa pagina riguarda nello specifico Azure per quanto concerne il tuo progetto. Un deployment di Corabase è composto da due parti separabili — l'immagine di runtime pubblicata e il **bundle** generato da `rebase build` — e lo stesso bundle può essere eseguito con Docker Compose su un portatile, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) o qui.
 
 ## 1. Effettua il provisioning di PostgreSQL Flexible Server
 
@@ -50,7 +50,7 @@ COPY dist-bundle /bundle
    docker push yourregistryname.azurecr.io/rebase-backend:latest
    ```
 
-L'aggiornamento futuro di Rebase richiede solo la modifica di quella riga `FROM`. Il tuo bundle rimane invariato.
+L'aggiornamento futuro di Corabase richiede solo la modifica di quella riga `FROM`. Il tuo bundle rimane invariato.
 
 ## 3. Distribuisci la Container App
 

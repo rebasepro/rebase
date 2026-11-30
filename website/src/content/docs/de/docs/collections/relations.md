@@ -1,5 +1,5 @@
 ---
-sourceHash: 7f09b99cbb85db3d
+sourceHash: 40ba7a704b88c071
 title: Relationen
 sidebar_label: Relationen
 description: "Tabellen verknüpfen mit rel.belongsTo, hasOne, hasMany, manyToMany und via: gebundene oder abgeleitete Fremdschlüssel, Junction-Tabellen mit _pivot-Spalten, Löschregeln, Benennungsregeln und Multi-Hop-Joins."
@@ -154,7 +154,7 @@ Die `sourceKey`-Spalte muss eindeutig sein: Eine Verknüpfung, die mehrere Quell
 
 ## manyToMany — über eine Junction-Tabelle
 
-`manyToMany` verknüpft Zeilen über eine Junction-Tabelle, die Rebase erstellt, mit eigener Row-Level Security. Das Entfernen einer Verknüpfung löscht die Junction-Zeile, niemals das Ziel.
+`manyToMany` verknüpft Zeilen über eine Junction-Tabelle, die Corabase erstellt, mit eigener Row-Level Security. Das Entfernen einer Verknüpfung löscht die Junction-Zeile, niemals das Ziel.
 
 ```ts
 import { defineTable, col, rel } from "@rebasepro/server/schema";

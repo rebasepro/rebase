@@ -1,15 +1,15 @@
 ---
-sourceHash: 51abd249a5639803
+sourceHash: 55704eebc8373155
 title: Kubernetes
 sidebar_label: Kubernetes
-description: Distribuisci Rebase su un cluster Kubernetes con il chart Helm ufficiale — un Deployment o più d'uno, un Job di migrazione che gestisce lo schema e app statiche sullo stesso host.
+description: Distribuisci Corabase su un cluster Kubernetes con il chart Helm ufficiale — un Deployment o più d'uno, un Job di migrazione che gestisce lo schema e app statiche sullo stesso host.
 ---
 
 ## Panoramica
 
 Il chart ufficiale è l'equivalente Kubernetes della configurazione di self-hosting
 con Docker Compose. Stessa idea, stessa immagine, stesso bundle: **il runtime è
-l'immagine, il tuo progetto è il bundle e l'aggiornamento di Rebase è un semplice
+l'immagine, il tuo progetto è il bundle e l'aggiornamento di Corabase è un semplice
 cambio di tag.**
 
 Viene pubblicato come artefatto OCI insieme all'immagine di runtime, ed entrambi

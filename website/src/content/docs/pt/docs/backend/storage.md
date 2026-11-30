@@ -1,5 +1,5 @@
 ---
-sourceHash: bbee7bded8a1462e
+sourceHash: ca9183c91cec0f0c
 title: Configuração de Storage
 sidebar_label: Configuração de Storage
 description: Configure backends de sistema de arquivos local, compatíveis com S3 ou GCS/Firebase Storage para uploads de arquivos, imagens e mídia.
@@ -7,7 +7,7 @@ description: Configure backends de sistema de arquivos local, compatíveis com S
 
 ## Visão Geral
 
-O Rebase oferece suporte a três backends de storage:
+O Corabase oferece suporte a três backends de storage:
 
 - **Sistema de arquivos local** — Arquivos armazenados em disco (ótimo para desenvolvimento)
 - **Compatível com S3** — AWS S3, MinIO, Cloudflare R2, DigitalOcean Spaces
@@ -178,7 +178,7 @@ aceitam o JWT de acesso normalmente.
 
 ## Transformações de Imagem em Tempo Real
 
-O Rebase inclui um pipeline integrado de processamento de imagens desenvolvido com **Sharp**. Ao disponibilizar imagens do storage, você pode aplicar operações dinâmicas usando parâmetros de consulta:
+O Corabase inclui um pipeline integrado de processamento de imagens desenvolvido com **Sharp**. Ao disponibilizar imagens do storage, você pode aplicar operações dinâmicas usando parâmetros de consulta:
 
 ```bash
 # Serve image scaled to 300px width in webp format
@@ -433,7 +433,7 @@ import { Rebase } from "@rebasepro/app";
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
-        // "server" proxies through the Rebase backend, "direct" goes
+        // "server" proxies through the Corabase backend, "direct" goes
         // client-to-provider (and needs a `source` implementation).
         { key: "media", engine: "s3", transport: "server", label: "Media CDN" },
         { key: "firebase", engine: "firebase", transport: "server", label: "Firebase Storage" },
@@ -478,7 +478,7 @@ e pelo hook `storageAuthorize`, e uma chave de API também precisa do escopo de 
 
 ## Reagindo a um Upload
 
-Todas as outras operações de gravação no Rebase podem acionar reações — uma linha possui `beforeSave` e
+Todas as outras operações de gravação no Corabase podem acionar reações — uma linha possui `beforeSave` e
 `afterSave`, um agendamento tem um cron job —, mas um upload não tinha nada. Qualquer ação que um
 upload demandasse precisava ser feita pelo cliente, em uma segunda chamada, o que significava que
 não era feita se o cliente fechasse a conexão nesse intervalo.

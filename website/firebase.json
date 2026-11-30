@@ -86,12 +86,12 @@
       },
       {
         "source": "/demo",
-        "destination": "https://demo.rebase.pro",
+        "destination": "https://demo.corabase.dev",
         "type": 301
       },
       {
         "source": "/:lang(es|de|fr)/demo",
-        "destination": "https://demo.rebase.pro",
+        "destination": "https://demo.corabase.dev",
         "type": 301
       },
       {

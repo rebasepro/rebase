@@ -1,5 +1,5 @@
 ---
-sourceHash: 7357057de2408250
+sourceHash: aafa65179ee81797
 title: Script e la console
 sidebar_label: Script e la console
 description: Apri i dati di un progetto da uno script, un test o un REPL con openRebase, oppure dal terminale con rebase console. Nessun server, nessuna modifica allo schema.
@@ -7,7 +7,7 @@ description: Apri i dati di un progetto da uno script, un test o un REPL con ope
 
 ## Panoramica
 
-Per esaminare alcune righe, correggerne una, provare un filtro o verificare cosa una policy consente di vedere a un utente, non dovresti dover avviare un server. Rebase ti mette a disposizione i dati del progetto sotto forma di oggetto, in due punti:
+Per esaminare alcune righe, correggerne una, provare un filtro o verificare cosa una policy consente di vedere a un utente, non dovresti dover avviare un server. Corabase ti mette a disposizione i dati del progetto sotto forma di oggetto, in due punti:
 
 - **`rebase console`**, un REPL Node nel tuo terminale con il progetto aperto;
 - **`openRebase`**, lo stesso oggetto in un tuo script o test.
@@ -168,7 +168,7 @@ Una regola che filtra le righe in base al proprietario si verifica allo stesso m
 
 Un utente ha la struttura `{ uid, roles?, isAnonymous?, claims? }`; i `claims` sono ciò che `rebase.jwt()` legge all'interno di una policy.
 
-`withAuth` viene eseguito con il ruolo ristretto creato all'avvio del server (`rebase_user`). Su un database su cui nessun server Rebase è mai stato avviato, tale ruolo non esiste e le richieste di `withAuth` falliscono con l'errore di Postgres per ruolo sconosciuto anziché essere eseguite senza filtri. Esegui prima `rebase db push` o avvia il server almeno una volta.
+`withAuth` viene eseguito con il ruolo ristretto creato all'avvio del server (`rebase_user`). Su un database su cui nessun server Corabase è mai stato avviato, tale ruolo non esiste e le richieste di `withAuth` falliscono con l'errore di Postgres per ruolo sconosciuto anziché essere eseguite senza filtri. Esegui prima `rebase db push` o avvia il server almeno una volta.
 
 ### In un test
 
@@ -192,7 +192,7 @@ test("a signed-in user reads published posts only and writes none", async () => 
 });
 ```
 
-Salvalo come `backend/scripts/posts.test.ts` ed eseguilo da `backend/` con il test runner di Node, puntando `TEST_DATABASE_URL` a un database su cui è stato avviato un server Rebase:
+Salvalo come `backend/scripts/posts.test.ts` ed eseguilo da `backend/` con il test runner di Node, puntando `TEST_DATABASE_URL` a un database su cui è stato avviato un server Corabase:
 
 ```bash
 TEST_DATABASE_URL="$(pnpm exec rebase db url)" pnpm exec tsx --test scripts/posts.test.ts

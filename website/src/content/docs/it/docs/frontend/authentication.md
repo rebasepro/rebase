@@ -1,13 +1,13 @@
 ---
-sourceHash: defb682f50c5fd28
+sourceHash: e7967d4c27a9db2f
 title: Autenticazione e accesso
 sidebar_label: Autenticazione e accesso
-description: Configura l'auth controller, la vista di login e la simulazione dei ruoli nel tuo frontend React Rebase.
+description: Configura l'auth controller, la vista di login e la simulazione dei ruoli nel tuo frontend React Corabase.
 ---
 
 ## Panoramica
 
-Rebase fornisce componenti e hook React pronti all'uso per l'autenticazione:
+Corabase fornisce componenti e hook React pronti all'uso per l'autenticazione:
 
 - **`useRebaseAuthController`** — Gestisce lo stato di autenticazione, i token e la persistenza della sessione
 - **`LoginView`** — Modulo predefinito di login/registrazione con supporto OAuth

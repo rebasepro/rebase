@@ -1,5 +1,5 @@
 ---
-sourceHash: eb2b1e4f16ef2812
+sourceHash: 362b02517a300411
 title: Cron en múltiples instancias
 sidebar_label: Cron en múltiples instancias
 description: "Cómo se comportan los cron jobs con más de un proceso de servidor: una ejecución por slot, un slot que un reinicio perdió, una pausa que cada réplica respeta y ejecuciones que nunca se superponen."
@@ -98,9 +98,9 @@ desaparece al reiniciar.
 
 ## Protección de concurrencia
 
-Para garantizar la estabilidad al ejecutar operaciones que consumen muchos recursos, Rebase implementa un estricto **bloqueo de ejecución de concurrencia única** por ID de job:
+Para garantizar la estabilidad al ejecutar operaciones que consumen muchos recursos, Corabase implementa un estricto **bloqueo de ejecución de concurrencia única** por ID de job:
 - **Superposiciones programadas**: si el tick programado de un job se dispara mientras la ejecución anterior todavía está en curso, el programador omite el tick y programa inmediatamente la siguiente ejecución candidata.
-- **Colisiones de activación manual**: si un operador activa manualmente un job en ejecución a través de Rebase Studio o la API REST, la solicitud responde `409` con el código `CRON_JOB_ALREADY_EXECUTING`, protegiendo al worker activo. `details.log` es la entrada de omisión descrita a continuación.
+- **Colisiones de activación manual**: si un operador activa manualmente un job en ejecución a través de Corabase Studio o la API REST, la solicitud responde `409` con el código `CRON_JOB_ALREADY_EXECUTING`, protegiendo al worker activo. `details.log` es la entrada de omisión descrita a continuación.
 
 En cualquiera de los casos, se escribe una fila en `rebase.cron_logs`, por lo que la omisión queda en el
 historial de ejecuciones en lugar de solo en el registro del proceso:

@@ -1,5 +1,5 @@
 ---
-sourceHash: 68cf15088ac8b29f
+sourceHash: b4c78b779456f531
 title: Comandi database
 sidebar_label: Comandi database
 description: I comandi rebase db — push, generate e migrate, backup e ripristini, estrazione di una copia, stringa di connessione, database di sviluppo gestito e branch.
@@ -14,7 +14,7 @@ di essi agisce sul database risolto dal progetto, nell'ordine elencato in
 `DATABASE_URL` in `.env`, `--docker`, e in alternativa il database di sviluppo gestito
 avviato da `rebase dev`. `rebase db url` stampa a quale di questi corrisponde.
 
-`request-role` e `provision` servono per un database di cui Rebase non è proprietario esclusivo;
+`request-role` e `provision` servono per un database di cui Corabase non è proprietario esclusivo;
 consulta [Esecuzione su un database esistente o condiviso](/docs/deployment/existing-database/).
 `push`, `generate` e `migrate` sono descritti approfonditamente in
 [Generazione dello schema](/docs/cli/schema/), mentre tutti gli altri comandi si trovano nel
@@ -176,7 +176,7 @@ mentre qualsiasi altro valore viene rifiutato.
 `pg_dump` rimuove i privilegi, quindi la copia arriverebbe con le policy RLS dell'origine
 senza alcuno dei relativi permessi (grant) associati — con la conseguenza che ogni operazione di lettura come `rebase_user` fallirebbe
 con `permission denied`. Il comando pull esegue nuovamente il provisioning del ruolo dell'applicazione subito dopo, utilizzando
-la medesima routine sfruttata all'avvio e da `rebase db push`, assicurando che le tabelle interne di Rebase rimangano
+la medesima routine sfruttata all'avvio e da `rebase db push`, assicurando che le tabelle interne di Corabase rimangano
 prive di privilegi come previsto.
 
 La destinazione corrisponde sempre al database di sviluppo locale di questo progetto e non può essere
@@ -313,7 +313,7 @@ di norma questo "qualsiasi altro processo" è la tua istanza di `rebase dev`. `c
 chi sta tenendo aperto il database; `--force` disconnette preventivamente tali sessioni.
 
 Ogni branch è una copia completa su disco, pertanto richiede una pulizia periodica. `prune` rimuove
-tre tipologie di elementi: una voce il cui database è stato eliminato all'esterno di Rebase, un database
+tre tipologie di elementi: una voce il cui database è stato eliminato all'esterno di Corabase, un database
 di branch la cui voce non è mai stata registrata e — solo se combinato con `--older-than` — i branch
 più vecchi dell'intervallo temporale indicato. Richiede conferma prima di eliminare qualsiasi elemento a meno che non venga passato `--yes`.
 In assenza di un terminale interattivo, ad esempio in ambienti CI, non elimina alcunché, segnala di
@@ -353,7 +353,7 @@ sul database gestito ciascuno di essi avvia un secondo PGlite temporaneo in memo
 dedicato ad Atlas, per poi arrestarlo al termine del comando. È in questo modo che una colonna viene eliminata,
 rinominata o ristretta in questo ambiente: `rebase dev` si limita sempre e solo ad aggiungere. Il controllo sulle operazioni distruttive è il
 medesimo presente ovunque. Se desideri che Atlas effettui la pianificazione rispetto a un tuo database vuoto,
-imposta `REBASE_ATLAS_DEV_URL` con il relativo indirizzo; Rebase non creerà né eliminerà
+imposta `REBASE_ATLAS_DEV_URL` con il relativo indirizzo; Corabase non creerà né eliminerà
 alcun database specificato in questo modo.
 
 `branch` non è consentito qui. L'istruzione `CREATE DATABASE ... TEMPLATE`

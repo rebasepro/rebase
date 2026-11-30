@@ -162,15 +162,15 @@ Two axes. Conflating them is the source of the confusion.
 ### Axis 1 — who owns the backend's code (authored, in `rebase.json`)
 
 - **`managed`** — the platform's runtime image runs your bundle. You supply
-  tables, functions, crons and schema; Rebase supplies the server.
+  tables, functions, crons and schema; Corabase supplies the server.
 - **`custom`** — you supply the server: a Dockerfile and an entrypoint. The
   escape hatch, with no managed-runtime guarantees.
 
 ### Axis 2 — where it runs (**not** in `rebase.json`)
 
-Rebase Cloud, your Kubernetes, your Docker host, a laptop. A property of the
-*destination*, and already solved: `RebaseProjectLink.project` accepts "a Rebase
-Cloud project id, or the base URL of any running Rebase backend… Both are
+Corabase Cloud, your Kubernetes, your Docker host, a laptop. A property of the
+*destination*, and already solved: `RebaseProjectLink.project` accepts "a Corabase
+Cloud project id, or the base URL of any running Corabase backend… Both are
 first-class", held per-checkout in `.rebase/cloud.json`.
 
 ### The axes are already orthogonal in the implementation
@@ -187,13 +187,13 @@ image to build".
 
 So all four combinations already work or nearly work:
 
-| | Rebase Cloud | Self-hosted |
+| | Corabase Cloud | Self-hosted |
 |---|---|---|
 | **managed** | `cloud deploy --bundle` | `docker-compose.selfhost.yml` |
 | **custom** | source build → kaniko | your own `docker build` |
 
 Only the vocabulary implies `managed` means "give up control" or "must be in
-Rebase's cloud". Renaming fixes the perception; nothing in the architecture moves.
+Corabase's cloud". Renaming fixes the perception; nothing in the architecture moves.
 
 ### Why `runtime` is authored while other fields are inferred
 
@@ -219,7 +219,7 @@ therefore: *infer what is structural, author what is consequential.*
 
 ```jsonc
 {
-    "$schema": "https://rebase.pro/schemas/rebase.json",
+    "$schema": "https://corabase.dev/schemas/rebase.json",
     "rebase": "^1",
     "apps": {
         "backend": { "type": "backend", "runtime": "managed" },
@@ -255,7 +255,7 @@ export interface RebaseBackendAppConfig {
      * - `managed` — the platform runtime image boots this project's bundle.
      * - `custom`  — this repository builds its own image and entrypoint.
      *
-     * Independent of *where* it runs: both run on Rebase Cloud and both
+     * Independent of *where* it runs: both run on Corabase Cloud and both
      * self-host. See `infra/docker/docker-compose.selfhost.yml`.
      */
     runtime: "managed" | "custom";
@@ -648,7 +648,7 @@ separate examples repository.
 
 ```json
 {
-    "$schema": "https://rebase.pro/schemas/rebase.json",
+    "$schema": "https://corabase.dev/schemas/rebase.json",
     "rebase": "^1",
     "apps": {
         "backend": { "type": "backend", "runtime": "managed" },
@@ -752,7 +752,7 @@ there is no CORS between them and no second web server. No application image is
 built at any point.
 
 That is the property worth protecting: **the artifact you self-host is the
-artifact Rebase Cloud runs.** Nothing in the repository changes when a project
+artifact Corabase Cloud runs.** Nothing in the repository changes when a project
 moves between them — the destination lives in `.rebase/cloud.json`, which is not
 committed — so "works self-hosted" and "works on Cloud" stop being two things
 that can drift apart.

@@ -181,7 +181,7 @@ export interface AdminUser {
     disabled?: boolean;
     /**
      * The roles in {@link roles} that the platform hosting this backend granted
-     * — on Rebase Cloud, `admin` given by the console's "Open admin panel" —
+     * — on Corabase Cloud, `admin` given by the console's "Open admin panel" —
      * and takes back when it removes the person's access. Absent when none
      * did; a role granted by hand in the app is never listed.
      */
@@ -453,7 +453,7 @@ export interface RebaseWebSocket {
 // ─── RebaseClient ────────────────────────────────────────────────────────────
 
 /**
- * The single, canonical Rebase client interface.
+ * The single, canonical Corabase client interface.
  *
  * Used everywhere: the server-side `rebase` singleton, the SDK's
  * `createRebaseClient()`, React context, cron job context, etc.
@@ -659,7 +659,7 @@ export interface RebaseClient<DB = unknown> {
 // ─── RebaseServerClient ──────────────────────────────────────────────────────
 
 /**
- * The server-side Rebase surface — the shape of the `rebase` singleton exported
+ * The server-side Corabase surface — the shape of the `rebase` singleton exported
  * from `@rebasepro/server`.
  *
  * Narrows {@link RebaseClient} to the guarantees that always hold on the server:

@@ -1,8 +1,8 @@
 ---
-sourceHash: c84938b646f4ea6d
+sourceHash: 36c23a213e974593
 title: MCP-Tool-Referenz
 sidebar_label: MCP-Tool-Referenz
-description: Jedes vom Rebase-MCP-Server registrierte Tool nach Gruppen geordnet – was jedes Tool benötigt und tut, und welche das Loopback-Gate bei nicht-lokalen Projekten verweigert.
+description: Jedes vom Corabase-MCP-Server registrierte Tool nach Gruppen geordnet – was jedes Tool benötigt und tut, und welche das Loopback-Gate bei nicht-lokalen Projekten verweigert.
 ---
 
 Die Tools, die [`@rebasepro/mcp`](/docs/ai/mcp) einem Assistenten bietet. Wie die Verbindung hergestellt wird, welche Anmeldedaten verwendet werden und wie das [Loopback-Gate](/docs/ai/mcp#the-loopback-gate) entscheidet, was ⚠ bedeutet, ist auf der Seite [MCP-Server](/docs/ai/mcp) beschrieben.
@@ -13,7 +13,7 @@ Jedes Tool außerhalb der Projekt-Registry-Gruppe sowie `rebase_cloud_projects_l
 
 ## Schema & Datenbank (13)
 
-Startet die Rebase-CLI im aktiven Projektverzeichnis.
+Startet die Corabase-CLI im aktiven Projektverzeichnis.
 
 | Tool | Erforderlich | Beschreibung |
 |---|---|---|
@@ -112,13 +112,13 @@ Dies ruft Code auf, den der MCP-Server noch nie gesehen hat, mit einer Methode u
 | `rebase_project_remove` | `name` | Entfernt ein Projekt (das Standardprojekt kann nicht entfernt werden) |
 | `rebase_project_current` | — | Zeigt das aktive Projekt und dessen Authentifizierungsstatus an |
 | `rebase_project_status` | — | Führt eine Zustandsprüfung (Health-Check) des aktiven Backends durch |
-| `rebase_project_use_cloud` | `project` | Zielt anhand von ID, Slug oder Name über den Studio-Proxy der Konsole auf ein Rebase-Cloud-Projekt des angemeldeten Kontos ab |
+| `rebase_project_use_cloud` | `project` | Zielt anhand von ID, Slug oder Name über den Studio-Proxy der Konsole auf ein Corabase-Cloud-Projekt des angemeldeten Kontos ab |
 
 `rebase_project_switch` ist nicht durch das Gate geschützt, da es das Ziel aller anderen Befehle ändert, anstatt selbst Aktionen auf einem Ziel auszuführen. Ein Assistent kann daher zu einem Remote-Projekt wechseln, ohne das Gate auszulösen – er kann dort lediglich anschließend keine destruktiven Tools ausführen. `rebase_project_use_cloud` ist die gleiche Art von Umschaltung: Es richtet die Daten- und Admin-Tools auf ein Produktionsprojekt aus, bei dem Lesezugriffe funktionieren und das Gate Schreibzugriffe verweigert.
 
-## Rebase Cloud (9)
+## Corabase Cloud (9)
 
-Führt `rebase cloud … --json` im aktiven Projektverzeichnis für das verknüpfte Projekt mit den eigenen Anmeldedaten der CLI aus. Siehe [Rebase Cloud](/docs/ai/mcp#rebase-cloud) für Informationen darüber, worauf sie wirken und warum keines davon durch das Gate beschränkt ist.
+Führt `rebase cloud … --json` im aktiven Projektverzeichnis für das verknüpfte Projekt mit den eigenen Anmeldedaten der CLI aus. Siehe [Corabase Cloud](/docs/ai/mcp#corabase-cloud) für Informationen darüber, worauf sie wirken und warum keines davon durch das Gate beschränkt ist.
 
 | Tool | Erforderlich | Beschreibung |
 |---|---|---|

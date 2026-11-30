@@ -1,5 +1,5 @@
 ---
-description: Rules for creating UI components in the Rebase codebase
+description: Rules for creating UI components in the Corabase codebase
 ---
 
 ## Visual Cohesion Rules

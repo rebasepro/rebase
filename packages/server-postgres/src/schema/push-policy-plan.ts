@@ -55,17 +55,17 @@ export interface PolicyPushPlan {
     prunable: PolicyRef[];
     /** Policies on declared tables that no table describes, which `--prune-policies` makes the push drop. */
     prune: PolicyRef[];
-    /** Declared policies the database has with no stamp of Rebase's: re-created from their rules, changed or not. */
+    /** Declared policies the database has with no stamp of Corabase's: re-created from their rules, changed or not. */
     unstamped: PolicyRef[];
 }
 
 const keyOf = (p: PolicyRef): string => `${p.schema}.${p.table}.${p.name}`;
 
 /** What a stamp that no longer matches says. */
-const STALE = "its rule, or the policy itself, has changed since Rebase wrote it";
+const STALE = "its rule, or the policy itself, has changed since Corabase wrote it";
 
 /** What a policy with no stamp, whose rule stores something else, says. */
-const UNSTAMPED_DIFFERS = "it carries no stamp of Rebase's, and its rule defines it otherwise";
+const UNSTAMPED_DIFFERS = "it carries no stamp of Corabase's, and its rule defines it otherwise";
 
 /**
  * Read the plan.
@@ -150,7 +150,7 @@ export function formatPolicyPushPlan(plan: PolicyPushPlan): { changes: string[];
     const notes: string[] = [];
     if (plan.unstamped.length > 0) {
         notes.push(`  ${plan.unstamped.length} declared ${plan.unstamped.length === 1 ? "policy carries" : "policies carry"} ` +
-            "no stamp of Rebase's, so the push re-creates each from its rule");
+            "no stamp of Corabase's, so the push re-creates each from its rule");
         notes.push("  and cannot tell beforehand whether that changes it:");
         for (const p of plan.unstamped) notes.push(`       ${describe(p)}`);
     }

@@ -1,13 +1,13 @@
 ---
-sourceHash: 315afbb57bc87ff8
+sourceHash: c7041e851067e9d3
 title: Runtime y bundles
 sidebar_label: Runtime y bundles
-description: Cómo un proyecto Rebase se divide en un bundle de proyecto y un runtime con versiones, y por qué esa separación es lo que hace posibles las actualizaciones, las aplicaciones multi-repo y el hosting gestionado.
+description: Cómo un proyecto Corabase se divide en un bundle de proyecto y un runtime con versiones, y por qué esa separación es lo que hace posibles las actualizaciones, las aplicaciones multi-repo y el hosting gestionado.
 ---
 
 ## Las dos mitades de un despliegue
 
-Un despliegue de Rebase consta de dos partes, no de una:
+Un despliegue de Corabase consta de dos partes, no de una:
 
 - **El bundle** — tu proyecto. Tablas compiladas, hooks, funciones y tareas cron,
   más un manifiesto generado que describe lo que necesitan.
@@ -28,7 +28,7 @@ sin tener que recompilar nada de lo que hayas escrito.
   rebase.json                     dist-bundle/manifest.json
 ```
 
-El runtime que autoalojas es el mismo runtime que ejecuta Rebase Cloud. No hay
+El runtime que autoalojas es el mismo runtime que ejecuta Corabase Cloud. No hay
 una compilación de "plataforma" separada, y nada del nivel gestionado deja de
 estar disponible para alguien que ejecute `docker compose up`.
 
@@ -122,7 +122,7 @@ reemplazos directos (drop-in); una versión principal no lo es, y un runtime
 rechazará un bundle de una versión principal diferente en lugar de iniciarse
 y fallar más adelante.
 
-Por esto es que actualizar Rebase en un despliegue autoalojado es simplemente
+Por esto es que actualizar Corabase en un despliegue autoalojado es simplemente
 un cambio de etiqueta:
 
 ```yaml

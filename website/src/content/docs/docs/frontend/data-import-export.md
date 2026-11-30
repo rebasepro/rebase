@@ -6,7 +6,7 @@ description: Import data from CSV, JSON, and Excel files into your collections, 
 
 ## Overview
 
-Rebase includes built-in data import and export tools accessible directly from the admin panel. Import supports CSV, JSON, and Excel files with a column-mapping wizard. Export supports CSV and JSON with optional computed fields.
+Corabase includes built-in data import and export tools accessible directly from the admin panel. Import supports CSV, JSON, and Excel files with a column-mapping wizard. Export supports CSV and JSON with optional computed fields.
 
 Both are available on every collection. Export can be configured per collection with computed fields, or switched off with `exportable: false`; import cannot be switched off per collection.
 

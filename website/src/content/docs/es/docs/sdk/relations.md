@@ -375,7 +375,7 @@ con seguridad a nivel de fila y sin una política `SELECT` para `rebase_user` es
 lo que todas las filas parecen no coincidentes y un filtro `!=` / `not-in` reporta de más. No se
 filtra nada: las propias políticas de la tabla listada siguen decidiendo qué filas existen en absoluto,
 y la dirección positiva no devuelve nada correctamente. La solución es una política `SELECT`
-en el destino. Rebase deriva una para una relación muchos a muchos declarada; un
+en el destino. Corabase deriva una para una relación muchos a muchos declarada; un
 esquema escrito a mano debe proporcionarla.
 
 ### Soporte de motores

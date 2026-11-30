@@ -1,13 +1,13 @@
 ---
-sourceHash: ce7831be934cb96a
+sourceHash: d2c2b3b840ad0c6d
 title: "Recette : Publication éditoriale"
 sidebar_label: Publication éditoriale
-description: "Gérez un blog ou une salle de rédaction sur Rebase : rédacteurs et éditeurs, révision, publication planifiée, brouillons d'articles en ligne, prévisualisations, traductions, médiathèque, blocs de contenu, flux, notes éditoriales et import WordPress."
+description: "Gérez un blog ou une salle de rédaction sur Corabase : rédacteurs et éditeurs, révision, publication planifiée, brouillons d'articles en ligne, prévisualisations, traductions, médiathèque, blocs de contenu, flux, notes éditoriales et import WordPress."
 ---
 
 ## Vue d'ensemble
 
-Cette recette met en place le volet éditorial d'une publication sur Rebase. Chaque partie est un point d'extension documenté, ce qui vous permet de ne conserver que les fonctionnalités dont vous avez besoin :
+Cette recette met en place le volet éditorial d'une publication sur Corabase. Chaque partie est un point d'extension documenté, ce qui vous permet de ne conserver que les fonctionnalités dont vous avez besoin :
 
 | Vous obtenez | Conçu avec |
 |---|---|
@@ -322,7 +322,7 @@ export default function PostPreview({ modifiedValues }: EntityCustomViewParams) 
 }
 ```
 
-Pour prévisualiser avec le design réel de votre site, affichez le composant d'article de votre site dans cet onglet, ou intégrez la page de prévisualisation du site dans une iframe et transmettez-lui `modifiedValues` via `postMessage`. Un site statique hébergé par Rebase ne peut être intégré dans une frame que depuis sa propre origine.
+Pour prévisualiser avec le design réel de votre site, affichez le composant d'article de votre site dans cet onglet, ou intégrez la page de prévisualisation du site dans une iframe et transmettez-lui `modifiedValues` via `postMessage`. Un site statique hébergé par Corabase ne peut être intégré dans une frame que depuis sa propre origine.
 
 ## Notes éditoriales
 
@@ -458,7 +458,7 @@ Un script lit l'API REST de WordPress et effectue un upsert de chaque article en
 
 ## Deux publications dans une seule instance
 
-Pour faire cohabiter un blog et un site d'actualités sur une même instance Rebase, ajoutez une colonne `site` à `posts`, `post_drafts`, `post_notes` et `media`, puis déclarez [`tenant`](/docs/collections/tenancy/) sur chacune d'elles à l'aide d'une table d'adhésion. Un éditeur travaillant sur les deux sites verra alors les deux, tandis qu'un rédacteur affecté à un seul site ne verra que le sien, le tout étant appliqué au niveau de Postgres.
+Pour faire cohabiter un blog et un site d'actualités sur une même instance Corabase, ajoutez une colonne `site` à `posts`, `post_drafts`, `post_notes` et `media`, puis déclarez [`tenant`](/docs/collections/tenancy/) sur chacune d'elles à l'aide d'une table d'adhésion. Un éditeur travaillant sur les deux sites verra alors les deux, tandis qu'un rédacteur affecté à un seul site ne verra que le sien, le tout étant appliqué au niveau de Postgres.
 
 ## Ressources associées
 

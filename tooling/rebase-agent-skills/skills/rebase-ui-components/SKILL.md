@@ -1,11 +1,11 @@
 ---
 name: rebase-ui-components
-description: Guide for using the @rebasepro/ui component library. Use this skill when building UI with Rebase, creating custom views, or needing to know which components are available.
+description: Guide for using the @rebasepro/ui component library. Use this skill when building UI with Corabase, creating custom views, or needing to know which components are available.
 ---
 
-# Rebase UI Component Library
+# Corabase UI Component Library
 
-`@rebasepro/ui` is Rebase's standalone, production-ready component library built on **Tailwind CSS v4** and **Radix UI**. It's fully typed, accessible, and can be used in any React project.
+`@rebasepro/ui` is Corabase's standalone, production-ready component library built on **Tailwind CSS v4** and **Radix UI**. It's fully typed, accessible, and can be used in any React project.
 
 > **IMPORTANT FOR AGENTS:** Always import components, hooks, utilities, icons, and style mixins from `@rebasepro/ui`. **Never** add direct `@radix-ui/*` or `lucide-react` dependencies — the UI package re-exports everything you need.
 
@@ -868,7 +868,7 @@ See `VirtualTableProps` and `VirtualTableColumn` types for full API.
 
 #### Generic Editable Tables & Cell Selection
 
-`@rebasepro/ui` includes a generic, high-performance selection engine and primitive cell inputs that allow you to construct keyboard-navigable editable grid tables without any Rebase database dependencies.
+`@rebasepro/ui` includes a generic, high-performance selection engine and primitive cell inputs that allow you to construct keyboard-navigable editable grid tables without any Corabase database dependencies.
 
 **Selection Hooks & Context:**
 * `createVirtualTableSelectionStore()` — Instantiates a selection store tracking active selection by `rowId` and `columnKey`. It uses `useSyncExternalStore` so that selection changes only trigger re-renders on the active cell (preventing whole-table lag).
@@ -1634,7 +1634,7 @@ function LazyEditor(props) {
 
 ## Tailwind CSS v4
 
-Rebase uses Tailwind CSS v4 with CSS-first configuration:
+Corabase uses Tailwind CSS v4 with CSS-first configuration:
 - No `tailwind.config.js` — configuration is in CSS
 - CSS variables for theming
 - Native cascade layers
@@ -1642,11 +1642,11 @@ Rebase uses Tailwind CSS v4 with CSS-first configuration:
 A project rebrands the whole kit by overriding tokens in `frontend/src/index.css`
 (`@theme { --color-primary: …; --font-sans: …; --radius-lg: … }`, surfaces under
 `:root` / `.dark`); see `rebase-customize-admin` and
-[Theming & Branding](https://rebase.pro/docs/frontend/theming). So components never
+[Theming & Branding](https://corabase.dev/docs/frontend/theming). So components never
 hardcode the brand: `bg-primary` with `text-on-primary` for a filled control.
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
 - **UI Source:** `packages/ui/src/` in the monorepo

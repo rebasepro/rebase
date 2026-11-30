@@ -586,7 +586,7 @@ export class BranchService {
      * same moment.
      *
      * `application_name` is the useful column: node-postgres sends none by
-     * default, so a Rebase process shows as `(unnamed)` while DBeaver, pgAdmin
+     * default, so a Corabase process shows as `(unnamed)` while DBeaver, pgAdmin
      * and psql all name themselves. Counting by it separates "my own dev
      * server" from "the GUI I forgot about" without any guessing.
      *

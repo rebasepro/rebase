@@ -2,7 +2,7 @@
     "name": "rebase-stock-bundle",
     "version": "1.0.0",
     "private": true,
-    "description": "The bundle every new Rebase Cloud project runs until its first deploy: an introspected backend and the admin panel, with no project code.",
+    "description": "The bundle every new Corabase Cloud project runs until its first deploy: an introspected backend and the admin panel, with no project code.",
     "type": "module",
     "scripts": {
         "build": "node --import tsx ../../tooling/scripts/build-stock-bundle.mts"

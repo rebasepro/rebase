@@ -4,7 +4,7 @@ sidebar_label: Realtime
 description: Real-time data synchronization, broadcast channels, and presence tracking via WebSocket.
 ---
 
-Rebase includes a built-in realtime engine that pushes data changes to connected clients over WebSocket.
+Corabase includes a built-in realtime engine that pushes data changes to connected clients over WebSocket.
 When any record is created, updated, or deleted, every subscriber watching that table or entity receives the update instantly — no polling required.
 
 ## How It Works
@@ -12,21 +12,21 @@ When any record is created, updated, or deleted, every subscriber watching that 
 The realtime pipeline has three stages:
 
 1. **Database trigger** — A mutation hits the PostgreSQL database (via REST API, SDK, or Studio).
-2. **Server fan-out** — The Rebase server detects the change and fans it out to every active WebSocket subscription that matches the affected table or entity.
+2. **Server fan-out** — The Corabase server detects the change and fans it out to every active WebSocket subscription that matches the affected table or entity.
 3. **Client callback** — The typed SDK fires your `onUpdate` callback with the fresh data.
 
 ```
 ┌──────────────┐      ┌────────────────────┐      ┌──────────────┐
-│  PostgreSQL   │─────▶│  Rebase Server     │─────▶│  Client SDK  │
+│  PostgreSQL   │─────▶│  Corabase Server     │─────▶│  Client SDK  │
 │  LISTEN/NOTIFY│      │  RealtimeService   │      │  WebSocket   │
 └──────────────┘      └────────────────────┘      └──────────────┘
 ```
 
-For multi-instance deployments, Rebase uses PostgreSQL's `LISTEN/NOTIFY` to carry changes across server instances. This is handled automatically. With [database-level change capture](/docs/backend/realtime-cdc/) on (the default wherever the database role can create triggers), every instance listens on the `rebase_cdc` channel the capture triggers publish to, so a write is heard whichever process or tool made it. Without capture, each instance announces its own writes on the `rebase_entity_changes` channel, and a dedicated connection on every other instance relays them to its local subscribers.
+For multi-instance deployments, Corabase uses PostgreSQL's `LISTEN/NOTIFY` to carry changes across server instances. This is handled automatically. With [database-level change capture](/docs/backend/realtime-cdc/) on (the default wherever the database role can create triggers), every instance listens on the `rebase_cdc` channel the capture triggers publish to, so a write is heard whichever process or tool made it. Without capture, each instance announces its own writes on the `rebase_entity_changes` channel, and a dedicated connection on every other instance relays them to its local subscribers.
 
 ### Zero Configuration
 
-Realtime is enabled out of the box. There is no flag to flip or service to start — if your Rebase server is running, the WebSocket endpoint is available.
+Realtime is enabled out of the box. There is no flag to flip or service to start — if your Corabase server is running, the WebSocket endpoint is available.
 
 ### Which path the socket answers
 
@@ -34,11 +34,11 @@ The socket answers upgrades on one path: the API's base path with a trailing `/a
 
 In a [custom server](/docs/backend/custom-server/), `backend.attachRealtime(server, { path })` sets the path, and the Postgres adapter's `realtime.path` overrides what the server derived.
 
-> By default, Rebase also emits realtime events for writes made **outside** the API (via `psql`, another service, or Studio's SQL editor) whenever the database connection supports it — see [database-level change capture](/docs/backend/realtime-cdc/).
+> By default, Corabase also emits realtime events for writes made **outside** the API (via `psql`, another service, or Studio's SQL editor) whenever the database connection supports it — see [database-level change capture](/docs/backend/realtime-cdc/).
 
 ## Typed SDK Subscriptions
 
-The Rebase typed SDK exposes two subscription methods on every table accessor:
+The Corabase typed SDK exposes two subscription methods on every table accessor:
 
 - **`listen()`** — Subscribe to an entire table (with optional filters).
 - **`listenById()`** — Subscribe to a single entity by its ID.
@@ -512,7 +512,7 @@ if (ws) {
 }
 ```
 
-The Rebase admin shows a banner of its own while the state is `disconnected`, and keeps the rows and records already on screen instead of replacing them with an error.
+The Corabase admin shows a banner of its own while the state is `disconnected`, and keeps the rows and records already on screen instead of replacing them with an error.
 
 ## Authentication & RLS
 
@@ -587,4 +587,4 @@ so a forbidden broadcast was indistinguishable from a delivered one.
 
 - [Typed SDK](/docs/sdk) — Full SDK reference including typed table accessors.
 - [Authentication](/docs/backend/authentication) — Set up JWT auth and RLS policies.
-- [Backend Architecture](/docs/backend) — Overview of the Rebase server architecture.
+- [Backend Architecture](/docs/backend) — Overview of the Corabase server architecture.

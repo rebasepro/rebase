@@ -1,11 +1,11 @@
 ---
-sourceHash: 03742ec4ecbebca1
-title: Rebase Storage
-sidebar_label: Rebase Storage
-description: "Almacenamiento de objetos compatible con S3 en Rebase Cloud: el endpoint, buckets y claves, las operaciones S3 compatibles, límites, precios, dónde se almacenan los datos y cómo conectar aws-cli, rclone, boto3 y el AWS SDK para JavaScript."
+sourceHash: 32fd4ecfc4e99b58
+title: Corabase Storage
+sidebar_label: Corabase Storage
+description: "Almacenamiento de objetos compatible con S3 en Corabase Cloud: el endpoint, buckets y claves, las operaciones S3 compatibles, límites, precios, dónde se almacenan los datos y cómo conectar aws-cli, rclone, boto3 y el AWS SDK para JavaScript."
 ---
 
-Rebase Storage es el almacenamiento de objetos en Rebase Cloud. Utiliza la API de S3, por lo que cualquier cliente o SDK de S3 funciona con él una vez que le proporciones el endpoint y una clave. Una aplicación de Rebase en Rebase Cloud lo utiliza sin necesidad de configuración previa; cualquier otra cosa —un script, una tarea de respaldo, otro servicio— se conecta con una clave que tú crees.
+Corabase Storage es el almacenamiento de objetos en Corabase Cloud. Utiliza la API de S3, por lo que cualquier cliente o SDK de S3 funciona con él una vez que le proporciones el endpoint y una clave. Una aplicación de Corabase en Corabase Cloud lo utiliza sin necesidad de configuración previa; cualquier otra cosa —un script, una tarea de respaldo, otro servicio— se conecta con una clave que tú crees.
 
 ## Endpoint y región
 
@@ -27,13 +27,13 @@ rebase cloud storage create my-bucket
 rebase cloud storage delete my-bucket
 ```
 
-Los nombres de los buckets son globales en todo Rebase Storage: de 3 a 63 caracteres, letras minúsculas, dígitos y guiones, sin puntos.
+Los nombres de los buckets son globales en todo Corabase Storage: de 3 a 63 caracteres, letras minúsculas, dígitos y guiones, sin puntos.
 
 Los buckets no se crean mediante la llamada `CreateBucket` de S3. `CreateBucket` para un bucket del que ya eres propietario responde con `BucketAlreadyOwnedByYou`.
 
 ## Claves
 
-Rebase emite las claves de acceso. Cada clave es de **solo lectura** o de **lectura y escritura**, y cubre un solo bucket o todos los buckets del proyecto.
+Corabase emite las claves de acceso. Cada clave es de **solo lectura** o de **lectura y escritura**, y cubre un solo bucket o todos los buckets del proyecto.
 
 ```bash
 rebase cloud storage keys create
@@ -43,9 +43,9 @@ rebase cloud storage keys revoke
 
 La consola hace lo mismo. El secreto se muestra una sola vez, cuando se crea o se rota la clave, y se almacena cifrado. Una clave revocada deja de funcionar en cuestión de segundos.
 
-## Aplicaciones Rebase en Rebase Cloud
+## Aplicaciones Corabase en Corabase Cloud
 
-Una aplicación Rebase desplegada en Rebase Cloud obtiene su bucket y una clave automáticamente. La plataforma establece estas variables de entorno en la aplicación:
+Una aplicación Corabase desplegada en Corabase Cloud obtiene su bucket y una clave automáticamente. La plataforma establece estas variables de entorno en la aplicación:
 
 | Variable | Valor |
 |---|---|
@@ -59,7 +59,7 @@ Una aplicación Rebase desplegada en Rebase Cloud obtiene su bucket y una clave 
 
 Un bucket que el código de la aplicación declara además del predeterminado — `bucket("media")` en `backend/resources.ts` — obtiene un bucket y una clave propios en el siguiente despliegue, vinculados con las mismas variables con su clave como sufijo: `S3_BUCKET__MEDIA`, `S3_ACCESS_KEY_ID__MEDIA`, etc. Un proyecto puede tener hasta 100 buckets.
 
-El tráfico entre la aplicación y Rebase Storage permanece dentro del clúster. La forma en que la aplicación sirve y autoriza archivos se describe en [File storage](/docs/backend/storage/) y en [Managed backend runtime](/docs/deployment/managed-runtime/#storage-for-generated-files).
+El tráfico entre la aplicación y Corabase Storage permanece dentro del clúster. La forma en que la aplicación sirve y autoriza archivos se describe en [File storage](/docs/backend/storage/) y en [Managed backend runtime](/docs/deployment/managed-runtime/#storage-for-generated-files).
 
 ## Operaciones S3 admitidas
 
@@ -85,7 +85,7 @@ Todo lo demás responde con `NotImplemented`. Eso incluye:
 
 ### CORS
 
-Define las reglas CORS de un bucket en la consola o con `rebase cloud storage cors`. Rebase Storage responde a las solicitudes preflight basándose en esas reglas, de modo que un navegador pueda realizar peticiones `GET` o `PUT` contra una URL prefirmada desde tu sitio.
+Define las reglas CORS de un bucket en la consola o con `rebase cloud storage cors`. Corabase Storage responde a las solicitudes preflight basándose en esas reglas, de modo que un navegador pueda realizar peticiones `GET` o `PUT` contra una URL prefirmada desde tu sitio.
 
 ## Límites
 
@@ -112,27 +112,27 @@ Los archivos eliminados y sobrescritos se conservan durante 30 días y el equipo
 
 ## Dónde se almacenan los datos
 
-Los objetos se almacenan en Alemania, en Falkenstein (región de centros de datos eu-central), en almacenamiento con código de borrado (erasure coding) operado por nuestro proveedor de infraestructura, Hetzner Online GmbH. Se realiza una segunda copia cada hora en una ubicación independiente en Núremberg. Dicha copia existe para que Rebase pueda recuperarse ante desastres; no se utiliza para servir solicitudes.
+Los objetos se almacenan en Alemania, en Falkenstein (región de centros de datos eu-central), en almacenamiento con código de borrado (erasure coding) operado por nuestro proveedor de infraestructura, Hetzner Online GmbH. Se realiza una segunda copia cada hora en una ubicación independiente en Núremberg. Dicha copia existe para que Corabase pueda recuperarse ante desastres; no se utiliza para servir solicitudes.
 
-Rebase Storage no cuenta con un SLA de disponibilidad.
+Corabase Storage no cuenta con un SLA de disponibilidad.
 
 ## Cifrado
 
-El tráfico hacia Rebase Storage siempre está cifrado mediante TLS.
+El tráfico hacia Corabase Storage siempre está cifrado mediante TLS.
 
-Los objetos no se cifran en reposo: el almacenamiento de objetos del proveedor no aplica cifrado predeterminado del lado del servidor, y esta versión de Rebase Storage no añade ninguno. Para datos confidenciales, cífrelos en el cliente antes de subirlos.
+Los objetos no se cifran en reposo: el almacenamiento de objetos del proveedor no aplica cifrado predeterminado del lado del servidor, y esta versión de Corabase Storage no añade ninguno. Para datos confidenciales, cífrelos en el cliente antes de subirlos.
 
 ## Importar un bucket existente
 
-`rebase cloud storage import` copia un bucket desde cualquier servicio compatible con S3 hacia Rebase Storage:
+`rebase cloud storage import` copia un bucket desde cualquier servicio compatible con S3 hacia Corabase Storage:
 
 ```bash
 rebase cloud storage import --from s3://old-bucket --endpoint https://s3.example.com --to my-bucket
 ```
 
-Copia cada objeto, verifica la copia y nunca modifica el origen. Con `--switch-app`, apunta tu aplicación Rebase al nuevo bucket (sus ajustes de almacenamiento y sus propias variables `S3_*` si las tuviera definidas). La aplicación utilizará el nuevo bucket a partir de su próximo despliegue; hasta entonces, continuará escribiendo en el anterior.
+Copia cada objeto, verifica la copia y nunca modifica el origen. Con `--switch-app`, apunta tu aplicación Corabase al nuevo bucket (sus ajustes de almacenamiento y sus propias variables `S3_*` si las tuviera definidas). La aplicación utilizará el nuevo bucket a partir de su próximo despliegue; hasta entonces, continuará escribiendo en el anterior.
 
-Para una aplicación en Rebase Cloud, `--from-app-storage` toma el bucket que la aplicación usa actualmente, con la clave que la plataforma ya posee, de modo que no se expone información secreta en la línea de comandos. Tras realizar el cambio y el nuevo despliegue, copia los archivos que hayan llegado al bucket antiguo en el intervalo intermedio usando `--from-import <id>`, que vuelve a leer el origen de esa importación previa:
+Para una aplicación en Corabase Cloud, `--from-app-storage` toma el bucket que la aplicación usa actualmente, con la clave que la plataforma ya posee, de modo que no se expone información secreta en la línea de comandos. Tras realizar el cambio y el nuevo despliegue, copia los archivos que hayan llegado al bucket antiguo en el intervalo intermedio usando `--from-import <id>`, que vuelve a leer el origen de esa importación previa:
 
 ```bash
 rebase cloud storage import --from-app-storage --to my-bucket --switch-app

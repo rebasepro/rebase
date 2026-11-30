@@ -1,11 +1,11 @@
 ---
 name: rebase-auth
-description: Guide for setting up and using Rebase Authentication, roles, Row-Level Security (RLS) policies, MFA, API keys, OAuth providers, custom auth adapters, and lifecycle hooks. Use this skill when the user needs to add authentication, manage users and roles, secure data access, configure OAuth, set up MFA, create API keys, or customize the auth pipeline.
+description: Guide for setting up and using Corabase Authentication, roles, Row-Level Security (RLS) policies, MFA, API keys, OAuth providers, custom auth adapters, and lifecycle hooks. Use this skill when the user needs to add authentication, manage users and roles, secure data access, configure OAuth, set up MFA, create API keys, or customize the auth pipeline.
 ---
 
-# Rebase Authentication
+# Corabase Authentication
 
-Rebase ships a complete, built-in authentication system with JWT sessions, OAuth, MFA/TOTP, API keys, Row-Level Security, and lifecycle hooks — or you can plug in an external auth system (e.g., Clerk, Auth0, or custom identity providers) via the `AuthAdapter` interface.
+Corabase ships a complete, built-in authentication system with JWT sessions, OAuth, MFA/TOTP, API keys, Row-Level Security, and lifecycle hooks — or you can plug in an external auth system (e.g., Clerk, Auth0, or custom identity providers) via the `AuthAdapter` interface.
 
 > **IMPORTANT FOR AGENTS:** Always read the `rebase-basics` skill first. The auth system is configured inside `initializeRebaseBackend()` which is covered there.
 
@@ -33,7 +33,7 @@ Rebase ships a complete, built-in authentication system with JWT sessions, OAuth
 
 Authentication is configured via the `auth` property of `initializeRebaseBackend()` — or of `createRebaseBackend()`, which takes the same options (0.25+). It accepts **either** a `RebaseAuthConfig` object (built-in auth) or an `AuthAdapter` (external auth).
 
-> **Auth & multiple data sources.** The built-in auth system (users, sessions, API keys) is bootstrapped on the **default** data source — the users table (`defineAuthTable`) must live there (the backend warns at boot otherwise). **RLS protects every table**: Postgres is the only server engine, and each database a project declares carries its own policies. **Direct data sources (e.g. Firestore) bypass Rebase auth entirely** — they're governed by the external backend's own rules/token; use an `AuthAdapter` to unify identity. See the **rebase-tables** skill for the data-source model.
+> **Auth & multiple data sources.** The built-in auth system (users, sessions, API keys) is bootstrapped on the **default** data source — the users table (`defineAuthTable`) must live there (the backend warns at boot otherwise). **RLS protects every table**: Postgres is the only server engine, and each database a project declares carries its own policies. **Direct data sources (e.g. Firestore) bypass Corabase auth entirely** — they're governed by the external backend's own rules/token; use an `AuthAdapter` to unify identity. See the **rebase-tables** skill for the data-source model.
 
 ### RebaseAuthConfig
 
@@ -218,10 +218,10 @@ rebase users import users.csv --password-hashes bcrypt
 - A `password_hash` column is read only with `--password-hashes bcrypt`;
   without the flag a file that has one is refused. An imported hash signs the
   account in with the password it had, and the first sign-in replaces it with
-  Rebase's own. A plain password is never imported.
+  Corabase's own. A plain password is never imported.
 - The route is `POST /api/admin/users/import` (`users:write`), 100 accounts per
   request from the CLI; `rebase.admin.importUsers(...)` is the SDK call. Both
-  commands take `--project <slug>` for a Rebase Cloud project.
+  commands take `--project <slug>` for a Corabase Cloud project.
 
 ### Where a magic link points: `MAGIC_LINK_URL`
 
@@ -240,7 +240,7 @@ boot about a value with a hash or a file path and no `{token}`.
 
 ## OAuth Providers
 
-Rebase supports 12 built-in OAuth providers. Each provider is configured via a shorthand property on `RebaseAuthConfig` and automatically mounts a `POST /api/auth/{providerId}` endpoint.
+Corabase supports 12 built-in OAuth providers. Each provider is configured via a shorthand property on `RebaseAuthConfig` and automatically mounts a `POST /api/auth/{providerId}` endpoint.
 
 ### Provider Reference
 
@@ -515,7 +515,7 @@ The frontend can then call `signInWithCustomToken(providerToken)` immediately af
 
 ## MFA / TOTP
 
-Rebase supports Multi-Factor Authentication via TOTP (Time-based One-Time Password). The flow uses an enrollment → verify → challenge pattern with recovery codes.
+Corabase supports Multi-Factor Authentication via TOTP (Time-based One-Time Password). The flow uses an enrollment → verify → challenge pattern with recovery codes.
 
 ### MFA Flow
 
@@ -842,7 +842,7 @@ The client SDK's `auth` module is created via `createAuth(transport, options?)`.
 | `authPath` | `string` | `"/auth"` | Base path for auth endpoints. |
 | `autoRefresh` | `boolean` | `true` | Auto-refresh access tokens 2 minutes before expiry. |
 | `persistSession` | `boolean` | `true` | Persist session to storage between page loads. |
-| `authFlowMode` | `"json" \| "cookie"` | `"cookie"` in a browser without your own `storage`, else `"json"` | `"cookie"`: the refresh token travels in an httpOnly cookie and the session's `refreshToken` is `""`. Must match the server: every Rebase backend uses `cookieAuth` by default (one booted with `initializeRebaseBackend` unless it sets `cookieAuth: false`), and a json client is answered in the body because it sends `x-rebase-auth-flow: json`. Against a backend with `cookieAuth: false` a cookie-mode client keeps nothing, so every reload signs it out. |
+| `authFlowMode` | `"json" \| "cookie"` | `"cookie"` in a browser without your own `storage`, else `"json"` | `"cookie"`: the refresh token travels in an httpOnly cookie and the session's `refreshToken` is `""`. Must match the server: every Corabase backend uses `cookieAuth` by default (one booted with `initializeRebaseBackend` unless it sets `cookieAuth: false`), and a json client is answered in the body because it sends `x-rebase-auth-flow: json`. Against a backend with `cookieAuth: false` a cookie-mode client keeps nothing, so every reload signs it out. |
 
 ### Client SDK Methods
 
@@ -983,7 +983,7 @@ or an API key can see; the answers are not the same as an end user's.
 
 ## Rate Limiting
 
-Rebase uses a sliding-window rate limiter. The auth limiters below key by IP (a few also by recipient address or user); the data limiter keys by API key, then user, then IP. Counts live in process memory unless `rateLimit.store` is set or `REBASE_RATE_LIMIT_STORE=sql`.
+Corabase uses a sliding-window rate limiter. The auth limiters below key by IP (a few also by recipient address or user); the data limiter keys by API key, then user, then IP. Counts live in process memory unless `rateLimit.store` is set or `REBASE_RATE_LIMIT_STORE=sql`.
 
 ### Pre-configured Limiters
 
@@ -1079,7 +1079,7 @@ interface AuthenticatedUser {
 
 ### createCustomAuthAdapter
 
-The simplest way to plug an existing auth system into Rebase. Only `verifyRequest` is required:
+The simplest way to plug an existing auth system into Corabase. Only `verifyRequest` is required:
 
 ```typescript
 import { createCustomAuthAdapter } from "@rebasepro/server";
@@ -1395,7 +1395,7 @@ Email is required for password reset, email verification, and welcome emails. Co
 | `sendEmail` | `(options) => Promise<EmailSendResult \| void>` | One of `smtp` or `sendEmail` | Custom email sending function (e.g. AWS SES, Resend SDK). |
 | `resetPasswordUrl` | `string` | Yes, in effect | Absolute base URL for reset links: `{url}/reset-password?token=xxx`. The other link bases fall back to it, so boot refuses email configured without it (or with a relative URL). |
 | `verifyEmailUrl` | `string` | No | Base URL for verification links: `{url}/verify-email?token=xxx`. Falls back to `resetPasswordUrl`. |
-| `appName` | `string` | No | App name in email templates. Defaults to `"Rebase"`. |
+| `appName` | `string` | No | App name in email templates. Defaults to `"Corabase"`. |
 | `templates` | Object | No | Custom template functions (see below). |
 
 ### SMTPConfig

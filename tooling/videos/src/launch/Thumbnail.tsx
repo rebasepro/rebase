@@ -46,7 +46,7 @@ const Ribbon: React.FC<{ opacity?: number }> = ({ opacity = 1 }) => {
 const Lockup: React.FC = () => (
     <div style={{ position: "absolute", left: PAD, bottom: 90, display: "flex", alignItems: "center", gap: 22 }}>
         <Mark size={84} animate={false} />
-        <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 64, color: INK.high, letterSpacing: TRACKING.title }}>Rebase</span>
+        <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 64, color: INK.high, letterSpacing: TRACKING.title }}>Corabase</span>
     </div>
 );
 
@@ -160,7 +160,7 @@ const Rules: React.FC = () => (
         </Card>
         <div style={{ position: "absolute", right: PAD, bottom: 90, display: "flex", alignItems: "center", gap: 22 }}>
             <Mark size={84} animate={false} />
-            <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 64, color: INK.high, letterSpacing: TRACKING.title }}>Rebase</span>
+            <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 64, color: INK.high, letterSpacing: TRACKING.title }}>Corabase</span>
         </div>
     </>
 );

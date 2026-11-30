@@ -573,7 +573,7 @@ function compileOne(
                     if (builder.def.primaryKey) {
                         refuse(
                             `the pivot column "${key}" is marked \`.primaryKey()\`. The junction's key is its two link ` +
-                            "columns, which Rebase declares; a pivot column is payload the link carries. Drop `.primaryKey()`.",
+                            "columns, which Corabase declares; a pivot column is payload the link carries. Drop `.primaryKey()`.",
                             relationName
                         );
                     }
@@ -729,9 +729,9 @@ function compileOne(
     } else {
         if (rls.rls.posture === "unmanaged" && tableConfig.rlsRequired === true) {
             refuse(
-                "`rls: \"unmanaged\"` with `rlsRequired: true` is contradictory: \"unmanaged\" tells Rebase " +
+                "`rls: \"unmanaged\"` with `rlsRequired: true` is contradictory: \"unmanaged\" tells Corabase " +
                 "the table has no Postgres row-level security and the app enforces access itself. Drop `rlsRequired: true`, " +
-                "or use `rls: \"external\"` if Postgres enforces policies managed outside Rebase.",
+                "or use `rls: \"external\"` if Postgres enforces policies managed outside Corabase.",
                 "rlsRequired"
             );
         }
@@ -739,7 +739,7 @@ function compileOne(
             refuse(
                 "`defineAuthTable` cannot use `rls: \"unmanaged\"`: the users table relies on row-level security " +
                 "to stop non-admins from escalating their own `roles`. Use `\"admin-only\"`, a list of rules, or " +
-                "`\"external\"` if Postgres RLS policies are managed outside Rebase.",
+                "`\"external\"` if Postgres RLS policies are managed outside Corabase.",
                 "rls"
             );
         }
@@ -752,7 +752,7 @@ function compileOne(
         if (rls.ok && (rls.rls.posture === "external" || rls.rls.posture === "unmanaged")) {
             refuse(
                 `\`tenant\` cannot be combined with \`rls: "${rls.rls.posture}"\`: tenant isolation is enforced by a ` +
-                "restrictive RLS policy Rebase generates, and Rebase generates no policies under this posture. " +
+                "restrictive RLS policy Corabase generates, and Corabase generates no policies under this posture. " +
                 "Switch `rls` to `\"admin-only\"` or a list of rules, or remove `tenant` and enforce tenancy yourself.",
                 "tenant"
             );

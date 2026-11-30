@@ -382,7 +382,7 @@ export function loadWorkspaceBins(root) {
 }
 
 /**
- * Marketing copy says "rebase is", "rebase and", "rebase.pro" constantly, so a
+ * Marketing copy says "rebase is", "rebase and", "corabase.dev" constantly, so a
  * bare `rebase <word>` match is only a command in two shapes:
  *
  *   1. after a shell prompt or a package runner — `$ rebase db push`;

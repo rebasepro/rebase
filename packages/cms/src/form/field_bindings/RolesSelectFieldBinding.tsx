@@ -21,7 +21,7 @@ interface RoleOption {
  * even when it is gone or not assignable, so saving the form never drops it
  * silently. Until the roles arrive the field lists what the user holds; where
  * the caller may not read them (no `users:read`), it says so under the field,
- * as it does for a role Rebase Cloud's "Open admin panel" granted, which is
+ * as it does for a role Corabase Cloud's "Open admin panel" granted, which is
  * taken back when the person's Cloud access goes.
  *
  * The CMS puts it on the auth table's `roles` property
@@ -66,7 +66,7 @@ export function RolesSelectFieldBinding(props: FieldProps<ArrayProperty, unknown
         [props.value]
     );
 
-    // Roles Rebase Cloud's "Open admin panel" granted (`metadata.platformRoles`):
+    // Roles Corabase Cloud's "Open admin panel" granted (`metadata.platformRoles`):
     // taken back when the person's Cloud access goes, so the field says so.
     const metadata = props.context?.values?.metadata;
     const platformRoles = useMemo(() => {

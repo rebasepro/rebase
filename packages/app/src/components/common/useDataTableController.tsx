@@ -298,7 +298,7 @@ export function useDataTableController<M extends Record<string, any> = any, USER
         if (paginationEnabled || heldRows <= UNPAGINATED_WARNING_ROWS) return;
         if (process.env.NODE_ENV === "production" || warnedUnpaginated.has(collectionKey)) return;
         warnedUnpaginated.add(collectionKey);
-        console.warn(`Rebase: the collection "${collectionKey}" holds ${heldRows} rows with \`pagination: false\`, ` +
+        console.warn(`Corabase: the collection "${collectionKey}" holds ${heldRows} rows with \`pagination: false\`, ` +
             "and loads every one of them. Set `pagination` to a page size to read them as they are scrolled to. " +
             "(Shown once, in development only.)");
     }, [paginationEnabled, heldRows, collectionKey]);

@@ -31,7 +31,7 @@ export interface FirestoreDataSourceOptions {
 
     /**
      * Builds the controller that answers text searches with the ids of the
-     * matching documents (Algolia, Typesense, Pinecone, Rebase search…).
+     * matching documents (Algolia, Typesense, Pinecone, Corabase search…).
      */
     textSearchControllerBuilder?: FirestoreTextSearchControllerBuilder;
 
@@ -63,7 +63,7 @@ export type FirestoreDataSource = DataSourceDefinition & {
 /**
  * A Firestore data source for `<Rebase dataSources={[…]}>`: the browser reads
  * and writes the collections whose `dataSource` is `key` straight from
- * Firestore, beside the Postgres tables the Rebase client serves.
+ * Firestore, beside the Postgres tables the Corabase client serves.
  *
  * The entry is the same object on every render while the options are, so it
  * can be written inline in `dataSources` without rebuilding the data layer.

@@ -70,7 +70,7 @@ export interface RelationSelectorController {
 const DEFAULT_PAGE_SIZE = 10;
 
 /**
- * Hook to manage relation selection with data fetching from Rebase data source
+ * Hook to manage relation selection with data fetching from Corabase data source
  *
  * @internal
  */

@@ -363,7 +363,7 @@ export async function anonymizeCopy(client: Client): Promise<AnonymizeOutcome> {
  * with its RLS policies and its `FORCE ROW LEVEL SECURITY` intact and no
  * privileges behind them. Measured on a 30-table project: 68 policies restored,
  * 14 tables with RLS on, and **0** grants to `rebase_user` — where the source
- * had 60. Reading one table as the role Rebase serves every request through:
+ * had 60. Reading one table as the role Corabase serves every request through:
  *
  *     source:  6
  *     copy:    ERROR: permission denied for table leads
@@ -422,7 +422,7 @@ export async function declaredTablesFor(
  * Give each request role back what `pg_dump --no-privileges` stripped, with
  * the grant tier boot and `rebase db push` run — and, like them, the declared
  * tables, so a project's `public.jobs` (RLS off, `rls: "unmanaged"`) is
- * granted rather than withheld as if it were Rebase's queue. With the declared
+ * granted rather than withheld as if it were Corabase's queue. With the declared
  * tables unknown, the internal-table sweep takes nothing back outside `rebase`.
  */
 export async function regrantRequestRoles(
@@ -933,7 +933,7 @@ function attverAdvice(attver: AttverStrip | null): string {
     const older = attver?.dumpVersion && attver.serverVersion
         ? `Your pg_dump (${attver.dumpVersion}) is older than the server it dumped from (${attver.serverVersion})`
         : "Your pg_dump is older than the server it dumped from";
-    const skipped = attver?.skipped ? `, and Rebase could not take them out of this dump: ${attver.skipped}` : "";
+    const skipped = attver?.skipped ? `, and Corabase could not take them out of this dump: ${attver.skipped}` : "";
     const atLeast = attver?.serverVersion ? `at least ${attver.serverVersion}` : "at least the server's minor version";
 
     return `${older}: it wrote pg_attver column options, which this database refuses${skipped}. `

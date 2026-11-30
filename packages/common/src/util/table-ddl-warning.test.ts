@@ -3,10 +3,10 @@ import { findTableDdl, tableDdlMessage, warnOnTableDdl } from "./table-ddl-warni
 /**
  * The warning `rebase.sql()` logs when it is used to make application tables.
  *
- * The case it exists for is real: an agent building a game on Rebase put
+ * The case it exists for is real: an agent building a game on Corabase put
  * twelve tables in a function as `CREATE TABLE IF NOT EXISTS`, with every read
  * and write as raw SQL, and nothing in the platform said a word. These tests pin
- * the statements an agent writes, the ones it must not catch (Rebase's own
+ * the statements an agent writes, the ones it must not catch (Corabase's own
  * tables, temporary tables, a `CREATE TABLE` inside a string) and that the
  * message names the fix.
  */
@@ -47,14 +47,14 @@ describe("table DDL guard", () => {
         ]);
     });
 
-    it("leaves queries, temporary tables and Rebase's own schemas alone", () => {
+    it("leaves queries, temporary tables and Corabase's own schemas alone", () => {
         expect(findTableDdl("SELECT count(*) AS total FROM jobs WHERE status = $1")).toEqual([]);
         expect(findTableDdl("INSERT INTO notes (body) VALUES ('CREATE TABLE x (a int)')")).toEqual([]);
         expect(findTableDdl("INSERT INTO notes (body) VALUES ($tag$; CREATE TABLE x (a int)$tag$)")).toEqual([]);
         expect(findTableDdl("CREATE TEMP TABLE scratch (a int)")).toEqual([]);
         expect(findTableDdl("CREATE TEMPORARY TABLE scratch (a int)")).toEqual([]);
         expect(findTableDdl("DROP TABLE pg_temp.scratch")).toEqual([]);
-        // plugin-review keeps its staged changes in Rebase's own schema
+        // plugin-review keeps its staged changes in Corabase's own schema
         expect(findTableDdl("CREATE TABLE IF NOT EXISTS rebase.staged_changes (id uuid)")).toEqual([]);
         expect(findTableDdl("CREATE INDEX IF NOT EXISTS idx_staged ON rebase.staged_changes (status)")).toEqual([]);
         expect(findTableDdl("CREATE TABLE auth.sessions (id uuid)")).toEqual([]);

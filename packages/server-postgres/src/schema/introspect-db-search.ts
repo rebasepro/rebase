@@ -1,10 +1,10 @@
 /**
  * A table's `search` block, read back out of the column it built.
  *
- * A Rebase search column is `tsvector GENERATED ALWAYS AS (…) STORED`, stamped
+ * A Corabase search column is `tsvector GENERATED ALWAYS AS (…) STORED`, stamped
  * with a fingerprint of the expression in its `COMMENT`. Introspection used to
  * emit it as an ordinary read-only text column, which the planner makes a
- * `text` column — so the first push after adopting a Rebase database planned
+ * `text` column — so the first push after adopting a Corabase database planned
  * `ALTER COLUMN "search_vector" TYPE text … DROP EXPRESSION`, and search was
  * gone for whoever approved it.
  *
@@ -77,7 +77,7 @@ export function reconstructSearchBlock(input: {
 
     const unreadable = (why: string): ReconstructedSearch => ({
         columns,
-        note: `"${main.column_name}" is a Rebase search column whose \`search\` block could not be read back (${why}). ` +
+        note: `"${main.column_name}" is a Corabase search column whose \`search\` block could not be read back (${why}). ` +
             "Declare the block again before pushing — without it a push plans dropping the column."
     });
 
@@ -101,7 +101,7 @@ export function reconstructSearchBlock(input: {
             .flatMap(m => m[1].replace(/^\{|\}$/g, "").split(","));
         fields.push({ path: [key, ...jsonPath].join("."), weight });
     }
-    if (fields.length === 0 || !language) return unreadable("its expression is not one Rebase writes");
+    if (fields.length === 0 || !language) return unreadable("its expression is not one Corabase writes");
 
     const search: SearchConfig = {
         ...(main.column_name !== DEFAULT_SEARCH_COLUMN ? { column: main.column_name } : {}),

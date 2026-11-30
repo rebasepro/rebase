@@ -1,7 +1,7 @@
 /**
  * `test/e2e/scaffold.sql` is a recording, and a recording goes stale silently.
  *
- * `scaffold-baseline.e2e.test.ts` asserts that a stock Rebase project reports
+ * `scaffold-baseline.e2e.test.ts` asserts that a stock Corabase project reports
  * exactly three criticals — a product decision about the scaffold's
  * `defaultRls`. It asserts that against a pg_dump taken once, so editing a
  * template table changes the product and not the test: the

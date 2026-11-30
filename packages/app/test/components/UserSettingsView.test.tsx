@@ -9,7 +9,7 @@ import { fakeAuthController, fakeUser } from "../helpers/fakes";
 /**
  * A password change signs the user out once.
  *
- * The server ends every session on a password change, so the Rebase auth
+ * The server ends every session on a password change, so the Corabase auth
  * controller signs out as part of `changePassword`. The settings view then
  * signed out again two seconds later, on a timer it never cancelled — so
  * SIGNED_OUT and the app's `onSignOut` fired twice for one password change.
@@ -30,7 +30,7 @@ type Harness = { signOuts: number };
  * resolves and has already signed the user out.
  */
 function Host({ harness, unmountOnSignOut }: { harness: Harness; unmountOnSignOut: boolean }) {
-    const [user, setUser] = useState<User | null>(fakeUser({ uid: "u1", email: "u1@rebase.pro" }));
+    const [user, setUser] = useState<User | null>(fakeUser({ uid: "u1", email: "u1@corabase.dev" }));
     const signOut = async () => {
         harness.signOuts++;
         setUser(null);

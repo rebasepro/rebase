@@ -1,15 +1,15 @@
 ---
-sourceHash: 14f33a0add4e9f92
-title: Distribuzione di Rebase su AWS
-description: Distribuisci la tua istanza Rebase in modo sicuro su Amazon Web Services utilizzando RDS e AWS App Runner con una forte attenzione all'Europa.
+sourceHash: 00f4b44cebe2f16f
+title: Distribuzione di Corabase su AWS
+description: Distribuisci la tua istanza Corabase in modo sicuro su Amazon Web Services utilizzando RDS e AWS App Runner con una forte attenzione all'Europa.
 sidebar_label: AWS
 ---
 
-Amazon Web Services (AWS) offre una scalabilità straordinaria e una sicurezza di livello enterprise. Per una distribuzione di Rebase in produzione, consigliamo di disaccoppiare l'architettura utilizzando **Amazon RDS** per il database PostgreSQL e **AWS App Runner** (o ECS Fargate) per eseguire il runtime.
+Amazon Web Services (AWS) offre una scalabilità straordinaria e una sicurezza di livello enterprise. Per una distribuzione di Corabase in produzione, consigliamo di disaccoppiare l'architettura utilizzando **Amazon RDS** per il database PostgreSQL e **AWS App Runner** (o ECS Fargate) per eseguire il runtime.
 
 Per mantenere una rigorosa conformità dei dati a livello europeo, assicurati di operare interamente all'interno di una regione UE, come **eu-central-1 (Francoforte)**, **eu-west-1 (Irlanda)** o **eu-west-3 (Parigi)**.
 
-Nulla in questa pagina è specifico di AWS per quanto riguarda il tuo progetto. Una distribuzione di Rebase è costituita da due parti separabili: l'immagine di runtime pubblicata e il **bundle** prodotto da `rebase build` — e lo stesso bundle viene eseguito con Docker Compose su un computer portatile, su Rebase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui. Il passaggio da uno all'altro è un cambiamento di infrastruttura, non di applicazione.
+Nulla in questa pagina è specifico di AWS per quanto riguarda il tuo progetto. Una distribuzione di Corabase è costituita da due parti separabili: l'immagine di runtime pubblicata e il **bundle** prodotto da `rebase build` — e lo stesso bundle viene eseguito con Docker Compose su un computer portatile, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui. Il passaggio da uno all'altro è un cambiamento di infrastruttura, non di applicazione.
 
 ## 1. Provisioning di Amazon RDS (PostgreSQL)
 
@@ -47,7 +47,7 @@ COPY dist-bundle /bundle
    ```
 4. Applica il tag ed esegui il push nel tuo repository ECR.
 
-L'aggiornamento futuro di Rebase richiede solo una modifica a quella riga `FROM`. Il tuo bundle rimane intatto e nulla del tuo progetto viene ricompilato.
+L'aggiornamento futuro di Corabase richiede solo una modifica a quella riga `FROM`. Il tuo bundle rimane intatto e nulla del tuo progetto viene ricompilato.
 
 ## 3. Distribuzione tramite AWS App Runner
 

@@ -1,12 +1,12 @@
 ---
-title: Deploying Rebase on Railway
-description: Deploy Rebase on Railway from the published runtime image and your project bundle. Maintain EU focus.
+title: Deploying Corabase on Railway
+description: Deploy Corabase on Railway from the published runtime image and your project bundle. Maintain EU focus.
 sidebar_label: Railway
 ---
 
 Railway is a modern PaaS that takes the pain out of DevOps, and it supports European deployment regions (Amsterdam), so you keep regional hosting compliance.
 
-Nothing on this page is Railway-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Rebase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Railway-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Create a project and an EU region
 
@@ -37,7 +37,7 @@ FROM rebasepro/server:0.38.1
 COPY dist-bundle /bundle
 ```
 
-Build the bundle in CI and commit or upload it as part of your release, or run `rebase build` before pushing. Either way the image Railway builds contains no toolchain and no source — upgrading Rebase later is a change to that `FROM` line, with your bundle untouched.
+Build the bundle in CI and commit or upload it as part of your release, or run `rebase build` before pushing. Either way the image Railway builds contains no toolchain and no source — upgrading Corabase later is a change to that `FROM` line, with your bundle untouched.
 
 Then: **New → GitHub Repo**, select your repository, and let Railway detect the Dockerfile at the root.
 

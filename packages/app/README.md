@@ -16,7 +16,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/app` is the shared runtime layer that powers the Rebase CMS. It provides:
+`@rebasepro/app` is the shared runtime layer that powers the Corabase CMS. It provides:
 
 - **App bootstrapping** — `Rebase`, `RebaseRouter`, `RebaseRoutes`, `PluginProviderStack`
 - **React contexts** — auth, data driver, storage, snackbar, dialogs, mode, admin mode, role, analytics, customization
@@ -63,7 +63,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 
 | Export | Description |
 |---|---|
-| `useRebaseContext` | Access the top-level Rebase context |
+| `useRebaseContext` | Access the top-level Corabase context |
 | `useDialogsController` | Programmatic dialog management |
 | `useSnackbarController` | Show snackbar notifications |
 | `useModeController` / `useBuildModeController` | Light/dark mode: `mode` and `setMode("light" \| "dark" \| "system")`. To let your app own the theme, pass its own controller as `<Rebase modeController>`; `useBuildModeController({ enabled: false })` builds one that touches nothing outside React |
@@ -98,7 +98,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 | `UserSettingsView` | User profile settings page |
 | `UserSelectPopover` / `UserDisplay` | User avatar/name display |
 | `LanguageToggle` | i18n language switcher |
-| `RebaseLogo` | Rebase branding logo |
+| `RebaseLogo` | Corabase branding logo |
 
 ### Contexts
 
@@ -158,7 +158,7 @@ function App() {
             <RebaseAuth />
             {/* Every table the backend serves; ./cms changes how some look. */}
             <RebaseCMS tableCustomizations={tableCustomizations} />
-            <RebaseShell title="Rebase" />
+            <RebaseShell title="Corabase" />
         </Rebase>
     );
 }

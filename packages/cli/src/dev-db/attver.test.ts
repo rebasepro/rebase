@@ -324,7 +324,7 @@ describe("stripAttverFromArchive", () => {
 
         expect(stripAttverFromArchive(file)).toEqual({
             entries: 0,
-            skipped: "its archive format is version 1.17.0, which this version of Rebase does not read",
+            skipped: "its archive format is version 1.17.0, which this version of Corabase does not read",
             serverVersion: null,
             dumpVersion: null
         });

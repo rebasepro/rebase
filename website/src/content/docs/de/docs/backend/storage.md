@@ -1,5 +1,5 @@
 ---
-sourceHash: bbee7bded8a1462e
+sourceHash: ca9183c91cec0f0c
 title: Speicher-Konfiguration
 sidebar_label: Speicher-Konfiguration
 description: Konfigurieren Sie lokales Dateisystem, S3-kompatible oder GCS/Firebase Storage-Backends für Datei-Uploads, Bilder und Medien.
@@ -7,7 +7,7 @@ description: Konfigurieren Sie lokales Dateisystem, S3-kompatible oder GCS/Fireb
 
 ## Übersicht
 
-Rebase unterstützt drei Storage-Backends:
+Corabase unterstützt drei Storage-Backends:
 
 - **Lokales Dateisystem** — Auf der Festplatte gespeicherte Dateien (ideal für die Entwicklung)
 - **S3-kompatibel** — AWS S3, MinIO, Cloudflare R2, DigitalOcean Spaces
@@ -137,7 +137,7 @@ Jeder Schlüssel wird genau so beurteilt wie beim `GET` — derselbe `storageAut
 
 ## On-the-Fly-Bildtransformationen
 
-Rebase enthält eine integrierte Bildverarbeitungspipeline, die von **Sharp** angetrieben wird. Beim Ausliefern von Bild-Assets aus dem Speicher können Sie dynamische Operationen über Abfrageparameter anwenden:
+Corabase enthält eine integrierte Bildverarbeitungspipeline, die von **Sharp** angetrieben wird. Beim Ausliefern von Bild-Assets aus dem Speicher können Sie dynamische Operationen über Abfrageparameter anwenden:
 
 ```bash
 # Serve image scaled to 300px width in webp format
@@ -304,7 +304,7 @@ import { Rebase } from "@rebasepro/app";
     apiUrl="https://api.example.com"
     storageSources={[
         // `engine` names the provider, `transport` says who talks to it:
-        // "server" proxies through the Rebase backend, "direct" goes
+        // "server" proxies through the Corabase backend, "direct" goes
         // client-to-provider (and needs a `source` implementation).
         { key: "media", engine: "s3", transport: "server", label: "Media CDN" },
         { key: "firebase", engine: "firebase", transport: "server", label: "Firebase Storage" },
@@ -341,7 +341,7 @@ Wer jeden Schlüssel lesen, schreiben, löschen oder auflisten darf, wird durch 
 
 ## Auf einen Upload reagieren
 
-Auf jeden anderen Schreibvorgang in Rebase kann reagiert werden — eine Tabellenzeile besitzt `beforeSave` und `afterSave`, ein Zeitplan hat einen Cron-Job —, doch ein Upload bot bisher keine Hooks. Alles, was ein Upload nach sich zog, musste vom Client in einem zweiten Aufruf erledigt werden. Das führte dazu, dass es gar nicht ausgeführt wurde, wenn der Client zwischenzeitlich abbrach.
+Auf jeden anderen Schreibvorgang in Corabase kann reagiert werden — eine Tabellenzeile besitzt `beforeSave` und `afterSave`, ein Zeitplan hat einen Cron-Job —, doch ein Upload bot bisher keine Hooks. Alles, was ein Upload nach sich zog, musste vom Client in einem zweiten Aufruf erledigt werden. Das führte dazu, dass es gar nicht ausgeführt wurde, wenn der Client zwischenzeitlich abbrach.
 
 ```ts
 storageTriggers: [

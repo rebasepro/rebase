@@ -1,12 +1,12 @@
 /**
- * The remediation for a policy Rebase owns.
+ * The remediation for a policy Corabase owns.
  *
  * `ensureTablePolicies` drops and recreates every generated policy on each
  * boot, so the tool's usual advice — edit the policy — is not merely unhelpful
- * on a Rebase deployment, it is wrong in a way that looks right: the operator
+ * on a Corabase deployment, it is wrong in a way that looks right: the operator
  * runs the SQL, the finding disappears, and the next restart puts the hole back.
  * These tests pin the two halves that keep that from happening: what counts as a
- * policy Rebase owns, and that the fix for one names the rule instead of SQL.
+ * policy Corabase owns, and that the fix for one names the rule instead of SQL.
  */
 import { describe, expect, it } from "vitest";
 
@@ -16,7 +16,7 @@ import { policyAlwaysTrue } from "./policy-always-true";
 import { policyAuthenticatedTautology } from "./policy-authenticated-tautology";
 import { isRebaseManagedPolicy } from "./util";
 
-/** A Rebase deployment: `rebase_user` is the role requests arrive as, and holds the tables. */
+/** A Corabase deployment: `rebase_user` is the role requests arrive as, and holds the tables. */
 const rebaseDb = (policies: ReturnType<typeof policy>[], relations = [table("public", "posts")]) =>
     reachable(
         snapshot({
@@ -55,12 +55,12 @@ describe("isRebaseManagedPolicy", () => {
         expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(false);
     });
 
-    it("does not claim a hand-written policy on a Rebase database", () => {
+    it("does not claim a hand-written policy on a Corabase database", () => {
         const snap = rebaseDb([policy("public", "posts", "posts_are_public", { using: "true" })]);
         expect(isRebaseManagedPolicy(snap, snap.policies[0])).toBe(false);
     });
 
-    it("does not claim a lookalike name on a database Rebase did not create", () => {
+    it("does not claim a lookalike name on a database Corabase did not create", () => {
         const snap = snapshot({
             relations: [table("public", "posts")],
             policies: [policy("public", "posts", "posts_select_841c287", { using: "true" })]
@@ -70,7 +70,7 @@ describe("isRebaseManagedPolicy", () => {
     });
 });
 
-describe("the fix for a Rebase-managed policy", () => {
+describe("the fix for a Corabase-managed policy", () => {
     const managedFix = (): string => {
         const [f] = policyAlwaysTrue.run(
             rebaseDb([policy("public", "posts", "posts_select_841c287", { using: "true" })])
@@ -95,7 +95,7 @@ describe("the fix for a Rebase-managed policy", () => {
     });
 
     it("points at the security-rules page, not only the check's own anchor", () => {
-        expect(managedFix()).toContain("https://rebase.pro/docs/collections/security-rules");
+        expect(managedFix()).toContain("https://corabase.dev/docs/collections/security-rules");
     });
 
     it("mentions the inherited defaults, which is where a scaffold's open read lives", () => {

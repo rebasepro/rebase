@@ -1,18 +1,18 @@
 ---
-sourceHash: 9053234803842e2e
+sourceHash: 70d509f25f21ee2b
 title: Architektur-Übersicht
 sidebar_label: Architektur
-description: Erfahren Sie, wie Backend, Frontend, typisiertes SDK und Datenbank von Rebase zusammenwirken, um ein vollständiges Backend-as-a-Service zu bilden.
+description: Erfahren Sie, wie Backend, Frontend, typisiertes SDK und Datenbank von Corabase zusammenwirken, um ein vollständiges Backend-as-a-Service zu bilden.
 ---
 
 ## Systemarchitektur
 
-Rebase ist eine Full-Stack-Plattform mit vier Schichten:
+Corabase ist eine Full-Stack-Plattform mit vier Schichten:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Frontend Layer                           │
-│  Rebase CMS + Studio  •  Custom Views  •  Plugins  •  Your App │
+│  Corabase CMS + Studio  •  Custom Views  •  Plugins  •  Your App │
 │  @rebasepro/app  •  @rebasepro/ui  •  @rebasepro/studio       │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ HTTP + WebSocket
@@ -101,7 +101,7 @@ Bei **Multi-Instanz-Deployments** (z. B. Cloud Run mit mehreren Replikaten) häl
 ## Datenfluss
 
 ### Leseablauf
-1. Der Benutzer öffnet eine Tabelle im Rebase CMS
+1. Der Benutzer öffnet eine Tabelle im Corabase CMS
 2. Das typisierte SDK sendet `GET /api/data/:slug` + öffnet ein WebSocket-Abonnement
 3. Das Backend fragt PostgreSQL über Drizzle ORM ab
 4. Die Antwort enthält die Zeilen, wie sie von der API bereitgestellt werden; das Panel baut seine Formularwerte aus der Zeile und dem Deskriptor der Tabelle auf

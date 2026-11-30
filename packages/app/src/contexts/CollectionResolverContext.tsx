@@ -19,7 +19,7 @@ export type DataPathResolver = (path: string) => string | undefined;
  *
  * The inversion is forced by the composition: `<Rebase client>` builds the data
  * layer, and `<RebaseCMS>` sits inside it — so the collections are
- * not in scope where the data is created, and `Rebase` cannot take them as a
+ * not in scope where the data is created, and `Corabase` cannot take them as a
  * prop without giving every headless BaaS app a collections argument it has no
  * use for.
  *

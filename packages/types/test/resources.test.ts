@@ -423,7 +423,7 @@ describe("extensions a database allows", () => {
     /**
      * A permission, not a request. Installing a server extension depends on the
      * image carrying the library, the role's grant and a managed provider's
-     * allow-list — none of which Rebase can see from inside the connection — so
+     * allow-list — none of which Corabase can see from inside the connection — so
      * the answer comes from whoever chose the database. `db push` and the boot
      * schema-ensure both read this before issuing `CREATE EXTENSION`.
      */

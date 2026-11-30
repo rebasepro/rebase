@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug to help us improve Rebase
+about: Report a bug to help us improve Corabase
 title: "[Bug] "
 labels: bug
 assignees: ""
@@ -30,7 +30,7 @@ If applicable, add screenshots to help explain the problem.
 
 ## Environment
 
-- **Rebase version**: [e.g. 0.17.3]
+- **Corabase version**: [e.g. 0.17.3]
 - **Node.js version**: [e.g. 22.x]
 - **Database**: [e.g. PostgreSQL 16]
 - **OS**: [e.g. macOS 15, Ubuntu 24.04]

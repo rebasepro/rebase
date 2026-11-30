@@ -9,7 +9,7 @@ import {
 /**
  * Example custom function route.
  *
- * This file is auto-discovered by Rebase and mounted at:
+ * This file is auto-discovered by Corabase and mounted at:
  *   GET  /api/functions/hello          (public)
  *   POST /api/functions/hello          (signed in)
  *   GET  /api/functions/hello/stats    (admins only)
@@ -96,7 +96,7 @@ export default defineFunction((app, { rebase }) => {
     app.post("/", requireAuth, async (c) => {
         const body = await c.req.json().catch(() => ({}));
 
-        // Access any Rebase service via the injected `rebase`:
+        // Access any Corabase service via the injected `rebase`:
         // await rebase.email.send({
         //     to: "admin@example.com",
         //     subject: "Function called",

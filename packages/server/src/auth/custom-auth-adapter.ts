@@ -2,7 +2,7 @@
  * Custom Auth Adapter Factory
  *
  * Provides a minimal-config way for users with existing auth systems
- * to plug into Rebase. Only `verifyRequest` is required — everything
+ * to plug into Corabase. Only `verifyRequest` is required — everything
  * else is optional.
  *
  * @example
@@ -36,7 +36,7 @@ import type {
  * Create a custom auth adapter from minimal options.
  *
  * This is the recommended entry point for users who already have their own
- * auth system and just need to tell Rebase how to extract the user from
+ * auth system and just need to tell Corabase how to extract the user from
  * incoming requests.
  *
  * @param options - Configuration options. Only `verifyRequest` is required.

@@ -1,5 +1,5 @@
 ---
-sourceHash: ef21a3aa33310095
+sourceHash: 9cb7e5e254f5f30c
 title: Tabelas
 sidebar_label: Tabelas
 description: "Declare tabelas do Postgres em backend/schema com defineTable: colunas, relações e uma postura obrigatória de row-level security. Cada tabela se torna SQL, políticas, rotas REST, realtime e MCP, e tipos de SDK."
@@ -7,7 +7,7 @@ description: "Declare tabelas do Postgres em backend/schema com defineTable: col
 
 Uma tabela é declarada uma única vez, em TypeScript, no diretório `backend/schema/`.
 Essa declaração é a única coisa que o backend sabe sobre os seus dados. A partir dela,
-o Rebase gera a tabela e suas políticas de row-level security no Postgres,
+o Corabase gera a tabela e suas políticas de row-level security no Postgres,
 disponibiliza a tabela via REST, realtime e MCP, e tipa o SDK.
 
 ```ts
@@ -112,7 +112,7 @@ em relação a uma tabela, sem incluir código do backend no bundle do navegador
 
 ## O que uma tabela se torna
 
-| A partir da declaração | O Rebase gera |
+| A partir da declaração | O Corabase gera |
 |---|---|
 | `columns`, `relations`, `indexes` | o `CREATE TABLE`, chaves estrangeiras, tabelas de junção e índices, gravados em `schema.sql` por `rebase db push` e `rebase db generate` |
 | `rls`, `tenant`, a auth table | `ENABLE ROW LEVEL SECURITY` e um `CREATE POLICY` por regra e operação, em `policies.sql` |
@@ -137,7 +137,7 @@ O pipeline da declaração até o banco de dados é descrito em
 | Chave | O que faz |
 |---|---|
 | `columns` | **Obrigatório.** Builders `col.*` por chave, em ordem física. Pelo menos um deve ser `.primaryKey()`. Consulte [Colunas](/docs/schema/columns/). |
-| `rls` | **Obrigatório.** `"admin-only"`, `"external"` (o Postgres aplica o RLS com políticas gerenciadas fora do Rebase), `"unmanaged"` (sem RLS no Postgres; a aplicação controla o acesso), `"inherit"`, ou uma lista não vazia de regras. Consulte [Row-level security](/docs/collections/security-rules/). |
+| `rls` | **Obrigatório.** `"admin-only"`, `"external"` (o Postgres aplica o RLS com políticas gerenciadas fora do Corabase), `"unmanaged"` (sem RLS no Postgres; a aplicação controla o acesso), `"inherit"`, ou uma lista não vazia de regras. Consulte [Row-level security](/docs/collections/security-rules/). |
 | `relations` | Builders `rel.*` por nome da relação. Consulte [Relações](/docs/collections/relations/). |
 | `slug` | O nome na API, no SDK e em escopos. Assume o nome da tabela quando omitido. |
 | `table` | O nome da tabela SQL, quando for diferente do nome da declaração. |
@@ -153,7 +153,7 @@ O pipeline da declaração até o banco de dados é descrito em
 | `indexes` | Índices, cada um com a consulta que atende. Consulte [Índices](/docs/backend/indexes/). |
 | `hooks` | Hooks de ciclo de vida no lado do servidor. Consulte [Hooks de tabela](/docs/collections/callbacks/). |
 | `strictWrites` | Uma escrita que nomeia uma coluna que a tabela não declara resulta em 400. `false` a aceita, para uma coluna que existe no banco de dados sem ser declarada (preenchida por uma trigger, por exemplo). A coluna ainda precisa existir. |
-| `metadata` | Quaisquer dados que você queira que sejam disponibilizados com o descritor da tabela. O Rebase não os lê. |
+| `metadata` | Quaisquer dados que você queira que sejam disponibilizados com o descritor da tabela. O Corabase não os lê. |
 
 Mais duas definições compartilham a maioria dessas chaves:
 [`defineAuthTable`](/docs/schema/auth-table/) para a tabela onde os usuários são armazenados,

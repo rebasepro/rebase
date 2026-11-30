@@ -1,6 +1,6 @@
 import { DefaultAppBar, DefaultAppBarProps } from "../DefaultAppBar";
 /**
- * This component renders the main app bar of Rebase.
+ * This component renders the main app bar of Corabase.
  */
 export function AppBar({
     children,

@@ -248,7 +248,7 @@ describe("what a person sees", () => {
     it("prints the added line, the two variables as a copyable block, and 'restart it'", async () => {
         const { out, err } = await runHuman("your-app.com", "--no-wait");
 
-        expect(out).toContain("✓ Added https://your-app.com to your Rebase account as \"your-app.com\".");
+        expect(out).toContain("✓ Added https://your-app.com to your Corabase account as \"your-app.com\".");
         // Flush left, unquoted: pasteable into a .env, a compose file or a shell.
         expect(out.split("\n")).toContain(`REBASE_PLATFORM_TOKEN_KEY=${KEY}`);
         expect(out.split("\n")).toContain(`REBASE_PLATFORM_TOKEN_AUDIENCE=${AUDIENCE}`);
@@ -277,7 +277,7 @@ describe("what a person sees", () => {
                 "Ctrl+C to stop; rerun this command any time."
             );
             expect(out).toContain(
-                "Connected. Ask Claude about your-app.com through the Rebase connector (https://app.rebase.pro/mcp)."
+                "Connected. Ask Claude about your-app.com through the Corabase connector (https://app.corabase.dev/mcp)."
             );
         } finally {
             vi.useRealTimers();
@@ -308,7 +308,7 @@ describe("what a person sees", () => {
 
         const { out, err } = await runHuman("your-app.com");
 
-        expect(err).toContain("https://your-app.com is already connected to your Rebase account.");
+        expect(err).toContain("https://your-app.com is already connected to your Corabase account.");
         expect(out).toContain("Connected. Ask Claude about your-app.com");
         expect(out).not.toContain("REBASE_PLATFORM_TOKEN_KEY=");
     });

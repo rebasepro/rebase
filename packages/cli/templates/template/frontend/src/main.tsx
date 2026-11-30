@@ -6,7 +6,7 @@ import { App } from "./App";
 import "./index.css";
 
 window.addEventListener("unhandledrejection", (event: PromiseRejectionEvent) => {
-    console.error("[Rebase] Unhandled promise rejection:", event.reason);
+    console.error("[Corabase] Unhandled promise rejection:", event.reason);
 });
 
 // Where this app is mounted, from the `path` declared in rebase.json.

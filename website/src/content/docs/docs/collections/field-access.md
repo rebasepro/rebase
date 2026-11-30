@@ -46,13 +46,13 @@ the difference is the whole feature.
 | `[]` | Nobody, through the API, at any privilege — not `admin`, not the service key, not an in-process read. |
 | `["hr"]` | A caller holding `hr`, **or** `admin`, **or** trusted server code with no request behind it. |
 
-Roles are Rebase application roles — the same ones `rebase.roles()` returns
+Roles are Corabase application roles — the same ones `rebase.roles()` returns
 inside a policy and `policy.rolesOverlap` compiles against. They come from the
 call context: `user.roles` on the authenticated request.
 
 ### Why `admin` always passes
 
-Every baseline policy Rebase injects carries a `rolesOverlap(['admin'])` arm, and
+Every baseline policy Corabase injects carries a `rolesOverlap(['admin'])` arm, and
 `rebase.dataAsAdmin` runs as `{ uid: "service", roles: ["admin"] }`. A field rule
 that could lock an administrator out of a column of their own database would
 also lock the Studio out of rendering it and the CLI out of exporting it. If you
@@ -210,7 +210,7 @@ column `.readOnly()`, `.private()` or closed by `access.write` on the junction
 is refused (`VALIDATION_EXCLUDED_FIELDS` / `FIELD_NOT_WRITABLE`), and so is a
 `_pivot` field the junction closes. The same holds through the nested routes
 (`POST`, `PATCH` and `DELETE /:table/:id/:relation/:targetId`, and a `_pivot`
-edit) and the WebSocket. A junction Rebase creates has no rules of its own.
+edit) and the WebSocket. A junction Corabase creates has no rules of its own.
 
 `strictWrites: false` on a table only lets a key the table does not declare
 through to the driver. It never relaxes a rule on a declared column, a stamp,

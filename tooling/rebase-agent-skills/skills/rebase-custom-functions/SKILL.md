@@ -1,19 +1,19 @@
 ---
 name: rebase-custom-functions
-description: Guide for adding custom API endpoints to a Rebase backend using the file-based function discovery pattern. Use this skill when the user needs a custom endpoint, webhook handler, payment callback, PDF generator, or any server-side route beyond auto-generated CRUD.
+description: Guide for adding custom API endpoints to a Corabase backend using the file-based function discovery pattern. Use this skill when the user needs a custom endpoint, webhook handler, payment callback, PDF generator, or any server-side route beyond auto-generated CRUD.
 ---
 
 # Custom API Functions
 
-> **IMPORTANT FOR AGENTS**: Rebase supports **auto-discovered custom Hono routes**. **Do NOT** modify the main Hono `app` instance or create standalone Express/Fastify servers. Instead, drop a TypeScript file in `backend/functions/` and Rebase will auto-mount it.
+> **IMPORTANT FOR AGENTS**: Corabase supports **auto-discovered custom Hono routes**. **Do NOT** modify the main Hono `app` instance or create standalone Express/Fastify servers. Instead, drop a TypeScript file in `backend/functions/` and Corabase will auto-mount it.
 
 ## Overview
 
-Custom functions let you add arbitrary HTTP endpoints to your Rebase backend. They follow the same **file-based discovery** pattern as collections and cron jobs:
+Custom functions let you add arbitrary HTTP endpoints to your Corabase backend. They follow the same **file-based discovery** pattern as collections and cron jobs:
 
 1. Create a TypeScript file in your `backend/functions/` directory
 2. Default-export a **Hono app** (or a factory function that returns one)
-3. Rebase auto-mounts it at `/api/functions/{filename}`
+3. Corabase auto-mounts it at `/api/functions/{filename}`
 
 > **🚨 IMPORT PATH — ALWAYS `@rebasepro/server/functions`, NEVER `@rebasepro/server`.**
 > Inside `backend/functions/` use the `/functions` subpath. It is the portable
@@ -218,7 +218,7 @@ export default defineFunction((app) => {
   the functions router refuses it before your guard runs. People pass that check.
 - A role may list app scopes and admin-plane scopes, never data-plane ones.
 - These read the identity the router resolved. On a route registered on your own
-  Hono app *outside* the Rebase routers, use `requireAuth` + `requireScope` from
+  Hono app *outside* the Corabase routers, use `requireAuth` + `requireScope` from
   `@rebasepro/server` (the root), where `requireAuth` verifies the JWT itself.
 
 Put guards in the **route's own middleware slot**, as above — not
@@ -403,7 +403,7 @@ await rebase.email.send({ to, subject, html: "<p>Thanks for your order.</p>" });
 **Web Push (`rebase.push`).** Off until the backend has `push: true`
 (`REBASE_PUSH=true` on the managed runtime) and VAPID keys
 (`REBASE_VAPID_PUBLIC_KEY`, `REBASE_VAPID_PRIVATE_KEY`, `REBASE_VAPID_SUBJECT`;
-outside production a pair is generated into `.rebase-dev-secrets.json`). Rebase
+outside production a pair is generated into `.rebase-dev-secrets.json`). Corabase
 stores each browser's subscription in `rebase.push_subscriptions` (a caller
 reads and deletes only their own) and drops a browser its push service answers
 404/410 for. The browser subscribes with `client.push.subscribe()` (see
@@ -660,5 +660,5 @@ out.
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)

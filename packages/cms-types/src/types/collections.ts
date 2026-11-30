@@ -82,7 +82,7 @@ export interface BaseCollectionConfig<M extends Record<string, unknown> = Record
      * and `initializeRebaseBackend({ dataSources })` (back).
      *
      * If not specified, the default data source `"(default)"` is used, which
-     * for a standard Rebase app is the server-mediated Postgres backend.
+     * for a standard Corabase app is the server-mediated Postgres backend.
      *
      * @example
      * // Default data source (server-mediated Postgres)
@@ -207,7 +207,7 @@ export interface BaseCollectionConfig<M extends Record<string, unknown> = Record
 
     /**
      * Arbitrary key-value metadata for external consumers.
-     * Not interpreted by Rebase — passed through serialization unchanged.
+     * Not interpreted by Corabase — passed through serialization unchanged.
      * Used by domain apps to store custom per-collection config.
      */
     metadata?: Record<string, unknown>;
@@ -766,7 +766,7 @@ export interface AuthCollectionConfig {
      *          send invitation email (or return temp password if no email configured).
      *
      * Override to implement custom invitation flows, LDAP sync, etc. The hook
-     * then owns delivery: Rebase sends no invitation of its own, and the
+     * then owns delivery: Corabase sends no invitation of its own, and the
      * response reports the hook's `invitationSent` and shows its
      * `temporaryPassword` to the admin.
      */
@@ -781,7 +781,7 @@ export interface AuthCollectionConfig {
      * Default: generate reset token → send email (or generate + return temp password).
      * Override for custom reset flows.
      *
-     * Return a `temporaryPassword` to set one: Rebase hashes it with the
+     * Return a `temporaryPassword` to set one: Corabase hashes it with the
      * configured algorithm, saves it as the account's password and shows it to
      * the admin. The hook does not write it — its context has no way to. Return
      * none when the hook sends its own link instead. Either way, the account's

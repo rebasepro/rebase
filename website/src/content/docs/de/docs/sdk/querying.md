@@ -2,7 +2,7 @@
 sourceHash: a76d8213b1ba989b
 title: Daten abfragen
 sidebar_label: Daten abfragen
-description: CRUD-Operationen, Fluent Query Builder, Filteroperatoren, Sortierung, Spaltenauswahl und Aggregate mit dem typisierten Rebase SDK.
+description: CRUD-Operationen, Fluent Query Builder, Filteroperatoren, Sortierung, Spaltenauswahl und Aggregate mit dem typisierten Corabase SDK.
 ---
 
 ## Zugriff auf Tabellen

@@ -1,12 +1,12 @@
 ---
 title: CLI Reference
 sidebar_label: CLI
-description: Rebase CLI commands for project initialization, schema generation, database migrations, and SDK generation.
+description: Corabase CLI commands for project initialization, schema generation, database migrations, and SDK generation.
 ---
 
 ## Overview
 
-The Rebase CLI (`rebase`) manages your project from scaffolding to deployment.
+The Corabase CLI (`rebase`) manages your project from scaffolding to deployment.
 
 ## Installation
 
@@ -24,7 +24,7 @@ Or run any command without installing it: `pnpm dlx @rebasepro/cli <command>`.
 
 ### `rebase init`
 
-Initialize a new Rebase project:
+Initialize a new Corabase project:
 
 ```bash
 rebase init [directory]
@@ -42,7 +42,7 @@ Sets up a `backend/` (the tables in `backend/schema/`) and a `frontend/` (the ad
 | `-g, --git` | Initialize a repository and make the first commit. Without it, init asks (default yes); under `--yes`, no repository |
 | `--database-url <url>` | Use an existing database instead of the managed one. It must be a `postgres://` or `postgresql://` URL: anything else is refused before a file is written, and the interactive prompt asks again |
 | `--introspect` | Generate `backend/schema` from that database. Implies `--template blank` and needs `--install` |
-| `--project <slug>` | Link the scaffold to a Rebase Cloud project |
+| `--project <slug>` | Link the scaffold to a Corabase Cloud project |
 | `--setup-key <key>` | The one-time key authenticating that link |
 | `-a, --agent <name>` | Set up AI coding agents: the [skills](/docs/ai/skills) and the [MCP server](/docs/ai/mcp). Repeatable or comma-separated — `claude`, `cursor`, `windsurf`, `gemini`, `codex`, `kiro`, `copilot` or `all`. Without it, `init` asks and pre-ticks the agents installed on the machine; under `--yes`, none |
 
@@ -56,7 +56,7 @@ rebase dev
 
 Starts both frontend and backend with hot reloading, and regenerates the Drizzle schema and the SDK types (`generated/sdk/`) on start and on every save under `backend/schema/`. The backend it starts also serves the [remote MCP endpoint](/docs/ai/remote-mcp/) at `/mcp` with nothing to configure, unless a `REBASE_MCP_ENABLED` line in the shell or in `.env` decides otherwise; the banner's `MCP:` line prints its URL, and [`rebase mcp connect`](/docs/cli/project/#rebase-mcp) connects an AI client to it.
 
-Both ports are derived from the project's path so several Rebase projects can run
+Both ports are derived from the project's path so several Corabase projects can run
 side by side. Use the URLs `rebase dev` prints. Pin one with `rebase dev --port 3001`.
 
 A static app in `rebase.json` with no build step (no `build`, and `output` is
@@ -292,7 +292,7 @@ rebase status --json        # machine-readable
 ```
 
 ```
-  backend  ·  managed  Rebase's runtime boots your bundle
+  backend  ·  managed  Corabase's runtime boots your bundle
   declared in  backend/resources.ts
   configured by  .env
 
@@ -362,7 +362,7 @@ To see what the platform holds for a project against what its code declares,
 and to remove a provisioned database the code no longer names, see
 [`rebase cloud resources`](/docs/cli/cloud#resources).
 
-`rebase cloud` — every command for Rebase Cloud: auth, project link, deploys, config, databases, resources, compute and more — has [its own page](/docs/cli/cloud).
+`rebase cloud` — every command for Corabase Cloud: auth, project link, deploys, config, databases, resources, compute and more — has [its own page](/docs/cli/cloud).
 
 ### `rebase generate-sdk`
 
@@ -409,7 +409,7 @@ starts:
 | --- | --- |
 | Tables → generated schema | Whether `schema.generated.ts` is stale. |
 | Tables → database | Missing tables, columns, enums, foreign keys and junctions. |
-| Required extensions | A `col.vector()` column needs pgvector, which Rebase installs only where a project declared it. |
+| Required extensions | A `col.vector()` column needs pgvector, which Corabase installs only where a project declared it. |
 | Schema stamp | Whether this database was provisioned from these tables. A hash, so it can say the two disagree and never which is ahead. A `v1:` stamp from a runtime before 0.31 is reported once, with the restamp: `rebase db push`. |
 | Tables → SDK types | Whether the generated typed SDK is stale. |
 | RLS policies | Whether the database's policies match the `rls` you declared, and whether any policy names a role this server cannot use. |
@@ -429,8 +429,8 @@ deployed database.
 runs only the database preflight: whether the role signed-in requests run as
 exists, is restricted and can be switched to, which other logins can switch
 into it, whether every role may connect, and which tables, grants and policies
-Rebase would share with other roles. Each finding names the SQL to run as an
-administrator, the `rls` setting that adapts Rebase to the database instead, or
+Corabase would share with other roles. Each finding names the SQL to run as an
+administrator, the `rls` setting that adapts Corabase to the database instead, or
 both. It reads the catalogue and changes nothing, and exits 1 when a finding is
 a failure. It works on a headless project too. See
 [Running on an existing or shared database](/docs/deployment/existing-database/).
@@ -468,7 +468,7 @@ A scaffolded project runs it for Claude Code after every edit under `backend/sch
 
 ### Commands for a running app
 
-`rebase api`, `rebase data`, `rebase users`, `rebase cron`, `rebase logs`, `rebase functions`, `rebase rls simulate`, `rebase auth login` and `rebase storage ls|cp|rm|url|stat` act on a running app through its API: the local `rebase dev`, a server you name with `--url`, or a Rebase Cloud project with `--project`. See [A running app](/docs/cli/project/).
+`rebase api`, `rebase data`, `rebase users`, `rebase cron`, `rebase logs`, `rebase functions`, `rebase rls simulate`, `rebase auth login` and `rebase storage ls|cp|rm|url|stat` act on a running app through its API: the local `rebase dev`, a server you name with `--url`, or a Corabase Cloud project with `--project`. See [A running app](/docs/cli/project/).
 
 ### `rebase auth`
 
@@ -537,7 +537,7 @@ cannot read past them counts as unread. Before deleting anything, the server
 reads every row and history entry again against the listed files. Then it asks
 for each file again right before deleting it. A file that a row names now,
 that was uploaded again since the scan, or that is gone is kept, and the CLI
-lists it as kept. Files that only tables Rebase does not serve name look
+lists it as kept. Files that only tables Corabase does not serve name look
 unused: check before deleting. Against a backend from 0.25.1 or earlier, the
 CLI scans the old way, inside one request.
 
@@ -555,7 +555,7 @@ report needs `database:read`. Starting a scan, deleting and moving need
 
 ### `rebase skills install`
 
-Install the Rebase reference skills for your AI coding assistants — every `--agent` above:
+Install the Corabase reference skills for your AI coding assistants — every `--agent` above:
 
 ```bash
 rebase skills install

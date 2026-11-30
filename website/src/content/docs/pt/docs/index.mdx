@@ -1,30 +1,30 @@
 ---
-sourceHash: 27ca2cec149d653e
+sourceHash: 46490929c471ff31
 title: Introdução
 sidebar_label: Introdução
-description: O Rebase é o backend de código aberto para Postgres, com um painel de administração para a sua equipe, desenvolvido com React e TypeScript. Defina seu schema em TypeScript e o Rebase gera uma interface CRUD completa, API REST, autenticação, armazenamento e sincronização em tempo real — alimentado por PostgreSQL.
+description: O Corabase é o backend de código aberto para Postgres, com um painel de administração para a sua equipe, desenvolvido com React e TypeScript. Defina seu schema em TypeScript e o Corabase gera uma interface CRUD completa, API REST, autenticação, armazenamento e sincronização em tempo real — alimentado por PostgreSQL.
 ---
 
 import { AdminDemoCarousel } from "../../../../components/demos/AdminDemoCarousel";
 
 <AdminDemoCarousel client:only="react" height={400} showTabs={false} defaultTab={1} autoPlay={false} scale={0.75} />
 
-## O que é o Rebase?
+## O que é o Corabase?
 
-O Rebase é o **backend de código aberto para PostgreSQL**, com um **painel de administração** para a sua equipe, desenvolvido com React e TypeScript. Ele oferece tudo o que você precisa para construir uma aplicação pronta para produção no **PostgreSQL**:
+O Corabase é o **backend de código aberto para PostgreSQL**, com um **painel de administração** para a sua equipe, desenvolvido com React e TypeScript. Ele oferece tudo o que você precisa para construir uma aplicação pronta para produção no **PostgreSQL**:
 
-- **Schema como Código** — Declare suas tabelas do Postgres em TypeScript, cada uma com uma postura de segurança a nível de linha (row-level security) obrigatória. O Rebase gera as tabelas e suas políticas, endpoints de API REST, um SDK tipado e uma interface CRUD completa a partir dessa única fonte da verdade.
+- **Schema como Código** — Declare suas tabelas do Postgres em TypeScript, cada uma com uma postura de segurança a nível de linha (row-level security) obrigatória. O Corabase gera as tabelas e suas políticas, endpoints de API REST, um SDK tipado e uma interface CRUD completa a partir dessa única fonte da verdade.
 - **Painel de Administração Instantâneo** — Um painel elegante e rápido baseado em React, com tabelas em estilo planilha, listas, formulários, quadros Kanban, edição inline e sincronização em tempo real.
 - **Backend Integrado** — Autenticação (senhas, magic links, códigos de uso único, MFA, chaves de API e doze provedores OAuth/OIDC), armazenamento de arquivos (local, S3 ou GCS), Row Level Security, histórico de entidades e tempo real via WebSocket — tudo integrado.
-- **Radicalmente Extensível** — Se você consegue criar em React, você pode adicionar ao Rebase. Campos personalizados, visualizações personalizadas, plugins e acesso total a hooks internos.
+- **Radicalmente Extensível** — Se você consegue criar em React, você pode adicionar ao Corabase. Campos personalizados, visualizações personalizadas, plugins e acesso total a hooks internos.
 
 :::tip
-O Rebase funciona de ambas as formas, e o seu código não muda entre elas. **Faça auto-hospedagem (self-host)** — você é o dono dos dados, do código e da máquina onde ele é executado. Ou faça o deploy do mesmo projeto no **Rebase Cloud** ([app.rebase.pro](https://app.rebase.pro)), que é o mesmo Rebase gerenciado para você; ele já está em produção com tenants reais hoje e sendo liberado em lotes durante o beta privado. Pense nele como uma alternativa de código aberto ao Supabase ou Retool, onde *você* decide quem o opera.
+O Corabase funciona de ambas as formas, e o seu código não muda entre elas. **Faça auto-hospedagem (self-host)** — você é o dono dos dados, do código e da máquina onde ele é executado. Ou faça o deploy do mesmo projeto no **Corabase Cloud** ([app.corabase.dev](https://app.corabase.dev)), que é o mesmo Corabase gerenciado para você; ele já está em produção com tenants reais hoje e sendo liberado em lotes durante o beta privado. Pense nele como uma alternativa de código aberto ao Supabase ou Retool, onde *você* decide quem o opera.
 :::
 
 ## Escolha o seu caminho
 
-O Rebase é um backend e um painel de administração que compartilham um servidor. Comece por aquele que você procura:
+O Corabase é um backend e um painel de administração que compartilham um servidor. Comece por aquele que você procura:
 
 | Eu quero… | Comece aqui | O que você obtém |
 |---|---|---|
@@ -39,14 +39,14 @@ Nenhuma das opções é um caminho sem volta: um projeto headless ganha um paine
 ┌──────────────────────────────────────────────────────┐
 │                 Client Applications                  │
 │  ┌──────────────┐  ┌───────────────────────────────┐ │
-│  │   Your App   │  │   Rebase CMS + Studio         │ │
+│  │   Your App   │  │   Corabase CMS + Studio         │ │
 │  │  (Any Tech)  │  │   Tables / Lists / Kanban     │ │
 │  └──────┬───────┘  └──────────────┬────────────────┘ │
 └─────────┼──────────────────────────┼─────────────────┘
           │  HTTP + WebSocket        │
           ▼                          ▼
 ┌──────────────────────────────────────────────────────┐
-│              Rebase Backend (Node.js + Hono)         │
+│              Corabase Backend (Node.js + Hono)         │
 │  ┌─────────┐ ┌──────┐ ┌─────────┐ ┌───────────────┐  │
 │  │ REST API│ │ Auth │ │ Storage │ │ WebSocket RT  │  │
 │  └────┬────┘ └──┬───┘ └────┬────┘ └──────┬────────┘  │

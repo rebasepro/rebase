@@ -52,7 +52,7 @@ const DIM = "[2m";
 const NC = "[0m";
 
 /**
- * Not part of Rebase's environment contract.
+ * Not part of Corabase's environment contract.
  *
  * Four groups: variables somebody else owns (`NODE_ENV`, dotenv's own),
  * variables a *platform* sets that the runtime reads to work out where it is
@@ -75,12 +75,12 @@ const NOT_OURS = new Map([
     ["DOTENV_CONFIG_QUIET", "dotenv's own preload variable"],
     // libuv's: Node sizes its thread pool from it. Read only to learn how many
     // password hashes a bulk user create can run at once, never to configure
-    // anything of Rebase's.
+    // anything of Corabase's.
     // Node's own: read to hand the parent's flags on to a child process.
     ["NODE_OPTIONS", "Node's own; read to pass the parent's flags on to a child process"],
     ["UV_THREADPOOL_SIZE", "libuv's own; read to size the bulk-create hash concurrency"],
     // Read to *recognise* where the process is running, never set by anyone
-    // configuring Rebase. Documenting them would tell a reader to set a
+    // configuring Corabase. Documenting them would tell a reader to set a
     // variable that decides whether the runtime thinks it is on Cloud Run.
     ["AWS_LAMBDA_FUNCTION_NAME", "AWS sets it; read to detect scale-to-zero"],
     ["CLOUD_RUN_JOB", "Google sets it; read to detect scale-to-zero"],

@@ -1,7 +1,7 @@
 ---
 title: Customizing the Admin
 sidebar_label: Customizing the Admin
-description: How to customize the Rebase admin — building blocks, hooks and places, with tested recipes for singletons, per-user settings, bulk actions, calendar views, dashboards and custom login screens.
+description: How to customize the Corabase admin — building blocks, hooks and places, with tested recipes for singletons, per-user settings, bulk actions, calendar views, dashboards and custom login screens.
 ---
 
 The admin is built from parts you can use yourself. To customize it you write

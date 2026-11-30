@@ -1,5 +1,5 @@
 ---
-sourceHash: d60e60304904c8c2
+sourceHash: b14125a72276830d
 title: "Receta: Dashboard personalizado"
 sidebar_label: Dashboard personalizado
 description: "Cree una página de dashboard con mosaicos de KPI y gráficos: números calculados en SQL, dibujados con los bloques de @rebasepro/ui."
@@ -80,7 +80,7 @@ type Day = { day: string; revenue: number };
 function DashboardView() {
     const client = useRebaseClient<RebaseClient>();
     const read = <T,>(path: string) => () => {
-        if (!client) throw new Error("No Rebase client");
+        if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<T>("dashboard", undefined, { method: "GET", path });
     };
     const summary = useInsightData("dashboard/summary", read<Summary>("summary"));

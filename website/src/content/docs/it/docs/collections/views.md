@@ -1,5 +1,5 @@
 ---
-sourceHash: d3c645c7930945a3
+sourceHash: d7d60763f8e00f1b
 title: Viste
 sidebar_label: Viste
 description: "Fornisci una vista SQL o una vista materializzata in sola lettura con defineView: viste security_invoker regolate dalle tabelle da cui leggono, viste materializzate limitate dai ruoli, aggiornate su richiesta, create da db push."
@@ -32,7 +32,7 @@ scrittura restituisce un `405 TABLE_READ_ONLY`. Scrivi nelle tabelle da cui la v
 la accoda alla migrazione e un avvio gestito la crea nel relativo passaggio dello schema.
 Una vista la cui query non è cambiata non viene toccata; una la cui query è cambiata viene
 eliminata e ricreata, insieme a qualsiasi altra vista che la legge.
-Rebase rifiuta di sostituire una tabella, o una vista che non ha creato, avente già
+Corabase rifiuta di sostituire una tabella, o una vista che non ha creato, avente già
 lo stesso nome.
 
 ## Opzioni
@@ -86,7 +86,7 @@ export const langs = defineView("langs", {
 ```
 
 Postgres non applica la row-level security a una vista materializzata: chiunque abbia il permesso
-di leggerla la legge per intero. Pertanto, Rebase la serve solo ai chiamanti che possiedono uno dei `roles`
+di leggerla la legge per intero. Pertanto, Corabase la serve solo ai chiamanti che possiedono uno dei `roles`
 (`["admin"]` se omesso, che `dataAsAdmin` possiede) e rifiuta chiunque altro
 con `403 VIEW_NOT_READABLE`. Non inserire al suo interno nulla che i relativi lettori non debbano vedere.
 
@@ -111,7 +111,7 @@ POST /api/data/langs/refresh
 ```
 
 `concurrently` continua a servire le vecchie righe mentre quelle nuove vengono calcolate. Richiede
-l'indice univoco creato da Rebase sulle colonne `.primaryKey()`, quindi queste
+l'indice univoco creato da Corabase sulle colonne `.primaryKey()`, quindi queste
 devono essere univoche nel risultato della query. Per eseguire l'aggiornamento secondo una pianificazione, chiama
 `refresh()` da un [cron job](/docs/backend/cron-jobs/). Una vista materializzata può
 avere propri `indexes` (consulta [Indici](/docs/backend/indexes/)), creati sulle sue

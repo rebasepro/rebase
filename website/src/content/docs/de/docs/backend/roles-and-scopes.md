@@ -5,7 +5,7 @@ sidebar_label: Rollen und Scopes
 description: "Was ein Aufrufer tun darf: die Datenebene, die jede Person besitzt, die Admin-Ebene, die durch Rollen gewährt wird, die Scopes, die eine App für sich selbst deklariert, und wie jedes Credential sie trägt."
 ---
 
-Jede Anfrage an ein Rebase-Backend stellt eine Frage: Darf dieser Aufrufer dies tun?
+Jede Anfrage an ein Corabase-Backend stellt eine Frage: Darf dieser Aufrufer dies tun?
 Die Antwort ist ein **Scope**, ein String im Format `resource:action`: `data:read`,
 `users:write`, `cron:read`. Die Session einer Person, ein API-Schlüssel, ein
 MCP-Token und eine Rolle besitzen alle Scopes, und sie verwenden alle dieselben
@@ -249,7 +249,7 @@ Laden der Funktion einen Fehler aus. Ein App-Scope, den das Backend nicht unter
 `admin` ist die einzige integrierte Rolle und sie ist mehr als nur eine Liste von Scopes:
 
 - Sie besitzt jeden Scope der Admin-Ebene, einschließlich `keys:*`.
-- Es ist eine Rolle, die die Datenbank erkennt. Die Standard-Policies, die Rebase zu
+- Es ist eine Rolle, die die Datenbank erkennt. Die Standard-Policies, die Corabase zu
   jeder Tabelle hinzufügt, lassen sie zu, sodass ein Admin jede Zeile einer Tabelle
   lesen und schreiben kann, die diese beibehält. Eine Tabelle mit
   `defaultPolicies: false` verwirft sie.

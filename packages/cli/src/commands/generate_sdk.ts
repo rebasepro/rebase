@@ -30,7 +30,7 @@ interface GenerateSDKArgs {
      * Where to read the schema from instead of local source.
      *
      * `link` uses this checkout's linked project; anything else is treated as
-     * the base URL of a Rebase backend. This is what lets a repository that
+     * the base URL of a Corabase backend. This is what lets a repository that
      * contains no tables — a separate frontend, a second web app — generate
      * a typed client from the project it talks to.
      */
@@ -263,7 +263,7 @@ ${chalk.bold("Options")}
 ${chalk.bold("Examples")}
   rebase generate-sdk                              From backend/schema
   rebase generate-sdk --from link                  From the linked project
-  rebase generate-sdk --from https://api.acme.com  From any Rebase backend
+  rebase generate-sdk --from https://api.acme.com  From any Corabase backend
   rebase generate-sdk --register                   Type context.data and rebase.dataAsAdmin too
 `.trim());
 }
@@ -355,7 +355,7 @@ async function fetchRemoteTables(
 
     if (response.status === 404) {
         console.log(chalk.red("  ✗ This server has no contract endpoint."));
-        console.log(chalk.gray("    It needs to be running Rebase 0.11 or newer."));
+        console.log(chalk.gray("    It needs to be running Corabase 0.11 or newer."));
         process.exit(1);
     }
 
@@ -376,7 +376,7 @@ async function fetchRemoteTables(
         if (Array.isArray(field("collections"))) {
             // A server from before tables: its contract lists collections, a
             // shape this CLI no longer generates from.
-            console.log(chalk.red("  ✗ This server answers the contract with collections: it runs a Rebase release from before tables."));
+            console.log(chalk.red("  ✗ This server answers the contract with collections: it runs a Corabase release from before tables."));
             console.log(chalk.gray("    Upgrade the server to a release that serves `tables`, or generate from this project's"));
             console.log(chalk.gray("    own backend/schema by running `rebase generate-sdk` without --from."));
             process.exit(1);
@@ -508,7 +508,7 @@ export async function generateSdkCommand(args: GenerateSDKArgs): Promise<void> {
         : path.join(cwd, output);
 
     console.log("");
-    console.log(chalk.bold("  🔧 Rebase SDK Generator"));
+    console.log(chalk.bold("  🔧 Corabase SDK Generator"));
     console.log("");
 
     let tables: TableDescriptor[];

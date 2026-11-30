@@ -17,8 +17,8 @@ These are the `### Breaking` entries 0.30 carries for an app on 0.29.
 that does not set `auth.cookieAuth`, and a caller of it that reads the refresh
 token out of the response body without sending `x-rebase-auth-flow: json`: a
 hand-written mobile client, a `curl` script, a `@rebasepro/client` older than
-0.29 in json mode. A backend run by the Rebase runtime (`rebase dev`, a bundle,
-Rebase Cloud) and the ejected template already had it on, so nothing changes
+0.29 in json mode. A backend run by the Corabase runtime (`rebase dev`, a bundle,
+Corabase Cloud) and the ejected template already had it on, so nothing changes
 there.
 
 **What changed:** `cookieAuth` is on unless you set it. Sign-in and refresh

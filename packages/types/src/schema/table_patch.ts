@@ -146,7 +146,7 @@ export interface CreateTablePatch {
  * through the one printer, and export it from the index.
  *
  * The description states the table exactly as the database has it (column
- * types, defaults, keys, foreign keys as `belongsTo`, enums, types Rebase does
+ * types, defaults, keys, foreign keys as `belongsTo`, enums, types Corabase does
  * not create as `col.custom()`), so planning the adopted table changes nothing
  * in the database. Edits the person made on top of it follow as their own
  * operations, naming the adopted table by its slug.

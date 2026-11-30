@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/server",
   "version": "0.38.1",
-  "description": "Backend core of Rebase, the open-source Postgres BaaS — REST, auth, RLS, realtime, storage, functions and cron over your Postgres",
+  "description": "Backend core of Corabase, the open-source Postgres BaaS — REST, auth, RLS, realtime, storage, functions and cron over your Postgres",
   "keywords": [
+    "corabase",
     "rebase",
     "cms",
     "admin",
@@ -14,7 +15,7 @@
     "baas",
     "backend-as-a-service"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },
@@ -27,7 +28,7 @@
     "url": "https://github.com/sponsors/rebasepro"
   },
   "license": "MIT",
-  "author": "Rebase",
+  "author": "Corabase",
   "type": "module",
   "main": "./dist/index.es.js",
   "module": "./dist/index.es.js",

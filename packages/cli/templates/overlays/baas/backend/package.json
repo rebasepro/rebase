@@ -1,7 +1,7 @@
 {
     "name": "{{PROJECT_NAME}}-backend",
     "version": "1.0.0",
-    "description": "Rebase BaaS — headless PostgreSQL API",
+    "description": "Corabase BaaS — headless PostgreSQL API",
     "type": "module",
     "scripts": {
         "build": "tsc && rebase normalize-imports dist"

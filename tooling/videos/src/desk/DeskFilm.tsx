@@ -124,7 +124,7 @@ const Close: React.FC = () => {
                             transform: `translateY(${(1 - url) * 108}%)`,
                         }}
                     >
-                        rebase.pro
+                        corabase.dev
                     </div>
                 </div>
                 <div

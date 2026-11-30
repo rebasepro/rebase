@@ -126,7 +126,7 @@ Mantenha a hierarquia: em cada tema, frame, sheet e card devem se distanciar uns
 
 Por padrão, o admin segue o sistema operacional, exibe um botão de alternância de tema e memoriza a escolha do usuário.
 
-Para disponibilizar apenas um único tema, controle o modo você mesmo. Passe para o `<Rebase>` um `modeController` cujo `setMode` ignore a alternância, e adicione a classe correspondente na tag `<html>` — com o seu próprio controller, o Rebase não altera as classes da página:
+Para disponibilizar apenas um único tema, controle o modo você mesmo. Passe para o `<Rebase>` um `modeController` cujo `setMode` ignore a alternância, e adicione a classe correspondente na tag `<html>` — com o seu próprio controller, o Corabase não altera as classes da página:
 
 ```tsx
 import type { ModeController } from "@rebasepro/app";

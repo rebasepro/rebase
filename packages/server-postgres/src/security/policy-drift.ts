@@ -87,7 +87,7 @@ export interface PolicyDrift {
      *
      * `forced` reports `relforcerowsecurity`, which is what also subjects the
      * table's *owner* to its policies. Its absence is not drift on its own —
-     * Rebase does not connect as the owner in the request path — so it is
+     * Corabase does not connect as the owner in the request path — so it is
      * reported for context rather than raised as a failure.
      */
     rlsDisabled: { schema: string; table: string; forced: boolean }[];
@@ -378,7 +378,7 @@ export async function checkPolicyDrift(
 ): Promise<PolicyDrift> {
     const adminLive = await resolveAdminPolicies(client, options.adminRoleAvailable);
     const expected = expectedPolicies(compiledTables, adminLive);
-    // A live companion is Rebase's only where a boot could have written it:
+    // A live companion is Corabase's only where a boot could have written it:
     // the admin switch live, and nothing but the admin request roles holding
     // its role. Otherwise it is an orphan — and push drops it.
     const companions = adminLive && await companionsSafe(client)
@@ -409,7 +409,7 @@ export async function checkPolicyDrift(
     // with RLS disabled matches every expected policy on every field compared
     // below, so this has to be asked separately or it cannot be asked at all.
     // External tables are checked for `relrowsecurity` too (their policies live
-    // outside Rebase, so RLS still has to be on); unmanaged tables are skipped.
+    // outside Corabase, so RLS still has to be on); unmanaged tables are skipped.
     const expectedTables = [...new Map(
         expected.map((p) => [`${p.schema}.${p.table}`, { schema: p.schema, table: p.table }])
     ).values()];
@@ -473,7 +473,7 @@ export async function checkPolicyDrift(
     for (const [key, got] of liveByKey) {
         if (expectedByKey.has(key)) continue;
         // Policies on `rls: "external"` / `rls: "unmanaged"` tables live outside
-        // Rebase by declaration, so they are never orphaned drift.
+        // Corabase by declaration, so they are never orphaned drift.
         if (nonManagedTables.has(`${got.schema}.${got.table}`)) continue;
         // A table built-in auth serves and provisions itself, where no project
         // table is it: its policies are the boot's, not the project's strays.

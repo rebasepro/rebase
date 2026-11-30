@@ -113,7 +113,7 @@ export function useAuthSubscription(authClient?: AuthClient): AuthController {
                     //
                     // Everything else is. This used to swallow the lot with
                     // "Ignore, user just isn't logged in", leaving `authError`
-                    // — a field this controller declares and `Rebase` renders a
+                    // — a field this controller declares and `Corabase` renders a
                     // full-screen "Error loading auth" view for — permanently
                     // undefined. So the view was unreachable, and a backend that
                     // was down, misconfigured, or blocked by CORS looked exactly

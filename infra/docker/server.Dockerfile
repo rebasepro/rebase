@@ -1,4 +1,4 @@
-# The official Rebase runtime image.
+# The official Corabase runtime image.
 #
 # It contains the engine and nothing of any particular project. A project is
 # supplied as a **bundle** mounted at /bundle, which is what makes the two

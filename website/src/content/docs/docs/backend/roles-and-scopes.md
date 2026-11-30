@@ -4,7 +4,7 @@ sidebar_label: Roles and scopes
 description: "What a caller may do: the data plane every person holds, the admin plane that roles grant, the scopes an app declares for itself, and how each credential carries them."
 ---
 
-Every request to a Rebase backend asks one question: may this caller do this?
+Every request to a Corabase backend asks one question: may this caller do this?
 The answer is a **scope**, a string named `resource:action`: `data:read`,
 `users:write`, `cron:read`. A person's session, an API key, an MCP token and a
 role all hold scopes, and they all use the same strings. A grant reads the same
@@ -234,7 +234,7 @@ administrator too, `500 SCOPE_NOT_DECLARED`.
 `admin` is the one built-in role, and it is more than a list of scopes:
 
 - It holds every admin-plane scope, `keys:*` included.
-- It is a role the database sees. The default policies Rebase adds to each
+- It is a role the database sees. The default policies Corabase adds to each
   table admit it, so an admin reads and writes every row of a table that keeps
   them. A table with `defaultPolicies: false` drops them.
 - Only an admin can grant `admin`. A role that lists every admin-plane scope is

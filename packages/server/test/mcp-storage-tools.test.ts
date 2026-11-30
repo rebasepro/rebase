@@ -13,7 +13,7 @@ import { fakeDataDriver } from "./helpers/server-b-fakes";
 
 /**
  * The read-only storage tools the platform's MCP endpoint serves to the hosted
- * Rebase connector: what they answer, and what they refuse — a bucket the
+ * Corabase connector: what they answer, and what they refuse — a bucket the
  * source does not serve, a key that climbs, a source outside the grant, an
  * object the app's storage rule withholds.
  */

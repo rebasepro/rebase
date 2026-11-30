@@ -1,8 +1,8 @@
 ---
-sourceHash: 2564e6bc51f454da
+sourceHash: dc366d3a64025ba2
 title: Admin anpassen
 sidebar_label: Admin anpassen
-description: So passen Sie den Rebase-Admin an – Bausteine, Hooks und Orte, mit getesteten Rezepten für Singletons, benutzerspezifische Einstellungen, Massenaktionen, Kalenderansichten, Dashboards und eigene Login-Bildschirme.
+description: So passen Sie den Corabase-Admin an – Bausteine, Hooks und Orte, mit getesteten Rezepten für Singletons, benutzerspezifische Einstellungen, Massenaktionen, Kalenderansichten, Dashboards und eigene Login-Bildschirme.
 ---
 
 Die Admin-Oberfläche ist aus Komponenten aufgebaut, die Sie selbst verwenden können. Um sie anzupassen, schreiben Sie eine gewöhnliche React-Komponente und platzieren sie an einem bestimmten Ort. Das ist das gesamte Modell:

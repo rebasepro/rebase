@@ -1,6 +1,6 @@
 # @rebasepro/ui
 
-React component library and design system for the Rebase ecosystem. Built on Radix UI primitives, Tailwind CSS, and lucide-react icons.
+React component library and design system for the Corabase ecosystem. Built on Radix UI primitives, Tailwind CSS, and lucide-react icons.
 
 ## Installation
 
@@ -19,7 +19,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/ui` provides all the shared UI primitives used across Rebase packages (`@rebasepro/studio`, `@rebasepro/cms`, etc.). It wraps Radix UI components with Rebase's design tokens and Tailwind styling, and re-exports lucide-react icons so other packages don't need direct icon dependencies.
+`@rebasepro/ui` provides all the shared UI primitives used across Corabase packages (`@rebasepro/studio`, `@rebasepro/cms`, etc.). It wraps Radix UI components with Corabase's design tokens and Tailwind styling, and re-exports lucide-react icons so other packages don't need direct icon dependencies.
 
 Import the stylesheet in your app:
 

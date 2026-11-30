@@ -1,5 +1,5 @@
 ---
-sourceHash: eb2b1e4f16ef2812
+sourceHash: 362b02517a300411
 title: Cron su più istanze
 sidebar_label: Cron su più istanze
 description: "Come si comportano i cron job con più di un processo server: un'esecuzione per slot, uno slot perso a causa di un riavvio, una pausa rispettata da ogni replica ed esecuzioni che non si sovrappongono mai."
@@ -95,9 +95,9 @@ svanisce al riavvio.
 
 ## Protezione dalla concorrenza
 
-Per garantire stabilità durante l'esecuzione di operazioni che richiedono molte risorse, Rebase implementa un rigoroso **lock di esecuzione a concorrenza singola** per ID di job:
+Per garantire stabilità durante l'esecuzione di operazioni che richiedono molte risorse, Corabase implementa un rigoroso **lock di esecuzione a concorrenza singola** per ID di job:
 - **Sovrapposizioni pianificate**: Se il tick pianificato di un job scatta mentre l'esecuzione precedente è ancora in corso, lo scheduler salta il tick e pianifica immediatamente la successiva esecuzione candidata.
-- **Collisioni da trigger manuale**: Se un operatore attiva manualmente un job già in esecuzione tramite Rebase Studio o la REST API, la richiesta risponde con `409` e con il codice `CRON_JOB_ALREADY_EXECUTING`, proteggendo il worker attivo. `details.log` contiene la voce di salto descritta di seguito.
+- **Collisioni da trigger manuale**: Se un operatore attiva manualmente un job già in esecuzione tramite Corabase Studio o la REST API, la richiesta risponde con `409` e con il codice `CRON_JOB_ALREADY_EXECUTING`, proteggendo il worker attivo. `details.log` contiene la voce di salto descritta di seguito.
 
 In entrambi i casi viene scritta una riga in `rebase.cron_logs`, in modo che il salto sia presente
 nella cronologia delle esecuzioni anziché solo nel log del processo:

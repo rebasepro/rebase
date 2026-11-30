@@ -1,12 +1,12 @@
 ---
-sourceHash: c4c752011dc403fc
+sourceHash: 45287aaccd50b0cc
 title: MCP Server
 sidebar_label: MCP Server
-description: "Connetti Claude Code, Cursor, Gemini CLI o qualsiasi client MCP a un progetto Rebase: i 53 tool che espone, le credenziali con cui si autentica e il loopback gate posto tra un agente e la produzione."
+description: "Connetti Claude Code, Cursor, Gemini CLI o qualsiasi client MCP a un progetto Corabase: i 53 tool che espone, le credenziali con cui si autentica e il loopback gate posto tra un agente e la produzione."
 ---
 
 `@rebasepro/mcp` è un server [Model Context Protocol](https://modelcontextprotocol.io)
-che fornisce a un assistente IA veri strumenti operativi su un progetto Rebase: leggere e
+che fornisce a un assistente IA veri strumenti operativi su un progetto Corabase: leggere e
 scrivere righe, gestire utenti, eseguire migrazioni, invocare funzioni, controllare il dev
 server.
 
@@ -21,8 +21,8 @@ la tua applicazione. Si tratta di qualcosa di diverso, con un differente modello
 consulta [L'endpoint MCP remoto](/docs/ai/remote-mcp/).
 
 :::tip[Usi Claude sul web, desktop o mobile?]
-Aggiungi invece il [connettore Rebase](/docs/ai/rebase-connector/):
-`https://app.rebase.pro/mcp`, una sola volta, per ogni progetto eseguito su Rebase Cloud
+Aggiungi invece il [connettore Corabase](/docs/ai/rebase-connector/):
+`https://app.corabase.dev/mcp`, una sola volta, per ogni progetto eseguito su Corabase Cloud
 o sui tuoi server. Questa pagina riguarda il server locale che un assistente di codifica avvia
 all'interno di un progetto.
 :::
@@ -193,12 +193,12 @@ solo un'assenza di configurazione.
 Le opzioni 2 e 3 corrispondono alla **service key** — un segreto di amministrazione privo di restrizioni di ambito (unscoped). Il backend
 la risolve in `uid: "service"`, `roles: ["admin"]`, `isAdmin: true`. Tale
 identità possiede ogni [scope](/docs/backend/roles-and-scopes/) e soddisfa le
-policy `_default_admin_read` / `_default_admin_write` che Rebase inserisce in
+policy `_default_admin_read` / `_default_admin_write` che Corabase inserisce in
 ogni tabella che non ha impostato `defaultPolicies: false`.
 
 Quindi la risposta sincera a "l'RLS impone ancora dei vincoli?" è: l'RLS *viene eseguito* — il
 driver effettua il downgrade al ruolo `rebase_user` — e poi una policy scritta
-da Rebase stesso concede a tale identità l'accesso a tutto. La lettura di ogni riga di ogni
+da Corabase stesso concede a tale identità l'accesso a tutto. La lettura di ogni riga di ogni
 tabella è il **comportamento previsto per progettazione nella configurazione predefinita**, non un
 bypass.
 
@@ -241,7 +241,7 @@ rilevi automaticamente una service key:
 Due cose che questo **non** fa, entrambe importanti da sapere prima di farvi affidamento:
 
 - **Non restringe i tool della CLI.** `rebase_db_push`, `rebase_db_migrate`,
-  `rebase_doctor` e i tool dei branch avviano la CLI di Rebase, che si connette con
+  `rebase_doctor` e i tool dei branch avviano la CLI di Corabase, che si connette con
   `DATABASE_URL` e non vede minimamente il tuo token. Il loopback gate descritto di seguito è
   l'unica protezione posta davanti a questi ultimi.
 - **Una chiave può accedere a un tool di amministrazione solo con lo scope richiesto da quel tool.** `list_users` e
@@ -265,7 +265,7 @@ guida completa sulla definizione degli scope delle chiavi.
 
 ### Rendere una tabella del tutto inaccessibile
 
-Il motivo per cui una credenziale di amministrazione legge tutto risiede nella policy di base che Rebase
+Il motivo per cui una credenziale di amministrazione legge tutto risiede nella policy di base che Corabase
 inserisce in ogni tabella, concedendo l'accesso al contesto server attendibile e al
 ruolo `admin`. Una tabella può escludere tale comportamento di base e assumersi la piena
 responsabilità del proprio RLS:
@@ -312,13 +312,13 @@ soggetto al blocco, quindi un eventuale tool aggiunto in seguito risulterà prot
   `rebase_db_branch_list`, `rebase_db_branch_info`, `rebase_db_branch_diff`, `query_table`,
   `get_row`, `list_users`, `list_roles`, `storage_list_objects`,
   `storage_get_download_url`, `cron_list_jobs`, `cron_get_job`, `cron_get_job_logs`,
-  `rebase_dev_logs`, e le letture di Rebase Cloud `rebase_cloud_status`,
+  `rebase_dev_logs`, e le letture di Corabase Cloud `rebase_cloud_status`,
   `rebase_cloud_logs`, `rebase_cloud_env_list`, `rebase_cloud_deployments_list`.
-- **Non soggetti a gate — scritture su Rebase Cloud:** `rebase_cloud_provision`,
+- **Non soggetti a gate — scritture su Corabase Cloud:** `rebase_cloud_provision`,
   `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback`.
   Il provisioning crea un progetto; gli altri modificano un progetto di produzione. Nessuno
   di essi passa attraverso `baseUrl` o `DATABASE_URL`, che sono gli unici parametri che il gate può
-  verificare. Consulta [Rebase Cloud](#rebase-cloud) per le protezioni poste davanti ad essi.
+  verificare. Consulta [Corabase Cloud](#corabase-cloud) per le protezioni poste davanti ad essi.
 - **Non soggetti a gate — solo locali:** `rebase_schema_introspect`, `rebase_db_branch_switch`, `rebase_schema_generate`, `rebase_db_generate`,
   `rebase_generate_sdk`, i tool del dev-server e i tool del registro progetti.
   Questi scrivono file locali o stato locale e non hanno alcuna destinazione remota da controllare.
@@ -430,7 +430,7 @@ prima `rebase_project_current`.
 
 ### Su quale progetto agisce una chiamata
 
-`activeProject` è a livello di intera macchina, e un server viene spesso installato una sola volta per l'intera macchina. Pertanto, ogni tool che agisce su un progetto (tutti tranne i tool di registro `rebase_project_*`, `rebase_cloud_projects_list`, `rebase_cloud_provision` e `rebase_dev_logs`) risolve il proprio progetto **per singola chiamata**, e accetta un parametro opzionale `project`: il nome di un progetto registrato, oppure uno slug o id di Rebase Cloud. La chiamata viene verificata a fronte del collegamento Cloud (`.rebase/cloud.json`) della directory in cui opera la sessione: la prima [root](https://modelcontextprotocol.io/specification/latest/client/roots) del client, altrimenti la directory di lavoro del server.
+`activeProject` è a livello di intera macchina, e un server viene spesso installato una sola volta per l'intera macchina. Pertanto, ogni tool che agisce su un progetto (tutti tranne i tool di registro `rebase_project_*`, `rebase_cloud_projects_list`, `rebase_cloud_provision` e `rebase_dev_logs`) risolve il proprio progetto **per singola chiamata**, e accetta un parametro opzionale `project`: il nome di un progetto registrato, oppure uno slug o id di Corabase Cloud. La chiamata viene verificata a fronte del collegamento Cloud (`.rebase/cloud.json`) della directory in cui opera la sessione: la prima [root](https://modelcontextprotocol.io/specification/latest/client/roots) del client, altrimenti la directory di lavoro del server.
 
 | La chiamata | La directory della sessione | Risultato |
 |---|---|---|
@@ -446,10 +446,10 @@ I token sono memorizzati in tale registro **in chiaro**. Si tratta di un file ne
 directory contenente credenziali di amministratore per ogni progetto registrato; trattalo
 con la dovuta cautela.
 
-## Rebase Cloud
+## Corabase Cloud
 
 Otto tool portano un'app da questa directory a un backend attivo su
-[Rebase Cloud](/docs/deployment/cloud/) e la mantengono in esecuzione. Ciascuno di essi avvia
+[Corabase Cloud](/docs/deployment/cloud/) e la mantengono in esecuzione. Ciascuno di essi avvia
 `rebase cloud <command> --json` nella directory del progetto attivo: lo stesso
 comando che eseguirebbe una persona, evitando così disallineamenti dovuti a implementazioni separate.
 
@@ -548,7 +548,7 @@ argomento non dichiarato.
 
 53 tool, suddivisi in dieci gruppi: schema e database, pianificazione dello schema, documenti, utenti
 e ruoli, storage, cron, funzioni, dev server, registro progetti e
-Rebase Cloud.
+Corabase Cloud.
 Ognuno di essi, con i requisiti e l'eventuale blocco da parte del gate verso una destinazione
 non locale, è documentato nel [riferimento dei tool MCP](/docs/ai/mcp-tool-reference).
 
@@ -575,7 +575,7 @@ vedrà la risorsa tra quelle disponibili.
 
 ## Skills
 
-Il server fornisce inoltre le 24 [skill per agenti Rebase](/docs/ai/skills/) tramite
+Il server fornisce inoltre le 24 [skill per agenti Corabase](/docs/ai/skills/) tramite
 l'estensione MCP skills. Un client con revisione del protocollo 2026-07-28 o successiva
 ne carica una quando necessario. In Claude Code sono ad esempio `/rebase:rebase-tables` e
 simili. Senza `@rebasepro/agent-skills`, il server si avvia senza di esse e lo

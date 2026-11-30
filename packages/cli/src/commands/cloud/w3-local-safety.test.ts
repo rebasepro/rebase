@@ -27,7 +27,7 @@ import { envCommand } from "./env";
 const PROJECT_ID = "0b6f2a4e-1c3d-4e5f-8a9b-0c1d2e3f4a5b";
 
 describe("browserOpener", () => {
-    const url = "https://app.rebase.pro/claim/abc?next=1&calc=1";
+    const url = "https://app.corabase.dev/claim/abc?next=1&calc=1";
 
     it("opens a URL on Windows without cmd.exe, the URL one argument as it is", () => {
         const opener = browserOpener(url, "win32");
@@ -65,7 +65,7 @@ describe("openUrl", () => {
     });
 
     it("spawns the opener with no shell", () => {
-        openUrl("https://app.rebase.pro/projects/p?a=1&b=2");
+        openUrl("https://app.corabase.dev/projects/p?a=1&b=2");
 
         expect(spawn).toHaveBeenCalledTimes(1);
         const options = vi.mocked(spawn).mock.calls[0][2];
@@ -167,11 +167,11 @@ describe("REBASE_TOKEN and a linked control plane", () => {
     });
 
     it("is used for the platform's own control plane", async () => {
-        linkedTo("https://app.rebase.pro");
+        linkedTo("https://app.corabase.dev");
 
         const { url } = await requireClient(argv("status"));
 
-        expect(url).toBe("https://app.rebase.pro");
+        expect(url).toBe("https://app.corabase.dev");
     });
 });
 
@@ -201,7 +201,7 @@ describe("rebase cloud env pull", () => {
     });
 
     it.skipIf(process.platform === "win32")("leaves a replaced world-readable .env owner-only", async () => {
-        const root = linkedTo("https://app.rebase.pro");
+        const root = linkedTo("https://app.corabase.dev");
         const out = path.join(root, ".env");
         fs.writeFileSync(out, "OLD=1\n", { mode: 0o644 });
         fs.chmodSync(out, 0o644);

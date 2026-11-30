@@ -11,7 +11,7 @@ import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 /**
  * Filtering *inside* a jsonb column — `?metadata->>country=eq.US`.
  *
- * Rebase has had jsonb columns since it had columns, and no way to ask a
+ * Corabase has had jsonb columns since it had columns, and no way to ask a
  * question about what is in one: a filter could compare the whole document and
  * nothing else, so "orders whose metadata says the country is US" meant a
  * custom function or reading the table into the app.

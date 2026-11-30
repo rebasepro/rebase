@@ -10,7 +10,7 @@ import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@re
  * `securityRules` alone, so the four policies the generator *injects* —
  * `<table>_default_admin_read` and the three `_default_admin_write_*` — came
  * back as drift on every table in the project: badged "DB Only", with a button
- * offering to import Rebase's own defaults into the codebase that produced
+ * offering to import Corabase's own defaults into the codebase that produced
  * them. The admin panel's RLS tab derived a different subset by hand and got it
  * right, which is why the two disagreed.
  *

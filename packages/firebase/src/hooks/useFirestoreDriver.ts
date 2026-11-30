@@ -915,7 +915,7 @@ const createRowFromDocument = (
 /**
  * Recursive function that converts Firestore data types into CMS or plain
  * JS types.
- * Rebase uses Javascript dates internally instead of Firestore timestamps.
+ * Corabase uses Javascript dates internally instead of Firestore timestamps.
  * This makes it easier to interact with the rest of the libraries and
  * bindings.
  *

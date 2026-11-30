@@ -214,7 +214,7 @@ describe("fetchBundle", () => {
     });
 
     it("refuses something that unpacked without a manifest", async () => {
-        // Not a Rebase bundle, or truncated. Booting on it would surface much
+        // Not a Corabase bundle, or truncated. Booting on it would surface much
         // later as an empty schema.
         await expect(fetchBundle({
             url: URL_,
@@ -359,7 +359,7 @@ describe("the marker this looks for is the one bundles carry", () => {
      * the CLI writes `manifest.json` and `loadBundle` reads `manifest.json`. The
      * only thing that ever produced it was the fixture in this suite, which
      * wrote the marker it then asserted on. So every test passed and every real
-     * download was rejected as "not a Rebase bundle", on Cloud Run and under the
+     * download was rejected as "not a Corabase bundle", on Cloud Run and under the
      * chart's `bundle.mode: url` alike.
      *
      * A fixture that invents its own subject can only ever agree with itself.
@@ -925,7 +925,7 @@ describe("usableBundleFallback", () => {
      * match the URL, which includes every tenant provisioned before the source
      * marker existed. On those the fetch path had never run, and on 2026-08-30
      * it turned out not to work: runtime 1.19.0 failed every rollout with
-     * "Failed to start the Rebase runtime" while a complete bundle sat unused
+     * "Failed to start the Corabase runtime" while a complete bundle sat unused
      * at /bundle. Serving possibly-stale code with a loud error beats serving
      * none at all.
      */

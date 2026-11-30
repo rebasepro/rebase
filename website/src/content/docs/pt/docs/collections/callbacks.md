@@ -1,5 +1,5 @@
 ---
-sourceHash: 1487ed768dd198b7
+sourceHash: bb446e0096fe665a
 title: Hooks de tabela
 sidebar_label: Hooks de tabela
 description: "Execute código no servidor em cada etapa do ciclo de vida de uma tabela com hooks: restrinja leituras, mascare campos, valide e complete gravações, reaja a salvamentos e exclusões e transforme colunas individuais."
@@ -79,7 +79,7 @@ Um gravador não os executa: **o sistema de autenticação**. O registro, login 
 OAuth e o gerenciamento de usuários por administradores gravam diretamente na tabela
 de usuários. Consulte [A tabela de usuários](/docs/schema/auth-table/#what-does-not-run-for-auth-writes).
 
-Uma tabela gravada pelo CMS diretamente no navegador, sem nenhum servidor Rebase
+Uma tabela gravada pelo CMS diretamente no navegador, sem nenhum servidor Corabase
 no caminho da requisição, nunca alcança esses hooks. O CMS possui hooks próprios
 no lado do navegador para esse caso, descritos com as personalizações do CMS.
 

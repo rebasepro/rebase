@@ -12,7 +12,7 @@ import { logger } from "../src/utils/logger";
  * This had no test because the code it came from ended in `process.exit(1)`,
  * and what a dying process said on its way out is exactly the thing nobody
  * checks. A duplicate slug in a scaffold therefore reached its author as
- * `❌ [ERROR] Failed to start the Rebase runtime {"error":{"name":"Error",
+ * `❌ [ERROR] Failed to start the Corabase runtime {"error":{"name":"Error",
  * "message":"1 problem(s) in the collection config.\n\n…","stack":"… at
  * assertCollectionConfigs (…/dist/index.es.js:727:8) …"}}` — the validator's
  * carefully composed multi-line answer, escaped into one field of a 3 KB blob,
@@ -58,7 +58,7 @@ describe("reportBootFailure", () => {
         // message into JSON.
         expect(errors[0].data).toBeUndefined();
         expect(errors.map(l => l.message).join("\n")).not.toContain("{\"error\":");
-        expect(errors.map(l => l.message).join("\n")).not.toContain("Failed to start the Rebase runtime");
+        expect(errors.map(l => l.message).join("\n")).not.toContain("Failed to start the Corabase runtime");
     });
 
     it("keeps the stack, at debug", () => {
@@ -88,7 +88,7 @@ describe("reportBootFailure", () => {
         reportBootFailure(err, log, { NODE_ENV: "development" });
 
         const errors = lines.filter(l => l.level === "error").map(l => l.message);
-        expect(errors[0]).toContain("Failed to start the Rebase runtime");
+        expect(errors[0]).toContain("Failed to start the Corabase runtime");
         expect(errors.join("\n")).toContain("connect ECONNREFUSED 10.0.0.4:5432");
     });
 
@@ -153,7 +153,7 @@ describe("reportBootFailure", () => {
 
         // `troubleshooting.md` tells operators the chain is under `error.cause`
         // in JSON logs, so it has to be on the line there.
-        const headline = lines.find(l => l.message === "Failed to start the Rebase runtime");
+        const headline = lines.find(l => l.message === "Failed to start the Corabase runtime");
         expect(headline?.level).toBe("error");
         expect((headline?.data?.error as Error).cause).toBe(cause);
     });

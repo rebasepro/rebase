@@ -1,6 +1,6 @@
 # The remote MCP endpoint (agents, as the signed-in user)
 
-A Rebase project can serve `/mcp`, so an AI client — Claude, an IDE, an agent —
+A Corabase project can serve `/mcp`, so an AI client — Claude, an IDE, an agent —
 reads and writes it **as the person who authorized it**, with every row filtered
 by that person's own row-level security.
 
@@ -199,7 +199,7 @@ A backend can serve its own tools on `/mcp` in place of the data tools:
 server, the consent screen, the token checks and everything below stay the
 same; the scope vocabulary (`McpScopeVocabulary`) is what discovery
 advertises, what authorize keeps from a request, and how the consent screen
-words each line. The Rebase Cloud control plane serves the hosted connector
+words each line. The Corabase Cloud control plane serves the hosted connector
 this way ([hosted-mcp-connector.md](hosted-mcp-connector.md)).
 
 Every tool is listed with a `title` and MCP's `annotations` (`readOnlyHint`,

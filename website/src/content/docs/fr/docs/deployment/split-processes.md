@@ -1,5 +1,5 @@
 ---
-sourceHash: afeb7a05b191470d
+sourceHash: 080f57a9a0608cd6
 title: Découpage en plusieurs processus
 sidebar_label: Processus découpés
 description: Exécutez un même bundle sous la forme de plusieurs processus coopérants — une API, une couche de fonctions, un worker — à partir de la même image de runtime publiée, afin qu'une fonction personnalisée lourde ne concurrence plus l'API de données.
@@ -7,7 +7,7 @@ description: Exécutez un même bundle sous la forme de plusieurs processus coop
 
 ## Vue d'ensemble
 
-Un déploiement Rebase est normalement constitué d'un seul processus qui sert tout : l'API de données,
+Un déploiement Corabase est normalement constitué d'un seul processus qui sert tout : l'API de données,
 l'authentification, le stockage, vos fonctions personnalisées, le cron et la file de jobs. C'est la configuration
 idéale pour presque tous les déploiements et elle reste celle par défaut.
 

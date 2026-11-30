@@ -45,7 +45,7 @@ function unresolvedIdentity(): { error: { message: string; code: string } } {
     return {
         error: {
             message:
-                "This route's identity was never resolved: no Rebase auth middleware ran " +
+                "This route's identity was never resolved: no Corabase auth middleware ran " +
                 "before the guard. A function loaded from the functions directory always " +
                 "has one. This usually means the Hono app was mounted onto your own " +
                 "server directly, bypassing the functions router.",

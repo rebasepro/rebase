@@ -81,7 +81,7 @@ export interface BelongsToRelation extends RelationBase {
      */
     localKey?: string;
     /**
-     * Whether Rebase creates a btree index on {@link localKey}. Defaults to
+     * Whether Corabase creates a btree index on {@link localKey}. Defaults to
      * `true`.
      *
      * Postgres indexes the key a foreign key *points at* but never the column
@@ -94,7 +94,7 @@ export interface BelongsToRelation extends RelationBase {
      *
      * Set `false` for a table so write-heavy that the index costs more than
      * the lookups it serves, or when you keep an index of your own on the
-     * column outside Rebase's `indexes:` block.
+     * column outside Corabase's `indexes:` block.
      */
     index?: boolean;
 }
@@ -248,7 +248,7 @@ export interface ManyToManyRelation extends RelationBase {
  * multi-hop paths, composite keys, or a join whose condition is not a plain
  * foreign key.
  *
- * Read-only. Rebase will not infer how to write through an arbitrary join
+ * Read-only. Corabase will not infer how to write through an arbitrary join
  * chain, and guessing is what this type exists to stop.
  *
  * ```ts
@@ -275,7 +275,7 @@ export interface ViaRelation extends RelationBase {
      * Each step names a table and the columns to join it on; the last step's
      * table is the target. A single-hop chain is writable through a create or
      * update — to-one in one step (the target holds the key), to-many through
-     * one junction table — and a longer one is read-only, because Rebase will
+     * one junction table — and a longer one is read-only, because Corabase will
      * not work out how to write through an arbitrary chain, and guessing is
      * what this kind exists to stop.
      */
@@ -353,11 +353,11 @@ export interface ResolvedRelationBase {
      */
     cardinality: "one" | "many";
     /**
-     * Whether Rebase writes this link through a create or update. True for
+     * Whether Corabase writes this link through a create or update. True for
      * every kind but a multi-hop {@link ResolvedVia}: a `via` is writable when
      * it has a single link to set — a to-one chain of one step (the target
      * holds the key) or a to-many chain through one junction table — and
-     * read-only otherwise, since Rebase will not invent a write for a longer
+     * read-only otherwise, since Corabase will not invent a write for a longer
      * chain.
      */
     writable: boolean;

@@ -1,13 +1,13 @@
 ---
-sourceHash: eb117d132ea516de
+sourceHash: 72e7a6c714154369
 title: Realtime-Abonnements
 sidebar_label: Realtime
-description: Abonnieren Sie Live-Datenänderungen mit dem typisierten Rebase-SDK über WebSocket-basierte Realtime-Listener.
+description: Abonnieren Sie Live-Datenänderungen mit dem typisierten Corabase-SDK über WebSocket-basierte Realtime-Listener.
 ---
 
 ## Übersicht
 
-Das typisierte Rebase-SDK bietet Echtzeit-Datenabonnements über WebSocket. Wenn sich Datensätze auf dem Server ändern, werden Ihre abonnierten Callbacks sofort mit den aktualisierten Daten ausgelöst.
+Das typisierte Corabase-SDK bietet Echtzeit-Datenabonnements über WebSocket. Wenn sich Datensätze auf dem Server ändern, werden Ihre abonnierten Callbacks sofort mit den aktualisierten Daten ausgelöst.
 
 Die WebSocket-Verbindung wird automatisch aufgebaut, sobald eine `websocketUrl` verfügbar ist (standardmäßig von `baseUrl` abgeleitet). Die Wiederverbindung und die Token-Aktualisierung werden automatisch für Sie verwaltet. Ein Ausfall, der länger als etwa 15 Sekunden dauert, wird jedem Abonnement einmalig über `onError` als `CONNECTION_LOST` gemeldet – siehe [Authentifizierung und Wiederverbindung](#authentifizierung-und-wiederverbindung).
 
@@ -293,7 +293,7 @@ await client.realtime.channel(roomCode).join(); // opens with the key
 
 Der Schlüssel wird an die Adresse des Sockets als `?affinity=` angehängt und ersetzt einen bereits in der konfigurierten `websocketUrl` vorhandenen Parameter. `setAffinity(null)` entfernt ihn wieder.
 
-- **Es ist eine Optimierung.** Rebase Cloud nutzt diesen Parameter für das Routing, wenn ein Projekt auf mehreren Instanzen läuft. Bei Self-Hosting oder hinter einem Proxy, der diesen Hash nicht auswertet, bleibt er wirkungslos, und Channels funktionieren wie gewohnt: Der Bus überträgt weiterhin alles, was instanzübergreifend ist – einschließlich einer Gruppe, die durch ein Scale-up getrennt wurde.
+- **Es ist eine Optimierung.** Corabase Cloud nutzt diesen Parameter für das Routing, wenn ein Projekt auf mehreren Instanzen läuft. Bei Self-Hosting oder hinter einem Proxy, der diesen Hash nicht auswertet, bleibt er wirkungslos, und Channels funktionieren wie gewohnt: Der Bus überträgt weiterhin alles, was instanzübergreifend ist – einschließlich einer Gruppe, die durch ein Scale-up getrennt wurde.
 - **Er wird wirksam, wenn sich der Socket verbindet.** Ein bereits offener Socket bleibt dort, wo er ist, und verwendet den neuen Schlüssel bei der nächsten Verbindung. Um einen bereits verbundenen Client umzuleiten, erstellen Sie einen neuen oder setzen Sie den Schlüssel vor dessen erstem `join()` oder `listen()`.
 - **Er bestimmt, wo ein Socket landet, nicht, worauf er zugreifen darf.** Der Zugriff auf einen Channel hängt nicht davon ab, und die Adresse landet in den Zugriffsprotokollen; verwenden Sie daher einen Identifikationscode anstelle eines Secrets oder personenbezogener Daten.
 

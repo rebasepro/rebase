@@ -1,7 +1,7 @@
 /**
  * @rebasepro/server
  *
- * Database-Agnostic Backend Core for Rebase.
+ * Database-Agnostic Backend Core for Corabase.
  * This package provides the core backend services, generic driver routing,
  * and API layers. Database implementations (e.g., PostgreSQL) are provided
  * by specialized driver packages like `@rebasepro/server-postgres`.

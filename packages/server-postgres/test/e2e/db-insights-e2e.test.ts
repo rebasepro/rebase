@@ -79,7 +79,7 @@ describe("Database view insights over real PostgreSQL (E2E)", () => {
         const reg = await app.request("/api/auth/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: "founder@rebase.pro", password: "StrongPassword123!", displayName: "Founder" })
+            body: JSON.stringify({ email: "founder@corabase.dev", password: "StrongPassword123!", displayName: "Founder" })
         });
         expect(reg.status).toBe(201);
         const { tokens } = await reg.json() as { tokens: { accessToken: string } };

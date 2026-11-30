@@ -75,7 +75,7 @@ export interface HtmlRenderOptions {
 const PLATFORM_LABEL: Record<ScanResult["platform"], string> = {
     supabase: "Supabase",
     neon: "Neon",
-    rebase: "Rebase",
+    rebase: "Corabase",
     postgrest: "PostgREST",
     unknown: "PostgreSQL (no platform markers)"
 };
@@ -410,7 +410,7 @@ function renderFooter(result: ScanResult, options: HtmlRenderOptions): string {
 
     return `<footer><p>${escapeHtml(exitLine)}</p><p>${escapeHtml(
         `Scanned ${result.scannedAt} · read-only, and nothing left this machine. This file makes no network requests.`
-    )}</p><p>rls-check is free and maintained by the team behind Rebase — <a href="https://rebase.pro">rebase.pro</a></p></footer>`;
+    )}</p><p>rls-check is free and maintained by the team behind Corabase — <a href="https://corabase.dev">corabase.dev</a></p></footer>`;
 }
 
 // ---------------------------------------------------------------------------

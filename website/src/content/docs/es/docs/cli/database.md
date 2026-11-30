@@ -1,5 +1,5 @@
 ---
-sourceHash: 68cf15088ac8b29f
+sourceHash: b4c78b779456f531
 title: Comandos de Base de Datos
 sidebar_label: Comandos de Base de Datos
 description: Los comandos rebase db — push, generate y migrate, copias de seguridad y restauraciones, obtención de copias, la cadena de conexión, la base de datos de desarrollo administrada y ramas.
@@ -15,7 +15,7 @@ cambiado el checkout, `DATABASE_URL` en `.env`, `--docker`, y de lo contrario la
 base de datos de desarrollo administrada que inicia `rebase dev`. `rebase db url`
 imprime cuál es.
 
-`request-role` y `provision` son para una base de datos de la que Rebase no es el
+`request-role` y `provision` son para una base de datos de la que Corabase no es el
 propietario absoluto; consulte [Running on an existing or shared database](/docs/deployment/existing-database/).
 `push`, `generate` y `migrate` se describen en detalle en
 [Schema Generation](/docs/cli/schema/), y todos los demás comandos se encuentran en la
@@ -181,7 +181,7 @@ y cualquier otro valor se rechaza.
 de origen y ninguna de las concesiones de permisos (grants) asociadas, provocando que
 cada lectura como `rebase_user` falle con `permission denied`. La extracción reprovisiona
 el rol de la aplicación posteriormente, utilizando la misma rutina que emplean el arranque
-y `rebase db push`, manteniendo revocadas las tablas internas de Rebase como corresponde.
+y `rebase db push`, manteniendo revocadas las tablas internas de Corabase como corresponde.
 
 El destino es siempre la base de datos de desarrollo local de este proyecto y no se
 puede elegir: `--database-url` se rechaza en lugar de aceptarse, por lo que no hay forma
@@ -317,7 +317,7 @@ conectada, y lo habitual es que esa "otra cosa" sea su propio `rebase dev`. `cre
 sesiones primero.
 
 Cada rama es una copia completa en disco, por lo que es necesario limpiarlas. `prune`
-elimina tres cosas: una entrada cuya base de datos se eliminó fuera de Rebase, una base
+elimina tres cosas: una entrada cuya base de datos se eliminó fuera de Corabase, una base
 de datos de rama cuya entrada nunca se escribió y —solo con `--older-than`— ramas que
 superen la antigüedad especificada. Solicita confirmación antes de eliminar nada a menos
 que pase `--yes`. Sin una terminal para preguntar, como en entornos de CI, no elimina
@@ -360,7 +360,7 @@ desechable en memoria para Atlas y lo detiene cuando finaliza el comando. Así e
 elimina, renombra o restringe una columna allí: `rebase dev` solo añade elementos. La
 barrera destructiva es la misma que en cualquier otro lugar. Para que Atlas realice la
 planificación contra una base de datos vacía propia en su lugar, defina `REBASE_ATLAS_DEV_URL`
-apuntando a ella; Rebase no crea ni elimina una base de datos especificada de esa forma.
+apuntando a ella; Corabase no crea ni elimina una base de datos especificada de esa forma.
 
 `branch` se rechaza allí. `CREATE DATABASE ... TEMPLATE` en PGlite escribe una entrada de
 catálogo y no copia nada, por lo que la rama resolvería a la base de datos de la que fue

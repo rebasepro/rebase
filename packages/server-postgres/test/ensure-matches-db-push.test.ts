@@ -162,10 +162,10 @@ describe("boot-ensure agrees with db push", () => {
         expect(missing).toEqual([]);
     });
 
-    // ── Indexes, including the ones Rebase derives for foreign keys ─────────
+    // ── Indexes, including the ones Corabase derives for foreign keys ─────────
     //
     // `db push` hands Atlas `schema.sql` as the desired state, and Atlas drops
-    // a Rebase-named index the desired state does not list. So an index boot
+    // a Corabase-named index the desired state does not list. So an index boot
     // builds that push does not render — or the same index under two names —
     // is dropped by the next push and rebuilt by the next boot, forever.
     it("names every index exactly as the generator does, foreign-key indexes included", async () => {

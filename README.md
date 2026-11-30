@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://rebase.pro">
-    <img src="https://rebase.pro/img/logo_small.png" width="240px" alt="Rebase logo" />
+  <a href="https://corabase.dev">
+    <img src="https://corabase.dev/img/logo_small.png" width="240px" alt="Corabase logo" />
   </a>
 </p>
 
-<h1 align="center">Rebase</h1>
+<h1 align="center">Corabase</h1>
 <h3 align="center">The Open-Source Backend-as-a-Service for Postgres — with the Admin Panel that comes with it</h3>
 <p align="center">
   <strong>Point it at a database and get a working backend in minutes.</strong><br/>
@@ -16,14 +16,14 @@
 <p align="center">
   <strong>Public beta.</strong> The API you write against can change in a minor,
   with a changelog entry. Your data cannot break quietly.<br/>
-  <a href="https://rebase.pro/docs/compatibility">What that promise rests on, and
+  <a href="https://corabase.dev/docs/compatibility">What that promise rests on, and
   which subsystems are ready</a>
 </p>
 
 <p align="center">
-  <a href="https://demo.rebase.pro">Live Demo</a> •
-  <a href="https://rebase.pro/docs">Documentation</a> •
-  <a href="https://rebase.pro/product">Features</a> •
+  <a href="https://demo.corabase.dev">Live Demo</a> •
+  <a href="https://corabase.dev/docs">Documentation</a> •
+  <a href="https://corabase.dev/product">Features</a> •
   <a href="https://discord.gg/fxy7xsQm3m">Discord</a>
 </p>
 
@@ -39,16 +39,16 @@
 <br/>
 
 <p align="center">
-  <img src="website/public/img/demo_products.png" width="800px" alt="The Rebase admin panel: a products table over Postgres" />
+  <img src="website/public/img/demo_products.png" width="800px" alt="The Corabase admin panel: a products table over Postgres" />
 </p>
 
-> ⭐ **If Rebase saves you time, please [star this repo](https://github.com/rebasepro/rebase)** — it helps other developers find it.
+> ⭐ **If Corabase saves you time, please [star this repo](https://github.com/rebasepro/rebase)** — it helps other developers find it.
 
 ---
 
-## What is Rebase?
+## What is Corabase?
 
-Rebase is a **developer-first**, open-source backend-as-a-service built on **PostgreSQL** — authentication, S3-compatible storage, realtime, backups and auto-generated REST APIs over a database you own. It is **self-hosted** and agent-native, with a built-in MCP server for AI-assisted development.
+Corabase is a **developer-first**, open-source backend-as-a-service built on **PostgreSQL** — authentication, S3-compatible storage, realtime, backups and auto-generated REST APIs over a database you own. It is **self-hosted** and agent-native, with a built-in MCP server for AI-assisted development.
 
 You declare your tables in TypeScript (`defineTable` in `backend/schema/`), each with a required row-level security posture, and the backend serves them. The admin panel is the **second layer of the same definition**: it renders every table the backend serves as a schema-driven back-office, with no file per table, and your `frontend/src/cms/` files customize it with your own **React** components.
 
@@ -69,7 +69,7 @@ Three modes, same packages, wired differently — see [MODULAR-ARCHITECTURE.md](
 - ⚡ **Instant Setup** — `pnpm dlx @rebasepro/cli init` scaffolds a complete project in seconds.
 - 🗄️ **PostgreSQL First** — First-class Postgres support with Drizzle ORM, schema introspection, and automatic migrations.
 - 🔒 **Secure by Default** — Authorization is Postgres RLS, not application code. Tables without row-level security aren't served.
-- 🧩 **Radical Extensibility** — Not constrained to pre-built widgets. If you can build it in React, you can build it in Rebase.
+- 🧩 **Radical Extensibility** — Not constrained to pre-built widgets. If you can build it in React, you can build it in Corabase.
 - 🎨 **Premium UI** — Fast, accessible design system built on Tailwind CSS v4 and Radix UI.
 - 🤖 **AI-Ready** — MCP server for AI-assisted database management, plus data enhancement and insights plugins.
 
@@ -77,7 +77,7 @@ Three modes, same packages, wired differently — see [MODULAR-ARCHITECTURE.md](
 
 ## ⚡ Quick Start
 
-Scaffold a complete, self-hosted Rebase application connected to your database:
+Scaffold a complete, self-hosted Corabase application connected to your database:
 
 ```bash
 pnpm dlx @rebasepro/cli init my-rebase-app
@@ -107,7 +107,7 @@ entirely.
 
 ### Just want the API?
 
-Rebase is modular — take only the parts you want:
+Corabase is modular — take only the parts you want:
 
 ```bash
 pnpm dlx @rebasepro/cli init my-api --headless
@@ -141,7 +141,7 @@ An incredibly fast, windowed spreadsheet view to manage your database with inlin
 
 ### 🔒 Typed Schema & Database Migrations
 
-Declare your tables in TypeScript with `defineTable` — columns, relations and a required `rls`. Rebase automatically generates your Drizzle ORM schema, handles PostgreSQL migrations, and keeps your live database perfectly in sync using built-in tooling like `rebase doctor`.
+Declare your tables in TypeScript with `defineTable` — columns, relations and a required `rls`. Corabase automatically generates your Drizzle ORM schema, handles PostgreSQL migrations, and keeps your live database perfectly in sync using built-in tooling like `rebase doctor`.
 
 ### 💾 Backups & Restore
 
@@ -152,7 +152,7 @@ First-class database backups for self-hosted Postgres, built on `pg_dump` / `pg_
 - **Scheduled backups** via the built-in cron system, uploading to your configured storage backend with retention pruning
 - **Studio Backups panel** — browse and download backups from the admin UI
 
-See **[Backups and restore](https://rebase.pro/docs/deployment/backups/)** for the full guide — including what a backup does not cover (your uploaded files), security and PITR notes.
+See **[Backups and restore](https://corabase.dev/docs/deployment/backups/)** for the full guide — including what a backup does not cover (your uploaded files), security and PITR notes.
 
 ### 🔐 Authentication & Access Control
 
@@ -178,11 +178,11 @@ Native S3-compatible file storage with:
 
 ### 🛠️ Studio — Developer Toolbox
 
-A full developer environment built into the admin panel — SQL and JS editors, RLS policies, a schema visualizer, database branches, backups, request logs, cron jobs, a storage browser, an API explorer and API keys. **[What each tool does →](https://rebase.pro/docs/studio)**
+A full developer environment built into the admin panel — SQL and JS editors, RLS policies, a schema visualizer, database branches, backups, request logs, cron jobs, a storage browser, an API explorer and API keys. **[What each tool does →](https://corabase.dev/docs/studio)**
 
 ### 🔌 Realtime Engine
 
-A full WebSocket engine built into every Rebase backend:
+A full WebSocket engine built into every Corabase backend:
 
 - **Live data subscriptions** — Subscribe to table queries or individual rows. Changes propagate instantly with RLS-aware security.
 - **Broadcast channels** — Send typed messages between connected clients. Build chat, notifications, or collaborative features.
@@ -199,11 +199,11 @@ Opt in with `offline: true` and the client SDK keeps a local database of rows in
 
 ### ⚡ Extensible API & Edge Functions
 
-Drop custom Hono routes or scheduled tasks into `backend/functions/` and `backend/crons/`. Rebase auto-loads them with database access. A function is public until you check the caller: authentication is not applied for you.
+Drop custom Hono routes or scheduled tasks into `backend/functions/` and `backend/crons/`. Corabase auto-loads them with database access. A function is public until you check the caller: authentication is not applied for you.
 
 ### 🧬 SDK Generator
 
-Auto-generate fully typed **TypeScript SDKs** from your tables. Use them in any frontend, script, or service to interact with your Rebase backend with complete type safety.
+Auto-generate fully typed **TypeScript SDKs** from your tables. Use them in any frontend, script, or service to interact with your Corabase backend with complete type safety.
 
 ```bash
 pnpm dlx @rebasepro/cli generate-sdk
@@ -220,7 +220,7 @@ A built-in **Model Context Protocol** server that enables AI assistants to:
 
 ### 🔍 Schema Inference & Introspection
 
-Point Rebase at an existing PostgreSQL database and automatically write a `defineTable` file for each of its tables — including types, relations, policies, validation constraints, and more.
+Point Corabase at an existing PostgreSQL database and automatically write a `defineTable` file for each of its tables — including types, relations, policies, validation constraints, and more.
 
 ### 📥📤 Import & Export
 
@@ -239,7 +239,7 @@ Write standalone data manipulation scripts that connect directly to your running
 
 ### 🧩 Custom Views & React Extensibility
 
-Build entirely custom views — dashboards, previews, charts — and drop them into the main navigation or as entity-level tabs. Use built-in hooks to interact with Rebase's internal state.
+Build entirely custom views — dashboards, previews, charts — and drop them into the main navigation or as entity-level tabs. Use built-in hooks to interact with Corabase's internal state.
 
 ---
 
@@ -262,7 +262,7 @@ Built entirely on modern, battle-tested web standards:
 
 ## 📦 Packages
 
-Rebase is structured as a modular monorepo — install only the layers you need:
+Corabase is structured as a modular monorepo — install only the layers you need:
 
 | Package | Description |
 |---|---|
@@ -299,14 +299,14 @@ Node 22.22 is the floor, from [`.nvmrc`](.nvmrc) and enforced by
 
 ### Versioning
 
-Rebase is `0.x`: the authored TypeScript API can still change in a minor, and
+Corabase is `0.x`: the authored TypeScript API can still change in a minor, and
 every such change is in the [changelog](CHANGELOG.md).
 
 Separately, a small set of contracts is versioned and enforced — the bundle
 format, the bundle↔runtime contract, the auth schema version, and the hash
 identifying which schema a generated SDK was built against. These are
 stamped into built artifacts and live databases, checked at boot, and fail with
-a specific message rather than degrading. They are also the only things Rebase
+a specific message rather than degrading. They are also the only things Corabase
 Cloud depends on, which is what lets a project move between self-hosting and the
 cloud. See **[docs/compatibility.md](docs/compatibility.md)**.
 
@@ -314,7 +314,7 @@ cloud. See **[docs/compatibility.md](docs/compatibility.md)**.
 
 ## 🎨 Standalone UI Library
 
-Rebase exposes its design system as a completely independent library. Fully typed, accessible, and customizable via Tailwind CSS v4:
+Corabase exposes its design system as a completely independent library. Fully typed, accessible, and customizable via Tailwind CSS v4:
 
 ```bash
 pnpm add @rebasepro/ui
@@ -326,17 +326,17 @@ pnpm add @rebasepro/ui
 
 Explore a live interactive sandbox with all features — data resets periodically:
 
-**👉 [demo.rebase.pro](https://demo.rebase.pro)**
+**👉 [demo.corabase.dev](https://demo.corabase.dev)**
 
 ---
 
 ## 🤖 AI Coding Assistants & Agent Support
 
-Rebase is designed from the ground up to be **AI-agent ready**. When developing a Rebase project using AI coding assistants (like Cursor, Windsurf, or Copilot):
+Corabase is designed from the ground up to be **AI-agent ready**. When developing a Corabase project using AI coding assistants (like Cursor, Windsurf, or Copilot):
 
 ### 1. Built-in Agent Guidelines (`ai-instructions.md`)
 Every project scaffolded with `rebase init` carries its agent rules in `ai-instructions.md`, plus a short pointer file for each assistant that reads its own — `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules` and `.github/copilot-instructions.md`. Each pointer names `ai-instructions.md` and the `rebase skills install --agent <name>` command for that assistant. The rules cover:
-- Using the **Rebase SDK** instead of raw SQL / direct Drizzle queries against application tables (which skip validation, hooks and row-level security).
+- Using the **Corabase SDK** instead of raw SQL / direct Drizzle queries against application tables (which skip validation, hooks and row-level security).
 - Applying a schema change: while `pnpm dev` runs, saving a file in `backend/schema/` is the whole step; `db:push` is for what boot leaves alone, and production uses `db:generate` then `db:migrate`.
 - Guarding custom functions, and what an agent must never do — deploy, edit `.env`, or hand-edit generated files.
 
@@ -359,10 +359,10 @@ Every project scaffolded with `rebase init` carries its agent rules in `ai-instr
 
 It speaks MCP over stdio and needs no login: while `rebase dev` is running it reads the backend URL and service key from `.rebase/state.json`. Write tools are refused against anything that is not on the loopback interface, which is the single most valuable thing in the package.
 
-[**Setup, the tool list, and what the server can reach →**](https://rebase.pro/docs/ai/mcp) — copy-paste blocks for Claude Code, Cursor, Gemini CLI, Codex and Kiro, and the credential model to read before pointing an assistant at a database you care about.
+[**Setup, the tool list, and what the server can reach →**](https://corabase.dev/docs/ai/mcp) — copy-paste blocks for Claude Code, Cursor, Gemini CLI, Codex and Kiro, and the credential model to read before pointing an assistant at a database you care about.
 
 ### 3. Troubleshooting Database Permissions in Studio
-If your AI coding agent or database role permissions cause a `permission denied for table <table_name>` error when executing queries in the **Rebase Studio SQL Editor**:
+If your AI coding agent or database role permissions cause a `permission denied for table <table_name>` error when executing queries in the **Corabase Studio SQL Editor**:
 - Add `DISABLE_DB_ROLE_SWITCHING=true` to your `.env` file.
 - This forces the SQL Editor queries to execute under the default connection owner user (e.g. `rebase`) rather than trying to perform a PostgreSQL role switch to a non-existent database-level role.
 
@@ -388,7 +388,7 @@ Two more worth knowing before a first pull request:
 
 ---
 
-## Who builds Rebase?
+## Who builds Corabase?
 
 Built and maintained by [Camberi](https://camberi.com?utm_source=rebase&utm_medium=referral&utm_campaign=built-by), a product engineering studio in Madrid and Munich that also builds for clients.
 
@@ -396,7 +396,7 @@ Built and maintained by [Camberi](https://camberi.com?utm_source=rebase&utm_medi
 
 ## Support & Community
 
-- 📖 [Documentation](https://rebase.pro/docs)
+- 📖 [Documentation](https://corabase.dev/docs)
 - 💬 [Discord Community](https://discord.gg/fxy7xsQm3m)
 - 🐛 [GitHub Issues](https://github.com/rebasepro/rebase/issues)
 - 📝 [Changelog](CHANGELOG.md)
@@ -405,11 +405,11 @@ Built and maintained by [Camberi](https://camberi.com?utm_source=rebase&utm_medi
 
 ## ⭐ Star Us
 
-If you find Rebase useful, please consider giving us a star on GitHub — it helps more developers discover the project!
+If you find Corabase useful, please consider giving us a star on GitHub — it helps more developers discover the project!
 
 ---
 
 ## License
 
-Rebase is open-source and licensed under the **MIT License**.
+Corabase is open-source and licensed under the **MIT License**.
 See the full [License](https://github.com/rebasepro/rebase/blob/main/LICENSE) for details.

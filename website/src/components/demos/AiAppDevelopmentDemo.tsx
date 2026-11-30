@@ -98,7 +98,7 @@ export default function AiAppDevelopmentDemo() {
               <span className="ml-auto text-[10px] text-tone-500 font-mono">Option 2</span>
             </div>
             <p className="text-tone-400 text-xs leading-relaxed">
-              Configure database webhooks in Rebase Studio. 
+              Configure database webhooks in Corabase Studio. 
               Route write triggers directly to decoupled Hono custom functions to invoke LLM logic asynchronously.
             </p>
           </div>
@@ -127,7 +127,7 @@ export default function AiAppDevelopmentDemo() {
                   <span className="text-primary font-semibold">$</span> rebase skills install --agent claude
                 </div>
               ) : (
-                <span className="text-[10px] font-mono text-slate-500">Rebase Studio · Webhook Designer</span>
+                <span className="text-[10px] font-mono text-slate-500">Corabase Studio · Webhook Designer</span>
               )}
               
               <div className="w-12"></div>
@@ -284,7 +284,7 @@ export default function AiAppDevelopmentDemo() {
                 <div className="bg-surface-raised border border-hairline rounded-xl p-3 text-[11px] font-mono text-slate-400 flex items-center gap-3 z-10 leading-relaxed">
                   <div className="h-2 w-2 rounded-full bg-primary animate-pulse shrink-0"></div>
                   <span>
-                    When a row enters <code className="text-tone-max">feedbacks</code>, Rebase forwards the payload to your local function to trigger the AI analysis asynchronously.
+                    When a row enters <code className="text-tone-max">feedbacks</code>, Corabase forwards the payload to your local function to trigger the AI analysis asynchronously.
                   </span>
                 </div>
 

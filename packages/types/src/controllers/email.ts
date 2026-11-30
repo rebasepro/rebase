@@ -7,7 +7,7 @@
  */
 
 /**
- * Options for sending an email via the Rebase email service.
+ * Options for sending an email via the Corabase email service.
  */
 export interface EmailSendOptions {
     /** Recipient email address(es). */

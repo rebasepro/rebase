@@ -3,7 +3,7 @@
  * will accept.
  *
  * A Postgres server takes `max_connections` clients, a few of them kept for
- * superusers, and every process of an app shares them. One Rebase process can
+ * superusers, and every process of an app shares them. One Corabase process can
  * open a main pool of 20, plus a read replica's, a console session pool behind
  * a pooler, a pool per database the Studio reaches, and one connection per
  * `LISTEN` and WAL stream. Against a 25-connection database (a small managed

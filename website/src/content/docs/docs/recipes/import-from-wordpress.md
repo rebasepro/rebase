@@ -1,7 +1,7 @@
 ---
 title: "Recipe: Importing from WordPress"
 sidebar_label: Importing from WordPress
-description: "Move posts from WordPress into Rebase with a script that reads the WordPress REST API and upserts each post by slug, so it can run again safely."
+description: "Move posts from WordPress into Corabase with a script that reads the WordPress REST API and upserts each post by slug, so it can run again safely."
 ---
 
 ## Overview

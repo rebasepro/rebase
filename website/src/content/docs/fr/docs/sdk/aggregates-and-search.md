@@ -1,5 +1,5 @@
 ---
-sourceHash: 3d4b52d18b1c74bf
+sourceHash: 672544756a4dc974
 title: Agrégats et recherche
 sidebar_label: Agrégats & recherche
 description: "Comptez, additionnez et regroupez avec le SDK, filtrez dans les colonnes JSON, et exécutez des recherches plein texte et vectorielles depuis le client."
@@ -228,7 +228,7 @@ const { data } = await client.data.docs
     .find();
 ```
 
-Le `where` sur la même requête filtre les lignes candidates — cela renvoie les lignes les plus proches qui correspondent également, et non les lignes les plus proches filtrées après coup. Sur l'index HNSW, cela s'applique à partir de pgvector 0.8.0 (voir [Filters on an approximate index](/docs/backend/vector-search/#filters-on-an-approximate-index)) ; sur une version plus ancienne de pgvector, un filtre auquel peu des lignes les plus proches répondent renvoie une page incomplète. La génération de `queryVector` est de votre ressort : Rebase stocke et recherche les embeddings, il ne les calcule pas.
+Le `where` sur la même requête filtre les lignes candidates — cela renvoie les lignes les plus proches qui correspondent également, et non les lignes les plus proches filtrées après coup. Sur l'index HNSW, cela s'applique à partir de pgvector 0.8.0 (voir [Filters on an approximate index](/docs/backend/vector-search/#filters-on-an-approximate-index)) ; sur une version plus ancienne de pgvector, un filtre auquel peu des lignes les plus proches répondent renvoie une page incomplète. La génération de `queryVector` est de votre ressort : Corabase stocke et recherche les embeddings, il ne les calcule pas.
 
 Le SDK envoie une recherche vectorielle sous forme de `POST /api/data/<table>/query`, avec l'embedding dans le corps de la requête : dans l'URL, 768 dimensions représentent environ 17 Ko, ce qui dépasse ce que Node (16 Ko) et la plupart des proxys (nginx : 8 Ko) acceptent. `count()` avec une recherche vectorielle fonctionne de la même manière, via `POST /api/data/<table>/count`. Face à un serveur antérieur à la version 0.24, qui ne dispose pas de cette route, les deux se rabattent sur le `GET` — et un embedding volumineux peut alors être rejeté avec une erreur 431 ou 414.
 
@@ -236,16 +236,16 @@ Avec un `threshold`, le résultat ne comporte pas de `meta.total` — compter le
 
 ### Ce que vous devez fournir
 
-- **pgvector.** Une propriété `vector` se compile en une colonne `VECTOR(n)`, et ce type provient de l'extension `vector`. Rebase l'installera pour vous, mais seulement si vous l'y autorisez :
+- **pgvector.** Une propriété `vector` se compile en une colonne `VECTOR(n)`, et ce type provient de l'extension `vector`. Corabase l'installera pour vous, mais seulement si vous l'y autorisez :
 
   ```ts
   // backend/resources.ts
   export const main = database({ extensions: ["vector"] });
   ```
 
-  Cette ligne constitue une permission plutôt qu'une demande — Rebase n'exécute `CREATE EXTENSION IF NOT EXISTS vector` que lorsque quelque chose dans votre schéma en a besoin. L'activation est explicite car l'installation d'une extension dépend d'éléments que Rebase ne peut pas inspecter depuis la connexion : l'image doit inclure la bibliothèque (c'est le cas de `pgvector/pgvector:pg18` dans le scaffold, mais pas d'une image `postgres:18` standard), le rôle doit être autorisé à l'installer, et un fournisseur géré doit l'avoir inscrite sur liste blanche.
+  Cette ligne constitue une permission plutôt qu'une demande — Corabase n'exécute `CREATE EXTENSION IF NOT EXISTS vector` que lorsque quelque chose dans votre schéma en a besoin. L'activation est explicite car l'installation d'une extension dépend d'éléments que Corabase ne peut pas inspecter depuis la connexion : l'image doit inclure la bibliothèque (c'est le cas de `pgvector/pgvector:pg18` dans le scaffold, mais pas d'une image `postgres:18` standard), le rôle doit être autorisé à l'installer, et un fournisseur géré doit l'avoir inscrite sur liste blanche.
 
-  Si vous ne spécifiez rien, Rebase n'installe rien — installez-la manuellement une fois à la place. Dans les deux cas, la colonne est créée, et Postgres la refuse avec l'erreur `type "vector" does not exist` sur une base de données qui ne dispose d'aucun des deux, en indiquant les deux solutions possibles.
+  Si vous ne spécifiez rien, Corabase n'installe rien — installez-la manuellement une fois à la place. Dans les deux cas, la colonne est créée, et Postgres la refuse avec l'erreur `type "vector" does not exist` sur une base de données qui ne dispose d'aucun des deux, en indiquant les deux solutions possibles.
 
 La colonne, son index ANN et ce `CREATE EXTENSION` sont générés dans `.rebase/sql/vector.sql`, aux côtés de `schema.sql` et `policies.sql`, et `rebase db push` les applique pour vous. Ils disposent de leur propre fichier car Atlas — le moteur derrière `db push` — calcule son diff en matérialisant `schema.sql` dans une base de données temporaire qu'il réinitialise au début de chaque exécution ; ainsi, un `VECTOR(n)` s'y trouverait résolu sur une base qui ne peut jamais disposer de pgvector.
 

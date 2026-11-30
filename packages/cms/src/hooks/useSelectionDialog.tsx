@@ -22,7 +22,7 @@ type DialogOptions = {
  * them as the server sends them, and their ids beside them.
  * You need to specify the path of the target collection at least.
  * If your collection is not defined in your  top collection configuration
- * (in your `Rebase` component), you need to specify explicitly.
+ * (in your `Corabase` component), you need to specify explicitly.
  * This is the same hook used internally when a reference property is defined.
  * @group Hooks and utilities
  */

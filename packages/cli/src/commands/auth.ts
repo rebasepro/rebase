@@ -329,7 +329,7 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
             }
 
             console.log("API reset successful.");
-            console.log(chalk.bold("  🔑 Rebase Auth — Reset Password (via API)"));
+            console.log(chalk.bold("  🔑 Corabase Auth — Reset Password (via API)"));
             console.log("");
             // The address as stored, not as typed — they differ in case often
             // enough that echoing the input hides which account was touched.
@@ -414,7 +414,7 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
         fs.writeFileSync(tmpScriptPath, scriptContent, "utf-8");
 
         console.log("");
-        console.log(chalk.bold("  🔑 Rebase Auth — Reset Password (Direct DB Fallback)"));
+        console.log(chalk.bold("  🔑 Corabase Auth — Reset Password (Direct DB Fallback)"));
         console.log("");
         console.log(`  ${chalk.gray("Email:")} ${email}`);
         console.log(`  ${chalk.gray("Database:")} ${prepared.description}`);
@@ -667,8 +667,8 @@ ${chalk.green.bold("keys Options")}  ${chalk.gray("rebase auth keys [list|create
   ${chalk.blue("--expires-in <days>")} When it stops working
 
 ${chalk.green.bold("Target options")}  ${chalk.gray("(login, logout, whoami, emails, keys)")}
-  ${chalk.blue("--project <slug>")}   A Rebase Cloud project (login goes to the app's own address)
-  ${chalk.blue("--cloud")}            The Rebase Cloud project this directory is linked to
+  ${chalk.blue("--project <slug>")}   A Corabase Cloud project (login goes to the app's own address)
+  ${chalk.blue("--cloud")}            The Corabase Cloud project this directory is linked to
   ${chalk.blue("--url <server>")}     A server at this address (else REBASE_BASE_URL, then \`rebase dev\`)
   ${chalk.blue("--token <bearer>")}   Send this bearer instead (whoami, emails)
   ${chalk.blue("--session")}          Send the stored session (whoami and keys do by default)

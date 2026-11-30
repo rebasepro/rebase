@@ -30,7 +30,7 @@ describe("the refresh-skills manual step", () => {
         expect(refreshSkillsStep(project({ ".claude/settings.json": "{}", ".claude/hooks/post-edit-collection.sh": "" }))).toBeUndefined();
     });
 
-    it("names every agent directory that holds Rebase skills, and the command that replaces them", () => {
+    it("names every agent directory that holds Corabase skills, and the command that replaces them", () => {
         const root = project({
             [`.claude/skills/${SKILLS_MANIFEST}`]: "{}",
             ".claude/skills/rebase-collections/SKILL.md": "defineCollection",

@@ -1,4 +1,4 @@
-# Rebase reference application
+# Corabase reference application
 
 The example this monorepo develops against: a backend that owns the tables, and
 an admin panel layered over them. It is what `pnpm run dev` at the repository root starts,

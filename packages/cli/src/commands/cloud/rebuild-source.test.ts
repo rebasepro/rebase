@@ -323,7 +323,7 @@ describe("listSourceFiles in a repository", () => {
 });
 
 /**
- * dadaki's shape: the Rebase project is a repository of its own, nested inside
+ * dadaki's shape: the Corabase project is a repository of its own, nested inside
  * the editor's repository — which ignores it — and its frontend links a package
  * that lives in the outer one. A listing of the project's repository alone gave
  * a rebuild with no `@dadaki/editor` to import.

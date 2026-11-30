@@ -53,7 +53,7 @@ test("Full E2E: Sign in and view dashboard", async ({ page }) => {
     page.waitForResponse(resp => resp.url().includes("/api/") && resp.status() !== 204, { timeout: 10000 }).catch(() => {})
   ]);
 
-  // Wait for the Rebase dashboard to load.
+  // Wait for the Corabase dashboard to load.
   // We wait for the Orders link in the sidebar to appear, ensuring we are logged in
   await expect(page.getByRole("link").filter({ hasText: "Orders" }).first()).toBeVisible({ timeout: 30000 });
 

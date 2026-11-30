@@ -17,7 +17,7 @@
  *
  * 2. **Orphan databases** — an `rb_*` database with no row. `createBranch`
  *    creates the database first and records it second, so a crash between the
- *    two leaves exactly this: disk consumed by something no Rebase command will
+ *    two leaves exactly this: disk consumed by something no Corabase command will
  *    ever mention again.
  *
  * 3. **Expired branches** — alive, registered, and older than you meant to keep.

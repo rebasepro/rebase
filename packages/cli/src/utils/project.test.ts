@@ -67,7 +67,7 @@ describe("findProjectRoot", () => {
      *
      * Nothing covered it. Found by mutation: making the manifest branch
      * unreachable left the whole CLI suite green, while every command in a repo
-     * that has only a manifest would have failed with "Could not find a Rebase
+     * that has only a manifest would have failed with "Could not find a Corabase
      * project root".
      */
     it("finds root by a rebase.json alone, with no package.json beside it", () => {
@@ -355,7 +355,7 @@ describe("dependenciesNotInstalled", () => {
      * remedy: "Could not find CLI entry point for @rebasepro/server-postgres",
      * "Could not find tsx binary", "Could not find tsx binary for backend". All
      * three mean the same thing on a fresh clone — the one thing a checkout
-     * does not carry is `node_modules/` — and all three read as Rebase being
+     * does not carry is `node_modules/` — and all three read as Corabase being
      * broken rather than as a step nobody has run yet.
      */
     it("names the install command and the directory to run it in", () => {

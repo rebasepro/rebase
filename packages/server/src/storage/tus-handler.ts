@@ -563,7 +563,7 @@ export class TusHandler {
         // A path, not an absolute URL. The origin this process would put in
         // one is the socket's: `@hono/node-server` reads the scheme from
         // `socket.encrypted`, so behind a TLS-terminating proxy — Cloud Run, an
-        // ingress, a load balancer, Rebase Cloud — it is `http`, and every PATCH
+        // ingress, a load balancer, Corabase Cloud — it is `http`, and every PATCH
         // from an HTTPS page went to a mixed-content URL the browser blocks.
         // The protocol allows a relative Location and every TUS client resolves
         // it against the endpoint it called, which is the one origin no proxy

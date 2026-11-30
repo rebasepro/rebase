@@ -1,12 +1,12 @@
 ---
-sourceHash: ea9a6d9deb4ba31b
+sourceHash: 63904aeeb439df61
 title: rebase cloud
 sidebar_label: rebase cloud
-description: Die Befehlsgruppen für Rebase Cloud in der CLI – Auth, Projektverknüpfung, Deploys, Benachrichtigungen, Konfiguration, Organisationen, Datenbanken, Ressourcen, Compute, Storage, Cluster, Abrechnung und Nutzung.
+description: Die Befehlsgruppen für Corabase Cloud in der CLI – Auth, Projektverknüpfung, Deploys, Benachrichtigungen, Konfiguration, Organisationen, Datenbanken, Ressourcen, Compute, Storage, Cluster, Abrechnung und Nutzung.
 ---
 
-Alles rund um Rebase Cloud, das sich in der privaten Beta befindet. Siehe den
-[Rebase Cloud guide](/docs/deployment/cloud/) für Details darüber, was es ist und was die Beta
+Alles rund um Corabase Cloud, das sich in der privaten Beta befindet. Siehe den
+[Corabase Cloud guide](/docs/deployment/cloud/) für Details darüber, was es ist und was die Beta
 nicht enthält.
 
 Jede Gruppe unterstützt `--help`, und `--help` führt den Befehl niemals aus. Die meisten Befehle
@@ -55,7 +55,7 @@ Ihnen per E-Mail sendet. Wenn die Zwei-Faktor-Authentifizierung aktiviert ist, w
 Authenticator-Code (oder einem Wiederherstellungscode) gefragt; über den Browser bestätigen Sie dies über eine
 Konsolensitzung, die diesen verwendet hat. Ohne Terminal kann keiner der Codes eingegeben werden: Setzen Sie
 `REBASE_TOKEN` auf ein Zugriffstoken, das in der Konsole unter Settings → Access tokens erstellt wurde.
-Siehe [Rebase Cloud](/docs/deployment/cloud#link-a-project).
+Siehe [Corabase Cloud](/docs/deployment/cloud#link-a-project).
 
 ## Project link
 
@@ -82,7 +82,7 @@ rebase cloud connect --list                    # the instances you added, and wh
 rebase cloud connect --remove https://your-app.com
 ```
 
-Der [Rebase connector](/docs/ai/rebase-connector/) (`https://app.rebase.pro/mcp`)
+Der [Corabase connector](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
 erreicht sie dann neben Ihren Cloud-Projekten. `connect` gibt
 `REBASE_PLATFORM_TOKEN_KEY` und `REBASE_PLATFORM_TOKEN_AUDIENCE` aus; setzen Sie diese auf
 dem Server und starten Sie ihn neu. Im Projektordner wird angeboten, sie in
@@ -173,7 +173,7 @@ bereitgestellt wurde, kann derzeit noch nicht zurückgerollt werden; siehe
 `--preview` stellt den Build unter `https://<project>--<name>.rebase.website` bereit und
 lässt die Produktionsumgebung unberührt. Eine Vorschau des Backends führt ein eigenes Backend auf einer
 eigenen, leeren Datenbank aus, wobei die statischen Apps integriert sind. Eine statische App kann auf
-Rebase Cloud noch nicht einzeln in der Vorschau angezeigt werden: `rebase cloud deploy <app> --preview`
+Corabase Cloud noch nicht einzeln in der Vorschau angezeigt werden: `rebase cloud deploy <app> --preview`
 wird mit `PREVIEW_STATIC_UNSERVED` verweigert und veröffentlicht nichts. Eine Backend-Vorschau
 wird für die Dauer ihrer Existenz als eine zusätzliche App-Einheit in Standardgröße abgerechnet, und
 der Deploy gibt an, was dies pro Monat kostet, basierend auf dem Kostenvoranschlag der Control-Plane
@@ -209,7 +209,7 @@ rebase cloud logs --runtime --raw                 # the lines exactly as the pod
   Zeilen im Zeitfenster hatte, weist die Ausgabe darauf hin, dass die älteren nicht
   durchsucht wurden (`filter.scanCapped` unter `--json`).
 - `--level error|warn|info|debug` behält Zeilen mit diesem oder einem schwerwiegenderen Schweregrad bei. Es liest
-  die strukturierte `severity`, die ein Rebase-Backend protokolliert, ein Level-Wort am Anfang einer
+  die strukturierte `severity`, die ein Corabase-Backend protokolliert, ein Level-Wort am Anfang einer
   einfachen Zeile oder ein Fehlermuster wie `TypeError:`. Zeilen ohne diese Angaben werden ausgelassen.
 - Eine strukturierte Zeile wird lesbar ausgegeben: `14:30:32.126 WARN  [boot] Driver version skew …  fix="bump …"` und ein Request als `GET /api/data/rooms/RCTF 404 16ms  requestId=…`. `--raw` gibt jede Zeile stattdessen genau so aus, wie der Pod sie geschrieben hat; Nur-Text-Zeilen werden in beiden Fällen unverändert ausgegeben, und `--json` enthält immer die Originalzeilen.
 
@@ -308,9 +308,9 @@ rebase cloud orgs invites [list] | revoke <id|email> | resend <id|email>
 rebase cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
 ```
 
-`members invite <email>` fügt Personen hinzu, die bereits ein Rebase-Konto mit einer
+`members invite <email>` fügt Personen hinzu, die bereits ein Corabase-Konto mit einer
 verifizierten E-Mail-Adresse haben, genau wie „Add member“ in der Konsole. Sie erhalten sofort
-Zugriff, und es wird keine E-Mail versendet. Rebase Cloud verschickt derzeit noch keine Einladungen;
+Zugriff, und es wird keine E-Mail versendet. Corabase Cloud verschickt derzeit noch keine Einladungen;
 Personen ohne Konto erhalten daher keinen Link: Der Befehl bricht mit `no_account` ab und
 fordert Sie auf, die Person sich zuerst registrieren zu lassen und den Befehl dann erneut auszuführen. Eine Control-Plane,
 die Einladungen unterstützt, erstellt stattdessen eine Einladung und gibt deren Link aus (einmalig nutzbar, 7
@@ -462,7 +462,7 @@ rebase cloud compute set        # change it
 `--scale-to-zero` ist veraltet: Jedes Backend führt mindestens eine Instanz aus, daher
 wird `true` abgelehnt und `false` mit einer Warnung ignoriert. Es gibt keine
 Tarifstufen (Plans): Alles wird pro Ressource abgerechnet. Siehe
-[Rebase Cloud](/docs/deployment/cloud/).
+[Corabase Cloud](/docs/deployment/cloud/).
 
 ## Storage, notifications, clusters, billing and usage
 
@@ -507,7 +507,7 @@ wird beim Schreiben versiegelt und nie wieder ausgelesen. Wie der Rest von `clus
 erfordert dies die Platform-Admin-Rolle. Der Betreiber erstellt das Repository und beide
 Konten mit Terraform (`saas/infra/gcp/registry-linked-clusters.tf`).
 
-`clusters add --platform-capacity` registriert Kapazität, die von Rebase betrieben wird: Projekte,
+`clusters add --platform-capacity` registriert Kapazität, die von Corabase betrieben wird: Projekte,
 die in dieser Region platziert sind, deployen dorthin, sobald deren Baseline bereit ist. Die Region wird
 Kunden damit noch nicht angeboten. `--open-to-customers` bietet sie bereits bei der Registrierung an, oder später
 über `clusters open <id-or-name>`; `clusters close <id-or-name>` stoppt das Angebot.

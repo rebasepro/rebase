@@ -1,13 +1,13 @@
 ---
-sourceHash: a87db6edbca285bc
-title: Rebase auf Fly.io bereitstellen
-description: Erfahren Sie, wie Sie Rebase mit Fly.io weltweit bereitstellen oder auf europäische Rechenzentren beschränken.
+sourceHash: 6a56fe0f4ac9a11a
+title: Corabase auf Fly.io bereitstellen
+description: Erfahren Sie, wie Sie Corabase mit Fly.io weltweit bereitstellen oder auf europäische Rechenzentren beschränken.
 sidebar_label: Fly.io
 ---
 
-Fly.io führt Docker-Container über ein globales Anycast-Netzwerk nah an Ihren Benutzern aus und lässt sich hochgradig konfigurieren, wo Daten gespeichert werden – ideal für ein Rebase-Deployment mit streng europäischem Fokus. Fly verfügt über Rechenzentren in **Amsterdam (ams)**, **Frankfurt (fra)**, **Madrid (mad)** und **Paris (cdg)**.
+Fly.io führt Docker-Container über ein globales Anycast-Netzwerk nah an Ihren Benutzern aus und lässt sich hochgradig konfigurieren, wo Daten gespeichert werden – ideal für ein Corabase-Deployment mit streng europäischem Fokus. Fly verfügt über Rechenzentren in **Amsterdam (ams)**, **Frankfurt (fra)**, **Madrid (mad)** und **Paris (cdg)**.
 
-Nichts auf dieser Seite ist für Ihr Projekt Fly-spezifisch. Ein Rebase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in der Rebase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
+Nichts auf dieser Seite ist für Ihr Projekt Fly-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in der Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
 
 ## 1. Fly-App initialisieren
 
@@ -68,7 +68,7 @@ primary_region = "fra"
 
 `/livez` statt `/health`: Letzteres führt einen Datenbank-Roundtrip durch, sodass ein Liveness-Check darauf eine funktionierende Machine bei einem kurzen Datenbank-Schluckauf neu starten würde.
 
-Ein späteres Rebase-Upgrade erfordert lediglich eine Änderung dieser `FROM`-Zeile. Ihr Bundle bleibt unberührt.
+Ein späteres Corabase-Upgrade erfordert lediglich eine Änderung dieser `FROM`-Zeile. Ihr Bundle bleibt unberührt.
 
 ## 3. Produktions-Secrets setzen
 

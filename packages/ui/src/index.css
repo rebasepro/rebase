@@ -94,7 +94,7 @@ svg.lucide:not(.stroke-keep):not([width="8"]):not([width="9"]):not([width="10"])
    which stays banned, but up to the ceiling the ladder already used for h3/h4.
    The 500 was only ever visible in production: the dev-only TypeDevPanel has
    shipped a `wd: 600` default that overrode this with !important, so every
-   local preview of this site has been 600 while rebase.pro rendered 500. The
+   local preview of this site has been 600 while corabase.dev rendered 500. The
    panel's constant is now telling the truth. */
 .typography-h1 {
     @apply text-4xl font-headers font-semibold tracking-display;

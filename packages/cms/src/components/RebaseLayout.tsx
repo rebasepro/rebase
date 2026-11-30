@@ -28,7 +28,7 @@ export interface RebaseLayoutProps {
     autoOpenDrawer?: boolean;
     /** Start with the drawer expanded instead of collapsed to icons. Ignored on small layouts. */
     defaultDrawerOpen?: boolean;
-    /** Path to the logo shown in the drawer and top bar. Falls back to the Rebase mark. */
+    /** Path to the logo shown in the drawer and top bar. Falls back to the Corabase mark. */
     logo?: string;
     /** The logo for the dark theme, when `logo` would not read on a dark background. Falls back to `logo`. */
     logoDark?: string;
@@ -39,11 +39,11 @@ export interface RebaseLayoutProps {
 /**
  * Layout layer — provides the Scaffold, Drawer, and SideDialogs.
  *
- * Wraps the route outlet with the standard Rebase admin layout.
+ * Wraps the route outlet with the standard Corabase admin layout.
  * Override the drawer via props; pass `appBar` to add a top bar (there is
  * none by default — the drawer owns navigation and user actions).
  *
- * **Independently usable**: Use this when you want the Rebase layout
+ * **Independently usable**: Use this when you want the Corabase layout
  * without its default route definitions.
  *
  * It takes no children: the routed view arrives through react-router's
@@ -63,7 +63,7 @@ export interface RebaseLayoutProps {
  */
 export function RebaseLayout(props: RebaseLayoutProps) {
     const {
-        title = "Rebase",
+        title = "Corabase",
         appBar,
         drawer,
         autoOpenDrawer = true,

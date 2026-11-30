@@ -1,5 +1,5 @@
 ---
-sourceHash: 68cf15088ac8b29f
+sourceHash: b4c78b779456f531
 title: Datenbank-Befehle
 sidebar_label: Datenbank-Befehle
 description: Die rebase db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
@@ -15,7 +15,7 @@ gewechselt ist, `DATABASE_URL` in `.env`, `--docker` und andernfalls die verwalt
 Entwicklungsdatenbank, die `rebase dev` startet. `rebase db url` gibt aus, welche
 das ist.
 
-`request-role` und `provision` sind für eine Datenbank gedacht, die Rebase nicht vollständig besitzt;
+`request-role` und `provision` sind für eine Datenbank gedacht, die Corabase nicht vollständig besitzt;
 siehe [Running on an existing or shared database](/docs/deployment/existing-database/).
 `push`, `generate` und `migrate` werden ausführlich unter
 [Schema Generation](/docs/cli/schema/) beschrieben, und jeder weitere Befehl befindet sich in der
@@ -177,7 +177,7 @@ und jeder andere Wert wird abgelehnt.
 `pg_dump` entfernt Berechtigungen, sodass die Kopie mit den RLS-Policies der Quelle,
 jedoch ohne die dahinterliegenden Grants eintreffen würde – jeder Lesevorgang als `rebase_user` würde
 mit `permission denied` fehlschlagen. Der Pull richtet die App-Rolle im Anschluss neu ein, wobei
-dieselbe Routine verwendet wird wie beim Boot und bei `rebase db push`, sodass Rebase-interne Tabellen
+dieselbe Routine verwendet wird wie beim Boot und bei `rebase db push`, sodass Corabase-interne Tabellen
 wie vorgesehen entzogen bleiben.
 
 Das Ziel ist immer die lokale Entwicklungsdatenbank dieses Projekts und kann nicht
@@ -314,7 +314,7 @@ dieses „etwas anderes“ ist üblicherweise Ihr eigenes `rebase dev`. `create`
 die Prozesse, die die Datenbank geöffnet halten; `--force` trennt diese Sitzungen vorher.
 
 Jeder Branch ist eine vollständige Kopie auf der Festplatte, daher müssen sie aufgeräumt werden. `prune` entfernt
-drei Dinge: einen Eintrag, dessen Datenbank außerhalb von Rebase gelöscht wurde, eine Branch-Datenbank,
+drei Dinge: einen Eintrag, dessen Datenbank außerhalb von Corabase gelöscht wurde, eine Branch-Datenbank,
 deren Eintrag nie geschrieben wurde, und – nur mit `--older-than` – Branches,
 die ein bestimmtes Alter überschritten haben. Es fragt vor dem Löschen nach, es sei denn, Sie übergeben `--yes`.
 Ohne Terminal für Rückfragen (z. B. in CI) wird nichts entfernt, sondern zur Übergabe von
@@ -354,7 +354,7 @@ startet jeder dieser Befehle auf der verwalteten Datenbank ein zweites, temporä
 für Atlas und stoppt es nach Abschluss des Befehls. Auf diese Weise wird dort eine Spalte gelöscht,
 umbenannt oder eingeschränkt: `rebase dev` fügt immer nur hinzu. Die Schutzabfrage für destruktive Operationen
 ist dieselbe wie überall. Damit Atlas stattdessen einen Abgleich mit einer eigenen leeren Datenbank
-durchführt, setzen Sie `REBASE_ATLAS_DEV_URL` darauf; Rebase erstellt oder löscht keine auf diese
+durchführt, setzen Sie `REBASE_ATLAS_DEV_URL` darauf; Corabase erstellt oder löscht keine auf diese
 Weise benannte Datenbank.
 
 `branch` wird dort verweigert. Ein `CREATE DATABASE ... TEMPLATE`

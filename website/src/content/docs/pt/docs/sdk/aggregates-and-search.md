@@ -1,5 +1,5 @@
 ---
-sourceHash: 3d4b52d18b1c74bf
+sourceHash: 672544756a4dc974
 title: Agregações e busca
 sidebar_label: Agregações e busca
 description: "Conte, some e agrupe com o SDK, filtre dentro de colunas JSON e execute busca textual e vetorial a partir do cliente."
@@ -307,7 +307,7 @@ partir do pgvector 0.8.0 (consulte
 [Filtros em um índice aproximado](/docs/backend/vector-search/#filters-on-an-approximate-index));
 em uma versão mais antiga do pgvector, um filtro que poucas das linhas mais
 próximas passem retorna uma página curta. Gerar o `queryVector` é sua
-responsabilidade: o Rebase armazena e pesquisa embeddings, mas não os calcula.
+responsabilidade: o Corabase armazena e pesquisa embeddings, mas não os calcula.
 
 O SDK envia uma busca vetorial como `POST /api/data/<table>/query`, com o
 embedding no corpo: na URL, 768 dimensões ocupam cerca de 17 KB, ultrapassando o
@@ -324,7 +324,7 @@ com `meta.hasMore`, que permanece exato.
 ### O que você precisa fornecer
 
 - **pgvector.** Uma propriedade `vector` compila para uma coluna `VECTOR(n)`, e
-  esse tipo vem da extensão `vector`. O Rebase irá instalá-la para você, mas
+  esse tipo vem da extensão `vector`. O Corabase irá instalá-la para você, mas
   apenas onde você permitir expressamente:
 
   ```ts
@@ -332,15 +332,15 @@ com `meta.hasMore`, que permanece exato.
   export const main = database({ extensions: ["vector"] });
   ```
 
-  Essa linha é uma permissão e não uma solicitação — o Rebase executa
+  Essa linha é uma permissão e não uma solicitação — o Corabase executa
   `CREATE EXTENSION IF NOT EXISTS vector` somente quando algo no seu schema precisa
   disso. É opt-in porque a instalação de uma extensão depende de fatores que o
-  Rebase não pode verificar a partir de dentro da conexão: a imagem precisa incluir
+  Corabase não pode verificar a partir de dentro da conexão: a imagem precisa incluir
   a biblioteca (o scaffold `pgvector/pgvector:pg18` inclui, um `postgres:18`
   padrão não), a role deve ter permissão para instalá-la e um provedor
   gerenciado precisa tê-la em sua lista de permissões (allow-list).
 
-  Se nada for configurado, o Rebase não instala nada — instale-a manualmente uma
+  Se nada for configurado, o Corabase não instala nada — instale-a manualmente uma
   vez, se preferir. De qualquer forma, a coluna é criada, e o Postgres a recusará
   com `type "vector" does not exist` em um banco de dados que não possua a
   extensão, indicando ambas as saídas.

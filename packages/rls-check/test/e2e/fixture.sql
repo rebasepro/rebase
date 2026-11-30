@@ -261,7 +261,7 @@ CREATE POLICY secure_anon_real_guard_all ON public.secure_anon_real_guard
     );
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.secure_anon_real_guard TO anon, authenticated;
 
--- Rebase's `policy.registered()`: signed in, not the anonymous sentinel, not a
+-- Corabase's `policy.registered()`: signed in, not the anonymous sentinel, not a
 -- guest — and nothing about which rows. Written as the compiler writes it, so
 -- what is scanned is what Postgres stores for it: the guest conjunct comes
 -- back as `(NOT ( SELECT rebase.is_anonymous() AS is_anonymous))`, which the

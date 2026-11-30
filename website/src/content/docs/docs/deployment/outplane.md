@@ -1,14 +1,14 @@
 ---
-title: Deploying Rebase on Out Plane
+title: Deploying Corabase on Out Plane
 description: Deploy a rebase init project on Out Plane — one app built from your repository, Out Plane's managed PostgreSQL, and file uploads in an Out Plane bucket.
 sidebar_label: Out Plane
 ---
 
-[Out Plane](https://outplane.com) builds and runs apps from a GitHub repository, with managed PostgreSQL and S3-compatible buckets in the same console, in Germany. A Rebase backend is one container and a Postgres, so it maps onto three Out Plane resources: an **app**, a **database** and a **bucket**.
+[Out Plane](https://outplane.com) builds and runs apps from a GitHub repository, with managed PostgreSQL and S3-compatible buckets in the same console, in Germany. A Corabase backend is one container and a Postgres, so it maps onto three Out Plane resources: an **app**, a **database** and a **bucket**.
 
 This page takes a project fresh from `rebase init` to a live URL, on one instance.
 
-**Written for Rebase 0.32.0.** The version is pinned in the Dockerfile in step 3; upgrading later is a change to that one line.
+**Written for Corabase 0.32.0.** The version is pinned in the Dockerfile in step 3; upgrading later is a change to that one line.
 
 **File uploads go to a bucket from day one.** An Out Plane app's filesystem is reset on every redeploy, so files written to its disk would be lost on the next push. See [File storage](#file-storage).
 
@@ -44,11 +44,11 @@ From the database's **Connection** panel, copy the connection string (the `psql`
 postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 ```
 
-**Use `no-verify`, not `require`.** Both encrypt the connection. To `psql`, `require` also means "do not check the certificate against a public authority", but the Postgres driver Rebase runs on reads it as "check it", and a database certificate that is not publicly signed then fails the first connection with `self-signed certificate`. `no-verify` is the driver's spelling of what `require` means everywhere else. Out Plane's own Node.js guide turns the check off for the same reason. The same URL works for `rebase db push` from your machine: the CLI passes it to the Atlas schema engine as `sslmode=require`.
+**Use `no-verify`, not `require`.** Both encrypt the connection. To `psql`, `require` also means "do not check the certificate against a public authority", but the Postgres driver Corabase runs on reads it as "check it", and a database certificate that is not publicly signed then fails the first connection with `self-signed certificate`. `no-verify` is the driver's spelling of what `require` means everywhere else. Out Plane's own Node.js guide turns the check off for the same reason. The same URL works for `rebase db push` from your machine: the CLI passes it to the Atlas schema engine as `sslmode=require`.
 
-### The role Rebase switches to
+### The role Corabase switches to
 
-Rebase enforces row-level security by switching each signed-in request to a restricted role, `rebase_user`. At first start the runtime creates that role, grants the role in your connection string the right to switch into it, and proves the switch works before it serves anything. There is nothing to run by hand.
+Corabase enforces row-level security by switching each signed-in request to a restricted role, `rebase_user`. At first start the runtime creates that role, grants the role in your connection string the right to switch into it, and proves the switch works before it serves anything. There is nothing to run by hand.
 
 If the first start stops with an `AppRoleSetupError` naming `rebase_user`, the role in your connection string is not allowed to create roles or to grant itself the switch. The error prints the SQL to run instead: run it once, as a role on the database that may create roles, then redeploy.
 
@@ -56,7 +56,7 @@ If your tables declare a `col.vector()` column, the database needs the pgvector 
 
 ## 3. Create a bucket
 
-Under **Buckets → Create bucket**, create one and keep it **private** (the default). Rebase serves every download through its own API, and `storageAuthorize` in `backend/storage.ts` decides who may read, write and list.
+Under **Buckets → Create bucket**, create one and keep it **private** (the default). Corabase serves every download through its own API, and `storageAuthorize` in `backend/storage.ts` decides who may read, write and list.
 
 Out Plane adds a random suffix to the name. Use the **full** name it shows, not the short one you typed.
 
@@ -67,7 +67,7 @@ outplane bucket create my-app-uploads
 outplane bucket key create my-app-uploads
 ```
 
-Out Plane's notes on browser uploads needing a CORS rule do not apply here: the Rebase admin panel and SDK upload through the API, and the runtime writes to the bucket from the server.
+Out Plane's notes on browser uploads needing a CORS rule do not apply here: the Corabase admin panel and SDK upload through the API, and the runtime writes to the bucket from the server.
 
 ## 4. Add a Dockerfile
 
@@ -135,7 +135,7 @@ What the less obvious lines are for:
 
 - **`NODE_ENV=production`.** Out Plane does not set it. Without it the runtime starts in development mode, where the first stranger to register becomes the administrator.
 - **`REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`.** In production the first account to register is not promoted, so these name the first administrator. The runtime creates the account once, while the user table is empty. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
-- **`S3_FORCE_PATH_STYLE=false`.** Rebase addresses a custom S3 endpoint path-style by default, because MinIO and most self-hosted stores need it. Out Plane buckets accept virtual-hosted requests only (`https://<bucket>.obj.outplane.dev/…`), and path-style requests fail. This line is required.
+- **`S3_FORCE_PATH_STYLE=false`.** Corabase addresses a custom S3 endpoint path-style by default, because MinIO and most self-hosted stores need it. Out Plane buckets accept virtual-hosted requests only (`https://<bucket>.obj.outplane.dev/…`), and path-style requests fail. This line is required.
 - **`S3_REGION=auto`.** Out Plane buckets are global, and clients sign with `auto`.
 
 The app's `outplane.app` address appears once the app exists. If it differs from what you guessed, correct `CORS_ORIGINS` and `FRONTEND_URL` and **Save & deploy** again.

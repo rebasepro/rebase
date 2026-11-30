@@ -149,7 +149,7 @@ export function invokingPackageManager(
 }
 
 /**
- * Detect the package manager for a Rebase project.
+ * Detect the package manager for a Corabase project.
  *
  * Detection order:
  * 1. An existing lock file — an explicit choice we always respect
@@ -179,7 +179,7 @@ export function detectPackageManager(
             if (!fs.existsSync(path.join(dir, lock))) continue;
             const fallback = isPnpmAvailable() ? "pnpm" : "npm";
             console.warn(
-                `[rebase] Found ${lock}, but Rebase scaffolds pnpm or npm workspaces only — ` +
+                `[rebase] Found ${lock}, but Corabase scaffolds pnpm or npm workspaces only — ` +
                 `${name} is not supported yet. Continuing with ${fallback}.`
             );
             return fallback;
@@ -195,7 +195,7 @@ export function detectPackageManager(
         if (warnedUnsupportedInvoker) return fallback;
         warnedUnsupportedInvoker = true;
         console.warn(
-            `[rebase] Started with ${invoking}, but Rebase scaffolds pnpm or npm workspaces only — ` +
+            `[rebase] Started with ${invoking}, but Corabase scaffolds pnpm or npm workspaces only — ` +
             `${invoking} is not supported yet. Continuing with ${fallback}.`
         );
         return fallback;

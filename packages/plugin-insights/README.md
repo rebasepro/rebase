@@ -1,6 +1,6 @@
 # @rebasepro/plugin-insights
 
-Figures for KPI tiles and charts in the Rebase admin panel. `useInsightData`
+Figures for KPI tiles and charts in the Corabase admin panel. `useInsightData`
 loads each one once per signed-in user and shares it; the tiles and charts
 that draw them are in `@rebasepro/ui`.
 
@@ -62,7 +62,7 @@ type Day = { day: string; revenue: number };
 function RevenueOverview() {
     const client = useRebaseClient<RebaseClient>();
     const read = <T,>(path: string) => () => {
-        if (!client) throw new Error("No Rebase client");
+        if (!client) throw new Error("No Corabase client");
         return client.functions.invoke<T>("insights", undefined, { method: "GET", path });
     };
 

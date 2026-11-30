@@ -3,14 +3,14 @@ import { REBASE_USER_ROLE } from "@rebasepro/common";
 import type { AuthContext } from "./rls-enforcement";
 
 /**
- * The escape hatches for the request role — every choice Rebase makes about
+ * The escape hatches for the request role — every choice Corabase makes about
  * the roles, grants, policy targets and session settings that row-level
  * security runs on, as a setting.
  *
- * Each one defaults to what Rebase did before it existed, so a project that
+ * Each one defaults to what Corabase did before it existed, so a project that
  * sets nothing gets exactly that. The point is the other values: a database
  * someone already runs has its own roles, its own grants and sometimes its own
- * policies, and Rebase should fit them rather than demand a database of its
+ * policies, and Corabase should fit them rather than demand a database of its
  * own. See docs/design/rebase-user-on-existing-databases.md.
  *
  * Set in code on the driver (`rls`), and — for the ones an operator may need to
@@ -40,7 +40,7 @@ export interface PostgresRlsConfig {
      */
     requestRoles?: readonly string[];
     /**
-     * Whether Rebase creates the request role and the membership that lets the
+     * Whether Corabase creates the request role and the membership that lets the
      * connection switch into it. `"auto"` (default) does; `"never"` leaves both
      * to the operator — roles managed in Terraform, a DBA who creates every role
      * by hand — and only checks them, failing the boot with the SQL to run.
@@ -49,14 +49,14 @@ export interface PostgresRlsConfig {
      */
     provisionRole?: ProvisionRoleMode;
     /**
-     * What Rebase grants the request role.
+     * What Corabase grants the request role.
      *
      * - `"schema"` (default): every table and sequence in the schemas it serves
      *   that the connection may grant on, plus default privileges so tables
      *   created later are covered.
-     * - `"managed"`: only the tables Rebase serves — collections, junctions, its
+     * - `"managed"`: only the tables Corabase serves — collections, junctions, its
      *   own row-secured tables — and their sequences; no default privileges.
-     *   For a schema shared with tables Rebase should not reach.
+     *   For a schema shared with tables Corabase should not reach.
      * - `"none"`: nothing. Grants are yours; a table you have not granted is
      *   refused, never widened.
      *
@@ -67,7 +67,7 @@ export interface PostgresRlsConfig {
      * Whom permissive policies apply to. `"public"` (default) is every role
      * with a grant on the table. `"requestRole"` narrows them to the request
      * role(s), so another application's role reading the same table gets
-     * nothing from Rebase's policies. Restrictive policies always apply to
+     * nothing from Corabase's policies. Restrictive policies always apply to
      * everyone: they can only take access away.
      *
      * Env: `REBASE_RLS_POLICY_TARGET`.
@@ -84,7 +84,7 @@ export interface PostgresRlsConfig {
      *   never sees those policies, so an owner-scoped list or count uses the
      *   owner index instead of scanning the table.
      * - `"public"`: `TO public`, every request as the request role — what
-     *   Rebase did before. For a database where `rebase_admin` cannot be
+     *   Corabase did before. For a database where `rebase_admin` cannot be
      *   created, or a connection that is subject to RLS and cannot be granted it.
      *
      * Env: `REBASE_RLS_ADMIN_POLICIES`.
@@ -106,7 +106,7 @@ export interface PostgresRlsConfig {
     inheritRoles?: readonly string[];
     /**
      * The session settings a request carries its identity in, besides the
-     * `app.*` settings Rebase's own policies read (always set).
+     * `app.*` settings Corabase's own policies read (always set).
      *
      * - `"rebase"` (default): nothing more.
      * - `"supabase"`: also `request.jwt.claims`, `request.jwt.claim.sub` and
@@ -313,7 +313,7 @@ export function resolveRlsSettings(config: PostgresRlsConfig | undefined): RlsSe
         inheritTo = [];
         if (config?.inheritRoles?.length) {
             throw new Error(
-                "rls.inheritRoles cannot be combined with a function-valued rls.requestRole: Rebase cannot tell which " +
+                "rls.inheritRoles cannot be combined with a function-valued rls.requestRole: Corabase cannot tell which " +
                 "of its roles are signed in. Grant the memberships yourself (GRANT <role> TO <request role> WITH INHERIT TRUE)."
             );
         }
@@ -404,18 +404,18 @@ export function resolveRlsSettings(config: PostgresRlsConfig | undefined): RlsSe
 
 /**
  * What each non-default setting hands to the operator, said once at boot. A
- * hatch that takes a safety job away from Rebase says which job it took.
+ * hatch that takes a safety job away from Corabase says which job it took.
  */
 export function rlsHandoverNotes(settings: RlsSettings): string[] {
     const notes: string[] = [];
     if (settings.provisionRole === "never") {
-        notes.push(`provisionRole=never: Rebase does not create ${settings.roles.join(", ")} or the membership to switch into ${settings.roles.length === 1 ? "it" : "them"}; boot checks both.`);
+        notes.push(`provisionRole=never: Corabase does not create ${settings.roles.join(", ")} or the membership to switch into ${settings.roles.length === 1 ? "it" : "them"}; boot checks both.`);
     }
     if (settings.grants === "none") {
-        notes.push("grants=none: Rebase grants the request role nothing and revokes nothing; a table you have not granted is refused.");
+        notes.push("grants=none: Corabase grants the request role nothing and revokes nothing; a table you have not granted is refused.");
     }
     if (settings.grants === "managed") {
-        notes.push("grants=managed: tables Rebase does not serve get no grant and no default privilege; tables you create by hand need an explicit GRANT.");
+        notes.push("grants=managed: tables Corabase does not serve get no grant and no default privilege; tables you create by hand need an explicit GRANT.");
     }
     if (settings.sharedRole === "ignore") {
         notes.push("sharedRole=ignore: other logins that can switch into the request role are not reported.");

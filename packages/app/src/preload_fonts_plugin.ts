@@ -2,7 +2,7 @@ import path from "path";
 import type { Plugin } from "vite";
 import { MCP_VIEW_BUILD } from "./mcp_view_build.ts";
 
-/** The body font of the Rebase theme (`--font-sans`), Latin subset, as @fontsource emits it. */
+/** The body font of the Corabase theme (`--font-sans`), Latin subset, as @fontsource emits it. */
 const DEFAULT_FONTS = [/^inter-latin-wght-normal-[\w-]+\.woff2$/];
 
 /**

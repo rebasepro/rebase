@@ -1,8 +1,8 @@
 ---
-sourceHash: 5bed35f4f1ab1f14
+sourceHash: 61aeccf2741cd834
 title: "Receita: Importando do WordPress"
 sidebar_label: Importando do WordPress
-description: "Mova posts do WordPress para o Rebase com um script que lê a REST API do WordPress e faz upsert de cada post por slug, para que ele possa ser executado novamente com segurança."
+description: "Mova posts do WordPress para o Corabase com um script que lê a REST API do WordPress e faz upsert de cada post por slug, para que ele possa ser executado novamente com segurança."
 ---
 
 ## Visão geral

@@ -1,10 +1,10 @@
 ---
 title: A running app
 sidebar_label: A running app
-description: CLI commands that act on a running Rebase app through its API — rows, users, cron, logs, functions, files, the RLS simulator — on rebase dev, a server you name, or a Rebase Cloud project.
+description: CLI commands that act on a running Corabase app through its API — rows, users, cron, logs, functions, files, the RLS simulator — on rebase dev, a server you name, or a Corabase Cloud project.
 ---
 
-These commands talk to a running app over its own API, so row-level security, field access, hooks and storage policies decide what they may do, as they do for the SDK. They reach the local `rebase dev`, a server you name, or a Rebase Cloud project, with the same flags everywhere.
+These commands talk to a running app over its own API, so row-level security, field access, hooks and storage policies decide what they may do, as they do for the SDK. They reach the local `rebase dev`, a server you name, or a Corabase Cloud project, with the same flags everywhere.
 
 ## Choosing the server and the credential
 
@@ -12,8 +12,8 @@ These commands talk to a running app over its own API, so row-level security, fi
 |---|---|
 | *(none)* | `REBASE_BASE_URL` (shell, then `.env`), else the `rebase dev` this checkout is running; with the service key from `.env` |
 | `--url <server>` | That server, with the service key from `.env` |
-| `--project <slug>` | A Rebase Cloud project, through the console's Studio proxy: you sign in with `rebase cloud login`, and the control plane attaches the app's key on its side, so no key reaches your machine. Organization owners and admins, on a project whose Studio access is on (`rebase cloud settings set --studio on`) |
-| `--cloud` | The Rebase Cloud project this directory is linked to |
+| `--project <slug>` | A Corabase Cloud project, through the console's Studio proxy: you sign in with `rebase cloud login`, and the control plane attaches the app's key on its side, so no key reaches your machine. Organization owners and admins, on a project whose Studio access is on (`rebase cloud settings set --studio on`) |
+| `--cloud` | The Corabase Cloud project this directory is linked to |
 | `--token <bearer>` | Send this bearer instead: an `rk_` key, or a user's access token. On a Cloud project it goes to the app's own address |
 | `--session` | Send the person session `rebase auth login` stored for that server |
 | `--anon` | Send nothing: what a visitor gets |
@@ -110,7 +110,7 @@ rebase users guests prune --older-than 30d --yes
 | `roles` | `editor;viewer`, a quoted `"editor,viewer"`, or a Postgres array `{editor,viewer}` |
 | `password_hash` / `encrypted_password` | The hash the other system stored. Read only with `--password-hashes bcrypt`; without the flag a file that has this column is refused before anything is sent |
 
-No email is sent. With `--password-hashes bcrypt`, an account whose row has a hash signs in with the password it had, and its first sign-in replaces the hash with Rebase's own. Any other imported account signs in by magic link, an email code, a provider, or a password reset. A plain password is never imported. An account whose id or email is already taken is reported as skipped and left as it is, never updated, so a file can be run again. Each account is reported as created, skipped or failed with the reason; the command exits 1 when any failed. `--dry-run` checks every account and writes nothing. The CLI sends 100 accounts per request (`POST /api/admin/users/import`), on `rebase dev`, a server or a Rebase Cloud project alike.
+No email is sent. With `--password-hashes bcrypt`, an account whose row has a hash signs in with the password it had, and its first sign-in replaces the hash with Corabase's own. Any other imported account signs in by magic link, an email code, a provider, or a password reset. A plain password is never imported. An account whose id or email is already taken is reported as skipped and left as it is, never updated, so a file can be run again. Each account is reported as created, skipped or failed with the reason; the command exits 1 when any failed. `--dry-run` checks every account and writes nothing. The CLI sends 100 accounts per request (`POST /api/admin/users/import`), on `rebase dev`, a server or a Corabase Cloud project alike.
 
 From Supabase:
 
@@ -221,7 +221,7 @@ rebase mcp url                            # the endpoint's URL
 | `--name <name>` | The name to register the server under. Default: the project's name, with `-local` for a dev server |
 | `--print` | Print the URL, the Claude Code command and the install links, and change nothing |
 | `--url <server>` | The backend at this address. Default: `REBASE_BASE_URL`, else the running `rebase dev` |
-| `--cloud` | The Rebase Cloud project this directory is linked to |
+| `--cloud` | The Corabase Cloud project this directory is linked to |
 | `--json` | Machine-readable output |
 
 `rebase mcp url` takes `--url`, `--cloud` and `--json`. What each client does
@@ -233,5 +233,5 @@ This is not the developer MCP server in `.mcp.json`, which
 
 - [Endpoint index](/docs/backend/endpoints/) — every route these commands reach, and the scope each needs
 - [REST API](/docs/backend/api/) — the filter, sort and paging syntax `rebase data` passes through
-- [rebase cloud](/docs/cli/cloud/) — the project itself on Rebase Cloud: deploys, environment, backups, Studio access
+- [rebase cloud](/docs/cli/cloud/) — the project itself on Corabase Cloud: deploys, environment, backups, Studio access
 - [CLI Reference](/docs/cli/) — every other command

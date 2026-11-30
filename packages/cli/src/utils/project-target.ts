@@ -1,7 +1,7 @@
 /**
  * Which server a project command talks to, and as whom.
  *
- * Every command that acts on a running Rebase app — `rebase api`, `data`,
+ * Every command that acts on a running Corabase app — `rebase api`, `data`,
  * `users`, `cron`, `logs`, `functions`, `storage`, `api-keys`, `schema
  * reconcile` — resolves its target here, so they all accept the same flags,
  * refuse the same way, and never disagree about where the service key may go.
@@ -9,7 +9,7 @@
  * ## Targets
  *
  *   1. `--project <slug>` (or `--cloud`, the project this directory is linked
- *      to) — a Rebase Cloud project. The default transport is the console's
+ *      to) — a Corabase Cloud project. The default transport is the console's
  *      Studio proxy (`/api/functions/studio/<id>/proxy/*` on the control
  *      plane): the CLI presents its `rebase cloud login` session there and the
  *      control plane attaches the app's service key on its own side, so no
@@ -71,8 +71,8 @@ export const PROJECT_TARGET_FLAGS = {
 
 /** The same flags, as every project command's help page lists them. */
 export const PROJECT_TARGET_HELP: Array<[string, string]> = [
-    ["--project, -p <slug>", "Act on a Rebase Cloud project, through the console's Studio proxy"],
-    ["--cloud", "Act on the Rebase Cloud project this directory is linked to"],
+    ["--project, -p <slug>", "Act on a Corabase Cloud project, through the console's Studio proxy"],
+    ["--cloud", "Act on the Corabase Cloud project this directory is linked to"],
     ["--url <server>", "Act on the server at this address (else REBASE_BASE_URL, then `rebase dev`)"],
     ["--token <bearer>", "Send this bearer instead of the service key (an rk_ key, a user's token)"],
     ["--session", "Send the session `rebase auth login` stored for this server"],
@@ -149,7 +149,7 @@ export function resolveBackendAddress(env: Record<string, string>, projectRoot: 
         url: null,
         reason: `This project's server is not running, so the service key was not sent anywhere.${last} ` +
             "Start it with `rebase dev`. If it runs some other way — `rebase start`, a container — " +
-            "set REBASE_BASE_URL in .env to its address, or pass --url. For a Rebase Cloud project, pass --project <slug>."
+            "set REBASE_BASE_URL in .env to its address, or pass --url. For a Corabase Cloud project, pass --project <slug>."
     };
 }
 
@@ -519,7 +519,7 @@ function chosenCredential(flags: ProjectTargetFlags): "token" | "session" | "ano
 export async function resolveProjectTarget(flags: ProjectTargetFlags, options: ProjectTargetOptions): Promise<ProjectTarget> {
     const cloudRef = flags["--project"]?.trim() || (flags["--cloud"] ? "" : undefined);
     if (cloudRef !== undefined && flags["--url"]) {
-        throw new TargetError("--url names a server and --project/--cloud a Rebase Cloud project; give one of them.", undefined, "usage");
+        throw new TargetError("--url names a server and --project/--cloud a Corabase Cloud project; give one of them.", undefined, "usage");
     }
     const credential = chosenCredential(flags);
     if (cloudRef !== undefined) return resolveCloudTarget(cloudRef, credential, flags, options);
@@ -540,7 +540,7 @@ async function resolveServerTarget(
     } else {
         if (!projectRoot) {
             throw new TargetError(
-                "No server to send the request to: this is not a Rebase project, and the line names none.",
+                "No server to send the request to: this is not a Corabase project, and the line names none.",
                 "Pass --url <server> or --project <slug>, or run this inside a project.",
                 "no_target"
             );
@@ -628,7 +628,7 @@ async function resolveCloudTarget(
     try {
         projectId = await cloud.resolveProjectRef(projectRef, client);
     } catch (e) {
-        throw new TargetError(`Rebase Cloud project ${projectRef} not found: ${errorText(e)}`, "`rebase cloud projects list` shows the projects you can reach.", "not_found");
+        throw new TargetError(`Corabase Cloud project ${projectRef} not found: ${errorText(e)}`, "`rebase cloud projects list` shows the projects you can reach.", "not_found");
     }
     const label = `cloud project ${projectRef}`;
 

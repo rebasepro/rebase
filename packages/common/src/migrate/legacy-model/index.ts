@@ -1,7 +1,7 @@
 /**
  * The legacy collection model — the INPUT FORMAT of the migration.
  *
- * Before 0.31 a Rebase backend was authored as collections
+ * Before 0.31 a Corabase backend was authored as collections
  * (`defineCollection`, `PostgresCollectionConfig`, `Property`, `relations`,
  * `securityRules`, `callbacks`, the `admin` block). 0.31 authors and runs
  * tables (`defineTable`), and the shared kernel (`@rebasepro/types`,

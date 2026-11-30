@@ -3,7 +3,7 @@
 # `rebase eject` wrote this file, and it is yours now — nothing regenerates or
 # updates it. The platform runtime is no longer involved: this image compiles
 # and runs backend/src/index.ts, so CORS, auth wiring, storage and shutdown are
-# configured there rather than by the runtime, and Rebase runtime upgrades do
+# configured there rather than by the runtime, and Corabase runtime upgrades do
 # not reach this project.
 #
 # Assumes pnpm, which is what `rebase init` scaffolds a workspace for. On npm,

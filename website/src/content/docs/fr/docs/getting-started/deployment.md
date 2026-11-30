@@ -1,13 +1,13 @@
 ---
-sourceHash: 54382ae26efa26ea
+sourceHash: ac787b9e2b500acf
 title: Déploiement
 sidebar_label: Déploiement
-description: Déployez votre projet Rebase en production à l'aide de Docker, de plateformes cloud ou d'installations manuelles.
+description: Déployez votre projet Corabase en production à l'aide de Docker, de plateformes cloud ou d'installations manuelles.
 ---
 
 ## Ce qu'un déploiement sert
 
-Un projet Rebase se déploie sous la forme d'**un seul serveur** (sur Rebase Cloud : `https://<projet>.rebase.website`). Ce serveur gère :
+Un projet Corabase se déploie sous la forme d'**un seul serveur** (sur Corabase Cloud : `https://<projet>.rebase.website`). Ce serveur gère :
 
 - **`/api/*`** — l'API de données, l'authentification, le temps réel et le stockage
 - **tout le reste** — votre dossier `frontend/` compilé sous forme de SPA statique
@@ -32,13 +32,13 @@ fichier est celui à utiliser pour un projet échafaudé**, tel quel plutôt que
 rédigé à la main ou copié depuis ailleurs. `rebase init` a renseigné ses secrets, son
 premier compte administrateur et sa version de runtime verrouillée, et il est démarré par
 la porte de validation du framework lui-même à chaque push. Il exécute **deux** conteneurs,
-Postgres et le runtime Rebase publié avec votre bundle compilé monté
+Postgres et le runtime Corabase publié avec votre bundle compilé monté
 à l'intérieur. Il n'y a aucune image d'application à construire.
 
 La section [Auto-hébergement](/docs/deployment/self-hosting) couvre le même déploiement sans
 structure générée préalable, en utilisant
 [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml)
-issu du dépôt Rebase — ainsi que les deux éléments que ce fichier omet délibérément :
+issu du dépôt Corabase — ainsi que les deux éléments que ce fichier omet délibérément :
 un pooler de connexions, et l'exécution des fonctions ainsi que du worker de jobs en tant que processus distincts.
 
 ```bash
@@ -63,7 +63,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U rebase_app -d rebase"]
 
   api:
-    # The published runtime. Upgrading Rebase is a tag change, not a rebuild.
+    # The published runtime. Upgrading Corabase is a tag change, not a rebuild.
     image: rebasepro/server:${REBASE_VERSION:-latest}
     depends_on:
       db:
@@ -137,11 +137,11 @@ l'image du runtime étant fournie sans la CLI.
 Chaque guide de plateforme sur ce site renvoie ici, car il s'agit de la seule étape pour laquelle
 aucune récupération externe n'est possible.
 
-Sur Rebase Cloud, il n'y a rien à configurer : les propriétaires et administrateurs de
+Sur Corabase Cloud, il n'y a rien à configurer : les propriétaires et administrateurs de
 l'organisation qui détient le projet ouvrent son panneau d'administration depuis la page du projet
-dans la console (**Open CMS**, ou **Continue with Rebase Cloud** sur l'écran
+dans la console (**Open CMS**, ou **Continue with Corabase Cloud** sur l'écran
 de connexion de l'admin) et sont connectés en tant qu'administrateurs. Cette section s'adresse à tous les
-autres environnements où vous exécutez Rebase.
+autres environnements où vous exécutez Corabase.
 
 Une base de données vierge ne comporte aucun utilisateur, et hors production, la politique d'inscription
 accepte la première inscription et la promeut administrateur. Cela est indispensable : l'initialisation d'un
@@ -213,7 +213,7 @@ Avant de déployer en production, vérifiez les points suivants :
 
 ## Modules natifs sur le runtime géré
 
-Le runtime géré de Rebase Cloud exécute votre bundle dans une image partagée. Il ne possède
+Le runtime géré de Corabase Cloud exécute votre bundle dans une image partagée. Il ne possède
 aucun compilateur et n'a aucun moyen de charger un **module natif** — c'est-à-dire tout élément fournissant un
 binaire `.node` précompilé. Le cas le plus fréquent est de loin `sharp`, qui représente également la dépendance
 évidente pour tout service traitant des images.
@@ -277,7 +277,7 @@ Guides détaillés étape par étape pour chaque plateforme :
 | **Hostman** | App Platform + PostgreSQL géré, ou un VPS | [Déployer sur Hostman →](/docs/deployment/hostman) |
 
 :::caution
-Cloud Run et les autres plateformes serverless sont sans état (stateless). Utilisez un **stockage S3** plutôt que le système de fichiers local pour les téléversements, et configurez `--min-instances 1` si vous utilisez les fonctionnalités temps réel de Rebase (les connexions WebSocket étant interrompues lors de la réduction d'échelle des instances).
+Cloud Run et les autres plateformes serverless sont sans état (stateless). Utilisez un **stockage S3** plutôt que le système de fichiers local pour les téléversements, et configurez `--min-instances 1` si vous utilisez les fonctionnalités temps réel de Corabase (les connexions WebSocket étant interrompues lors de la réduction d'échelle des instances).
 :::
 
 
@@ -297,7 +297,7 @@ Si vous souhaitez que l'administration fonctionne sur un sous-chemin (ex. `/admi
 }
 ```
 
-`cms` désigne l'emplacement du CMS vers lequel Rebase Cloud crée un lien, et doit se situer à l'intérieur
+`cms` désigne l'emplacement du CMS vers lequel Corabase Cloud crée un lien, et doit se situer à l'intérieur
 du `path` de l'application. La structure initiale définit les deux sur `/` ; ainsi, déplacer uniquement `path`
 est refusé — le CMS se retrouverait sur `/`, hors d'une application débutant désormais à `/admin`.
 
@@ -307,7 +307,7 @@ L'administration ne répondra alors que sur ce nom d'hôte, et non sur l'adresse
 propre du projet, ce qui la rend inaccessible tant que le DNS du nom d'hôte n'est pas validé. L'API reste
 accessible sur `/api` également sur ce nom d'hôte. Voir
 [Une application sur son propre nom d'hôte](/docs/architecture/apps-and-repositories/#an-app-on-its-own-hostname)
-pour comprendre comment les requêtes sont associées et comment le déploiement sur Rebase Cloud gère le
+pour comprendre comment les requêtes sont associées et comment le déploiement sur Corabase Cloud gère le
 nom d'hôte.
 
 `rebase build` transmet `path` à Vite sous la forme de `base` (via `REBASE_APP_BASE`), Vite le

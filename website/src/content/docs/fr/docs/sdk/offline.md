@@ -1,8 +1,8 @@
 ---
-sourceHash: c343d961821c04f2
+sourceHash: 90144b2f12a026b7
 title: Synchronisation hors ligne et « Local-First »
 sidebar_label: Hors ligne
-description: Activez le moteur de synchronisation local-first du SDK typé Rebase — une base de données locale de lignes, des écritures hors ligne instantanées avec rollback et des requêtes réactives en direct.
+description: Activez le moteur de synchronisation local-first du SDK typé Corabase — une base de données locale de lignes, des écritures hors ligne instantanées avec rollback et des requêtes réactives en direct.
 ---
 
 ## Aperçu

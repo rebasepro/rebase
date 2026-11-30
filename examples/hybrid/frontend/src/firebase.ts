@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 
 /**
  * Your Firebase project, from the project's `.env` (copy `.env.example`).
- * Only the browser talks to Firestore; the Rebase backend never does.
+ * Only the browser talks to Firestore; the Corabase backend never does.
  */
 const env = import.meta.env;
 

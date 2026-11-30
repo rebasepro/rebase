@@ -3,7 +3,7 @@ import { resolveEmailBranding } from "../src/email/templates";
 import type { RebaseBootEnv } from "../src/boot/env";
 
 function env(overrides: Partial<RebaseBootEnv>): RebaseBootEnv {
-    return { NODE_ENV: "development", APP_NAME: "Rebase", ...overrides } as RebaseBootEnv;
+    return { NODE_ENV: "development", APP_NAME: "Corabase", ...overrides } as RebaseBootEnv;
 }
 
 /**
@@ -46,18 +46,18 @@ describe("resolveEmailOptions — email branding", () => {
             });
         });
 
-        it("a renamed tenant that sets no logo gets none — never Rebase's", () => {
+        it("a renamed tenant that sets no logo gets none — never Corabase's", () => {
             const config = resolveEmailOptions(env({ SMTP_HOST: "smtp.example.com", APP_NAME: "Acme" }));
 
             expect(resolveEmailBranding(config).logoUrl).toBeUndefined();
         });
 
-        it("an un-renamed tenant still gets the Rebase mark with no variable set", () => {
-            // APP_NAME defaults to "Rebase", so this is the shape every
+        it("an un-renamed tenant still gets the Corabase mark with no variable set", () => {
+            // APP_NAME defaults to "Corabase", so this is the shape every
             // unconfigured managed boot actually produces.
             const config = resolveEmailOptions(env({ SMTP_HOST: "smtp.example.com" }));
 
-            expect(resolveEmailBranding(config).logoUrl).toBe("https://rebase.pro/img/logo_small.png");
+            expect(resolveEmailBranding(config).logoUrl).toBe("https://corabase.dev/img/logo_small.png");
         });
 
         it("a junk EMAIL_LOGO_URL renders no logo rather than a broken image", () => {

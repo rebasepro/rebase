@@ -18,7 +18,7 @@ describe("rls-disabled", () => {
         expect(findings[0].confidence).toBe("certain");
         expect(findings[0].target).toMatchObject({ schema: "public", table: "orders" });
         expect(findings[0].fix).toContain('ALTER TABLE "public"."orders" ENABLE ROW LEVEL SECURITY;');
-        expect(findings[0].docs).toBe("https://rebase.pro/docs/rls-check#rls-disabled");
+        expect(findings[0].docs).toBe("https://corabase.dev/docs/rls-check#rls-disabled");
     });
 
     it("does not claim reachability it cannot know", () => {

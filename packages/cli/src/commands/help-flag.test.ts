@@ -225,7 +225,7 @@ describe("--help never runs the command", () => {
      *
      * The root lookup is asserted too, and it is the half that matters for
      * help: it is what made `rebase schema introspect --help` exit 1 with
-     * "Could not find a Rebase project root" in an empty directory, which is
+     * "Could not find a Corabase project root" in an empty directory, which is
      * exactly where someone reads help before they have a project.
      */
     it.each([["generate"], ["introspect"], ["stale"]])(

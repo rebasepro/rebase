@@ -1,7 +1,7 @@
 ---
 slug: docs/rls-check
 title: rls-check
-description: Audit row-level security on any PostgreSQL database — Supabase, Neon, RDS, or your own server. Read-only, no signup, no Rebase required.
+description: Audit row-level security on any PostgreSQL database — Supabase, Neon, RDS, or your own server. Read-only, no signup, no Corabase required.
 ---
 
 # rls-check
@@ -11,7 +11,7 @@ tables served with row-level security switched off, policies that evaluate to tr
 everyone, views that read straight past the RLS on their base tables, and join tables
 that were forgotten while both of their endpoints were locked down.
 
-It works on **any** Postgres — Supabase, Neon, RDS, Cloud SQL, or a server you run yourself. It does not require Rebase, and it is useful whether or not you ever adopt it.
+It works on **any** Postgres — Supabase, Neon, RDS, Cloud SQL, or a server you run yourself. It does not require Corabase, and it is useful whether or not you ever adopt it.
 
 ```bash
 npx @rebasepro/rls-check
@@ -54,11 +54,11 @@ to `host` with the password `pa@ss`. Encoding them anyway is never wrong.
 | Option | Meaning |
 | --- | --- |
 | `--json` | Machine-readable output on stdout, and nothing else on stdout |
-| `--format <name>` | `text` (default), `json` (the same as `--json`) or `agent`: one JSON document for a coding agent, where every finding carries the failing table and policy, the SQL that fixes it and the equivalent Rebase `securityRules` |
+| `--format <name>` | `text` (default), `json` (the same as `--json`) or `agent`: one JSON document for a coding agent, where every finding carries the failing table and policy, the SQL that fixes it and the equivalent Corabase `securityRules` |
 | `--html <path>` | Also write a self-contained HTML report there. One file, no network requests |
 | `--schema <name>` | Restrict the scan to a schema. Repeatable, or comma-separated |
 | `--role <name>` | Treat this role as one an untrusted caller arrives as, on top of `anon`, `authenticated`, `web_anon` and `rebase_user`. Repeatable, or comma-separated |
-| `--request-role <name>` | The role a Rebase app on this database runs requests as, in place of `rebase_user` (the `rls.requestRole` setting). Without it, the roles the database recorded in `rebase.schema_meta` are used, then `rebase_user`. Repeatable, or comma-separated |
+| `--request-role <name>` | The role a Corabase app on this database runs requests as, in place of `rebase_user` (the `rls.requestRole` setting). Without it, the roles the database recorded in `rebase.schema_meta` are used, then `rebase_user`. Repeatable, or comma-separated |
 | `--fail-on <severity>` | Exit 1 at or above this severity. Default `high`; `none` never fails |
 | `--only <id>` | Run only these checks. Repeatable, or comma-separated |
 | `--skip <id>` | Skip these checks. Repeatable, or comma-separated |
@@ -104,7 +104,7 @@ database.
     DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
 
-**A new Rebase project does not pass that on day one, and it is not meant to.** The
+**A new Corabase project does not pass that on day one, and it is not meant to.** The
 scaffold's `defaultRls` opens reads to everyone — `{ operation: "select", access:
 "public" }` in `backend/schema/index.ts`, which `authors` and `tags` take with
 `rls: "inherit"` — so each reports a critical `policy-always-true`. (`posts` declares its own rules and reads only published rows.) `access: "public"` is about *rows*, not about who may call the
@@ -134,7 +134,7 @@ the exposed set, and `diagnostics.degraded` is how a consumer tells "nothing was
 
 `--format agent` prints one JSON document for a coding agent that fixes what it finds. Every
 finding names its check id and failing object (`target.table`, `target.policy`, …) and carries
-a `remediation`: `apply` (`sql`; `rebase-config` when Rebase re-makes the policy from a
+a `remediation`: `apply` (`sql`; `rebase-config` when Corabase re-makes the policy from a
 table's `rls` at every boot; or `manual`), runnable `sql` written per check, the
 `placeholders` to fill in first, and `rebase` — the same fix as the table's `rls`, with a
 `defineTable(…, { rls })` excerpt for `backend/schema/`, or why rules cannot express it. Since
@@ -227,9 +227,9 @@ role with `BYPASSRLS`, it says so. That role sees the true catalog, which is wha
 audit possible, but it also means nothing in the report describes what *that* connection
 experiences. The findings are about what other roles get.
 
-### On a Rebase database, change the rule, not the policy
+### On a Corabase database, change the rule, not the policy
 
-Every policy on a Rebase deployment is compiled from a table's `rls`, and the
+Every policy on a Corabase deployment is compiled from a table's `rls`, and the
 runtime **checks them on every boot**: each generated policy carries a stamp (a
 `rebase:<hash>` comment) of what was compiled and what Postgres stored, and a table whose
 policies no longer match it is re-applied from the config. An `ALTER POLICY` run against one
@@ -310,8 +310,8 @@ ALTER POLICY "your_policy" ON "public"."your_table"
     USING (user_id = rebase.uid());
 ```
 
-On a Rebase database the fix is the table's rule rather than that statement — see
-[change the rule, not the policy](#on-a-rebase-database-change-the-rule-not-the-policy). A
+On a Corabase database the fix is the table's rule rather than that statement — see
+[change the rule, not the policy](#on-a-corabase-database-change-the-rule-not-the-policy). A
 stock scaffold reports this check on `posts`, `authors` and `tags` by design.
 
 ### policy-anonymous-tautology
@@ -319,7 +319,7 @@ stock scaffold reports this check on `posts`, `authors` and `tags` by design.
 **Policy only checks that a caller id exists.** Severity depends on the platform.
 
 The expression is `rebase.uid() IS NOT NULL`-shaped (or `auth.uid()` on Supabase, and on a
-Rebase database provisioned before 1.0): it separates signed-in from signed-out callers, but
+Corabase database provisioned before 1.0): it separates signed-in from signed-out callers, but
 scopes no rows. Every signed-in user reaches every row the policy covers.
 
 The severity is platform-dependent, and this distinction matters:
@@ -330,14 +330,14 @@ The severity is platform-dependent, and this distinction matters:
   reads) only: a signed-out request still carries the project's anon key, so `auth.role()`
   is `'anon'` and `auth.jwt()` is that key's claims. The same shape built on either of them
   is *true for signed-out callers*, and is reported as **critical**.
-- **On Rebase or PostgREST**, where a blank caller id is coerced to an `'anonymous'`
+- **On Corabase or PostgREST**, where a blank caller id is coerced to an `'anonymous'`
   sentinel, the expression is *true for signed-out callers too*. Reported as **critical**.
 - **On an unrecognised platform**, reported as **medium**, since whether it is a hole
   depends on whether your stack uses such a sentinel.
 
-A database counts as Rebase when it has the `rebase` schema. The `rebase_user` role
+A database counts as Corabase when it has the `rebase` schema. The `rebase_user` role
 does not decide it, because roles belong to the whole server, and a server that hosts a
-Rebase app may hold other databases.
+Corabase app may hold other databases.
 
 ```sql
 -- Scope to the row's owner rather than to the existence of an id
@@ -349,8 +349,8 @@ ALTER POLICY "your_policy" ON "public"."your_table"
 ```
 
 The suggested SQL is printed with the caller-id function your database actually has:
-`rebase.uid()` on a Rebase database, `auth.uid()` on Supabase and PostgREST. Both
-spellings are recognised when reading policies, so a Rebase database mid-migration from
+`rebase.uid()` on a Corabase database, `auth.uid()` on Supabase and PostgREST. Both
+spellings are recognised when reading policies, so a Corabase database mid-migration from
 the pre-1.0 `auth` schema is still checked.
 
 ### policy-authenticated-tautology
@@ -361,7 +361,7 @@ The corrected form of the check above — `rebase.uid() IS NOT NULL AND rebase.u
 'anonymous'` — and the place people stop. It does exclude signed-out callers. What it does
 not do is scope any rows: what remains is *every registered account may read every row of
 this table*, which is a different sentence from the one it is usually meant to be. On a
-Rebase project this is a rule whose `condition` is `policy.authenticated()` and nothing
+Corabase project this is a rule whose `condition` is `policy.authenticated()` and nothing
 else, which the database stores as `rebase.uid() <> ALL (ARRAY['anonymous', 'anon'])`.
 A rule whose condition is
 only `policy.registered()` is reported too: its extra `NOT rebase.is_anonymous()` keeps
@@ -450,10 +450,10 @@ A policy reaches an unauthenticated caller through `TO public`, through a role n
 `anon` or `web_anon`, or through a role that one of those is a member of: `TO app_writer`
 counts when `anon` inherits `app_writer`.
 
-On Rebase there is no `anon` role. Every request runs as `rebase_user`, including a
+On Corabase there is no `anon` role. Every request runs as `rebase_user`, including a
 signed-out one when the API admits it (`AUTH_REQUIRE=false`, or `auth.requireAuth: false`)
 and every guest account from anonymous sign-in. The database cannot see that setting, so on
-Rebase a write that only `rebase_user` reaches is reported as heuristic. With the API gate on
+Corabase a write that only `rebase_user` reaches is reported as heuristic. With the API gate on
 and guest sign-in off, only signed-in users reach the policy, and they can still write any
 row. Scope the table's write rule to the caller (an `ownerField`) or to `roles`.
 
@@ -592,7 +592,7 @@ worse than none.
 
 ## Related
 
-- [Row-level security](/docs/collections/security-rules) — a Rebase table's `rls`, which
+- [Row-level security](/docs/collections/security-rules) — a Corabase table's `rls`, which
   compiles to the policies this tool audits.
 - [Backend only](/docs/getting-started/headless/) — why a table with no policy is not
   served at all in a headless project.

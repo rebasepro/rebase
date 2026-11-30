@@ -818,7 +818,7 @@ describe("pinnedPortRefusal", () => {
      * free port — so with a backend already on 3140, `rebase dev --port 3140`
      * announced 3140, served on 3142, and a `curl localhost:3140` answered 200
      * from the *other* project. Dev ports are derived per project, which is
-     * exactly why the number somebody types is so often another Rebase backend.
+     * exactly why the number somebody types is so often another Corabase backend.
      */
     const servers: net.Server[] = [];
 
@@ -909,7 +909,7 @@ describe("the banner's app lines", () => {
         const shape = shapeOf({ admin: { type: "static", root: "frontend", output: "frontend/dist", path: "/", cms: "/" } });
         expect(appBannerLines(LOCAL, API, shape)).toEqual([
             ["", ""],
-            ["✦ Rebase is ready!", ""],
+            ["✦ Corabase is ready!", ""],
             ["➜ Admin: ", LOCAL],
             ["➜ API:   ", API]
         ]);

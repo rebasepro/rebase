@@ -1,5 +1,5 @@
 ---
-sourceHash: 1487ed768dd198b7
+sourceHash: bb446e0096fe665a
 title: Hooks de table
 sidebar_label: Hooks de table
 description: "Exécutez du code côté serveur à chaque étape du cycle de vie d'une table avec les hooks : restreindre les lectures, masquer des champs, valider et compléter les écritures, réagir aux enregistrements et suppressions, et transformer des colonnes individuelles."
@@ -66,7 +66,7 @@ Chaque hook peut être `async`. Chaque hook reçoit :
 
 Un auteur d'écritures ne les exécute pas : **le système d'authentification**. L'inscription, la connexion OAuth et la gestion des utilisateurs par un administrateur écrivent directement dans la table des utilisateurs. Voir [La table des utilisateurs](/docs/schema/auth-table/#what-does-not-run-for-auth-writes).
 
-Une table écrite directement par le CMS dans le navigateur, sans serveur Rebase dans le chemin de la requête, n'atteint jamais ces hooks. Le CMS possède ses propres hooks côté navigateur pour ce cas, décrits dans les personnalisations du CMS.
+Une table écrite directement par le CMS dans le navigateur, sans serveur Corabase dans le chemin de la requête, n'atteint jamais ces hooks. Le CMS possède ses propres hooks côté navigateur pour ce cas, décrits dans les personnalisations du CMS.
 
 ## `beforeQuery`
 

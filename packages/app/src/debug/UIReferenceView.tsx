@@ -327,7 +327,7 @@ export function UIReferenceView() {
                                     element. Rendering the specimen with its native tag put a
                                     real <h1> — "The quick brown fox jumps over the lazy dog" —
                                     plus h2-h6 into the document outline of every page that
-                                    embeds this view, including the public rebase.pro/ui gallery,
+                                    embeds this view, including the public corabase.dev/ui gallery,
                                     where it competed with the page's actual heading. The class
                                     carries the type, so this renders identically. */}
                                 <Typography variant={v} component="p">The quick brown fox jumps over the lazy dog</Typography>
@@ -439,7 +439,7 @@ export function UIReferenceView() {
                                         <RebaseLogo width="28px" height="28px"/>
                                     </div>
                                     <div className="flex flex-row items-center overflow-hidden transition-all duration-200 ease-in-out opacity-100 w-full ml-1">
-                                        <Typography variant="subtitle1" noWrap className="truncate">Rebase</Typography>
+                                        <Typography variant="subtitle1" noWrap className="truncate">Corabase</Typography>
                                     </div>
                                 </div>
                                 {/* DrawerModeSwitch — the kit's ToggleButtonGroup, full width */}
@@ -1184,7 +1184,7 @@ roles: [] }
                 ═══════════════════════════════════════════════ */}
                 <SectionBlock wide id="crm-dashboard" title="CRM Dashboard — CrmDashboardDemo">
                     <Typography variant="body2" color="secondary" className="mb-4">
-                        A real-world showcase of a complex dashboard home page incorporating Rebase design language.
+                        A real-world showcase of a complex dashboard home page incorporating Corabase design language.
                     </Typography>
                     {/* The dashboard is intrinsically ~1483px wide — wider than the
                         content column at any laptop size. Scrolling it inside its

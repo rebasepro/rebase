@@ -1,13 +1,13 @@
 ---
-sourceHash: c12502ed91092e5c
-title: Desplegar Rebase en Railway
-description: Despliega Rebase en Railway a partir de la imagen de runtime publicada y el bundle de tu proyecto. Mantén el enfoque en la UE.
+sourceHash: bc8544d05692f345
+title: Desplegar Corabase en Railway
+description: Despliega Corabase en Railway a partir de la imagen de runtime publicada y el bundle de tu proyecto. Mantén el enfoque en la UE.
 sidebar_label: Railway
 ---
 
 Railway es una moderna PaaS que elimina las complicaciones de DevOps, y admite regiones de despliegue europeas (Ámsterdam), por lo que mantienes el cumplimiento de alojamiento regional.
 
-Nada en esta página sobre tu proyecto es específico de Railway. Un despliegue de Rebase consta de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `rebase build` — y el mismo bundle se ejecuta bajo Docker Compose en una laptop, en Rebase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
+Nada en esta página sobre tu proyecto es específico de Railway. Un despliegue de Corabase consta de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `rebase build` — y el mismo bundle se ejecuta bajo Docker Compose en una laptop, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y aquí.
 
 ## 1. Crear un proyecto y una región de la UE
 
@@ -38,7 +38,7 @@ FROM rebasepro/server:0.38.1
 COPY dist-bundle /bundle
 ```
 
-Compila el bundle en CI y haz commit o súbelo como parte de tu release, o ejecuta `rebase build` antes de hacer push. De cualquier forma, la imagen que Railway construye no contiene herramientas de desarrollo ni código fuente; actualizar Rebase más adelante consiste simplemente en cambiar esa línea `FROM`, dejando tu bundle intacto.
+Compila el bundle en CI y haz commit o súbelo como parte de tu release, o ejecuta `rebase build` antes de hacer push. De cualquier forma, la imagen que Railway construye no contiene herramientas de desarrollo ni código fuente; actualizar Corabase más adelante consiste simplemente en cambiar esa línea `FROM`, dejando tu bundle intacto.
 
 Luego: **New → GitHub Repo**, selecciona tu repositorio y deja que Railway detecte el Dockerfile en la raíz.
 

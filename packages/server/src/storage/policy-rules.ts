@@ -4,7 +4,7 @@
  * `storagePolicies` is the declarative access model for storage, and it could
  * only be written in code — `allow` takes a predicate for anything past
  * "public" and "authenticated", and the managed runtime has no route for a
- * function. So a project that runs no code of its own (a Rebase Cloud project
+ * function. So a project that runs no code of its own (a Corabase Cloud project
  * on the stock backend) had two choices: every file public, or every signed-in
  * user allowed to touch every file. Neither is a storage model.
  *

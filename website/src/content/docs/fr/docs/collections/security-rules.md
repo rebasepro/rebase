@@ -2,10 +2,10 @@
 sourceHash: 2ae2a242ddb74b52
 title: Sécurité au niveau des lignes
 sidebar_label: Sécurité au niveau des lignes
-description: "Chaque table déclare sa posture rls — admin-only, inherit ou une liste de règles — et Rebase la compile en politiques de sécurité au niveau des lignes Postgres. Formes de règles, conditions raccourcies, defaultRls et verrouillage par défaut."
+description: "Chaque table déclare sa posture rls — admin-only, inherit ou une liste de règles — et Corabase la compile en politiques de sécurité au niveau des lignes Postgres. Formes de règles, conditions raccourcies, defaultRls et verrouillage par défaut."
 ---
 
-Chaque table définit qui accède à ses lignes dans sa clé `rls`. Rebase compile
+Chaque table définit qui accède à ses lignes dans sa clé `rls`. Corabase compile
 cela en sécurité au niveau des lignes Postgres : `ENABLE ROW LEVEL SECURITY` sur
 la table et un `CREATE POLICY` par règle et opération. Postgres filtre ensuite
 chaque instruction, sur chaque route — REST, realtime, MCP, le CMS et le SQL
@@ -149,7 +149,7 @@ Chaque forme accepte également les clés communes :
 | `name` | dérivé | Le nom de la politique. En son absence, le nom est dérivé de la table, de l'opération et d'un hash de la règle, ce qui signifie que modifier une règle renomme sa politique. |
 | `pgRoles` | `["public"]` | Rôles natifs Postgres : la clause `TO` de `CREATE POLICY`. Différent de `roles`. |
 
-`roles` correspond aux rôles applicatifs de Rebase, stockés dans la colonne
+`roles` correspond aux rôles applicatifs de Corabase, stockés dans la colonne
 `roles` de la table des utilisateurs et lus au sein d'une politique via
 `rebase.roles()`. Ce ne sont pas des rôles Postgres : les noms comme `anon` ou
 `authenticated` appartiennent à `pgRoles`, et placés dans `roles`, ils
@@ -352,7 +352,7 @@ si la vérification correspondait à la moitié de la table plutôt qu'à 1,5 %,
 qui permet aux pages profondes d'une grande table d'utiliser leur index. Les
 droits d'accès en lecture et écriture restent inchangés, à une exception près (voir ci-dessous).
 
-Le SQL brut reçoit le même traitement lorsque Rebase peut lire sa structure
+Le SQL brut reçoit le même traitement lorsque Corabase peut lire sa structure
 (c'est le cas de `owner_id = rebase.uid()`). Tout le reste est inséré tel quel,
 veillez donc à encapsuler vous-même les appels : `(SELECT rebase.uid())`.
 

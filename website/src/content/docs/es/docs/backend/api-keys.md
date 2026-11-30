@@ -1,5 +1,5 @@
 ---
-sourceHash: 17891e07d06b7df7
+sourceHash: 7487355277162edb
 title: Claves de API
 sidebar_label: Claves de API
 description: "Claves de larga duración para scripts, CI, agentes e integraciones: claves de servicio y claves personales, los scopes que poseen, cómo se combinan con la seguridad a nivel de fila y las rutas que las gestionan."
@@ -77,7 +77,7 @@ Por lo tanto, una clave que posea `data:read` aún puede recibir resultados vac�
 
 #### Una clave de servicio lee cero filas hasta que una regla conceda `service`
 
-Este es el paso que hace parecer que una clave con los scopes correctos no funciona. La política de RLS que Rebase agrega a cada tabla por defecto compila a:
+Este es el paso que hace parecer que una clave con los scopes correctos no funciona. La política de RLS que Corabase agrega a cada tabla por defecto compila a:
 
 ```sql
 (SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))

@@ -1,5 +1,5 @@
 /**
- * Sign in to demo.rebase.pro and save the session for scripts/render-demo.mjs.
+ * Sign in to demo.corabase.dev and save the session for scripts/render-demo.mjs.
  *
  * This exists because a stale session is the single most expensive failure in
  * this pipeline and it fails SILENTLY: the demo serves its login page, the
@@ -20,7 +20,7 @@ const PLAYWRIGHT =
     new URL("../../../.ds-sync/node_modules/playwright/index.mjs", import.meta.url).pathname;
 const { chromium } = await import(PLAYWRIGHT);
 
-const BASE = "https://demo.rebase.pro";
+const BASE = "https://demo.corabase.dev";
 const out = process.argv[2] ?? "demo-state.json";
 
 const browser = await chromium.launch({ headless: true });

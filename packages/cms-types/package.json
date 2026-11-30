@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/cms-types",
   "version": "0.38.1",
-  "description": "Type definitions for the admin panel (CMS and Studio) of Rebase, the open-source Postgres BaaS",
+  "description": "Type definitions for the admin panel (CMS and Studio) of Corabase, the open-source Postgres BaaS",
   "keywords": [
+    "corabase",
     "rebase",
     "admin",
     "cms",
@@ -13,7 +14,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },
@@ -26,7 +27,7 @@
     "url": "https://github.com/sponsors/rebasepro"
   },
   "license": "MIT",
-  "author": "Rebase",
+  "author": "Corabase",
   "type": "module",
   "main": "./dist/index.es.js",
   "module": "./dist/index.es.js",

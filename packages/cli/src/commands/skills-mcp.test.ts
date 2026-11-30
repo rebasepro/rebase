@@ -1,6 +1,6 @@
 /**
  * `rebase skills install --mcp` sets an existing project up the way `rebase
- * init --agent` sets up a new one: the skills, and the Rebase MCP server in the
+ * init --agent` sets up a new one: the skills, and the Corabase MCP server in the
  * agent's own config.
  *
  * Only `init --agent` registered the server, and `init` refuses a directory
@@ -50,7 +50,7 @@ describe("rebase skills install --mcp", () => {
         expect(output()).toContain(".cursor/mcp.json");
     });
 
-    it("keeps the servers already in the file, and says the Rebase one is already there on a rerun", async () => {
+    it("keeps the servers already in the file, and says the Corabase one is already there on a rerun", async () => {
         fs.writeFileSync(path.join(scratch, ".mcp.json"), JSON.stringify({ mcpServers: { other: { command: "x" } } }));
         await skillsCommand("install", ["node", "rebase", "skills", "install", "--agent", "claude", "--mcp"]);
         await skillsCommand("install", ["node", "rebase", "skills", "install", "--agent", "claude", "--mcp"]);

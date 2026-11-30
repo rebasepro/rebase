@@ -32,7 +32,7 @@
  * The line asks whether you can trust the thing, and the rest of the film
  * answers it. Security is the argument, not a feature listed halfway down.
  *
- * There are NO references to Rebase Cloud. "Any cloud" in the ownership line
+ * There are NO references to Corabase Cloud. "Any cloud" in the ownership line
  * means the viewer's own infrastructure, which is the deploy-anywhere claim.
  *
  * EVERY "this" AND "it" MUST POINT AT SOMETHING ON SCREEN. The first line
@@ -65,7 +65,7 @@ export const FRAMES_PER_WORD = 10;
 
 export const NARRATION: { at: number; words: string[] }[] = [
     { at: 126, words: ["This", "backend", "was", "built", "by", "an", "agent", "in", "an", "afternoon.", "It", "works.", "A", "ten-second", "scan", "found", "three", "ways", "in."] },   // Plausible
-    { at: 372, words: ["That's", "what", "Rebase", "is", "for.", "Every", "rule", "about", "who", "sees", "what", "is", "enforced", "by", "Postgres,", "not", "by", "your", "code."] },   // Claim
+    { at: 372, words: ["That's", "what", "Corabase", "is", "for.", "Every", "rule", "about", "who", "sees", "what", "is", "enforced", "by", "Postgres,", "not", "by", "your", "code."] },   // Claim
     { at: 582, words: ["You", "describe", "your", "data", "once.", "The", "API,", "the", "types,", "the", "security", "rules,", "the", "admin", "panel", "—", "all", "of", "it", "comes", "from", "one", "file."] },   // OneDefinition
     { at: 837, words: ["It's", "one", "install,", "and", "it", "brings", "you", "everything", "you're", "about", "to", "see.", "Nothing", "else", "to", "set", "up."] },   // Headline
     { at: 1017, words: ["Logins,", "file", "storage,", "real-time", "updates,", "scheduled", "jobs", "and", "backups", "—", "all", "of", "it", "already", "running."] },   // Headless

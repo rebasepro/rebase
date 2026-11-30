@@ -1,12 +1,12 @@
 ---
-description: Rebase architecture rules and package entry points
+description: Corabase architecture rules and package entry points
 ---
-# Rebase Architecture and UX Rules
+# Corabase Architecture and UX Rules
 
-When working on the Rebase project, adhere to the following architectural guidelines:
+When working on the Corabase project, adhere to the following architectural guidelines:
 
 ## 1. Entry Points
-- **Primary End-User Entry**: A Rebase project has a backend and a frontend in the project root:
+- **Primary End-User Entry**: A Corabase project has a backend and a frontend in the project root:
   - `backend/schema/` — the tables: one `defineTable` / `defineAuthTable` / `defineView` per file, all exported from `backend/schema/index.ts` (which may also export `defaultRls`). This is the only thing the backend knows about the data.
   - `backend/functions/`, `backend/crons/`, `backend/resources.ts` — custom routes, scheduled jobs, declared databases, buckets and topics.
   - `frontend/` — React frontend (Vite). `frontend/src/cms/` holds the CMS customizations: one `customizeTable<typeof table>("slug", { … })` per table that should look different from its default, and `defineFirestoreCollection(…)` for Firestore.
@@ -67,7 +67,7 @@ The frontend uses a declarative composition pattern:
     <RebaseAuth/>
     <RebaseCMS tableCustomizations={tableCustomizations} entityViews={entityViews}/>
     <RebaseStudio/>
-    <RebaseShell title="Rebase"/>
+    <RebaseShell title="Corabase"/>
 </Rebase>
 ```
 
@@ -82,4 +82,4 @@ Key components:
 - `<RebaseStudio/>` — Studio (visual schema editor, SQL, settings)
 - `<RebaseShell>` — App shell (drawer, navigation, title)
 
-Adhere to these rules when building features or refactoring packages for Rebase.
+Adhere to these rules when building features or refactoring packages for Corabase.

@@ -135,7 +135,7 @@ export function devServerUrl(projectRoot: string): { url: string; source: "runni
  * reads the number as the one it was using.
  */
 export function serverUnreachableHint(baseUrl: string, projectRoot: string | null = findProjectRoot()): string[] {
-    const lines = [`  Is the Rebase server running at ${baseUrl}? Start it with \`rebase dev\`, or set REBASE_BASE_URL in .env.`];
+    const lines = [`  Is the Corabase server running at ${baseUrl}? Start it with \`rebase dev\`, or set REBASE_BASE_URL in .env.`];
     if (!projectRoot) return lines;
 
     const dev = devServerUrl(projectRoot);

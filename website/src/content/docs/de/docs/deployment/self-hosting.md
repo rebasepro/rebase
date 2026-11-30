@@ -1,15 +1,15 @@
 ---
-sourceHash: d8a31ff4b6197dff
+sourceHash: f48905f948e57794
 title: Self-Hosting
 sidebar_label: Self-Hosting
-description: Führen Sie Rebase überall mit dem offiziellen Runtime-Image und Ihrem Projekt-Bundle aus – Docker Compose, Fly, Railway oder auf einem einfachen VPS.
+description: Führen Sie Corabase überall mit dem offiziellen Runtime-Image und Ihrem Projekt-Bundle aus – Docker Compose, Fly, Railway oder auf einem einfachen VPS.
 ---
 
 ## Übersicht
 
-Das Self-Hosting von Rebase bedeutet, dass zwei Dinge ausgeführt werden: eine Postgres-Datenbank und das offizielle `rebasepro/server`-Image, in das das Bundle Ihres Projekts eingebunden ist.
+Das Self-Hosting von Corabase bedeutet, dass zwei Dinge ausgeführt werden: eine Postgres-Datenbank und das offizielle `rebasepro/server`-Image, in das das Bundle Ihres Projekts eingebunden ist.
 
-Es muss **kein Anwendungs-Image gebaut werden**. Ihr Projekt wird als Bundle übertragen, die Runtime ist veröffentlicht, und ein Upgrade von Rebase ist lediglich eine Änderung des Tags statt eines Rebuilds. Siehe [Runtime und Bundles](/docs/architecture/runtime-and-bundles/) für die Gründe dieser Aufteilung.
+Es muss **kein Anwendungs-Image gebaut werden**. Ihr Projekt wird als Bundle übertragen, die Runtime ist veröffentlicht, und ein Upgrade von Corabase ist lediglich eine Änderung des Tags statt eines Rebuilds. Siehe [Runtime und Bundles](/docs/architecture/runtime-and-bundles/) für die Gründe dieser Aufteilung.
 
 ## Docker Compose
 
@@ -148,7 +148,7 @@ Das Skript ist ein Protokoll, kein Plan: Jedes darin enthaltene Statement wurde 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f out/rebase.sql
 ```
 
-Wiederholen Sie dies bei jedem Rebase-Upgrade, bevor die produktiven Prozesse aktualisiert werden. Ein Release kann eine Tabelle oder eine Spalte hinzufügen, und ein Prozess, der keine erstellen darf, meldet sie als fehlend, anstatt sie selbst zu erzeugen.
+Wiederholen Sie dies bei jedem Corabase-Upgrade, bevor die produktiven Prozesse aktualisiert werden. Ein Release kann eine Tabelle oder eine Spalte hinzufügen, und ein Prozess, der keine erstellen darf, meldet sie als fehlend, anstatt sie selbst zu erzeugen.
 
 Ein Server, den Sie selbst bauen, folgt derselben Regel: `initializeRebaseBackend` liest `REBASE_PROVISION`, und `createRebaseBackend` akzeptiert [`provision: false`](/docs/backend/custom-server#what-creating-a-backend-may-change-provision).
 
@@ -313,13 +313,13 @@ Ein einzelner Container ist der Standard und benötigt keine weitere Konfigurati
 
 ## Claude anbinden
 
-Ein einziger Befehl verbindet diesen Server mit dem [Rebase-Connector](/docs/ai/rebase-connector/), dem zentralen MCP-Connector, der von Claude aus auf alle Ihre Projekte zugreift:
+Ein einziger Befehl verbindet diesen Server mit dem [Corabase-Connector](/docs/ai/rebase-connector/), dem zentralen MCP-Connector, der von Claude aus auf alle Ihre Projekte zugreift:
 
 ```bash
 rebase cloud connect https://your-app.com
 ```
 
-Setzen Sie die beiden ausgegebenen Variablen auf diesem Server und starten Sie ihn neu. Der Server muss Rebase 0.28.1 oder neuer ausführen und über HTTPS unter einer öffentlichen Adresse erreichbar sein. Alles andere bleibt unverändert: Er speichert kein Secret und gewährt dem Connector dieselben Rechte wie Studio.
+Setzen Sie die beiden ausgegebenen Variablen auf diesem Server und starten Sie ihn neu. Der Server muss Corabase 0.28.1 oder neuer ausführen und über HTTPS unter einer öffentlichen Adresse erreichbar sein. Alles andere bleibt unverändert: Er speichert kein Secret und gewährt dem Connector dieselben Rechte wie Studio.
 
 ## Funktionen in einem eigenen Prozess ausführen
 

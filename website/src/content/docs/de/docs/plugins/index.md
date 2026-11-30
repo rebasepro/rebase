@@ -1,8 +1,8 @@
 ---
-sourceHash: fa700834543b9475
+sourceHash: 63e96cae804d4f99
 title: Plugin-System
 sidebar_label: Plugins
-description: Erweitern Sie Rebase mit Plugins – binden Sie UI-Komponenten ein, modifizieren Sie Collections, fügen Sie Toolbar-Aktionen hinzu und erstellen Sie benutzerdefinierte Field Builder.
+description: Erweitern Sie Corabase mit Plugins – binden Sie UI-Komponenten ein, modifizieren Sie Collections, fügen Sie Toolbar-Aktionen hinzu und erstellen Sie benutzerdefinierte Field Builder.
 ---
 
 ## Übersicht
@@ -228,8 +228,8 @@ Ein anderes Plugin kann Markdown-Feldern auf dieselbe Weise einen Controller zuw
 Autofill sendet die Feldwerte der Entity per POST an einen gehosteten Dienst, um einen
 Vorschlag zu generieren: ausschließlich die Werte deklarierter Properties, niemals die von schreibgeschützten,
 deaktivierten oder ausgeblendeten Properties, solchen mit `dynamicProps` oder Spalten, die die Collection
-nicht deklariert. Standardmäßig ist dieser Dienst **`https://app.rebase.pro/api/functions/ai`**,
-der von Rebase betrieben wird – kostenlos nutzbar, ohne Konfiguration und ohne Anmeldedaten:
+nicht deklariert. Standardmäßig ist dieser Dienst **`https://app.corabase.dev/api/functions/ai`**,
+der von Corabase betrieben wird – kostenlos nutzbar, ohne Konfiguration und ohne Anmeldedaten:
 Die Anfragen sind anonym und werden über Rate-Limits statt über Identitäten begrenzt. Ihr
 JWT wird nicht gesendet. Die Slash-Autovervollständigung des Editors sendet ebenfalls Text: bis zu 8.000
 Zeichen auf jeder Seite des Cursors, niemals das gesamte Dokument.

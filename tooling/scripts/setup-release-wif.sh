@@ -6,7 +6,7 @@
 #
 # `publish.yml` pushes `rebasepro/server` to two registries: Docker Hub, which
 # self-hosters pull, and a private Artifact Registry repository, which is the
-# only place Rebase Cloud looks. The Docker Hub half authenticates with a token
+# only place Corabase Cloud looks. The Docker Hub half authenticates with a token
 # in a repository secret. The Artifact Registry half cannot: a service-account
 # key is a long-lived credential with push rights to the registry the production
 # fleet pulls from, and putting one in GitHub means it exists somewhere it can be

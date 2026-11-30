@@ -4,7 +4,7 @@
  * Android App Links and iOS Universal Links are verified by fetching
  * `https://<host>/.well-known/assetlinks.json` and
  * `https://<host>/.well-known/apple-app-site-association` from the origin, and
- * nothing in a Rebase deployment could answer them: every dot path was refused
+ * nothing in a Corabase deployment could answer them: every dot path was refused
  * and `/.well-known` was excluded from the apps. Without that file an Android
  * phone opens a scanned link in the browser instead of the installed app.
  *

@@ -8,7 +8,7 @@
  *   - an authenticated `@rebasepro/client` instance (createCloudClient / requireClient)
  *   - small output helpers shared across subcommands
  *
- * The control plane is itself a Rebase app, so we reuse the same SDK the web
+ * The control plane is itself a Corabase app, so we reuse the same SDK the web
  * console uses (`@rebasepro/client`). Auth, token refresh, the data REST client
  * and function invocation all come from the SDK — the CLI only supplies a
  * file-backed AuthStorage so a login persists across invocations.
@@ -32,8 +32,15 @@ import { scopesReachProject } from "./token-capabilities";
    Constants & paths
    ═══════════════════════════════════════════════════════════════ */
 
-/** Default hosted control plane (the Rebase Cloud console origin). */
-const DEFAULT_CLOUD_URL = "https://app.rebase.pro";
+/** Default hosted control plane (the Corabase Cloud console origin). */
+const DEFAULT_CLOUD_URL = "https://app.corabase.dev";
+
+/**
+ * The control plane's origin before the rename to Corabase (2026-11-30). Link
+ * files and credentials written then still name it, and it is still the
+ * platform's own host, not a stranger's.
+ */
+const LEGACY_CLOUD_URLS: readonly string[] = ["https://app.rebase.pro"];
 
 /** The storage key the SDK's auth module reads/writes the session under. */
 const SDK_SESSION_KEY = "rebase_auth";
@@ -73,9 +80,9 @@ export function projectLinkPath(cwd: string = process.cwd()): string {
    ═══════════════════════════════════════════════════════════════
 
    {
-     "current": "https://app.rebase.pro",
+     "current": "https://app.corabase.dev",
      "contexts": {
-       "https://app.rebase.pro": { "auth": "<sdk session json>", "org": "42" }
+       "https://app.corabase.dev": { "auth": "<sdk session json>", "org": "42" }
      }
    }
 */
@@ -344,7 +351,7 @@ source: "env" };
     /*
      * A direct link is a tenant, not a control plane.
      *
-     * `rebase cloud link <url>` points this checkout at ONE running Rebase API
+     * `rebase cloud link <url>` points this checkout at ONE running Corabase API
      * — "no control plane, no login", as its own help page puts it — so its URL
      * is the customer's own backend. Returning it here made it the control
      * plane for the entire `cloud` family: `whoami` reported "Not logged in to
@@ -375,7 +382,7 @@ source: "default" };
  * linked host that is neither.
  */
 export function isKnownControlPlane(url: string): boolean {
-    return url === DEFAULT_CLOUD_URL || Object.hasOwn(readCredentials().contexts, url);
+    return url === DEFAULT_CLOUD_URL || LEGACY_CLOUD_URLS.includes(url) || Object.hasOwn(readCredentials().contexts, url);
 }
 
 /**
@@ -384,7 +391,7 @@ export function isKnownControlPlane(url: string): boolean {
  *
  * The alternative — quietly using the default control plane — would be worse
  * than the bug it replaces: the user asked for `https://api.example.com` and
- * would get an answer about `app.rebase.pro` with nothing saying so. Naming the
+ * would get an answer about `app.corabase.dev` with nothing saying so. Naming the
  * link, and both ways out of it, is the whole message.
  *
  * `--project` and `--url` are the ways out, so a line carrying either passes
@@ -418,7 +425,7 @@ function normalizeUrl(url: string): string {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Rebase client factory + auth guard
+   Corabase client factory + auth guard
    ═══════════════════════════════════════════════════════════════ */
 
 export type CloudClient = ReturnType<typeof createRebaseClient>;
@@ -948,7 +955,7 @@ export function fetchDeployTargets(client: CloudClient, url: string): Promise<De
  *
  * It deliberately never falls back to a guessed domain. The user copies this
  * string into a browser, so a plausible-but-wrong hostname is worse than an
- * obviously incomplete one: `acme.rebase.pro` looks reachable and isn't, while
+ * obviously incomplete one: `acme.corabase.dev` looks reachable and isn't, while
  * `acme` reads as "the subdomain is acme" and prompts no wasted debugging.
  */
 export function formatTenantHost(
@@ -1118,7 +1125,7 @@ export function hasCloudCredential(url: string): boolean {
 export function notLinkedGuidance(signedIn: boolean): [message: string, hint: string] {
     if (!signedIn) {
         return [
-            "This directory is not linked to a Rebase Cloud project, and you are not signed in.",
+            "This directory is not linked to a Corabase Cloud project, and you are not signed in.",
             [
                 "To deploy it for the first time:",
                 `  ${chalk.bold("rebase cloud login")}`,
@@ -1241,7 +1248,7 @@ export function projectLabel(ref: string): string {
    Machine-readable output mode
    ═══════════════════════════════════════════════════════════════
 
-   Rebase is built for agents, and the CLI is their primary interface. An agent
+   Corabase is built for agents, and the CLI is their primary interface. An agent
    must never scrape a colorized table, so every cloud command can emit a single
    JSON value instead of human output.
 

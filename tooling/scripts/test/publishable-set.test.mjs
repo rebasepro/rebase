@@ -452,7 +452,7 @@ function withRegistry(root, dir, { name, version, mcpName, ...overrides } = {}) 
     fs.writeFileSync(path.join(root, dir, "server.json"), `${JSON.stringify({
         $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         name: name ?? "io.github.rebasepro/rebase",
-        description: "Tools for a Rebase backend project.",
+        description: "Tools for a Corabase backend project.",
         version: version ?? manifest.version,
         packages: [{
             registryType: "npm",

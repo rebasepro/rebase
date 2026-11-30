@@ -1,7 +1,7 @@
 /**
  * Channel bus over Postgres LISTEN/NOTIFY.
  *
- * Chosen because it needs nothing that a Rebase deployment does not already
+ * Chosen because it needs nothing that a Corabase deployment does not already
  * have — the same database, the same direct URL the CDC listener uses. Three
  * properties of `NOTIFY` shape everything below:
  *

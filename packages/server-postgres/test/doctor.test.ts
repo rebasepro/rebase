@@ -22,7 +22,7 @@ jest.mock("../src/schema/load-tables", () => ({
 // Re-export for testing — we need to access the internal helper
 // but since it's not exported, we test it indirectly via checkTablesVsSchema
 
-describe("Rebase Schema Doctor", () => {
+describe("Corabase Schema Doctor", () => {
 
     describe("checkTablesVsSchema", () => {
         const createTempSchemaFile = async (content: string): Promise<string> => {

@@ -22,7 +22,7 @@ describe("the headless CollectionView adapters (deprecated)", () => {
     afterEach(() => warn.mockRestore());
 
     function deprecationsNaming(name: string): unknown[][] {
-        return warn.mock.calls.filter(([message]) => String(message).startsWith(`[Rebase] Deprecated: \`${name}\``));
+        return warn.mock.calls.filter(([message]) => String(message).startsWith(`[Corabase] Deprecated: \`${name}\``));
     }
 
     it("mapPropertyToConfig still maps, and warns once", () => {

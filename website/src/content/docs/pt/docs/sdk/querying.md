@@ -2,7 +2,7 @@
 sourceHash: a76d8213b1ba989b
 title: Consultando Dados
 sidebar_label: Consultando Dados
-description: Operações CRUD, construtor de consultas fluente, operadores de filtro, ordenação, seleção de colunas e agregações com o SDK tipado do Rebase.
+description: Operações CRUD, construtor de consultas fluente, operadores de filtro, ordenação, seleção de colunas e agregações com o SDK tipado do Corabase.
 ---
 
 ## Acessando tabelas

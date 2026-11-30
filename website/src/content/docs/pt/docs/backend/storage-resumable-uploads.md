@@ -1,11 +1,11 @@
 ---
-sourceHash: d79cfc20665e2e22
+sourceHash: 66ef8c3a3558ff27
 title: Uploads retomáveis (TUS)
 sidebar_label: Uploads retomáveis (TUS)
 description: O endpoint TUS v1.0.0 em /api/storage/tus — como um arquivo grande sobe um pedaço de cada vez, o que cada requisição responde, como o SDK e o painel de administração o usam e como ele se comporta entre reinicializações e instâncias.
 ---
 
-Para enviar arquivos grandes ou lidar com condições de rede instáveis, o Rebase implementa o protocolo aberto **TUS v1.0.0**, incluindo as extensões `Creation` e `Termination`.
+Para enviar arquivos grandes ou lidar com condições de rede instáveis, o Corabase implementa o protocolo aberto **TUS v1.0.0**, incluindo as extensões `Creation` e `Termination`.
 Os limites são os da fonte, como em todo upload — veja
 [Qual o tamanho máximo de um arquivo](/docs/backend/storage/#how-large-a-file-may-be).
 
@@ -32,7 +32,7 @@ arquivo segue por `POST /api/storage/upload`, e essa fonte envia todos os
 arquivos seguintes dessa forma também.
 
 ```
-Client                                                   Rebase Server
+Client                                                   Corabase Server
   │                                                           │
   │─── POST /api/storage/tus (Upload-Length: 50000000) ──────>│ (Generates session ID)
   │<── 201 Created (Location: /api/storage/tus/uuid-abc) ────│
@@ -49,7 +49,7 @@ Client                                                   Rebase Server
 1. **Inicialização da sessão (`POST`)**: O cliente envia o tamanho total do arquivo no cabeçalho `Upload-Length` e metadados em base64 por `Upload-Metadata`: `key` (ou `filename`), `filetype`, `bucket`, `storageId`, `collection` e `property`, como `POST /api/storage/upload` os recebe em campos de formulário, e entradas `metadata_<name>`, que se tornam os metadados personalizados do objeto, como fazem os campos `metadata_<name>`. O servidor cria um arquivo marcador vazio em um diretório temporário oculto `.tus-uploads/`, com um registro do upload ao lado (`<id>.json`: sua chave, bucket, fonte, tipo, tamanho e dono), e retorna a URL do upload. Ele também responde `Rebase-Upload-Result: on-complete`: este servidor informa o que armazenou quando o upload termina. O upload vive nesse diretório, não no processo: um servidor reiniciado o retoma, e toda instância que compartilha `STORAGE_PATH` o atende — veja [Executando mais de uma instância](/docs/deployment/multiple-instances/#files).
 2. **Consultas de progresso (`HEAD`)**: Se um upload é interrompido, o cliente consulta a URL do upload com uma requisição `HEAD`. O servidor retorna a posição atual em bytes no cabeçalho `Upload-Offset`.
 3. **Anexação de dados (`PATCH`)**: O cliente retoma o envio de dados binários a partir do offset retornado, com `Content-Type: application/offset+octet-stream`. O servidor grava cada chunk no arquivo temporário no offset em bytes que a requisição declara, que deve ser o offset que o servidor mantém (`409` caso contrário). Um chunk é recebido de cada vez: um `PATCH` que chega enquanto outro para o mesmo upload ainda está sendo recebido — tipicamente um cliente reenviando um chunk que travou — é respondido com `423 UPLOAD_LOCKED`, e o cliente retoma a partir do offset que o `HEAD` informa.
-4. **Finalização**: Quando o `Upload-Offset` acumulado coincide com o `Upload-Length` declarado, o Rebase lê o arquivo temporário completo, o envolve como um objeto `File` padrão do JavaScript e o salva no backend de armazenamento configurado (disco local ou S3). O arquivo temporário é então excluído. Esse último `PATCH` responde `Rebase-Upload-Result` com o objeto armazenado — `{ key, bucket, storageUrl }`, o que `POST /api/storage/upload` responde em `data` — como JSON codificado em URI. Um frontend em outra origem pode lê-lo, e também `Location` e `Upload-Offset`, apenas quando o servidor os expõe em `Access-Control-Expose-Headers`: o runtime do Rebase e o backend ejetado expõem; um [servidor customizado](/docs/backend/custom-server/) precisa fazê-lo.
+4. **Finalização**: Quando o `Upload-Offset` acumulado coincide com o `Upload-Length` declarado, o Corabase lê o arquivo temporário completo, o envolve como um objeto `File` padrão do JavaScript e o salva no backend de armazenamento configurado (disco local ou S3). O arquivo temporário é então excluído. Esse último `PATCH` responde `Rebase-Upload-Result` com o objeto armazenado — `{ key, bucket, storageUrl }`, o que `POST /api/storage/upload` responde em `data` — como JSON codificado em URI. Um frontend em outra origem pode lê-lo, e também `Location` e `Upload-Offset`, apenas quando o servidor os expõe em `Access-Control-Expose-Headers`: o runtime do Corabase e o backend ejetado expõem; um [servidor customizado](/docs/backend/custom-server/) precisa fazê-lo.
 5. **Varredura periódica**: Um limpador em segundo plano é executado a cada **60 segundos** para excluir uploads temporários incompletos iniciados há mais de **24 horas** — inclusive os que outro processo iniciou, lidos a partir do diretório.
 
 ## Quem pode acessar um upload

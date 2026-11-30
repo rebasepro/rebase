@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://rebase.pro/schemas/rebase.json",
-    "title": "Rebase project manifest",
+    "$id": "https://corabase.dev/schemas/rebase.json",
+    "title": "Corabase project manifest",
     "description": "Declares which runtime major a project targets and which apps this repository contributes to it. Topology only — tables, security rules, hooks and functions stay in TypeScript under backend/.",
     "type": "object",
     "required": ["rebase", "apps"],
@@ -61,7 +61,7 @@
             "type": "string",
             "minLength": 1,
             "pattern": "^(?!/).+",
-            "description": "A Docker build context, relative to the directory holding rebase.json. This is the one path here allowed to point ABOVE the project (\"..\"), because it names something Rebase hands to `docker build` rather than something it reads. In a workspace repository the context is normally the workspace root — the lockfile and the sibling packages a Dockerfile copies do not live beside rebase.json."
+            "description": "A Docker build context, relative to the directory holding rebase.json. This is the one path here allowed to point ABOVE the project (\"..\"), because it names something Corabase hands to `docker build` rather than something it reads. In a workspace repository the context is normally the workspace root — the lockfile and the sibling packages a Dockerfile copies do not live beside rebase.json."
         },
         "backendApp": {
             "type": "object",
@@ -72,7 +72,7 @@
                 "type": { "const": "backend" },
                 "runtime": {
                     "enum": ["managed", "custom"],
-                    "description": "Who owns the process. \"managed\": the platform runtime image boots this project's bundle. \"custom\": this repository builds its own image and entrypoint. Independent of where it runs — both run on Rebase Cloud and both self-host."
+                    "description": "Who owns the process. \"managed\": the platform runtime image boots this project's bundle. \"custom\": this repository builds its own image and entrypoint. Independent of where it runs — both run on Corabase Cloud and both self-host."
                 },
                 "tables": {
                     "$ref": "#/$defs/relativePath",
@@ -154,7 +154,7 @@
                         }
                     ],
                     "not": { "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]://[^/]+)?/(api|health|healthz|livez|readyz|metrics)(/|$)" },
-                    "description": "Where this app is served: a path, e.g. \"/admin\", or an https URL that also gives it a hostname of its own, e.g. \"https://admin.example.com\" or \"https://admin.example.com/cms\". The path part is a build-time input as well as a serving concern: the app must be built for it (Vite's `base`, from REBASE_APP_BASE), or every asset 404s. A URL takes no port, query or fragment — the platform serves each hostname over TLS — and on Rebase Cloud the deploy registers its hostname on the project, which goes live once its DNS records verify. No two static apps may share a hostname and path (an app with no hostname is its own case; on a hostname, the app naming it wins at an equal path). On every hostname, the path part must not be one the backend owns (/api, /health, /healthz, /livez, /readyz, /metrics) — the API's routes answer first, so an app declared there would answer the API's requests with its own index.html.",
+                    "description": "Where this app is served: a path, e.g. \"/admin\", or an https URL that also gives it a hostname of its own, e.g. \"https://admin.example.com\" or \"https://admin.example.com/cms\". The path part is a build-time input as well as a serving concern: the app must be built for it (Vite's `base`, from REBASE_APP_BASE), or every asset 404s. A URL takes no port, query or fragment — the platform serves each hostname over TLS — and on Corabase Cloud the deploy registers its hostname on the project, which goes live once its DNS records verify. No two static apps may share a hostname and path (an app with no hostname is its own case; on a hostname, the app naming it wins at an equal path). On every hostname, the path part must not be one the backend owns (/api, /health, /healthz, /livez, /readyz, /metrics) — the API's routes answer first, so an app declared there would answer the API's requests with its own index.html.",
                     "examples": ["/", "/admin", "https://admin.example.com", "https://admin.example.com/cms"]
                 },
                 "spa": {
@@ -165,7 +165,7 @@
                 "cms": {
                     "type": "string",
                     "pattern": "^(?!.*//)/(?!.*\\.\\.)(?!.*/$).*$|^/$",
-                    "description": "Where this app mounts the Rebase CMS, as a URL path — the address you would type, not a path relative to `path`. The CMS is a component inside your own app, so its address is a client-side route that nothing on the server can observe: declaring it here is what lets Rebase Cloud and `rebase apps list` link straight to it. Must be the path part of `path` or something beneath it. Always a path, even when `path` is a URL: the CMS is served on this app's own hostname. Omit it if this app does not mount the CMS.",
+                    "description": "Where this app mounts the Corabase CMS, as a URL path — the address you would type, not a path relative to `path`. The CMS is a component inside your own app, so its address is a client-side route that nothing on the server can observe: declaring it here is what lets Corabase Cloud and `rebase apps list` link straight to it. Must be the path part of `path` or something beneath it. Always a path, even when `path` is a URL: the CMS is served on this app's own hostname. Omit it if this app does not mount the CMS.",
                     "examples": ["/", "/admin"]
                 },
                 "routes": {

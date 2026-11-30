@@ -1,7 +1,7 @@
 ---
-sourceHash: f531f9be7d80d728
-title: Implantando o Rebase no Google Cloud Platform
-description: Implante sua instância do Rebase com segurança no GCP usando Cloud SQL e Cloud Run, com foco em regiões de data center da UE.
+sourceHash: f84724c830102745
+title: Implantando o Corabase no Google Cloud Platform
+description: Implante sua instância do Corabase com segurança no GCP usando Cloud SQL e Cloud Run, com foco em regiões de data center da UE.
 sidebar_label: Google Cloud
 ---
 
@@ -9,7 +9,7 @@ O Google Cloud Platform (GCP) oferece uma experiência de desenvolvedor fluida p
 
 Para manter conformidade rigorosa com os dados europeus, opere inteiramente dentro de uma região da UE, como **europe-west3 (Frankfurt)**, **europe-west9 (Paris)** ou **europe-west1 (Bélgica)**.
 
-Nada nesta página é específico do GCP em relação ao seu projeto. Uma implantação do Rebase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `rebase build` produz — e o mesmo bundle é executado sob o Docker Compose em um computador pessoal, no Rebase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) e aqui.
+Nada nesta página é específico do GCP em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `rebase build` produz — e o mesmo bundle é executado sob o Docker Compose em um computador pessoal, no Corabase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) e aqui.
 
 ## 1. Provisionar o Cloud SQL (PostgreSQL)
 
@@ -53,7 +53,7 @@ docker build -t europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:lates
 docker push europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest
 ```
 
-Atualizar o Rebase posteriormente se resume a alterar essa linha `FROM`. Seu bundle permanece intacto.
+Atualizar o Corabase posteriormente se resume a alterar essa linha `FROM`. Seu bundle permanece intacto.
 
 ## 3. Implantar no Cloud Run
 

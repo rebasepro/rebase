@@ -1,5 +1,5 @@
 ---
-sourceHash: f17526b0388b64e3
+sourceHash: 56c7fa4e2a1de122
 title: Hook di backend globali
 sidebar_label: Hook globali
 description: "Applica hook del ciclo di vita trasversali a ogni tabella a livello di server: esporta gli hook da backend/hooks.ts, con la stessa struttura TableHooks utilizzata dagli hook della tabella stessa."
@@ -7,7 +7,7 @@ description: "Applica hook del ciclo di vita trasversali a ogni tabella a livell
 
 ## Panoramica
 
-Rebase esegue gli hook di tabella a due livelli, entrambi di tipo `TableHooks` da
+Corabase esegue gli hook di tabella a due livelli, entrambi di tipo `TableHooks` da
 `@rebasepro/server/schema`:
 
 - **[Hook di tabella](/docs/collections/callbacks)**: la chiave `hooks` di un `defineTable`. Vengono eseguiti solo per quella tabella.

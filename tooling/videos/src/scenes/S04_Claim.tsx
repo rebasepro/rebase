@@ -13,7 +13,7 @@ import { useTone } from "../Plane";
  *
  * The one full-chroma field in the first half of the film, and it is spent on
  * claim 1 of 4: security lives in the database. #0021C1 is the brand blue
- * deepened — the ground says THIS IS WHAT REBASE IS, and it is used once.
+ * deepened — the ground says THIS IS WHAT CORABASE IS, and it is used once.
  *
  * White ink here is 10.6:1. That is worth stating because the OTHER chroma
  * ground in this film, coral, is the opposite case and takes dark ink; the two

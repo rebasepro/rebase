@@ -1,7 +1,7 @@
 ---
 title: Plugin System
 sidebar_label: Plugins
-description: Extend Rebase with plugins — inject UI components, modify collections, add toolbar actions, and create custom field builders.
+description: Extend Corabase with plugins — inject UI components, modify collections, add toolbar actions, and create custom field builders.
 ---
 
 ## Overview
@@ -227,8 +227,8 @@ one. Another plugin can give markdown fields a controller the same way, with
 Autofill posts the entity's field values to a hosted service to generate a
 suggestion: the values of declared properties only, never of a read-only,
 disabled or hidden one, one with `dynamicProps`, or a column the collection does
-not declare. By default that service is **`https://app.rebase.pro/api/functions/ai`**,
-which Rebase runs — free to use, no configuration, and no credential attached:
+not declare. By default that service is **`https://app.corabase.dev/api/functions/ai`**,
+which Corabase runs — free to use, no configuration, and no credential attached:
 the requests are anonymous, bounded by rate limit rather than by identity. Your
 JWT is not sent. The editor's slash autocomplete posts text too: up to 8,000
 characters on each side of the cursor, never the whole document.

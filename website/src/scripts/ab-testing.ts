@@ -1,5 +1,5 @@
 /**
- * A/B Testing Engine for Rebase Landing Page
+ * A/B Testing Engine for Corabase Landing Page
  *
  * Lightweight, cookie-based, GA4-integrated A/B testing.
  * Zero dependencies. No flicker (inline head script assigns before paint).

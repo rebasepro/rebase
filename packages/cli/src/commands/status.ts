@@ -254,7 +254,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     }
 
     const ownership = backendApp.runtime === "managed"
-        ? "Rebase's runtime boots your bundle"
+        ? "Corabase's runtime boots your bundle"
         : "this project builds its own image and entrypoint";
 
     console.log("");

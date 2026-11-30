@@ -3,7 +3,7 @@
  *
  * 2026-11-06: two Spanish pages carried a `description:` with an unquoted
  * ": " in it. YAML reads that as a second key and refuses the block, so
- * `astro build` stopped at content sync and rebase.pro could not deploy. This
+ * `astro build` stopped at content sync and corabase.dev could not deploy. This
  * gate was green the whole time: every other stage reads page bodies, and a
  * body extracted with a regex does not care whether the YAML above it is
  * valid. The translator writes these lines, so the next one is a matter of

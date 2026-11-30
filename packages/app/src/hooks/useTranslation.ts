@@ -4,7 +4,7 @@ import { useCallback, useMemo } from "react";
 const REBASE_NS = "rebase_core";
 
 /**
- * Internal hook for translating Rebase UI strings.
+ * Internal hook for translating Corabase UI strings.
  *
  * Uses the `rebase_core` i18next namespace that is initialised by
  * `RebaseI18nProvider`. Do NOT use `react-i18next` directly in internal

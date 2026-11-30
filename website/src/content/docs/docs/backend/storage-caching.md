@@ -1,7 +1,7 @@
 ---
 title: Storage caching and CDNs
 sidebar_label: Storage caching and CDNs
-description: How Rebase serves stored files so browsers and CDNs can cache them — ETags and 304s, Cache-Control by who may read an object, byte ranges for seeking in audio and video, and what to configure on a CDN in front.
+description: How Corabase serves stored files so browsers and CDNs can cache them — ETags and 304s, Cache-Control by who may read an object, byte ranges for seeking in audio and video, and what to configure on a CDN in front.
 ---
 
 Every object is proxied through the server rather than redirected to a signed

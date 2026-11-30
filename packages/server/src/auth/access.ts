@@ -154,7 +154,7 @@ export function accessOf(c: Context<HonoEnv>): AccessControl {
     return c.get("services")?.access ?? processAccessControl;
 }
 
-/** The resource names Rebase's own scopes use; an app scope may not reuse one. */
+/** The resource names Corabase's own scopes use; an app scope may not reuse one. */
 const BUILT_IN_RESOURCES = new Set(BUILT_IN_SCOPES.map(scope => scope.slice(0, scope.indexOf(":"))));
 
 /** A declaration the access model cannot be built from. Fails the boot. */
@@ -172,7 +172,7 @@ export class AccessModelError extends Error {
  * - `admin` may not be declared: it is built in and holds everything, and a
  *   declaration would either repeat that or quietly narrow it.
  * - An app scope may not reuse a built-in resource name (`logs:export`): the
- *   built-in resources are Rebase's, and a reader of `logs:*` should not have
+ *   built-in resources are Corabase's, and a reader of `logs:*` should not have
  *   to know which half is whose.
  * - A role may not list a data-plane scope: a person's data access is the
  *   table's `rls`, so `data:write` on a role would grant nothing and look like

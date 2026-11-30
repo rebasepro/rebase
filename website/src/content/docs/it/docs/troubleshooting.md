@@ -1,11 +1,11 @@
 ---
-sourceHash: 6403748b3ff6521b
+sourceHash: 86781f39dbd7f56c
 slug: it/docs/troubleshooting
 title: Risoluzione dei problemi
-description: Gli errori che impediscono a un backend Rebase di avviarsi o gestire le richieste — un database irraggiungibile, credenziali errate, un'estensione mancante, un rifiuto RLS, disallineamento dello schema, una porta occupata, una funzione che non si carica — e come si presenta ciascuno di essi.
+description: Gli errori che impediscono a un backend Corabase di avviarsi o gestire le richieste — un database irraggiungibile, credenziali errate, un'estensione mancante, un rifiuto RLS, disallineamento dello schema, una porta occupata, una funzione che non si carica — e come si presenta ciascuno di essi.
 ---
 
-Gli errori che impediscono a un backend Rebase di avviarsi o gestire le richieste, come si
+Gli errori che impediscono a un backend Corabase di avviarsi o gestire le richieste, come si
 presenta ciascuno di essi sullo schermo e cosa fare per risolverlo.
 
 L'avvio fallisce in modo evidente e totale. Se il database non è raggiungibile, le
@@ -59,7 +59,7 @@ nulla in quel contesto.
 Non c'è nulla in ascolto su quell'indirizzo. Avvia il database:
 
 ```bash
-docker compose up -d db       # the service a Rebase scaffold ships
+docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
@@ -102,11 +102,11 @@ non viene più letto da nulla: il runtime, ogni comando CLI e un bundle format-2
 vengono rifiutati mostrando `rebase migrate collections-to-tables` nel messaggio. Esegui il comando
 su un albero git pulito; riscriverà il progetto come `backend/schema` e
 `frontend/src/cms`, verificherà che l'SQL generato sia invariato e mostrerà i passaggi
-rimanenti da eseguire. Consulta [Upgrading 0.30 to 0.31](https://rebase.pro/docs/upgrading/0-30-to-0-31/).
+rimanenti da eseguire. Consulta [Upgrading 0.30 to 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
-pgvector è un'estensione del server, pertanto Rebase la installa solo se un progetto dichiara
+pgvector è un'estensione del server, pertanto Corabase la installa solo se un progetto dichiara
 che è consentito farlo. Dichiarala in `backend/resources.ts`:
 
 ```ts

@@ -7,7 +7,7 @@ import { Body, checkFilm, Headline, lines, useBodyFor, useCue, type FilmSpec } f
 /**
  * 09 — ONE AGENT-SAFE CLI FOR EVERYTHING.
  *
- * One CLI drives a running Rebase app (data, logs, storage, remote SQL),
+ * One CLI drives a running Corabase app (data, logs, storage, remote SQL),
  * routes Cloud project calls through the Console Studio Proxy so the service
  * key never enters local memory, stops non-interactive destructive commands
  * with `confirmation_required`, and mints 90-day capability-scoped tokens
@@ -23,7 +23,7 @@ const VIOLET = "#A78BFA";
 
 const SCRIPT = lines([
     ["hook", "Agents are fast in a terminal, until a piped script misreads a flag and deletes production."],
-    ["reach", "The Rebase CLI drives your whole running app: query rows as JSON or CSV, tail logs, run crons, upload files, or run remote SQL."],
+    ["reach", "The Corabase CLI drives your whole running app: query rows as JSON or CSV, tail logs, run crons, upload files, or run remote SQL."],
     ["proxy", "Target any Cloud project by slug, and requests go through the Studio proxy, so the live service key never reaches local memory."],
     ["guard", "Pipe a destructive command with no terminal attached, and it stops with confirmation required until you explicitly approve."],
     ["token", "For CI and background bots, mint a ninety-day token scoped to deploys and logs. It can't create keys or overwrite live backups."],

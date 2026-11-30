@@ -3,7 +3,7 @@ import { describe, expect, it, beforeAll, afterAll } from "@jest/globals";
  * `STORAGE_POLICIES` through the storage routes of a booted backend.
  *
  * A project that runs no code of its own — the managed runtime's stock backend,
- * a Rebase Cloud project — could only choose between every file public and
+ * a Corabase Cloud project — could only choose between every file public and
  * every signed-in user touching every file. The rules give it "each user owns
  * their folder" and "admins reach everything" as data. These boot a production
  * backend from the variable's value, as the managed runtime does, and ask the

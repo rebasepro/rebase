@@ -2,10 +2,10 @@
 
 <!-- impeccable:product-schema 1 -->
 
-The marketing site and documentation at `rebase.pro`. Inherits
-[`docs/PRODUCT.md`](../docs/PRODUCT.md) for shared Rebase truth — users,
+The marketing site and documentation at `corabase.dev`. Inherits
+[`docs/PRODUCT.md`](../docs/PRODUCT.md) for shared Corabase truth — users,
 positioning, capabilities and brand commitments. This file records only what is
-specific to the site, including how it may describe Rebase Cloud, a live private
+specific to the site, including how it may describe Corabase Cloud, a live private
 beta (Product Principles, 5).
 
 ## Platform
@@ -120,7 +120,7 @@ Inherits the root record. Site-specific:
 
 ## Evidence on Hand
 
-- Live demo at `demo.rebase.pro`; real product screenshots in `public/img/`.
+- Live demo at `demo.corabase.dev`; real product screenshots in `public/img/`.
 - Blog under `src/content/blog`; docs under `src/content/docs`.
 - Comparison pages are built against real competitor behaviour and must stay
   that way. The facts they rest on are listed with a verification date in
@@ -128,8 +128,8 @@ Inherits the root record. Site-specific:
 - A client logo wall (`ClientLogos.astro`) and a seven-project case-study
   carousel (`CaseStudiesCarousel.astro`) ship on the home page and stand in for
   proof on the campaign pages, with real assets and live URLs. Every logo wall
-  is captioned with `social.title` — *"Rebase and FireCMS"* — keep that
-  qualifier; do not restate it as Rebase-only proof.
+  is captioned with `social.title` — *"Corabase and FireCMS"* — keep that
+  qualifier; do not restate it as Corabase-only proof.
 - **Absences:** no written testimonials or pull-quotes, no benchmarks, no user
   counts, no hosted-tier pricing. Do not invent them to fill a section.
 
@@ -143,7 +143,7 @@ Inherits the root record. Site-specific:
 4. **Defensible against an expert.** Any comparison must survive a reader who
    uses the competitor daily.
 5. **Sell only what exists.** Self-hosting is what ships without conditions.
-   Rebase Cloud is a **live private beta** — real tenants, priced per resource,
+   Corabase Cloud is a **live private beta** — real tenants, priced per resource,
    opened in batches — and every surface that mentions it quotes the one
    `cloud.status` key so the status cannot drift page to page. There are no plan
    tiers and no "Pro" plan. Access is requested, not bought from the page.

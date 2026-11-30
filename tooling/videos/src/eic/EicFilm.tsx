@@ -28,7 +28,7 @@ import {
 } from "../series/kit";
 
 /**
- * THE EIC FILM — Rebase's pitch for the EIC Accelerator short proposal.
+ * THE EIC FILM — Corabase's pitch for the EIC Accelerator short proposal.
  *
  * Under three minutes, English, burned-in subtitles throughout, two people on
  * camera: Francesco Gatti (CEO) and Marian Moldovan (CTO), side by side in one
@@ -57,12 +57,12 @@ type Speaker = "francesco" | "marian" | "both";
 const SEAT: Record<"francesco" | "marian", "left" | "right"> = { francesco: "right", marian: "left" };
 
 const PEOPLE = {
-    francesco: { name: "Francesco Gatti", role: "Co-founder & CEO, Rebase" },
-    marian: { name: "Marian Moldovan", role: "Co-founder & CTO, Rebase" },
+    francesco: { name: "Francesco Gatti", role: "Co-founder & CEO, Corabase" },
+    marian: { name: "Marian Moldovan", role: "Co-founder & CTO, Corabase" },
 } as const;
 
 const SPOKEN: [id: string, speaker: Speaker, text: string][] = [
-    ["intro", "francesco", "Hi, I'm Francesco Gatti, co-founder and CEO of Rebase."],
+    ["intro", "francesco", "Hi, I'm Francesco Gatti, co-founder and CEO of Corabase."],
     ["marian", "marian", "And I'm Marian Moldovan, co-founder and CTO."],
     ["firecms", "francesco", "Together we created FireCMS, an open-source CMS used in over ten thousand projects."],
     ["health", "marian", "Between us, we've built the technology behind a certified medical device, and a healthcare platform serving a hundred million patients."],
@@ -71,17 +71,17 @@ const SPOKEN: [id: string, speaker: Speaker, text: string][] = [
     ["leak", "francesco", "And most backends leak the same way."],
     ["paths", "francesco", "Access rules live in application code, so cron jobs, scripts, dashboards and AI agents go straight around them."],
     ["forgotten", "francesco", "One forgotten check exposes every customer's data. And the leading platforms are American."],
-    ["schema", "marian", "With Rebase, you describe your data in one small schema file."],
-    ["generate", "marian", "Rebase generates the whole backend: APIs, a typed SDK, realtime, authentication, storage, and an admin panel."],
+    ["schema", "marian", "With Corabase, you describe your data in one small schema file."],
+    ["generate", "marian", "Corabase generates the whole backend: APIs, a typed SDK, realtime, authentication, storage, and an admin panel."],
     ["breakthrough", "marian", "The breakthrough is where security lives. Your rules compile into native Postgres row-level security."],
     ["every", "marian", "The database enforces them on every path: API, jobs, scripts, admin panel and AI agents."],
     ["policy", "marian", "A table without a policy simply isn't served."],
     ["agents", "marian", "Agents edit one verified file, not thousands of lines, and act through scoped keys and human approval."],
-    ["own", "marian", "Rebase is open source and runs on your own Postgres: self-hosted, or on Rebase Cloud on European infrastructure."],
+    ["own", "marian", "Corabase is open source and runs on your own Postgres: self-hosted, or on Corabase Cloud on European infrastructure."],
     ["production", "marian", "It's already in production: the full backend of a certified medical device, a retail loyalty programme and a marketplace."],
     ["profitable", "francesco", "And we're profitable and bootstrapped."],
     ["market", "francesco", "Backend-as-a-service is heading for thirty billion dollars, and Europe has no leader."],
-    ["scale", "francesco", "Now we need to scale: launch Rebase Cloud across Europe, certify it for health, public sector and finance, and build our sales team."],
+    ["scale", "francesco", "Now we need to scale: launch Corabase Cloud across Europe, certify it for health, public sector and finance, and build our sales team."],
     ["eic", "francesco", "That's why we're applying to the EIC."],
     ["help", "marian", "Help us build Europe's sovereign backend."],
     ["thanks", "both", "Thank you."],
@@ -439,7 +439,7 @@ const Leak: React.FC = () => {
     );
 };
 
-/** The same callers with Rebase: every lane ends at the policy, inside the
+/** The same callers with Corabase: every lane ends at the policy, inside the
  *  database. A table without one is not served at all. */
 const EveryPath: React.FC = () => {
     const frame = useCurrentFrame();
@@ -530,7 +530,7 @@ const ORDERS = `const ordersCollection = defineCollection({
  *  are named, over the generated admin panel running. */
 const Schema: React.FC = () => {
     const frame = useCurrentFrame();
-    const gen = useAt("generate", "Rebase", -2);
+    const gen = useAt("generate", "Corabase", -2);
     const parts: [string, number][] = [
         ["REST API", useAt("generate", "APIs")],
         ["Typed SDK", useAt("generate", "SDK")],
@@ -688,7 +688,7 @@ const Sovereign: React.FC = () => {
                         <Sub>On your own servers</Sub>
                     </Card>
                     <Card at={cloud} style={{ width: 520 }}>
-                        <Eyebrow color={ACCENT}>Rebase Cloud · private beta</Eyebrow>
+                        <Eyebrow color={ACCENT}>Corabase Cloud · private beta</Eyebrow>
                         <Big>European infrastructure</Big>
                         <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
                             <Chip at={cloud + 10} size={19}>Hetzner</Chip>
@@ -715,7 +715,7 @@ const Production: React.FC = () => {
                     <Card at={medical} style={{ width: 520 }}>
                         <Eyebrow color={SAFE}>MedicalMotion</Eyebrow>
                         <Big size={44}>Certified digital medical device</Big>
-                        <Sub>Its full backend runs on Rebase</Sub>
+                        <Sub>Its full backend runs on Corabase</Sub>
                     </Card>
                     <Card at={loyalty} style={{ width: 380 }}>
                         <Eyebrow color={SAFE}>Unfeigned</Eyebrow>
@@ -795,14 +795,14 @@ const Market: React.FC = () => {
 
 const Ask: React.FC = () => {
     const steps: [string, number][] = [
-        ["Launch Rebase Cloud across Europe", useAt("scale", "launch", -4)],
+        ["Launch Corabase Cloud across Europe", useAt("scale", "launch", -4)],
         ["Certify it for health, public sector and finance", useAt("scale", "certify", -4)],
         ["Build the sales team", useAt("scale", "build", -4)],
     ];
     const frame = useCurrentFrame();
     return (
         <>
-            <Headline text="Rebase to TRL 9, in 24 months." accent={ACCENT} mark={["TRL", "9"]} />
+            <Headline text="Corabase to TRL 9, in 24 months." accent={ACCENT} mark={["TRL", "9"]} />
             <At x={120} y={290} w={1380}>
                 <div style={{ display: "flex", gap: 26 }}>
                     <Card at={8} style={{ width: 400 }}>
@@ -1083,7 +1083,7 @@ const Brand: React.FC = () => {
     return (
         <div style={{ position: "absolute", left: 72, top: 26, display: "flex", alignItems: "center", gap: 14, opacity: o }}>
             <Mark size={44} delay={6} spread={14} />
-            <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 30, color: INK.high, letterSpacing: TRACKING.title }}>Rebase</span>
+            <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 30, color: INK.high, letterSpacing: TRACKING.title }}>Corabase</span>
             <span style={{ display: "flex", alignItems: "center", gap: EYEBROW.gap, marginLeft: 10, fontFamily: FONT.mono, fontSize: 15, letterSpacing: TRACKING.eyebrow, textTransform: "uppercase", color: TONE.base.eyebrow }}>
                 <Dot />
                 EIC Accelerator 2026
@@ -1197,10 +1197,10 @@ const EndCard: React.FC = () => {
             <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
                 <Mark size={170} delay={at + 2} spread={18} />
                 <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 96, letterSpacing: "-0.034em", color: INK.high, marginTop: 30, opacity: ramp(frame, at + 10, 18) }}>
-                    Rebase
+                    Corabase
                 </div>
                 <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 44, color: ACCENT, marginTop: 10, opacity: url, transform: `translateY(${(1 - url) * 10}px)` }}>
-                    rebase.pro
+                    corabase.dev
                 </div>
                 <div style={{ fontFamily: FONT.mono, fontSize: 22, letterSpacing: "0.08em", color: INK.copy, marginTop: 30, opacity: firm }}>FireCMS S.L. · Madrid, Spain</div>
             </div>

@@ -1,5 +1,5 @@
 ---
-sourceHash: a06dcf9dc5b9440c
+sourceHash: 24233bd54d041ff5
 slug: it/docs/upgrading/0-12-to-0-13
 title: Aggiornamento da 0.12 a 0.13
 sidebar_label: 0.12 → 0.13
@@ -17,7 +17,7 @@ dati. Nessuna di esse si manifesta esplicitamente.
 
 ### Cosa è cambiato
 
-Le funzioni helper RLS di Rebase sono state spostate dallo schema `auth` a `rebase`:
+Le funzioni helper RLS di Corabase sono state spostate dallo schema `auth` a `rebase`:
 
 | Prima | Ora |
 |---|---|
@@ -25,14 +25,14 @@ Le funzioni helper RLS di Rebase sono state spostate dallo schema `auth` a `reba
 | `auth.roles()` | `rebase.roles()` |
 | `auth.jwt()` | `rebase.jwt()` |
 
-`auth` è il nome dello schema di Supabase. Prenderlo in prestito significava che Rebase non poteva essere
+`auth` è il nome dello schema di Supabase. Prenderlo in prestito significava che Corabase non poteva essere
 puntato verso un database che ne possedeva già uno: applicare
 `CREATE OR REPLACE FUNCTION auth.uid() RETURNS text` sopra il `RETURNS uuid`
 di Supabase è un'operazione che Postgres rifiuta categoricamente, e questo rifiuto in precedenza
 veniva ignorato silenziosamente — lasciando un database con tabelle auth, nessuna funzione helper e
 policy che chiamavano funzioni inesistenti.
 
-Rebase ora crea esattamente uno schema nel tuo database: `rebase`. Nient'altro.
+Corabase ora crea esattamente uno schema nel tuo database: `rebase`. Nient'altro.
 
 ### Cosa devi fare
 
@@ -58,7 +58,7 @@ securityRules: [{ operation: "select",
     condition: policy.compare(policy.field("owner_id"), "eq", policy.authUid()) }]
 ```
 
-**Le policy scritte a mano create al di fuori di Rebase** — una migrazione SQL, l'editor
+**Le policy scritte a mano create al di fuori di Corabase** — una migrazione SQL, l'editor
 di Studio — sono l'unica cosa che nulla può riscrivere per te. Finché non le aggiorni,
 Postgres non eliminerà le funzioni da cui dipendono e lo schema `auth`
 rimarrà. L'avvio ti indicherà esattamente quali policy, per nome:
@@ -73,7 +73,7 @@ be updated to `rebase.uid()` by hand, after which the schema goes on its own:
 ### Cosa succede al vecchio schema
 
 Viene eliminato automaticamente non appena nulla vi fa più riferimento, e solo se è stato
-creato da Rebase. Ogni funzione viene identificata in base al tipo di risultato e al corpo prima
+creato da Corabase. Ogni funzione viene identificata in base al tipo di risultato e al corpo prima
 di essere eliminata, e lo schema viene rimosso tramite `DROP SCHEMA auth RESTRICT` — mai
 CASCADE — in modo che un'installazione di Supabase, o qualsiasi altra cosa risieda in `auth`,
 rimanga intatta.
@@ -86,7 +86,7 @@ posizionava quindi lo **schema** `rebase` prima di `public`, facendo sì che il 
 proveniente da qualsiasi strumento che non imposti esplicitamente il path (psql, `pg_dump`, drizzle-kit, una
 migrazione scritta a mano) finisse silenziosamente nello schema sbagliato.
 
-I progetti esistenti non richiedono modifiche: ogni connessione aperta da Rebase imposta già
+I progetti esistenti non richiedono modifiche: ogni connessione aperta da Corabase imposta già
 `search_path=public`. I nuovi progetti utilizzano `rebase_app`, e l'avvio ora avverte se il tuo
 ruolo di connessione condivide il nome con uno schema.
 
@@ -366,7 +366,7 @@ due modi differenti:
 Ogni suite interessata fallirà al **caricamento del modulo, senza eseguire alcun test**, facendo
 sembrare l'errore un problema di configurazione di Jest anziché di formato delle dipendenze.
 La soluzione consiste in un transformer che rimuove la clausola HMR dopo l'esecuzione di ts-jest e
-transpila i file `.mjs` associando un'estensione `.js`; quello utilizzato internamente da Rebase è
+transpila i file `.mjs` associando un'estensione `.js`; quello utilizzato internamente da Corabase è
 [`scripts/jest/react-router-esm-transform.cjs`](https://github.com/rebasepro/rebase/blob/main/scripts/jest/react-router-esm-transform.cjs)
 ed è predisposto per essere copiato. Sarà inoltre necessario escludere react-router e `cookie-es`
 dal blocco generale di `node_modules` in

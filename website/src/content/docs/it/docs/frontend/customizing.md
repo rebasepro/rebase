@@ -1,8 +1,8 @@
 ---
-sourceHash: 2564e6bc51f454da
+sourceHash: dc366d3a64025ba2
 title: Personalizzazione dell'Admin
 sidebar_label: Personalizzazione dell'Admin
-description: Come personalizzare l'admin di Rebase — componenti di base, hook e punti di inserimento, con ricette testate per singleton, impostazioni per utente, azioni di massa, viste a calendario, dashboard e schermate di login personalizzate.
+description: Come personalizzare l'admin di Corabase — componenti di base, hook e punti di inserimento, con ricette testate per singleton, impostazioni per utente, azioni di massa, viste a calendario, dashboard e schermate di login personalizzate.
 ---
 
 L'admin è costruito a partire da elementi modulari che puoi utilizzare tu stesso. Per personalizzarlo, basta scrivere

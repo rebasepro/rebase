@@ -4,7 +4,7 @@ import type { RelationProperty } from "../src/types/properties";
 import { resolveCollectionRelations } from "../src/util/collection_relations";
 
 /**
- * Which `via` chains Rebase writes: the ones with a single link to set.
+ * Which `via` chains Corabase writes: the ones with a single link to set.
  *
  * - a to-one chain of one step — the target row holds the key, so the write
  *   points it at this row, as a `hasOne` does;

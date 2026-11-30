@@ -1,8 +1,8 @@
 ---
-sourceHash: 5711b13e11b0b4c4
+sourceHash: 3c0c13a26922e0a9
 title: Caching dello storage e CDN
 sidebar_label: Caching dello storage e CDN
-description: Come Rebase distribuisce i file archiviati in modo che browser e CDN possano memorizzarli nella cache — ETag e 304, Cache-Control in base a chi può leggere un oggetto, intervalli di byte per l'avanzamento in audio e video, e cosa configurare su una CDN a monte.
+description: Come Corabase distribuisce i file archiviati in modo che browser e CDN possano memorizzarli nella cache — ETag e 304, Cache-Control in base a chi può leggere un oggetto, intervalli di byte per l'avanzamento in audio e video, e cosa configurare su una CDN a monte.
 ---
 
 Ogni oggetto viene veicolato tramite proxy attraverso il server anziché reindirizzato a un

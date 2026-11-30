@@ -28,7 +28,7 @@
 /**
  * The caller's tenant comes from a claim on their session token.
  *
- * The single-tenant-per-user shape: an identity provider (or Rebase's own
+ * The single-tenant-per-user shape: an identity provider (or Corabase's own
  * custom-claims hook) puts the organization on the token, and every request
  * carries it. Compiles to a comparison against `rebase.jwt() ->> '<claim>'`,
  * which is the same value a hand-written rule would read — so the generated

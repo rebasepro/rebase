@@ -92,7 +92,7 @@ the key the `admin` role.
 #### A service key reads zero rows until a rule grants `service`
 
 This is the step that makes a correctly scoped key look broken. The RLS policy
-Rebase adds to every table by default compiles to:
+Corabase adds to every table by default compiles to:
 
 ```sql
 (SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))

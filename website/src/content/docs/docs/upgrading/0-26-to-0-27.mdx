@@ -11,7 +11,7 @@ These are the `### Breaking` entries 0.27 carries for an app on 0.26.
 
 The two cron changes are the ones to read first, because neither stops anything
 from booting: one job starts running more often, and the other stops running at
-all. The third reaches only a table that already existed. The fourth is Rebase
+all. The third reaches only a table that already existed. The fourth is Corabase
 Cloud, and you meet it on your next deploy. The last is the client SDK in a
 browser.
 
@@ -85,7 +85,7 @@ the caller supplies the value. See [Keys, identity and serials](/docs/schema/col
 
 A function or cron file that threw or did not parse while importing used to be
 skipped, so a deploy reported `✓ Live` and passed its probes while every route of
-that file answered 404. Pods on Rebase Cloud now run with
+that file answered 404. Pods on Corabase Cloud now run with
 `REBASE_REQUIRE_FILES_LOADED`, on a runtime that has it, so the new version never
 goes ready, the old one keeps serving, and the deploy ends on the file and the
 reason.
@@ -95,19 +95,19 @@ Fleet rollouts and rollbacks are not held to it. A file that imports cleanly and
 exports no function or job, such as a helper, is still skipped.
 
 **What to change:** deploy, then fix or delete the file the deploy names. Off
-Rebase Cloud nothing changes unless you set `REBASE_REQUIRE_FILES_LOADED=true`
+Corabase Cloud nothing changes unless you set `REBASE_REQUIRE_FILES_LOADED=true`
 yourself. See [Environment & Configuration](/docs/getting-started/configuration/).
 
 ## 101. A browser client defaults to cookie auth
 
 `createRebaseClient` with no `auth.authFlowMode` used json mode everywhere. A
-backend run by the Rebase runtime always keeps the refresh token in an HttpOnly
+backend run by the Corabase runtime always keeps the refresh token in an HttpOnly
 cookie and answers the response body's with `""`, so a browser client on that
 default held nothing to renew with, and was signed out without a word about an
 hour after sign-in. In a browser the default is now cookie mode. Off the
 browser, and in a browser client given its own `auth.storage`, it is still json.
 
-**What to change:** nothing, when your backend runs on the Rebase runtime or
+**What to change:** nothing, when your backend runs on the Corabase runtime or
 sets `auth.cookieAuth`: a browser app that was being signed out after an hour
 stays signed in. A backend without `auth.cookieAuth` needs
 `auth: { authFlowMode: "json" }` on its browser client. The client logs an error

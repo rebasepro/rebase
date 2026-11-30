@@ -1,12 +1,12 @@
 ---
 title: Deployment
 sidebar_label: Deployment
-description: Deploy your Rebase project to production using Docker, cloud platforms, or manual setups.
+description: Deploy your Corabase project to production using Docker, cloud platforms, or manual setups.
 ---
 
 ## What a Deployment Serves
 
-A Rebase project deploys as **one server** (on Rebase Cloud: `https://<project>.rebase.website`). That server handles:
+A Corabase project deploys as **one server** (on Corabase Cloud: `https://<project>.rebase.website`). That server handles:
 
 - **`/api/*`** — the data API, authentication, realtime, and storage
 - **everything else** — your built `frontend/` as a static SPA
@@ -31,13 +31,13 @@ file is the one to use for a scaffolded project**, as-is rather than
 hand-written or copied from elsewhere. `rebase init` filled in its secrets, its
 first admin account and its pinned runtime version, and it is booted by the
 framework's own acceptance gate on every push. It runs **two** containers,
-Postgres and the published Rebase runtime with your built bundle mounted into
+Postgres and the published Corabase runtime with your built bundle mounted into
 it. There is no application image to build.
 
 [Self-Hosting](/docs/deployment/self-hosting) covers the same deployment without
 a scaffold behind it, using
 [`infra/docker/docker-compose.selfhost.yml`](https://github.com/rebasepro/rebase/blob/main/infra/docker/docker-compose.selfhost.yml)
-from the Rebase repository — and the two things this file deliberately leaves
+from the Corabase repository — and the two things this file deliberately leaves
 out: a connection pooler, and running functions and the job worker as their own
 processes.
 
@@ -63,7 +63,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U rebase_app -d rebase"]
 
   api:
-    # The published runtime. Upgrading Rebase is a tag change, not a rebuild.
+    # The published runtime. Upgrading Corabase is a tag change, not a rebuild.
     image: rebasepro/server:${REBASE_VERSION:-latest}
     depends_on:
       db:
@@ -137,11 +137,11 @@ the runtime image ships without the CLI.
 Every platform guide on this site points here, because this is the one step that
 has no recovery from the outside.
 
-On Rebase Cloud there is nothing to set: the owners and admins of the
+On Corabase Cloud there is nothing to set: the owners and admins of the
 organization that owns the project open its admin panel from the project's page
-in the console (**Open CMS**, or **Continue with Rebase Cloud** on the admin's
+in the console (**Open CMS**, or **Continue with Corabase Cloud** on the admin's
 own login screen) and are signed in as admins. This section is for every other
-place you run Rebase.
+place you run Corabase.
 
 A fresh database has no users, and outside production the registration policy
 admits the first sign-up and promotes it to admin. It has to: bootstrapping an
@@ -213,7 +213,7 @@ Before deploying to production, ensure:
 
 ## Native Modules on the Managed Runtime
 
-Rebase Cloud's managed runtime runs your bundle inside a shared image. It has no
+Corabase Cloud's managed runtime runs your bundle inside a shared image. It has no
 compiler and no way to load a **native module** — anything shipping a prebuilt
 `.node` binary. The most common one by far is `sharp`, which is also the obvious
 dependency for anything serving images.
@@ -277,7 +277,7 @@ Detailed step-by-step guides for each platform:
 | **Hostman** | App Platform + Managed PostgreSQL, or a VPS | [Deploy on Hostman →](/docs/deployment/hostman) |
 
 :::caution
-Cloud Run and other serverless platforms are stateless. Use **S3 storage** instead of local filesystem for file uploads, and set `--min-instances 1` if you use Rebase realtime features (WebSocket connections are terminated when instances scale down).
+Cloud Run and other serverless platforms are stateless. Use **S3 storage** instead of local filesystem for file uploads, and set `--min-instances 1` if you use Corabase realtime features (WebSocket connections are terminated when instances scale down).
 :::
 
 
@@ -297,7 +297,7 @@ If you want the admin to run at a sub-path (e.g. `/admin`), change the app's
 }
 ```
 
-`cms` is where the CMS is, which Rebase Cloud links to, and it has to be inside
+`cms` is where the CMS is, which Corabase Cloud links to, and it has to be inside
 the app's `path`. The scaffold sets both to `/`, so moving `path` alone is
 refused — the CMS would be at `/`, outside an app that now starts at `/admin`.
 
@@ -307,7 +307,7 @@ The admin then answers only on that hostname, and not on the project's own
 address, so it is unreachable until the hostname's DNS verifies. The API stays
 at `/api` on that hostname too. See
 [An app on its own hostname](/docs/architecture/apps-and-repositories/#an-app-on-its-own-hostname)
-for how requests are matched and what a Rebase Cloud deploy does with the
+for how requests are matched and what a Corabase Cloud deploy does with the
 hostname.
 
 `rebase build` passes `path` to Vite as `base` (via `REBASE_APP_BASE`), Vite gives

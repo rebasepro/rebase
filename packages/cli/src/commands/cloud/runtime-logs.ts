@@ -154,7 +154,7 @@ function normalizeLevel(value: unknown): LogLevel {
 
 /**
  * A line's severity: the structured field when the payload is a JSON object
- * (a Rebase backend logs `{"severity":"ERROR",…}`), else a level token at the
+ * (a Corabase backend logs `{"severity":"ERROR",…}`), else a level token at the
  * head of the line — the console explorer's rules. A line with neither that
  * `cloud debug errors` would flag (`Error:`, `EACCES`, a refusal) counts as an
  * error, because an unstructured stack trace is exactly what `--level error`
@@ -667,7 +667,7 @@ const MESSAGE_KEYS = ["message", "msg"];
 const TIME_KEYS = ["timestamp", "time"];
 
 /**
- * A JSON record a Rebase runtime prints:
+ * A JSON record a Corabase runtime prints:
  * `{"severity":"INFO","message":"…","timestamp":"…","component":"http",…fields}`.
  */
 export interface StructuredLog {

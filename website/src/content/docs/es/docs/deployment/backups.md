@@ -1,5 +1,5 @@
 ---
-sourceHash: cd3015585fe4e355
+sourceHash: e1f1324a2f5cde25
 title: Copias de seguridad y restauración
 sidebar_label: Copias de seguridad
 description: "Realice, programe, liste y restaure copias de seguridad de la base de datos con pg_dump — qué contiene una copia de seguridad, el archivo de roles que la acompaña y lo único que no cubre: sus archivos subidos."
@@ -7,7 +7,7 @@ description: "Realice, programe, liste y restaure copias de seguridad de la base
 
 ## Descripción general
 
-Rebase realiza copias de seguridad de una base de datos Postgres con `pg_dump` y las restaura con
+Corabase realiza copias de seguridad de una base de datos Postgres con `pg_dump` y las restaura con
 `pg_restore`. Puede hacer una copia de seguridad manualmente, programar una con un cron job,
 listar las que tiene desde la CLI o desde el panel **Backups** de Studio, y restaurar
 en una base de datos nueva sin tocar la que está en producción.
@@ -213,7 +213,7 @@ solo las filas que admiten las políticas del rol que realiza el dump. Dos soluc
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** Rebase establece `app.uid` y
+2. **`rebase db backup --enable-row-security`.** Corabase establece `app.uid` y
    `app.user_roles` para que la política generada `admin_full_access` admita el
    dump, y muestra una advertencia indicando lo que ha sacrificado: una tabla cuyas
    políticas no incluyan una regla de administrador resultará incompleta, sin que nada avise de ello.

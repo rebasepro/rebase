@@ -118,7 +118,7 @@ export const RemotionRoot: React.FC = () => (
                 />
             </React.Fragment>
         ))}
-        {/* THE EXPLAINERS — Postgres lessons, not about Rebase, each with its
+        {/* THE EXPLAINERS — Postgres lessons, not about Corabase, each with its
             own device; the series' machinery. See src/explainers/index.ts. */}
         {EXPLAINER_FILMS.map(({ spec, component, duration, short }) => {
             const [wide, tall] = explainerCompositions(spec.id);

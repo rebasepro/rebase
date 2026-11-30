@@ -1,5 +1,5 @@
 ---
-sourceHash: eb2b1e4f16ef2812
+sourceHash: 362b02517a300411
 title: Cron über Instanzen hinweg
 sidebar_label: Cron über Instanzen hinweg
 description: "Wie sich Cron-Jobs bei mehr als einem Serverprozess verhalten: ein Durchlauf pro Slot, Wiederherstellung von durch Neustarts verpassten Slots, Pause-Status für alle Replikate und sich niemals überschneidende Durchläufe."
@@ -98,9 +98,9 @@ geht beim Neustart verloren.
 
 ## Concurrency Guarding
 
-Um die Stabilität bei der Ausführung ressourcenintensiver Vorgänge zu gewährleisten, implementiert Rebase eine strikte **Single-Concurrency-Ausführungssperre** pro Job-ID:
+Um die Stabilität bei der Ausführung ressourcenintensiver Vorgänge zu gewährleisten, implementiert Corabase eine strikte **Single-Concurrency-Ausführungssperre** pro Job-ID:
 - **Geplante Überschneidungen (Scheduled Overlaps)**: Wenn der geplante Tick eines Jobs ausgelöst wird, während die vorherige Ausführung noch läuft, überspringt der Scheduler den Tick und plant sofort den nächsten Kandidatendurchlauf.
-- **Kollisionen bei manueller Auslösung (Manual Trigger Collisions)**: Wenn ein Operator einen laufenden Job manuell über Rebase Studio oder die REST-API auslöst, antwortet die Anfrage mit `409` und dem Code `CRON_JOB_ALREADY_EXECUTING`, was den aktiven Worker schützt. `details.log` entspricht dem unten beschriebenen Skip-Eintrag.
+- **Kollisionen bei manueller Auslösung (Manual Trigger Collisions)**: Wenn ein Operator einen laufenden Job manuell über Corabase Studio oder die REST-API auslöst, antwortet die Anfrage mit `409` und dem Code `CRON_JOB_ALREADY_EXECUTING`, was den aktiven Worker schützt. `details.log` entspricht dem unten beschriebenen Skip-Eintrag.
 
 In beiden Fällen wird eine Zeile in `rebase.cron_logs` geschrieben, sodass das Überspringen
 in der Ausführungshistorie und nicht nur im Prozessprotokoll auftaucht:

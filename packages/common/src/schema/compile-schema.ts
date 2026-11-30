@@ -82,7 +82,7 @@ export function compileSchema(
  * naming it), as a declared one is; introspection drops it with that reason.
  *
  * @param options Passed to {@link tableDefsFromDescriptors}: introspection
- *   replaces each `rls` with `"admin-only"`, because Rebase generates no policy
+ *   replaces each `rls` with `"admin-only"`, because Corabase generates no policy
  *   for a table it did not declare.
  *
  * @group Schema

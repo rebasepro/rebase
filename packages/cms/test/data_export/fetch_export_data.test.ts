@@ -11,7 +11,7 @@ import { fetchAllEntitiesForExport, MAX_EXPORT_ROWS } from "../../src/data_expor
  * the first page and calls it the collection.
  *
  * `maxLimit` models the *other* half — a backend that hands back fewer rows
- * than it was asked for. Rebase itself no longer does that (an over-large
+ * than it was asked for. Corabase itself no longer does that (an over-large
  * `limit` is refused outright rather than shrunk), which is why the clamp here
  * is written out rather than borrowed from `resolveClientListLimit`: the walk
  * still must not assume the page it asked for is the page it got, because an

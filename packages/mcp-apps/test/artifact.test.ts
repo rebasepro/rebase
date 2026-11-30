@@ -33,9 +33,9 @@ describe("ArtifactBridge", () => {
             content: [{ type: "text", text: "{\"count\":3}" }, { type: "image", data: "x" }],
             structuredContent: { count: 3 }
         }));
-        const bridge = new ArtifactBridge(mcp, "Rebase", () => "light");
+        const bridge = new ArtifactBridge(mcp, "Corabase", () => "light");
         const result = await bridge.callTool("query", { project: "shop", table: "orders", count: true });
-        expect(mcp.calls).toEqual([["Rebase", "query", { project: "shop", table: "orders", count: true }, { cache: false }]]);
+        expect(mcp.calls).toEqual([["Corabase", "query", { project: "shop", table: "orders", count: true }, { cache: false }]]);
         expect(result).toEqual({ content: [{ type: "text", text: "{\"count\":3}" }, { type: "image" }], structuredContent: { count: 3 } });
     });
 
@@ -43,7 +43,7 @@ describe("ArtifactBridge", () => {
         const mcp = stubMcp(async () => {
             throw { code: "tool_error", message: "denied", result: { content: [{ type: "text", text: "No row with id \"9\" in orders." }] } };
         });
-        const result = await new ArtifactBridge(mcp, "Rebase", () => "light").callTool("query", {});
+        const result = await new ArtifactBridge(mcp, "Corabase", () => "light").callTool("query", {});
         expect(result).toEqual({ isError: true, content: [{ type: "text", text: "No row with id \"9\" in orders." }], structuredContent: undefined });
     });
 
@@ -51,7 +51,7 @@ describe("ArtifactBridge", () => {
         const mcp = stubMcp(async () => {
             throw { code: "tool_error", message: "The tool failed upstream." };
         });
-        const result = await new ArtifactBridge(mcp, "Rebase", () => "light").callTool("query", {});
+        const result = await new ArtifactBridge(mcp, "Corabase", () => "light").callTool("query", {});
         expect(result.isError).toBe(true);
         expect(result.content).toEqual([{ type: "text", text: "The tool failed upstream." }]);
     });
@@ -60,12 +60,12 @@ describe("ArtifactBridge", () => {
         const mcp = stubMcp(async () => {
             throw { code: "server_not_connected", message: "no connector" };
         });
-        await expect(new ArtifactBridge(mcp, "Rebase", () => "light").callTool("show_app", {}))
-            .rejects.toThrow("Add the Rebase connector in claude.ai Settings → Connectors");
+        await expect(new ArtifactBridge(mcp, "Corabase", () => "light").callTool("show_app", {}))
+            .rejects.toThrow("Add the Corabase connector in claude.ai Settings → Connectors");
     });
 
     it("hands the view its screen whether the handler is set before or after", () => {
-        const bridge = new ArtifactBridge(stubMcp(async () => ({})), "Rebase", () => "light");
+        const bridge = new ArtifactBridge(stubMcp(async () => ({})), "Corabase", () => "light");
         const early = vi.fn();
         bridge.ontoolresult = early;
         bridge.deliver({ structuredContent: { view: {} } });
@@ -77,7 +77,7 @@ describe("ArtifactBridge", () => {
     });
 
     it("is full screen, the page being the whole frame, and tells watchers when the theme changes", async () => {
-        const bridge = new ArtifactBridge(stubMcp(async () => ({})), "Rebase", () => "light");
+        const bridge = new ArtifactBridge(stubMcp(async () => ({})), "Corabase", () => "light");
         expect(bridge.hostContext).toEqual({ theme: "light", displayMode: "fullscreen", availableDisplayModes: ["fullscreen"] });
         expect(await bridge.requestDisplayMode()).toBe("fullscreen");
         const watcher = vi.fn();
@@ -91,10 +91,10 @@ describe("ArtifactBridge", () => {
 
 describe("connectorProblem", () => {
     it("names the fix for each code a viewer can act on", () => {
-        expect(connectorProblem({ code: "needs_reauth" }, "Rebase")).toContain("Reconnect it");
-        expect(connectorProblem({ code: "approval_required" }, "Rebase")).toContain("needs your permission");
-        expect(connectorProblem({ code: "weird" }, "Rebase")).toBe("Rebase could not be reached (weird).");
-        expect(connectorProblem(new Error("boom"), "Rebase")).toBe("Rebase could not be reached (unknown error).");
+        expect(connectorProblem({ code: "needs_reauth" }, "Corabase")).toContain("Reconnect it");
+        expect(connectorProblem({ code: "approval_required" }, "Corabase")).toContain("needs your permission");
+        expect(connectorProblem({ code: "weird" }, "Corabase")).toBe("Corabase could not be reached (weird).");
+        expect(connectorProblem(new Error("boom"), "Corabase")).toBe("Corabase could not be reached (unknown error).");
     });
 });
 
@@ -122,12 +122,12 @@ describe("readPageApp", () => {
     }
 
     it("reads the app's connector, project, title, tables and code", () => {
-        const doc = page('{"project":"shop","title":"Desk","tables":["orders",3],"connector":"Rebase EU"}', "export default function A() { return null; }");
+        const doc = page('{"project":"shop","title":"Desk","tables":["orders",3],"connector":"Corabase EU"}', "export default function A() { return null; }");
         expect(readPageApp(doc)).toEqual({
             project: "shop",
             title: "Desk",
             tables: ["orders"],
-            connector: "Rebase EU",
+            connector: "Corabase EU",
             code: "export default function A() { return null; }"
         });
     });

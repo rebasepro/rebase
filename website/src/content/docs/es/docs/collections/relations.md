@@ -1,5 +1,5 @@
 ---
-sourceHash: 7f09b99cbb85db3d
+sourceHash: 40ba7a704b88c071
 title: Relaciones
 sidebar_label: Relaciones
 description: "Vincula tablas con rel.belongsTo, hasOne, hasMany, manyToMany y via: claves foráneas vinculadas o derivadas, tablas de unión con columnas _pivot, reglas de eliminación, reglas de nomenclatura y uniones de múltiples saltos."
@@ -154,7 +154,7 @@ La columna `sourceKey` debe ser única: un enlace que apunte a varias filas de o
 
 ## manyToMany — a través de una unión
 
-`manyToMany` vincula filas a través de una tabla de unión que Rebase crea, con su propia seguridad a nivel de fila. Eliminar un enlace borra la fila de la unión, nunca el destino.
+`manyToMany` vincula filas a través de una tabla de unión que Corabase crea, con su propia seguridad a nivel de fila. Eliminar un enlace borra la fila de la unión, nunca el destino.
 
 ```ts
 import { defineTable, col, rel } from "@rebasepro/server/schema";

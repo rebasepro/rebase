@@ -1,8 +1,9 @@
 {
   "name": "@rebasepro/codegen",
   "version": "0.38.1",
-  "description": "Generate a typed JS SDK from the table definitions of Rebase, the open-source Postgres BaaS",
+  "description": "Generate a typed JS SDK from the table definitions of Corabase, the open-source Postgres BaaS",
   "keywords": [
+    "corabase",
     "sdk",
     "codegen",
     "rebase",
@@ -11,7 +12,7 @@
     "backend-as-a-service",
     "postgres"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },
@@ -24,7 +25,7 @@
   "engines": {
     "node": ">=22.22.0"
   },
-  "author": "rebase.pro",
+  "author": "corabase.dev",
   "main": "./dist/index.es.js",
   "module": "./dist/index.es.js",
   "types": "./dist/index.d.ts",

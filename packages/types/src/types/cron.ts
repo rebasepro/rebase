@@ -2,7 +2,7 @@ import type { RebaseServerClient } from "../controllers/client";
 import type { RegisteredDatabase } from "./register";
 
 /**
- * Cron Job type definitions for Rebase.
+ * Cron Job type definitions for Corabase.
  *
  * These types define the shape of cron job definitions, their runtime
  * status, and execution log entries — used across server, client,
@@ -157,7 +157,7 @@ export interface CronJobContext<DB = RegisteredDatabase> {
     signal: AbortSignal;
 
     /**
-     * The server-side Rebase singleton — the **same object** `import { rebase }
+     * The server-side Corabase singleton — the **same object** `import { rebase }
      * from "@rebasepro/server"` returns, and the same one `defineFunction`
      * hands its callback. Spelled the same way here so that one thing has one
      * name across every server-side authoring surface.

@@ -1,6 +1,6 @@
 ---
-title: Deploying Rebase on Scaleway
-description: Learn how to deploy Rebase on Scaleway for secure, French-based cloud infrastructure using Serverless Containers.
+title: Deploying Corabase on Scaleway
+description: Learn how to deploy Corabase on Scaleway for secure, French-based cloud infrastructure using Serverless Containers.
 sidebar_label: Scaleway
 ---
 
@@ -8,7 +8,7 @@ Scaleway is a European cloud provider based in France, with datacenters in Paris
 
 Use Scaleway's **Managed Database** for Postgres and **Serverless Containers** for the runtime.
 
-Nothing on this page is Scaleway-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Rebase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Scaleway-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Create a Managed Postgres Database
 
@@ -46,7 +46,7 @@ docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
 docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
 ```
 
-Upgrading Rebase later is a change to that `FROM` line. Your bundle is untouched.
+Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouched.
 
 ## 3. Deploy the Serverless Container
 

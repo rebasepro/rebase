@@ -621,7 +621,7 @@ describe("the schema stamp", () => {
 
 describe("a deployment that sets no role at all", () => {
     /**
-     * The shape every existing deployment is in, and the one Rebase Cloud's
+     * The shape every existing deployment is in, and the one Corabase Cloud's
      * managed runtime boots: `buildManagedContainer` sets `REBASE_BUNDLE`,
      * `NODE_ENV` and `PORT` and nothing else, so a tenant pod resolves
      * `REBASE_ROLE=all`.

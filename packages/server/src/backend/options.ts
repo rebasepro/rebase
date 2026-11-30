@@ -1,5 +1,5 @@
 /**
- * What a Rebase backend is built from.
+ * What a Corabase backend is built from.
  *
  * `createRebaseBackend(options)` takes {@link RebaseBackendOptions} and returns
  * a backend that has mounted nothing and started nothing; the convenience
@@ -141,7 +141,7 @@ export interface RebaseAuthConfig {
      *
      * When a request includes `Authorization: Bearer <serviceKey>`, it is
      * granted admin-level access without JWT verification. This is the
-     * Rebase equivalent of a Service Account key.
+     * Corabase equivalent of a Service Account key.
      *
      * Generate with: `node -e "logger.info(require('crypto').randomBytes(48).toString('base64'))"`
      *
@@ -255,7 +255,7 @@ export interface RebaseAuthConfig {
     emailOtp?: boolean;
     /**
      * Device sign-in, for a terminal or anything else without a browser of its
-     * own — what `rebase cloud login` uses against Rebase Cloud. Off unless set.
+     * own — what `rebase cloud login` uses against Corabase Cloud. Off unless set.
      *
      * The device calls `POST /auth/device` and shows the person a short code
      * and a link to `verificationUrl`; the person opens it in a browser where
@@ -984,7 +984,7 @@ export interface RebaseBackendOptions {
      * `/mcp` serves the data tools under `data:*` scopes and no skills.
      *
      * A backend may bring its own tools instead of the data tools — the
-     * Rebase Cloud control plane serves its projects and their operations
+     * Corabase Cloud control plane serves its projects and their operations
      * this way — and may serve skills with either. The OAuth server, its
      * consent screen and its token checks are the same in every case: a tool
      * runs as the account that consented, with the scopes it consented to

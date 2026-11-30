@@ -1,5 +1,5 @@
 /**
- * API generation infrastructure for Rebase
+ * API generation infrastructure for Corabase
  * Automatically generates REST APIs from the served tables' descriptors
  */
 

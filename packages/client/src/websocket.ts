@@ -862,7 +862,7 @@ export class RebaseWebSocketClient {
         if (this.refusedSession?.token !== token) {
             this.refusedSession = { token, error };
             console.warn(
-                `[Rebase] Realtime: the server refused this session (${error.code}: ${error.message}). ` +
+                `[Corabase] Realtime: the server refused this session (${error.code}: ${error.message}). ` +
                 "The socket is connected but not signed in, and what needs an account is refused with that code."
             );
         }
@@ -881,7 +881,7 @@ export class RebaseWebSocketClient {
         if (!this.socketCeilingWarned) {
             this.socketCeilingWarned = true;
             console.warn(
-                `[Rebase] Realtime: the server refused this connection (${error.code}: ${error.message}). ` +
+                `[Corabase] Realtime: the server refused this connection (${error.code}: ${error.message}). ` +
                 "Live data is not updating; the client retries, more slowly each time, until another connection closes."
             );
         }
@@ -1177,7 +1177,7 @@ export class RebaseWebSocketClient {
             this.ws!.onmessage = (event) => {
                 this.lastFrameAt = Date.now();
                 try {
-                    // Plain JSON: a Rebase server serves the wire row, with no
+                    // Plain JSON: a Corabase server serves the wire row, with no
                     // `{ __type }` envelope to revive (the admin builds its
                     // view model from the row and the table descriptor).
                     const message: WebSocketMessage = JSON.parse(String(event.data));
@@ -1312,7 +1312,7 @@ export class RebaseWebSocketClient {
                 if (this.lastFrameAt >= probe.sentAt) {
                     this.wakeProbe = null;
                 } else if (now > probe.deadline) {
-                    console.warn(`[Rebase] Realtime: no answer ${Math.round((now - probe.sentAt) / 1000)} s after waking. Reconnecting.`);
+                    console.warn(`[Corabase] Realtime: no answer ${Math.round((now - probe.sentAt) / 1000)} s after waking. Reconnecting.`);
                     this.stopLivenessWatch();
                     this.dropSocket?.("probe");
                     return;
@@ -1322,7 +1322,7 @@ export class RebaseWebSocketClient {
             }
             const silentFor = now - this.lastFrameAt;
             if (silentFor <= deadline) return;
-            console.warn(`[Rebase] Realtime: nothing from the server for ${Math.round(silentFor / 1000)} s, two missed heartbeats. Reconnecting.`);
+            console.warn(`[Corabase] Realtime: nothing from the server for ${Math.round(silentFor / 1000)} s, two missed heartbeats. Reconnecting.`);
             this.stopLivenessWatch();
             this.dropSocket?.("heartbeat");
         }, period);
@@ -1432,7 +1432,7 @@ export class RebaseWebSocketClient {
         // outage — a deploy, a crash loop, a slow migration — because a server
         // restart fires no `online` event and Node has no `window` at all.
         if (this.reconnectAttempts >= this.maxReconnectAttempts && !this.hasRegistrations()) {
-            console.warn("[Rebase] Realtime: the server is unreachable and nothing is subscribed. Not retrying until something asks for the connection.");
+            console.warn("[Corabase] Realtime: the server is unreachable and nothing is subscribed. Not retrying until something asks for the connection.");
             this.gaveUp = true;
             // Given up is down, however soon the redials happened to fail.
             this.clearOutageTimer();
@@ -1882,7 +1882,7 @@ export class RebaseWebSocketClient {
         if (type === "ERROR" || type === "error" || message.error) {
             const { errorMessage, errorCode } = extractMessageError(message);
             console.warn(
-                `[Rebase] Realtime error from the server${errorCode ? ` (${errorCode})` : ""}: ${errorMessage}`
+                `[Corabase] Realtime error from the server${errorCode ? ` (${errorCode})` : ""}: ${errorMessage}`
             );
         }
     }

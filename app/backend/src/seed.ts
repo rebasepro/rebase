@@ -1,5 +1,5 @@
 /**
- * Single consolidated seed script for the Rebase demo.
+ * Single consolidated seed script for the Corabase demo.
  * Uploads static seed images to storage (local or S3/MinIO) and seeds all collections.
  * Run with: npx tsx src/seed.ts
  */
@@ -559,7 +559,7 @@ export async function runSeed() {
         //
         // What this prevents happened to the public demo on 2026-09-09: the
         // hourly reset truncated all eleven tables, the database connection
-        // died seconds later, and demo.rebase.pro served empty collections for
+        // died seconds later, and demo.corabase.dev served empty collections for
         // the rest of the hour, until the next run. A reset that cannot finish
         // has to leave the data it found. The pool is `max: 1`, so every `db.*`
         // call between here and the COMMIT runs on this one connection, inside

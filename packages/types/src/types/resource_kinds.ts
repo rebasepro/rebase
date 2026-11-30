@@ -1,5 +1,5 @@
 /**
- * The kinds Rebase ships, and the constructors a project declares them with.
+ * The kinds Corabase ships, and the constructors a project declares them with.
  *
  * Each kind is registered rather than hardcoded, so a fourth one arrives
  * without editing a manifest schema, a validator and a switch statement. That
@@ -85,22 +85,22 @@ export interface DatabaseOptions extends DeclareOptions {
     /** Directory of migration files, relative to the config directory. */
     migrations?: string;
     /**
-     * Server extensions Rebase may install on this database.
+     * Server extensions Corabase may install on this database.
      *
      * A permission, not a request: naming one grants leave to run
-     * `CREATE EXTENSION IF NOT EXISTS <name>`, and Rebase issues it only when
+     * `CREATE EXTENSION IF NOT EXISTS <name>`, and Corabase issues it only when
      * something in the schema actually needs it. Naming an extension nothing
      * needs installs nothing.
      *
      * It has to be said out loud because installing an extension is a decision
      * with a deployment behind it — the image has to ship the library, the role
      * has to be allowed to install it, and a managed provider has to have it on
-     * an allow-list. Rebase cannot see any of that from inside the connection,
+     * an allow-list. Corabase cannot see any of that from inside the connection,
      * so the answer comes from whoever chose the database.
      *
      * Today `vector` is the one that matters: a `{ type: "vector" }` property
      * compiles to a `VECTOR(n)` column, which does not exist until pgvector is
-     * installed. Without this, Rebase creates the column and lets Postgres
+     * installed. Without this, Corabase creates the column and lets Postgres
      * refuse, naming the option.
      *
      * ```ts
@@ -115,7 +115,7 @@ export interface DatabaseOptions extends DeclareOptions {
     extensions?: string[];
     /**
      * How row-level security runs on this database — the request role and
-     * everything around it. Every default is what Rebase did before the option
+     * everything around it. Every default is what Corabase did before the option
      * existed. Declared here rather than only on the driver because the policy
      * settings shape the SQL `rebase db generate` writes, and the CLI reads
      * this declaration as the server does. The `REBASE_RLS_*` variables win.
@@ -183,7 +183,7 @@ export function database(
 }
 
 /**
- * The extensions the project's databases gave Rebase leave to install.
+ * The extensions the project's databases gave Corabase leave to install.
  *
  * A flat union rather than a per-database answer, because the surfaces that ask
  * — `rebase db push` and the boot schema-ensure — drive one connection and
@@ -218,7 +218,7 @@ export function declaredDatabaseRls(key: string = DEFAULT_DATA_SOURCE_KEY): Data
  * ensure, `rebase db generate`, the drift check — read from the one place all
  * of them can see: the database declaration, with `REBASE_RLS_POLICY_TARGET` /
  * `REBASE_RLS_ADMIN_POLICIES` / `REBASE_RLS_DEFAULT_POLICIES` over it. Defaults
- * are what Rebase compiled before these existed, except `adminPolicies`, whose
+ * are what Corabase compiled before these existed, except `adminPolicies`, whose
  * default (`"adminRole"`) changed what the server-or-admin policies are `TO`.
  *
  * Browser-safe: where there is no `process`, only the declaration counts.
@@ -526,10 +526,10 @@ type GlobalWithServer = typeof globalThis & { [SERVER_INSTANCE_SLOT]?: unknown }
 function missingRuntimeCause(kind: "queue" | "topic"): string {
     const backendUp = (globalThis as GlobalWithServer)[SERVER_INSTANCE_SLOT] != null;
     if (!backendUp) {
-        return "This works inside a running Rebase backend; this looks like code running outside one " +
+        return "This works inside a running Corabase backend; this looks like code running outside one " +
             "(a build, a script, or a test without a harness).";
     }
-    return `A Rebase backend is running in this process but installed no ${kind} runtime. It installs one at boot ` +
+    return `A Corabase backend is running in this process but installed no ${kind} runtime. It installs one at boot ` +
         `when config/resources.ts declares a ${kind}, so either this ${kind} is declared somewhere boot does not ` +
         "read, or the backend's copy of @rebasepro/types predates the shared runtime slot this copy reads — keep " +
         "@rebasepro/server and @rebasepro/types on the same version.";

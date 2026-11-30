@@ -1,5 +1,5 @@
 ---
-sourceHash: d482e63c42ac3a1a
+sourceHash: caf07251f2cb579f
 title: Accès aux champs
 sidebar_label: Accès aux champs
 description: "Permissions de lecture et d'écriture par colonne selon le rôle avec .access(), colonnes qui ne quittent jamais le serveur avec .private(), et colonnes non modifiables par les clients avec .readOnly(). Un appelant autorisé par les stratégies de la ligne ne reçoit tout de même pas une colonne que ses rôles ne lui permettent pas de lire."
@@ -41,11 +41,11 @@ La règle ci-dessus n'applique aucun filtre de ligne sur `select`, de sorte que 
 | `[]` | Personne, via l'API, quel que soit le niveau de privilège — ni `admin`, ni la clé de service, ni une lecture in-process. |
 | `["hr"]` | Un appelant disposant du rôle `hr`, **ou** `admin`, **ou** du code serveur de confiance sans requête associée. |
 
-Les rôles sont les rôles applicatifs de Rebase — ceux-là mêmes que `rebase.roles()` renvoie au sein d'une stratégie et que `policy.rolesOverlap` évalue. Ils proviennent du contexte d'appel : `user.roles` sur la requête authentifiée.
+Les rôles sont les rôles applicatifs de Corabase — ceux-là mêmes que `rebase.roles()` renvoie au sein d'une stratégie et que `policy.rolesOverlap` évalue. Ils proviennent du contexte d'appel : `user.roles` sur la requête authentifiée.
 
 ### Pourquoi `admin` passe toujours
 
-Chaque stratégie de base injectée par Rebase comporte une branche `rolesOverlap(['admin'])`, et `rebase.dataAsAdmin` s'exécute en tant que `{ uid: "service", roles: ["admin"] }`. Une règle de champ qui empêcherait un administrateur d'accéder à une colonne de sa propre base de données empêcherait également le Studio de l'afficher et la CLI de l'exporter. Si vous avez besoin d'une colonne qu'aucun administrateur ne peut lire via l'API, utilisez `read: []`.
+Chaque stratégie de base injectée par Corabase comporte une branche `rolesOverlap(['admin'])`, et `rebase.dataAsAdmin` s'exécute en tant que `{ uid: "service", roles: ["admin"] }`. Une règle de champ qui empêcherait un administrateur d'accéder à une colonne de sa propre base de données empêcherait également le Studio de l'afficher et la CLI de l'exporter. Si vous avez besoin d'une colonne qu'aucun administrateur ne peut lire via l'API, utilisez `read: []`.
 
 ### Pourquoi le plan de confiance passe
 
@@ -130,7 +130,7 @@ Il en va de même pour chaque relation, quel que soit ce que lit sa jointure : u
 
 Une relation `via` passant par une table que le serveur ne dessert pas — une table qu'il masque (`TABLE_WITHHELD`) ou qu'aucune de ses tables ne déclare — est inaccessible à tout appelant, code de confiance inclus : ses colonnes de jointure sont considérées comme illisibles et inscriptibles, elle est donc omise de `include`, et tout filtre, tri ou chemin passant par elle est refusé (`FIELD_NOT_READABLE`, ou `503 TABLE_WITHHELD` mentionnant la table masquée).
 
-Une relation `manyToMany` dont la table de jonction est déclarée par vos soins (`through` référence un `defineTable`) est soumise aux règles de colonnes de cette table : une écriture définissant une colonne de liaison `.readOnly()`, `.private()` ou verrouillée par `access.write` sur la jonction est refusée (`VALIDATION_EXCLUDED_FIELDS` / `FIELD_NOT_WRITABLE`), tout comme un champ `_pivot` verrouillé par la jonction. Il en va de même pour les routes imbriquées (`POST`, `PATCH` et `DELETE /:table/:id/:relation/:targetId`, ainsi qu'une modification de `_pivot`) et le WebSocket. Une jonction créée automatiquement par Rebase ne possède pas de règles propres.
+Une relation `manyToMany` dont la table de jonction est déclarée par vos soins (`through` référence un `defineTable`) est soumise aux règles de colonnes de cette table : une écriture définissant une colonne de liaison `.readOnly()`, `.private()` ou verrouillée par `access.write` sur la jonction est refusée (`VALIDATION_EXCLUDED_FIELDS` / `FIELD_NOT_WRITABLE`), tout comme un champ `_pivot` verrouillé par la jonction. Il en va de même pour les routes imbriquées (`POST`, `PATCH` et `DELETE /:table/:id/:relation/:targetId`, ainsi qu'une modification de `_pivot`) et le WebSocket. Une jonction créée automatiquement par Corabase ne possède pas de règles propres.
 
 `strictWrites: false` sur une table permet uniquement de transmettre au pilote une clé non déclarée par la table. Cela n'assouplit en aucun cas une règle sur une colonne déclarée, un horodatage, le tenant, la clé, une cible de relation ou un champ `_pivot`.
 

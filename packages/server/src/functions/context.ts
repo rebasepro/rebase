@@ -171,7 +171,7 @@ export function isAdmin(c: CtxLike): boolean {
  * their API key) hold. Empty for an anonymous request.
  *
  * Resolved by the framework before the handler runs; `undefined` only when no
- * Rebase auth middleware ran (see {@link identityResolved}).
+ * Corabase auth middleware ran (see {@link identityResolved}).
  */
 export function getScopes(c: CtxLike): string[] | undefined {
     return read(c, "scopes");
@@ -203,7 +203,7 @@ export function isAuthenticated(c: CtxLike): boolean {
  * as `{ uid: "service", roles: ["admin"] }` for every caller alike, which is
  * correct for trusted background work and wrong for a request.
  *
- * `undefined` only when no Rebase auth middleware ran (see
+ * `undefined` only when no Corabase auth middleware ran (see
  * {@link identityResolved}); inside a function mounted by the framework it is
  * always present, anonymous requests included — they get an anon-scoped driver
  * so policies still have an identity to evaluate.
@@ -224,7 +224,7 @@ export function requireDriver(c: CtxLike): DataDriver {
     const driver = getDriver(c);
     if (!driver) {
         throw new Error(
-            "No request-scoped driver on this context. A Rebase auth middleware " +
+            "No request-scoped driver on this context. A Corabase auth middleware " +
             "populates it before any custom function runs, so this means the handler " +
             "was mounted outside the functions router — e.g. added to your own Hono " +
             "app directly. Mount it from the functions directory, or use " +
@@ -300,7 +300,7 @@ export function getSignal(c: CtxLike): AbortSignal {
 }
 
 /**
- * Whether a Rebase auth middleware has run on this request.
+ * Whether a Corabase auth middleware has run on this request.
  *
  * Both middlewares populate `driver` for *every* outcome, anonymous included,
  * and populate `user` whenever there is one. So "neither is set" does not mean

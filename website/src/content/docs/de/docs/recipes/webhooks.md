@@ -1,5 +1,5 @@
 ---
-sourceHash: a5eff26fca2535c7
+sourceHash: 4df9715cc882c989
 title: "Rezept: Webhook-Integration"
 sidebar_label: Webhooks
 description: Verwenden Sie Table Hooks, um Webhooks an externe Dienste zu senden, wenn sich Daten ändern, ohne die Transaktion des Schreibvorgangs offenzuhalten.
@@ -7,7 +7,7 @@ description: Verwenden Sie Table Hooks, um Webhooks an externe Dienste zu senden
 
 ## Übersicht
 
-Verwenden Sie die `afterSave`- und `afterDelete`-[Table Hooks](/docs/collections/callbacks/), um externe Dienste zu benachrichtigen, wenn sich Daten in Rebase ändern.
+Verwenden Sie die `afterSave`- und `afterDelete`-[Table Hooks](/docs/collections/callbacks/), um externe Dienste zu benachrichtigen, wenn sich Daten in Corabase ändern.
 
 Zwei Eigenschaften dieser Hooks bestimmen, wie dieses Rezept aufgebaut ist, und keine davon ist optional:
 

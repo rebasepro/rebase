@@ -75,7 +75,7 @@ export interface TableIndexSpec {
     /** Derived by {@link deriveIndexName}. Frozen — see the module comment. */
     indexName: string;
     /**
-     * Set when Rebase derived this index for a foreign key rather than anybody
+     * Set when Corabase derived this index for a foreign key rather than anybody
      * declaring it — see {@link foreignKeyIndexSpec}. Never enters the name, so
      * the derived index and a declared one over the same column are one object.
      *
@@ -115,7 +115,7 @@ export const MAX_INDEX_KEYS = 5;
 const NAME_SUFFIX_BYTES = 11;
 
 /**
- * Every Rebase-managed index name, and nothing else.
+ * Every Corabase-managed index name, and nothing else.
  *
  * The terminal `_ix_`/`_ux_` plus exactly seven lowercase hex characters is
  * what separates this scheme from every other producer in the codebase —
@@ -177,7 +177,7 @@ export const deriveIndexName = (spec: Omit<TableIndexSpec, "indexName">): string
     // never in the string being truncated. Composing the whole name and then
     // trimming it to 63 loses both, silently: an 80-byte table name yields
     // `xxxx…xxx_610bb9e` with the tag gone, so the index stops being
-    // recognisable as Rebase's and `db push` treats it as foreign forever.
+    // recognisable as Corabase's and `db push` treats it as foreign forever.
     const tag = spec.unique ? "ux" : "ix";
     const suffix = `_${tag}_${indexFingerprint(spec)}`;
     const readable = `${spec.table}_${spec.keys.map(k => k.column).join("_")}`;
@@ -512,7 +512,7 @@ export const leadsWithColumn = (spec: Pick<TableIndexSpec, "method" | "predicate
  * at a million.
  *
  * Named by {@link deriveIndexName} like every other index, so it is a
- * Rebase-managed name (`_ix_<fingerprint>`), it is in the Atlas diff, and it
+ * Corabase-managed name (`_ix_<fingerprint>`), it is in the Atlas diff, and it
  * is byte-for-byte the name an author's own plain index on the column would
  * derive. That identity is what makes the derived index and a declared one the
  * same object rather than two.

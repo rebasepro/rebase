@@ -8,7 +8,7 @@ description: Scope every row of a table to a site, organization or workspace wit
 
 `tenant` on a table names the column that holds the tenant a row
 belongs to (a site, an organization, a workspace) and says where the caller's
-tenant comes from. From that one declaration Rebase generates:
+tenant comes from. From that one declaration Corabase generates:
 
 - **A restrictive RLS policy**, `<table>_tenant_scope`. Restrictive policies
   are ANDed with every other policy on the table, so tenancy narrows what the

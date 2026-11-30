@@ -6,7 +6,7 @@ import { defineFirestoreCollection } from "@rebasepro/firebase";
  * the `firestore` data source (App.tsx), under your Firestore security rules.
  *
  * `customerId` points at the Postgres `customers` table. When an operator
- * opens the reference, the lookup is routed to the Rebase backend, and the
+ * opens the reference, the lookup is routed to the Corabase backend, and the
  * customer comes back under Postgres row-level security. In the document the
  * reference is stored as the customer's id, a plain string.
  */

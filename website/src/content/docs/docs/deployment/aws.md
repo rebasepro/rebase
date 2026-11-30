@@ -1,14 +1,14 @@
 ---
-title: Deploying Rebase on AWS
-description: Deploy your Rebase instance securely on Amazon Web Services utilizing RDS and AWS App Runner with a strong European focus.
+title: Deploying Corabase on AWS
+description: Deploy your Corabase instance securely on Amazon Web Services utilizing RDS and AWS App Runner with a strong European focus.
 sidebar_label: AWS
 ---
 
-Amazon Web Services (AWS) provides incredible scale and enterprise-grade security. For a production Rebase deployment, we recommend decoupling the architecture by using **Amazon RDS** for the PostgreSQL database and **AWS App Runner** (or ECS Fargate) to serve the runtime.
+Amazon Web Services (AWS) provides incredible scale and enterprise-grade security. For a production Corabase deployment, we recommend decoupling the architecture by using **Amazon RDS** for the PostgreSQL database and **AWS App Runner** (or ECS Fargate) to serve the runtime.
 
 To maintain strict European data compliance, ensure you operate entirely within an EU region, such as **eu-central-1 (Frankfurt)**, **eu-west-1 (Ireland)**, or **eu-west-3 (Paris)**.
 
-Nothing on this page is AWS-specific about your project. A Rebase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Rebase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here. Moving between them is a change of infrastructure, not of application.
+Nothing on this page is AWS-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here. Moving between them is a change of infrastructure, not of application.
 
 ## 1. Provision Amazon RDS (PostgreSQL)
 
@@ -46,7 +46,7 @@ COPY dist-bundle /bundle
    ```
 4. Tag and push it to your ECR repository.
 
-Upgrading Rebase later is a change to that `FROM` line. Your bundle is untouched, and nothing about your project is rebuilt.
+Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouched, and nothing about your project is rebuilt.
 
 ## 3. Deploy via AWS App Runner
 

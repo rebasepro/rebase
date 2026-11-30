@@ -65,7 +65,7 @@ export interface PolicyTable {
     links: Readonly<Record<string, PolicyColumn>>;
     /** The key of the row id: the first primary-key column. */
     idKey: string;
-    /** The table's RLS posture when known. `"external"` and `"unmanaged"` emit no Rebase policies. */
+    /** The table's RLS posture when known. `"external"` and `"unmanaged"` emit no Corabase policies. */
     posture?: RlsDescriptor["posture"];
     /** The declared rules, exactly as written (policy names hash them). */
     rules: readonly SecurityRule[];

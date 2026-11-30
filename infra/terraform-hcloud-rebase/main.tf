@@ -130,7 +130,7 @@ locals {
   # changes and no others: state lives on the attached volume rather than in a
   # named Docker volume, and Caddy terminates TLS in front. Every image, every
   # environment variable and the bundle contract are identical, because the
-  # point of a bundle is that the same one runs under compose, on Rebase Cloud,
+  # point of a bundle is that the same one runs under compose, on Corabase Cloud,
   # under the Helm chart and here. If those two files ever disagree about
   # anything else, this one is wrong.
   #
@@ -408,7 +408,7 @@ resource "hcloud_firewall" "this" {
   }
 
   # No rule for 5432. Reach Postgres over the SSH tunnel in the `db_tunnel_command`
-  # output; a database port open to the internet is how a Rebase deployment gets
+  # output; a database port open to the internet is how a Corabase deployment gets
   # its rows read around row-level security rather than through it.
 }
 

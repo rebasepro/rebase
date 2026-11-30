@@ -65,7 +65,7 @@ describe("runChecks", () => {
 
     it("stamps every finding with its docs anchor", () => {
         for (const f of runChecks(messy())) {
-            expect(f.docs).toBe(`https://rebase.pro/docs/rls-check#${f.id}`);
+            expect(f.docs).toBe(`https://corabase.dev/docs/rls-check#${f.id}`);
         }
     });
 

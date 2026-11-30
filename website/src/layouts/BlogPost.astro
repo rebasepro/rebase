@@ -19,25 +19,25 @@ const generatedCard = slug ? `/img/blog/og/${slug}.png` : null;
 
 // Generate breadcrumbs for blog posts
 const breadcrumbs = [
-	{ name: "Home", url: "https://rebase.pro" },
-	{ name: "Blog", url: "https://rebase.pro/blog" },
-	{ name: title, url: `https://rebase.pro${Astro.url.pathname}` }
+	{ name: "Home", url: "https://corabase.dev" },
+	{ name: "Blog", url: "https://corabase.dev/blog" },
+	{ name: title, url: `https://corabase.dev${Astro.url.pathname}` }
 ];
 
 // Resolve the OG image: prefer the string `image` field (social-sized),
 // fall back to the processed heroImage src.
 const ogImageUrl = image
-	? `https://rebase.pro${image}`
+	? `https://corabase.dev${image}`
 	: heroImage
-		? `https://rebase.pro${heroImage.src}`
+		? `https://corabase.dev${heroImage.src}`
 		: generatedCard
 			// The per-post card: the same gradient as the hero, with the title
 			// burned in. Before this existed every post fell through to the one
 			// section card below, so seven different links previewed as the same
 			// picture with the same words — the one place a reader decides
 			// whether to click, saying nothing about what they would be clicking.
-			? `https://rebase.pro${generatedCard}`
-			: "https://rebase.pro/img/og/blog.png";
+			? `https://corabase.dev${generatedCard}`
+			: "https://corabase.dev/img/og/blog.png";
 
 // BlogPosting structured data for rich snippets
 const articleSchema = {
@@ -48,30 +48,30 @@ const articleSchema = {
 	"datePublished": pubDate?.toISOString(),
 	...(updatedDate && { "dateModified": updatedDate.toISOString() }),
 	...(ogImageUrl && { "image": ogImageUrl }),
-	"url": `https://rebase.pro${Astro.url.pathname}`,
+	"url": `https://corabase.dev${Astro.url.pathname}`,
 	"author": author ? {
 		"@type": "Person",
 		"name": author.name,
 		...(author.image_url && { "image": author.image_url }),
 		...(author.url && { "url": author.url })
-	} : { "@type": "Organization", "name": "Rebase" },
+	} : { "@type": "Organization", "name": "Corabase" },
 	"publisher": {
 		"@type": "Organization",
-		"name": "Rebase",
+		"name": "Corabase",
 		"logo": {
 			"@type": "ImageObject",
-			"url": "https://rebase.pro/img/logo_small.png"
+			"url": "https://corabase.dev/img/logo_small.png"
 		}
 	},
 	"mainEntityOfPage": {
 		"@type": "WebPage",
-		"@id": `https://rebase.pro${Astro.url.pathname}`
+		"@id": `https://corabase.dev${Astro.url.pathname}`
 	}
 };
 ---
 
 <Layout
-	title={`${title} — Rebase Postgres BaaS`}
+	title={`${title} — Corabase Postgres BaaS`}
 	description={description}
 	breadcrumbs={breadcrumbs}
 	ogImage={ogImageUrl}

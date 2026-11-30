@@ -1,14 +1,14 @@
 ---
-sourceHash: bf0e0428a86e411f
+sourceHash: df27f3733e1f3c5f
 title: Notifications Cloud
 sidebar_label: Notifications
-description: Comment Rebase Cloud prévient les personnes lorsqu'un déploiement échoue, que les sauvegardes s'arrêtent, qu'un paiement est refusé ou que l'usage dépasse 80 % du quota — webhooks signés vers Slack, Discord ou n'importe quelle URL, et e-mail par personne.
+description: Comment Corabase Cloud prévient les personnes lorsqu'un déploiement échoue, que les sauvegardes s'arrêtent, qu'un paiement est refusé ou que l'usage dépasse 80 % du quota — webhooks signés vers Slack, Discord ou n'importe quelle URL, et e-mail par personne.
 ---
 
 La plateforme prévient les personnes lorsqu'un déploiement échoue, qu'une base de données
 cesse d'être sauvegardée, qu'un paiement est refusé, ou qu'un projet atteint 80 % puis
 100 % de son quota du mois.
-Cela fait partie de [Rebase Cloud](/docs/deployment/cloud/), et chaque commande présentée ici
+Cela fait partie de [Corabase Cloud](/docs/deployment/cloud/), et chaque commande présentée ici
 figure dans la [référence cloud de la CLI](/docs/cli/cloud/).
 
 ## Webhooks

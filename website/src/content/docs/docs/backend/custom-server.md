@@ -1,7 +1,7 @@
 ---
 title: Custom Server Integration
 sidebar_label: Custom Server
-description: Build the Rebase backend from public pieces in your own server — createRebaseBackend, its route groups, mount, attachRealtime and start — or embed the Postgres driver in Express.
+description: Build the Corabase backend from public pieces in your own server — createRebaseBackend, its route groups, mount, attachRealtime and start — or embed the Postgres driver in Express.
 ---
 
 # Custom Server Integration
@@ -19,7 +19,7 @@ goes one step further and opens the Postgres driver alone in an Express app.
 
 ## Environment Configuration
 
-Rebase provides a centralized `loadEnv()` utility in `@rebasepro/server` that validates your environment variables against a strict Zod schema. Call it **after** loading your `.env` file:
+Corabase provides a centralized `loadEnv()` utility in `@rebasepro/server` that validates your environment variables against a strict Zod schema. Call it **after** loading your `.env` file:
 
 ```typescript
 import dotenv from "dotenv";
@@ -434,7 +434,7 @@ top of this page.
 
 ## Embedding the Postgres driver
 
-One step further down, `@rebasepro/server-postgres` works without the Rebase
+One step further down, `@rebasepro/server-postgres` works without the Corabase
 server at all: open its data driver and realtime socket inside Express, Fastify
 or plain Node, and assemble the rest yourself. See
 [Embedding the Postgres Driver](/docs/backend/embedding-postgres-driver/).
@@ -469,7 +469,7 @@ administrator's simulated request ran as. Without the three upload headers the
 SDK cannot follow an upload from another origin, and sends every file as one
 multipart request instead.
 
-The Rebase runtime and the ejected backend send this list already.
+The Corabase runtime and the ejected backend send this list already.
 
 ## Related
 

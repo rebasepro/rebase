@@ -1,5 +1,5 @@
 ---
-sourceHash: 851ad92a5b10f789
+sourceHash: 8d30799ccf0bd06d
 slug: it/docs/upgrading/0-29-to-0-30
 title: Aggiornamento da 0.29 a 0.30
 sidebar_label: 0.29 → 0.30
@@ -18,8 +18,8 @@ Queste sono le voci `### Breaking` introdotte da 0.30 per un'applicazione su 0.2
 che non imposta `auth.cookieAuth`, e un client che ne legge il refresh
 token dal corpo della risposta senza inviare `x-rebase-auth-flow: json`: un
 client mobile personalizzato, uno script `curl`, un `@rebasepro/client` precedente
-alla versione 0.29 in modalità json. Un backend eseguito dal runtime di Rebase (`rebase dev`,
-un bundle, Rebase Cloud) e il template sottoposto a eject lo avevano già attivo,
+alla versione 0.29 in modalità json. Un backend eseguito dal runtime di Corabase (`rebase dev`,
+un bundle, Corabase Cloud) e il template sottoposto a eject lo avevano già attivo,
 quindi per essi non cambia nulla.
 
 **Cosa è cambiato:** `cookieAuth` è attivo a meno che non venga configurato diversamente. L'accesso

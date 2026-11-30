@@ -1,17 +1,17 @@
 ---
 name: rebase-deployment
-description: Guide for deploying Rebase applications. Use this skill when the user needs to deploy to Rebase Cloud, set up Docker, self-host on AWS/GCP/Hetzner, use a PaaS like Railway or Render, or connect a self-hosted server to Claude.
+description: Guide for deploying Corabase applications. Use this skill when the user needs to deploy to Corabase Cloud, set up Docker, self-host on AWS/GCP/Hetzner, use a PaaS like Railway or Render, or connect a self-hosted server to Claude.
 ---
 
-# Rebase Deployment
+# Corabase Deployment
 
-Rebase supports multiple deployment strategies — from fully managed Rebase Cloud to self-hosted Docker deployments.
+Corabase supports multiple deployment strategies — from fully managed Corabase Cloud to self-hosted Docker deployments.
 
 ## Deployment Options
 
 | Option | Best For | Complexity |
 |--------|----------|------------|
-| **Rebase Cloud** | Fastest setup, managed infrastructure | ⭐ Easy |
+| **Corabase Cloud** | Fastest setup, managed infrastructure | ⭐ Easy |
 | **Docker (Self-Hosted)** | Full control on any VPS or bare metal | ⭐⭐ Medium |
 | **AWS** | ECS/Fargate or EC2 with RDS PostgreSQL | ⭐⭐⭐ Advanced |
 | **GCP** | Cloud Run with Cloud SQL PostgreSQL | ⭐⭐⭐ Advanced |
@@ -21,12 +21,12 @@ Rebase supports multiple deployment strategies — from fully managed Rebase Clo
 | **PaaS** | Railway, Render, Fly.io — Docker-based platforms | ⭐⭐ Medium |
 | **Kubernetes** | The `infra/charts/rebase` Helm chart — one process or several | ⭐⭐⭐ Advanced |
 
-## Rebase Cloud
+## Corabase Cloud
 
 The simplest deployment path — a managed project at
 `https://<subdomain>.rebase.website`, with a managed PostgreSQL database, TLS,
 custom domains and rollbacks. Sign up at
-[app.rebase.pro](https://app.rebase.pro).
+[app.corabase.dev](https://app.corabase.dev).
 
 ```bash
 rebase cloud login
@@ -49,10 +49,10 @@ running the image yourself on a cloud provider.
 ---
 ## Docker (Self-Hosted)
 
-**There is no application image to build.** A Rebase project travels as a
+**There is no application image to build.** A Corabase project travels as a
 *bundle*; the runtime is the published `rebasepro/server` image. Upgrading
-Rebase is a tag change, not a rebuild, and the artifact you self-host is the
-artifact Rebase Cloud runs.
+Corabase is a tag change, not a rebuild, and the artifact you self-host is the
+artifact Corabase Cloud runs.
 
 > **IMPORTANT FOR AGENTS:** never write a multi-stage build that compiles the
 > project into an image. That was how this worked before the bundle contract,
@@ -84,7 +84,7 @@ so there is no CORS between them and no second web server.
 REBASE_VERSION=0.38.1     # unset means :latest, which is not a pin
 ```
 
-To upgrade Rebase, change that line and restart. The bundle is untouched. Pin it
+To upgrade Corabase, change that line and restart. The bundle is untouched. Pin it
 for anything that is not a laptop: `latest` means "whatever was published this
 morning", and a restart is enough to move a production deployment onto it.
 
@@ -146,7 +146,7 @@ reason to have a build recipe of your own.
 
 ## Connecting a self-hosted server to Claude
 
-The Rebase connector (`https://app.rebase.pro/mcp`) is one MCP connector for all
+The Corabase connector (`https://app.corabase.dev/mcp`) is one MCP connector for all
 of the user's projects. A self-hosted server joins it once:
 
 ```bash
@@ -155,7 +155,7 @@ rebase cloud connect https://their-app.com
 
 Set the two variables it prints (`REBASE_PLATFORM_TOKEN_KEY`,
 `REBASE_PLATFORM_TOKEN_AUDIENCE`) on that server and restart it; the command
-waits until it answers. Needs Rebase 0.28.1 or later at a public https address.
+waits until it answers. Needs Corabase 0.28.1 or later at a public https address.
 The variables hold no secret. See the rebase-cloud skill for the rest.
 
 ## Environment Variables
@@ -170,7 +170,7 @@ import { loadEnv } from "@rebasepro/server";
 
 dotenv.config({ path: "../../.env" });
 
-// Basic — just Rebase env vars:
+// Basic — just Corabase env vars:
 export const env = loadEnv();
 ```
 
@@ -178,7 +178,7 @@ export const env = loadEnv();
 
 ### Extending with Custom Variables
 
-Use the `extend` option to add your own typed env variables on top of the base Rebase schema:
+Use the `extend` option to add your own typed env variables on top of the base Corabase schema:
 
 ```typescript
 import dotenv from "dotenv";
@@ -387,7 +387,7 @@ const isProduction = env.NODE_ENV === "production";
 if (isProduction) {
     serveSPA(app, {
         frontendPath: path.resolve(process.cwd(), "../frontend/dist"),
-        // apiBasePath defaults to "/api" — matches the default Rebase basePath
+        // apiBasePath defaults to "/api" — matches the default Corabase basePath
         // excludePaths: ["/health", "/ws"],
     });
 }
@@ -442,12 +442,12 @@ else produces the first signed-in caller.
 
 ## AWS (ECS/Fargate + RDS)
 
-Deploy the Rebase Docker image to AWS using ECS (Fargate) with a managed PostgreSQL database via RDS.
+Deploy the Corabase Docker image to AWS using ECS (Fargate) with a managed PostgreSQL database via RDS.
 
 ### Architecture
 
 ```
-Internet → ALB (HTTPS) → ECS Fargate (Rebase container) → RDS PostgreSQL
+Internet → ALB (HTTPS) → ECS Fargate (Corabase container) → RDS PostgreSQL
                                                         → S3 (file storage)
 ```
 
@@ -456,7 +456,7 @@ Internet → ALB (HTTPS) → ECS Fargate (Rebase container) → RDS PostgreSQL
 1. **PostgreSQL** — Create an RDS PostgreSQL 16+ instance (or Aurora Serverless v2). Enable automated backups. Place in a private subnet.
 2. **Image** — there is nothing of yours to compile. `rebase build` produces
    `dist-bundle`; bake it into the published runtime the way
-   [Self-Hosting](https://rebase.pro/docs/deployment/self-hosting) shows, tag
+   [Self-Hosting](https://corabase.dev/docs/deployment/self-hosting) shows, tag
    that, and push it to ECR:
    ```bash
    rebase build
@@ -492,7 +492,7 @@ S3_SECRET_ACCESS_KEY=<iam-secret>
 
 ## GCP (Cloud Run + Cloud SQL)
 
-Deploy the Rebase Docker image to Cloud Run with Cloud SQL for PostgreSQL.
+Deploy the Corabase Docker image to Cloud Run with Cloud SQL for PostgreSQL.
 
 ### Architecture
 
@@ -548,13 +548,13 @@ DATABASE_URL=postgresql://rebase:<password>@localhost/rebase?host=/cloudsql/<pro
 ALLOW_LOCALHOST_IN_PRODUCTION=true   # the URL's host is `localhost`, which production refuses otherwise
 ```
 
-> **WARNING:** Cloud Run has a **request timeout** (default 300s, max 3600s) and can scale to zero. WebSocket connections will be terminated when instances scale down. If you rely on Rebase realtime features, set `--min-instances 1` and increase the request timeout. For heavy realtime usage, consider GCE (Compute Engine) with Docker Compose instead.
+> **WARNING:** Cloud Run has a **request timeout** (default 300s, max 3600s) and can scale to zero. WebSocket connections will be terminated when instances scale down. If you rely on Corabase realtime features, set `--min-instances 1` and increase the request timeout. For heavy realtime usage, consider GCE (Compute Engine) with Docker Compose instead.
 
 ---
 
 ## Azure (Container Apps + PostgreSQL Flexible Server)
 
-Deploy the Rebase Docker image to Azure Container Apps with Azure Database for PostgreSQL.
+Deploy the Corabase Docker image to Azure Container Apps with Azure Database for PostgreSQL.
 
 ### Architecture
 
@@ -603,7 +603,7 @@ REBASE_ADMIN_PASSWORD=<at-least-12-chars>
 
 ## Scaleway (Serverless Containers + Managed PostgreSQL)
 
-Deploy the Rebase Docker image to Scaleway Serverless Containers. Scaleway is a premier European cloud provider with datacenters in Paris, Amsterdam, and Warsaw — ideal for EU data sovereignty.
+Deploy the Corabase Docker image to Scaleway Serverless Containers. Scaleway is a premier European cloud provider with datacenters in Paris, Amsterdam, and Warsaw — ideal for EU data sovereignty.
 
 ### Architecture
 
@@ -667,7 +667,7 @@ The most cost-effective production deployment. A single Hetzner VPS running Dock
 ### Architecture
 
 ```
-Internet → Caddy (HTTPS, auto-TLS) → Rebase container (port 3001)
+Internet → Caddy (HTTPS, auto-TLS) → Corabase container (port 3001)
                                    → PostgreSQL container
                                    → Hetzner Volume (persistent storage)
 ```
@@ -823,7 +823,7 @@ collection subscriptions are unaffected — those travel through Postgres CDC.
 ## Kubernetes (Helm)
 
 `infra/charts/rebase` is the Kubernetes peer of the self-hosting Compose setup: same
-image, same bundle, and upgrading Rebase is a tag change.
+image, same bundle, and upgrading Corabase is a tag change.
 
 ```bash
 helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
@@ -942,9 +942,9 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 
 ## References
 
-- **Documentation:** [rebase.pro/docs](https://rebase.pro/docs)
+- **Documentation:** [corabase.dev/docs](https://corabase.dev/docs)
 - **GitHub:** [github.com/rebasepro/rebase](https://github.com/rebasepro/rebase)
-- **Self-hosting guide:** [rebase.pro/docs/deployment/self-hosting](https://rebase.pro/docs/deployment/self-hosting)
+- **Self-hosting guide:** [corabase.dev/docs/deployment/self-hosting](https://corabase.dev/docs/deployment/self-hosting)
 - **Compose file a project gets:** `packages/cli/templates/template/docker-compose.yml`
 - **Compose file the acceptance gate boots:** `infra/docker/docker-compose.selfhost.yml`
 - **Env Schema:** `packages/server/src/env.ts`

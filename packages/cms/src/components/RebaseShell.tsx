@@ -24,7 +24,7 @@ export interface RebaseShellProps {
     autoOpenDrawer?: boolean;
     /** Start with the drawer expanded instead of collapsed to icons. Ignored on small layouts. */
     defaultDrawerOpen?: boolean;
-    /** Path to the logo shown in the drawer, the top bar and the sign-in screen. Falls back to the Rebase mark. */
+    /** Path to the logo shown in the drawer, the top bar and the sign-in screen. Falls back to the Corabase mark. */
     logo?: string;
     /**
      * The logo for the dark theme, for a logo drawn in dark ink that would
@@ -52,7 +52,7 @@ export interface RebaseShellProps {
  */
 export function RebaseShell(props: RebaseShellProps) {
     const {
-        title = "Rebase",
+        title = "Corabase",
         appBar,
         drawer,
         autoOpenDrawer = true,

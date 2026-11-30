@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Suggest an idea or improvement for Rebase
+about: Suggest an idea or improvement for Corabase
 title: "[Feature] "
 labels: enhancement
 assignees: ""

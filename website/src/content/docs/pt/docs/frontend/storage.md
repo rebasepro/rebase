@@ -1,5 +1,5 @@
 ---
-sourceHash: 11a70a4f7a976bf5
+sourceHash: 7388f52715d2a5f1
 title: Armazenamento e Uploads de Arquivos
 sidebar_label: Armazenamento e Uploads de Arquivos
 description: Adicione campos de upload de arquivos às suas coleções, gerencie arquivos programaticamente e direcione uploads para diferentes backends de armazenamento.
@@ -7,7 +7,7 @@ description: Adicione campos de upload de arquivos às suas coleções, gerencie
 
 ## Visão Geral
 
-O Rebase oferece suporte integrado a upload de arquivos em formulários de coleção:
+O Corabase oferece suporte integrado a upload de arquivos em formulários de coleção:
 
 - Campos de upload de arquivos com **arrastar e soltar**
 - **Pré-visualizações de imagens** em formulários e células de tabela
@@ -63,7 +63,7 @@ import type { RebaseStorageSource } from "@rebasepro/app";
 | `transport` | `"server" \| "direct"` | `"server"` faz proxy através do backend; `"direct"` faz o upload a partir do navegador |
 | `source` | `StorageSource` | Implementação client-side do `StorageSource` (obrigatório para o transporte `"direct"`) |
 
-O sistema resolve automaticamente a fonte correta por propriedade — propriedades de coleção com `storageSource: "firebase"` usarão a fonte direta correspondente, enquanto propriedades sem `storageSource` (ou com `transport: "server"`) farão proxy através do backend do Rebase.
+O sistema resolve automaticamente a fonte correta por propriedade — propriedades de coleção com `storageSource: "firebase"` usarão a fonte direta correspondente, enquanto propriedades sem `storageSource` (ou com `transport: "server"`) farão proxy através do backend do Corabase.
 
 ## Hook useStorageSource
 

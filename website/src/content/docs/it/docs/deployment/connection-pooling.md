@@ -1,5 +1,5 @@
 ---
-sourceHash: 4561f107537e7ada
+sourceHash: 7440f5ca0c4bbcdc
 title: Connection pooling
 sidebar_label: Connection pooling
 description: Il servizio pgbouncer fornito dal file compose self-hosted per i chiamanti che non possono mantenere una connessione, e cosa smette di funzionare tramite la sua porta con il transaction pooling.
@@ -29,7 +29,7 @@ Mantieni la somma di `PGBOUNCER_POOL_SIZE` su tutti i pooler abbondantemente al 
 
 ## Cosa cambia con il transaction pooling
 
-Un client in pooling trattiene una connessione al server per la durata di una transazione e poi la restituisce, permettendo così a 500 client di condividere 20 connessioni. Tre cose smettono di funzionare attraverso quella porta, e ciascuna di esse è utilizzata da Rebase stesso — motivo per cui il runtime si connette direttamente e questa porta è riservata ad altri chiamanti:
+Un client in pooling trattiene una connessione al server per la durata di una transazione e poi la restituisce, permettendo così a 500 client di condividere 20 connessioni. Tre cose smettono di funzionare attraverso quella porta, e ciascuna di esse è utilizzata da Corabase stesso — motivo per cui il runtime si connette direttamente e questa porta è riservata ad altri chiamanti:
 
 - **`LISTEN`/`NOTIFY`.** [Realtime](/docs/backend/realtime/) si basa su questo, e un listener richiede una connessione che sopravviva alla transazione. Il comando `LISTEN` viene *accettato* dal pooler — risponde a `LISTEN`, ma poi non arriva alcuna notifica.
 - **Stato della sessione**: `SET` (a differenza di `SET LOCAL`), advisory lock mantenuti tra istruzioni diverse, cursori `WITH HOLD`, tabelle temporanee. La transazione successiva potrebbe finire su una connessione server diversa, che non vedrà nulla di tutto ciò. Entrambi falliscono nello stesso modo ingannevole: con un solo client inattivo lo stato è di solito ancora presente, quindi funziona durante i test ma smette di funzionare sotto la concorrenza per cui è stato introdotto il pooler.

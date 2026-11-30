@@ -13,7 +13,7 @@ import type { SchemaEditRepository } from "../src/schema-edit/apply-schema-chang
  * The person who pressed "Commit and apply", by name and address. The request's
  * user is what the access token carries, and the built-in auth's token carries
  * a uid and roles — no name, no email — so every commit came out as
- * `7f27459f-… <7f27459f-…@users.noreply.rebase.pro>` for a user whose account
+ * `7f27459f-… <7f27459f-…@users.noreply.corabase.dev>` for a user whose account
  * has both. The identity is read from the account instead.
  */
 
@@ -105,7 +105,7 @@ describe("the author of a schema commit", () => {
         });
 
         expect((await response).status).toBe(200);
-        expect(authors).toEqual([{ name: UID, email: `${UID}@users.noreply.rebase.pro` }]);
+        expect(authors).toEqual([{ name: UID, email: `${UID}@users.noreply.corabase.dev` }]);
     });
 });
 

@@ -10,7 +10,7 @@ import { CHROMA, FONT, INK, RADIUS, SURFACE } from "../theme";
  * There is no footage of this — it is code, so it is set as code, keystroke
  * by keystroke. What it has to show is the one thing the site's own demo
  * shows: `client.data.` completes to YOUR collections, because the SDK is
- * typed from them. The snippet is the site's (rebase.pro, "Working APIs
+ * typed from them. The snippet is the site's (corabase.dev, "Working APIs
  * against your database").
  */
 

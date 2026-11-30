@@ -1,8 +1,8 @@
 ---
-sourceHash: 671a77965d97ae81
+sourceHash: 9f8f877657d6fea4
 title: Authentifizierung
 sidebar_label: Authentifizierung
-description: Konfigurieren Sie JWT-Authentifizierung, OAuth-Provider, SMTP-E-Mail, Bot-Schutz und die Users-Tabelle im Rebase-Backend.
+description: Konfigurieren Sie JWT-Authentifizierung, OAuth-Provider, SMTP-E-Mail, Bot-Schutz und die Users-Tabelle im Corabase-Backend.
 ---
 
 Authentifizierung umfasst drei Seiten, da es sich um drei Aufgaben handelt. Diese hier behandelt die **Konfiguration**: Was in den `auth`-Block und in die Umgebung gehört.
@@ -12,7 +12,7 @@ Authentifizierung umfasst drei Seiten, da es sich um drei Aufgaben handelt. Dies
 
 ## Übersicht
 
-Rebase enthält ein vollständiges Backend-Authentifizierungssystem:
+Corabase enthält ein vollständiges Backend-Authentifizierungssystem:
 
 - **JWT-Tokens** — Access- und Refresh-Token-Flow mit konfigurierbarer Gültigkeitsdauer
 - **OAuth-Provider** — Google, LinkedIn, GitHub, Microsoft, Apple und mehr
@@ -254,7 +254,7 @@ email: {
 
 Es muss sich um ein **PNG oder JPG unter einer absoluten `http(s)`-URL** handeln. E-Mail-Clients unterstützen kein SVG und blockieren `data:`-URIs, zudem wird das Bild vom Client des Empfängers und nicht von Ihrem Server abgerufen — ein relativer Pfad, ein Data-URI oder eine lokale Datei zeigt daher gar kein Logo anstelle eines fehlerhaften Bildes an. `appName` wird als `alt`-Text verwendet, sodass ein Client mit deaktivierten Bildern dennoch den Namen anzeigt.
 
-Der Fallback ist bewusst asymmetrisch gewählt. `appName` fällt auf `Rebase` zurück, das Logo fällt jedoch nur dann auf das Rebase-Signet zurück, solange die Installation sich **nicht** umbenannt hat. Wenn Sie `appName` auf einen anderen Wert setzen, erhalten Sie kein Logo, bis Sie `logoUrl` konfigurieren — andernfalls würden Benutzer von Acme ein Rebase-Signet in einer von der Acme-Domain signierten E-Mail erhalten.
+Der Fallback ist bewusst asymmetrisch gewählt. `appName` fällt auf `Rebase` zurück, das Logo fällt jedoch nur dann auf das Corabase-Signet zurück, solange die Installation sich **nicht** umbenannt hat. Wenn Sie `appName` auf einen anderen Wert setzen, erhalten Sie kein Logo, bis Sie `logoUrl` konfigurieren — andernfalls würden Benutzer von Acme ein Corabase-Signet in einer von der Acme-Domain signierten E-Mail erhalten.
 
 Wenn Sie eine Vorlage über `email.templates` ersetzen, gilt dies alles nicht: Ihre Funktion steuert den gesamten Body. `templates.emailChange(confirmUrl, user, newEmail)` ist der Link, der an die neue Adresse gesendet wird, wenn ein Benutzer diese ändert, und `templates.emailChangeNotice(user, newEmail)` die Benachrichtigung an die alte Adresse; `user.email` ist in beiden Fällen die aktuelle Adresse.
 
@@ -294,7 +294,7 @@ DISCORD_CLIENT_SECRET=…
 
 Google wird allein durch `GOOGLE_CLIENT_ID` konfiguriert: Der ID-Token-Flow benötigt kein Secret, daher ist `GOOGLE_CLIENT_SECRET` optional.
 
-Apple verwendet kein Client-Secret: Rebase signiert ein ES256-JWT pro Austausch. Es benötigt `APPLE_TEAM_ID`, `APPLE_KEY_ID` und `APPLE_PRIVATE_KEY` (den Inhalt der `.p8`-Datei inklusive Zeilenumbrüchen) sowie `APPLE_CLIENT_ID` (die Services-ID fürs Web), `APPLE_BUNDLE_IDS` (kommagetrennte IDs Ihrer nativen iOS- und macOS-Apps) oder beides. Die Services-ID ist öffentlich, daher stellt `/auth/config` sie für das **Mit Apple anmelden** des Admins bereit.
+Apple verwendet kein Client-Secret: Corabase signiert ein ES256-JWT pro Austausch. Es benötigt `APPLE_TEAM_ID`, `APPLE_KEY_ID` und `APPLE_PRIVATE_KEY` (den Inhalt der `.p8`-Datei inklusive Zeilenumbrüchen) sowie `APPLE_CLIENT_ID` (die Services-ID fürs Web), `APPLE_BUNDLE_IDS` (kommagetrennte IDs Ihrer nativen iOS- und macOS-Apps) oder beides. Die Services-ID ist öffentlich, daher stellt `/auth/config` sie für das **Mit Apple anmelden** des Admins bereit.
 
 Zwei Optionen besitzen keine Umgebungsvariablen-Entsprechung und erfordern den `auth`-Block (also ein ejected oder per Code konfiguriertes Backend): `microsoft.tenantId`, was andernfalls standardmäßig auf `common` gesetzt ist und jeden Entra-Tenant akzeptiert (bei jedem Tenant gilt eine Adresse erst dann als verifiziert, wenn die App-Registrierung den Claim `xms_edov` ausgibt), sowie `gitlab.baseUrl` für eine selbstgehostete Instanz.
 
@@ -321,7 +321,7 @@ Wird dies nicht konfiguriert, ist die einzige Prüfung bei einem OAuth-Redirect 
 
 ### Konto-Verknüpfung über Anmeldemethoden hinweg
 
-Was geschieht, wenn sich jemand mit E-Mail/Passwort als `ada@example.com` registriert und später bei einem Google-Konto mit derselben Adresse auf „Mit Google anmelden“ klickt? Rebase **verknüpft beide zu einem einzigen Konto**, jedoch nur, wenn der Provider bestätigt, dass die E-Mail-Adresse verifiziert ist. Es wird niemals stillschweigend ein zweites Konto für dieselbe Adresse erstellt.
+Was geschieht, wenn sich jemand mit E-Mail/Passwort als `ada@example.com` registriert und später bei einem Google-Konto mit derselben Adresse auf „Mit Google anmelden“ klickt? Corabase **verknüpft beide zu einem einzigen Konto**, jedoch nur, wenn der Provider bestätigt, dass die E-Mail-Adresse verifiziert ist. Es wird niemals stillschweigend ein zweites Konto für dieselbe Adresse erstellt.
 
 Bei `POST /api/auth/<provider>` gilt folgende Auflösungsreihenfolge:
 
@@ -330,7 +330,7 @@ Bei `POST /api/auth/<provider>` gilt folgende Auflösungsreihenfolge:
 3. **Bestehendes Konto mit derselben E-Mail, Provider hat sie nicht verifiziert**: Abgewiesen mit `403 EMAIL_NOT_VERIFIED` und dem `details.reason` `provider-email-unverified`. Es wird nichts erstellt oder geändert.
 4. **Kein Konto mit dieser E-Mail vorhanden**: Ein neues Konto wird erstellt, verifiziert, falls der Provider die E-Mail verifiziert hat.
 
-Schritt 3 ist der sicherheitskritische Fall. Würde eine unbestätigte Provider-E-Mail für eine Verknüpfung ausreichen, könnte jeder, der einen Provider dazu bringt, eine fremde Adresse auszugeben, das entsprechende Rebase-Konto übernehmen. Google bestätigt `email_verified` bei echten Google-Konten immer, daher ist Schritt 2 der reguläre Pfad für Google-Logins; Schritt 3 fängt vor allem Provider ab, bei denen Benutzer eine beliebige unbestätigte Adresse angeben können.
+Schritt 3 ist der sicherheitskritische Fall. Würde eine unbestätigte Provider-E-Mail für eine Verknüpfung ausreichen, könnte jeder, der einen Provider dazu bringt, eine fremde Adresse auszugeben, das entsprechende Corabase-Konto übernehmen. Google bestätigt `email_verified` bei echten Google-Konten immer, daher ist Schritt 2 der reguläre Pfad für Google-Logins; Schritt 3 fängt vor allem Provider ab, bei denen Benutzer eine beliebige unbestätigte Adresse angeben können.
 
 Auch der Zustand des Kontos ist entscheidend. Nichts überprüft die Adresse, die `POST /auth/register` übergeben wird; jeder könnte also die Adresse einer anderen Person mit einem Passwort registrieren oder sich darüber über einen Provider anmelden, der nicht dafür bürgt, und abwarten. Das Verknüpfen der Google-Anmeldung des eigentlichen Eigentümers mit diesem Konto darf den Zugangsweg der anderen Person nicht bestehen lassen.
 
@@ -346,7 +346,7 @@ Die Registrierung sendet dem neuen Konto einen Verifizierungslink per E-Mail, un
 
 ## Automatisch erstellte Tabellen
 
-Beim ersten Start richtet Rebase automatisch das `rebase`-Schema und die folgenden Tabellen in der Datenbank ein:
+Beim ersten Start richtet Corabase automatisch das `rebase`-Schema und die folgenden Tabellen in der Datenbank ein:
 
 - **`rebase.users`** — Benutzerkonten mit E-Mail, Passwort-Hash, Metadaten und einer `roles`-text[]-Spalte (Rollen werden als Inline-Text-Arrays gespeichert, um Abfragen zu optimieren und Joins zu vermeiden).
 - **`rebase.user_identities`** — Die mit jedem Konto verknüpften OAuth-Identitäten, eine Zeile pro Provider-Identität.

@@ -78,7 +78,7 @@ export type DefaultAppBarProps<ADDITIONAL_PROPS = object> = {
 } & ADDITIONAL_PROPS;
 
 /**
- * This component renders the main app bar of Rebase.
+ * This component renders the main app bar of Corabase.
  * You will likely not need to use this component directly.
  *
 

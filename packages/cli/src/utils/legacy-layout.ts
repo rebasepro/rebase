@@ -3,7 +3,7 @@
  * built or uploaded.
  *
  * 0.31 moved the schema to `backend/schema` (bundle format 3, runtime contract
- * 2), and both the runtime and Rebase Cloud refuse a bundle built the old way.
+ * 2), and both the runtime and Corabase Cloud refuse a bundle built the old way.
  * What they cannot do is refuse it EARLY: the platform sees the manifest only
  * when the deploy is triggered, after the whole bundle has been uploaded. And a
  * project in that state did not reach a useful message on this side either:
@@ -49,7 +49,7 @@ export function legacyCollectionsDir(projectRoot: string, tablesDir: string): st
 export function legacyLayoutRefusal(legacyDir: string, tablesDir: string): { message: string; hint: string } {
     return {
         message:
-            `This project declares its tables in ${legacyDir}, which Rebase 0.31 and later no longer build ` +
+            `This project declares its tables in ${legacyDir}, which Corabase 0.31 and later no longer build ` +
             `or deploy: they read ${tablesDir}. Run \`${MIGRATE_COMMAND}\` to move them.`,
         hint:
             `\`${MIGRATE_COMMAND} --dry-run\` shows every file it would write. Run it without --dry-run ` +

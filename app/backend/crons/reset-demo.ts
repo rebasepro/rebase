@@ -4,7 +4,7 @@ import { defineCron } from "@rebasepro/server";
  * Periodically wipes and reseeds every demo collection so the public
  * demo always returns to a known, clean state after visitors edit it.
  *
- * Runs entirely inside the Rebase server via the built-in cron scheduler —
+ * Runs entirely inside the Corabase server via the built-in cron scheduler —
  * no external scheduler (Cloud Scheduler, GitHub Actions) is involved.
  *
  * NOTE: the in-process scheduler only ticks while a server instance is

@@ -52,7 +52,7 @@ export async function claimCommand(rawArgs: string[], now: () => number = Date.n
     const link = readLink();
     if (!link?.projectId || link.mode === "direct") {
         fail(
-            "This directory is not linked to a Rebase Cloud project, so there is nothing to claim here.",
+            "This directory is not linked to a Corabase Cloud project, so there is nothing to claim here.",
             `${chalk.bold("rebase cloud init --claim")} provisions a project without an account and prints its claim link.`,
             "no_project"
         );

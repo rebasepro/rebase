@@ -1,5 +1,5 @@
 ---
-sourceHash: c2767dda8fb3294a
+sourceHash: da0e92b405afdeed
 title: Gravação de dados
 sidebar_label: Gravação de dados
 description: create, upsert, update e delete com o SDK — operações de campo, gravações condicionais, chaves de idempotência, gravações em lote e gravação entre tabelas em uma única transação.
@@ -206,7 +206,7 @@ await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(shown) });
 
 A partir de um navegador em outra origem — um frontend Vite em sua própria porta, um host `app.`
 chamando um host `api.` — a `ETag` só pode ser lida porque o servidor a especifica
-em `Access-Control-Expose-Headers`. O runtime do Rebase faz isso, juntamente
+em `Access-Control-Expose-Headers`. O runtime do Corabase faz isso, juntamente
 com `Retry-After`, `X-Request-ID`, os cabeçalhos `X-RateLimit-*` e
 `Preference-Applied`. Um backend que configura seu próprio `cors()` deve expor a
 mesma lista; caso contrário, `etagOf` será sempre `undefined` nele e toda gravação condicional

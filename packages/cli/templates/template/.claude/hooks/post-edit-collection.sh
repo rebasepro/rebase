@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebase guardrail for Claude Code, installed by `rebase init` and `rebase skills --hooks`.
+# Corabase guardrail for Claude Code, installed by `rebase init` and `rebase skills --hooks`.
 #
 # After Claude Code edits a table — a file under backend/schema/, or the
 # directory rebase.json names in `apps.<backend>.tables` — or a customization
@@ -23,7 +23,7 @@ input="$(cat)"
 # tables directory, from rebase.json (`apps.<backend>.tables`, by default
 # `backend/schema`) — the runtime and `rebase verify` read the tables from
 # there, so a project that moved them is still checked. Node rather than jq:
-# every Rebase project has Node, not every machine has jq.
+# every Corabase project has Node, not every machine has jq.
 parsed="$(printf '%s' "$input" | node -e '
 let raw = "";
 process.stdin.on("data", chunk => { raw += chunk; });
@@ -66,7 +66,7 @@ cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 # exits 1 ("could not determine executable to run"), which read as a failed
 # verify and told the agent to fix tables that were fine.
 if [ ! -x node_modules/.bin/rebase ]; then
-    echo "Rebase guardrail skipped: this project's dependencies are not installed (no node_modules/.bin/rebase). Run the install — pnpm install, or your package manager's — to check the schema after each edit." >&2
+    echo "Corabase guardrail skipped: this project's dependencies are not installed (no node_modules/.bin/rebase). Run the install — pnpm install, or your package manager's — to check the schema after each edit." >&2
     exit 0
 fi
 output="$(node_modules/.bin/rebase verify --quiet 2>&1)"
@@ -82,12 +82,12 @@ fi
 # blocks the edit: say why the check was skipped, and go on.
 case "$output" in
     *"Unknown command"*verify*)
-        echo "Rebase guardrail skipped: this project's @rebasepro/cli predates \`rebase verify\`. Upgrade it with \`rebase upgrade\` to check the schema after each edit." >&2
+        echo "Corabase guardrail skipped: this project's @rebasepro/cli predates \`rebase verify\`. Upgrade it with \`rebase upgrade\` to check the schema after each edit." >&2
         exit 0
         ;;
 esac
 if [ "$status" -eq 127 ]; then
-    echo "Rebase guardrail skipped: this project's rebase CLI could not be run. Reinstall the dependencies to check the schema after each edit." >&2
+    echo "Corabase guardrail skipped: this project's rebase CLI could not be run. Reinstall the dependencies to check the schema after each edit." >&2
     exit 0
 fi
 

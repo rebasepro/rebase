@@ -1,6 +1,6 @@
 ---
-sourceHash: 0783ce9f040f4c00
-title: Rebase unterstützt X nicht
+sourceHash: 68751547fe65a049
+title: Corabase unterstützt X nicht
 sidebar_label: Server erweitern
 description: Die serverseitige Erweiterungsleiter – Deklaration, Tabellen-Hook, benutzerdefinierte Funktion, eigene Routen, eigener Server, Eject – und worauf die jeweilige Stufe zugreifen kann und worauf nicht.
 ---
@@ -12,7 +12,7 @@ in der Sie vorgehen sollten, und – was noch nützlicher ist – worauf jede St
 damit Sie auf der ersten Stufe anhalten, die die Aufgabe erfüllen kann.
 
 Es gibt eine passende Seite für das Admin-Panel:
-[Rebase erweitern](/docs/frontend/extending) behandelt Plugins, Slots, Komponenten-Overrides
+[Corabase erweitern](/docs/frontend/extending) behandelt Plugins, Slots, Komponenten-Overrides
 und benutzerdefinierte Ansichten. Diese Seite hier behandelt den Server.
 
 Die Regel, die der Leiter zugrunde liegt: **Jede Stufe kostet Sie etwas, das die darunterliegende Stufe
@@ -28,7 +28,7 @@ Ihr Projekt nicht mehr. Klettern Sie also nur so weit, wie es unbedingt nötig i
 | 1 | **Deklaration** – eine Spalte, eine Relation, ein Index, ein `search`-Block, eine `rls`-Regel | Das Schema, das generierte SDK, das Admin-Panel, den Migrationsplaner | Alles, was Code ausführen muss | Keine. Dies ist der empfohlene Weg |
 | 2 | **Tabellen-Hook** – `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Jeden Lese- und Schreibvorgang einer Tabelle, auf jedem Transportweg, innerhalb der transaktionseigenen Anfrage | Anfragen, die keine Tabelle berühren; die Response-Envelope; alles, was asynchron zum Schreibvorgang ist | Läuft auf dem Hot Path und hält die Transaktion offen |
 | 3 | **Benutzerdefinierte Funktion** – eine Hono-App in `functions/` | Die eigene URL, mit aufgelöster Auth, dem Driver im Scope des Aufrufers und verfügbarem `rebase` | Die integrierten `/api/data`-Routen. Sie sitzt *neben* ihnen, nicht davor | Eine weitere Angriffsfläche zur Autorisierung; es wird keine SDK-Methode dafür generiert |
-| 4 | **Eigene Routen und Middleware** auf der Hono-App | Alles über HTTP, einschließlich Pfade, die *vor* den Rebase-Routern ausgeführt werden | Den Driver und die Identität des Aufrufers, es sei denn, Sie sichern die Route selbst ab | Liegt außerhalb aller Rebase-Router: Es wurde keine Auth-Middleware ausgeführt |
+| 4 | **Eigene Routen und Middleware** auf der Hono-App | Alles über HTTP, einschließlich Pfade, die *vor* den Corabase-Routern ausgeführt werden | Den Driver und die Identität des Aufrufers, es sei denn, Sie sichern die Route selbst ab | Liegt außerhalb aller Corabase-Router: Es wurde keine Auth-Middleware ausgeführt |
 | 5 | **Eigener Server** – Erstellen Sie das Backend mit `createRebaseBackend` und binden Sie die gewünschten Routengruppen ein, oder betten Sie den Driver allein in Express, Fastify oder reinem `http` ein | Jede Routengruppe am Pfad Ihrer Wahl und welcher Prozess die Timer startet; ganz unten: der Datenadapter und Realtime allein | Mit dem Driver allein: alles andere, von Auth-Routen und Storage bis hin zu Cron und der Admin-API | Sie rufen jeden Schritt selbst auf, den `initializeRebaseBackend` für Sie übernommen hatte |
 | 6 | **`rebase eject`** | Den Entrypoint und das `Dockerfile` in Ihrem Repository | — | **Plattform-Laufzeitaktualisierungen erreichen dieses Projekt nicht mehr.** CORS, Auth-Verdrahtung, Storage und Shutdown liegen in Ihrer Verantwortung |
 
@@ -180,21 +180,21 @@ generierte SDK-Methode; Aufrufer erreichen sie über `client.functions.invoke(..
 
 ## 4. Eigene Routen und Middleware
 
-**Geltungsbereich:** die Hono-App, bevor Rebase sie modifiziert.
+**Geltungsbereich:** die Hono-App, bevor Corabase sie modifiziert.
 
 `initializeRebaseBackend` akzeptiert die App, die Sie übergeben. Alles, was Sie auf dieser
-App registrieren, *bevor* Sie die Initialisierung aufrufen, wird vor jedem Rebase-Router ausgeführt – siehe
+App registrieren, *bevor* Sie die Initialisierung aufrufen, wird vor jedem Corabase-Router ausgeführt – siehe
 [Reihenfolge der Routenregistrierung](/docs/backend/custom-functions#route-registration-order)
 für Details. Eine Routengruppe, die Sie selbst aus `backend.routes` (Stufe 5) einbinden,
 gehört nicht zu diesen Routen: Sie bringt ihre eigene Auth-Middleware mit.
 
 :::caution[Dort wurde keine Auth-Middleware ausgeführt]
-Eine auf diese Weise registrierte Route liegt **außerhalb** aller Rebase-Router. Daher ist
+Eine auf diese Weise registrierte Route liegt **außerhalb** aller Corabase-Router. Daher ist
 `getDriver(c)` nicht gesetzt und es wurde kein Token überprüft. Sichern Sie sie mit
 `requireAuth` ab, importiert aus **`@rebasepro/server`** – dem Root-Paket –, das
 den Token selbst überprüft. Verwenden Sie anschließend `requireAdmin` oder `requireScope` aus demselben
 Import, um festzulegen, was der Aufrufer tun darf. Die aus
-`@rebasepro/server/functions` exportierten Guards lesen eine Identität aus, die ein Rebase-Router
+`@rebasepro/server/functions` exportierten Guards lesen eine Identität aus, die ein Corabase-Router
 bereits aufgelöst hat, und antworten mit 500, anstatt vorzugeben, dass eine existiert.
 :::
 
@@ -204,8 +204,8 @@ in der Datei, Monate später – bleibt ungeschützt. Platzieren Sie Guards im e
 Middleware-Slot der Route.
 
 **Worauf kein Zugriff besteht:** Die Identität, der im Scope liegende Driver und die Error-Envelope
-– es sei denn, Sie binden diese jeweils selbst an. Alles, was ein Rebase-Router einem Handler bereitstellt,
-wurde von einem Rebase-Router ausgeführt.
+– es sei denn, Sie binden diese jeweils selbst an. Alles, was ein Corabase-Router einem Handler bereitstellt,
+wurde von einem Corabase-Router ausgeführt.
 
 ## 5. Eigener Server
 
@@ -235,7 +235,7 @@ die Error-Envelope müssen von Ihnen hinzugefügt werden, wenn Sie Gruppen einze
 Noch einen Schritt weiter gedacht: `@rebasepro/server-postgres` ist Framework-agnostisch: Es
 hängt von Drizzle und Nodes `http.Server` ab und von sonst nichts. Sie können also
 den Datentreiber und Realtime in Express, Fastify oder reinem Node einbetten und den
-Rebase-Server komplett weglassen.
+Corabase-Server komplett weglassen.
 
 → [Eigene Server-Integration](/docs/backend/custom-server)
 
@@ -312,7 +312,7 @@ zuvor die einzige Alternative war.
 
 ## Verwandte Themen
 
-- [Rebase erweitern (Frontend)](/docs/frontend/extending) – dieselbe Leiter für das Admin-Panel
+- [Corabase erweitern (Frontend)](/docs/frontend/extending) – dieselbe Leiter für das Admin-Panel
 - [Tabellen-Hooks](/docs/collections/callbacks)
 - [Globale Hooks](/docs/backend/hooks)
 - [Benutzerdefinierte Funktionen](/docs/backend/custom-functions)

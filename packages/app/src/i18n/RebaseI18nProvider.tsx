@@ -10,7 +10,7 @@ import { useTranslation } from "../hooks/useTranslation";
 const REBASE_NS = "rebase_core";
 
 /**
- * The translations Rebase ships besides English, each its own chunk.
+ * The translations Corabase ships besides English, each its own chunk.
  *
  * English is bundled: it is the fallback for every key, so it is needed
  * whatever the language. The other six used to be bundled too, and every
@@ -42,8 +42,8 @@ const loadedTables: Record<string, RebaseTranslations> = { en };
 export const REBASE_LOCALE_STORAGE_KEY = "rebase_locale";
 
 /**
- * Every language the admin can be shown in: English, the ones Rebase ships,
- * and any the app adds through `translations` — a language Rebase does not
+ * Every language the admin can be shown in: English, the ones Corabase ships,
+ * and any the app adds through `translations` — a language Corabase does not
  * ship is a full table from the app, falling back to English key by key.
  */
 export function availableRebaseLocales(translatedLocales: readonly string[] = []): string[] {
@@ -54,7 +54,7 @@ const RebaseLocalesContext = createContext<string[]>(availableRebaseLocales());
 
 /**
  * The languages the admin can be switched to — what the language menu lists.
- * Outside a {@link RebaseI18nProvider}, the ones Rebase ships.
+ * Outside a {@link RebaseI18nProvider}, the ones Corabase ships.
  */
 export function useRebaseLocales(): string[] {
     return useContext(RebaseLocalesContext);
@@ -69,10 +69,10 @@ export interface RebaseI18nProviderProps {
     /** BCP-47 locale tag, e.g. "en", "es", "fr". Defaults to "en". */
     locale?: string;
     /**
-     * Override or extend any Rebase UI string, keyed by locale.
+     * Override or extend any Corabase UI string, keyed by locale.
      *
      * A locale's table can be a loader instead — `() => import("./es")…` —
-     * fetched the first time that language is shown, like the ones Rebase
+     * fetched the first time that language is shown, like the ones Corabase
      * ships. Only the language on screen (and English, the fallback) is then
      * downloaded and parsed before the first paint.
      *
@@ -86,10 +86,10 @@ export interface RebaseI18nProviderProps {
 }
 
 /**
- * Initialises a dedicated i18next instance for Rebase's internal UI strings.
+ * Initialises a dedicated i18next instance for Corabase's internal UI strings.
  *
  * This instance is isolated from any app-level i18next configuration the
- * consumer may have. Mount this at the top of the Rebase component tree.
+ * consumer may have. Mount this at the top of the Corabase component tree.
  *
  * @internal
  */
@@ -145,7 +145,7 @@ export function RebaseI18nProvider({
                 fallbackLng: "en",
                 ns: [REBASE_NS],
                 defaultNS: REBASE_NS,
-                // English and any language Rebase does not ship are in from
+                // English and any language Corabase does not ship are in from
                 // the start; a shipped one is asked of the backend above.
                 resources: buildInitialResources(translations),
                 partialBundledLanguages: true,
@@ -295,7 +295,7 @@ function overridesNow(translations: TranslationOverrides | undefined, language: 
 
 /**
  * The resources i18next starts with: English, plus every language the
- * consumer adds that Rebase does not ship (it starts from English, then the
+ * consumer adds that Corabase does not ship (it starts from English, then the
  * overrides). A shipped language is left out — the backend fetches it and
  * merges its overrides then; an override added here first would be
  * overwritten by the table, or stop the table from ever loading.
@@ -319,7 +319,7 @@ function buildInitialResources(translations?: TranslationOverrides): Record<stri
  * the answer before switching — which is what keeps a half-loaded language
  * off the screen.
  *
- * A language Rebase does not ship answers with an empty table, synchronously,
+ * A language Corabase does not ship answers with an empty table, synchronously,
  * so keys fall back to English at once. A chunk that fails to load (a deploy
  * replaced it under an open tab, say) is retried once by `loadChunk`; after
  * that i18next switches anyway and English fills in.
@@ -336,7 +336,7 @@ function createLocaleBackend(getOverrides: () => TranslationOverrides | undefine
                 return;
             }
             const loader = LOCALE_LOADERS[language];
-            // Rebase's table: in hand, to fetch, or none (a language only the
+            // Corabase's table: in hand, to fetch, or none (a language only the
             // app has, which falls back to English key by key).
             const table: RebaseTranslations | Record<string, never> | undefined = loadedTables[language] ?? (loader ? undefined : {});
             const overrides = overridesFor(getOverrides(), language);
@@ -351,7 +351,7 @@ function createLocaleBackend(getOverrides: () => TranslationOverrides | undefine
                     loadedTables[language] = loaded;
                     return loaded;
                 }) : {}),
-                // An app table that fails to load leaves Rebase's own.
+                // An app table that fails to load leaves Corabase's own.
                 Promise.resolve(overrides).catch(() => undefined)
             ]).then(
                 ([loaded, appTable]) => callback(null, { ...loaded, ...appTable }),

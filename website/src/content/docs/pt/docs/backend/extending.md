@@ -1,6 +1,6 @@
 ---
-sourceHash: 0783ce9f040f4c00
-title: O Rebase não faz X
+sourceHash: 68751547fe65a049
+title: O Corabase não faz X
 sidebar_label: Estendendo o servidor
 description: A escada de extensão do lado do servidor — declaração, hook de tabela, função customizada, suas próprias rotas, seu próprio servidor, eject — com o que cada um pode e não pode alcançar.
 ---
@@ -12,7 +12,7 @@ para tentar as soluções e — o que é mais útil — o que cada degrau *não 
 alcançar, para que você pare de subir assim que encontrar o primeiro capaz de resolver o problema.
 
 Existe uma página correspondente para o painel administrativo:
-[Estendendo o Rebase](/docs/frontend/extending) aborda plugins, slots, substituições
+[Estendendo o Corabase](/docs/frontend/extending) aborda plugins, slots, substituições
 de componentes e visualizações customizadas. Esta aqui é sobre o servidor.
 
 A regra que a escada define: **cada degrau custa algo que o degrau abaixo dele
@@ -28,7 +28,7 @@ da plataforma deixam de alcançar seu projeto. Portanto, suba apenas até onde f
 | 1 | **Declaração** — uma coluna, uma relação, um índice, um bloco `search`, uma regra `rls` | O schema, o SDK gerado, o painel administrativo, o planejador de migração | Qualquer coisa que precise executar código | Nenhum. Este é o caminho suportado |
 | 2 | **Hook de tabela** — `beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `beforeDelete`, `afterDelete` | Todas as leituras e escritas de uma tabela, em todos os transportes, dentro da própria transação da requisição | Requisições que não tocam em nenhuma tabela; o envelope da resposta; qualquer coisa assíncrona à escrita | Executa no hot path, mantendo a transação aberta |
 | 3 | **Função customizada** — uma aplicação Hono em `functions/` | Sua própria URL, com autenticação resolvida, o driver com escopo definido para o chamador e o `rebase` em mãos | As rotas nativas `/api/data`. Ela fica *ao lado* delas, não na frente | Mais uma superfície para autorizar; nenhum método de SDK é gerado para ela |
-| 4 | **Suas próprias rotas e middlewares** na aplicação Hono | Qualquer coisa HTTP, incluindo caminhos que executam *antes* dos roteadores do Rebase | O driver e a identidade do chamador, a menos que você mesmo proteja a rota | Fora de qualquer roteador do Rebase: nenhum middleware de autenticação foi executado |
+| 4 | **Suas próprias rotas e middlewares** na aplicação Hono | Qualquer coisa HTTP, incluindo caminhos que executam *antes* dos roteadores do Corabase | O driver e a identidade do chamador, a menos que você mesmo proteja a rota | Fora de qualquer roteador do Corabase: nenhum middleware de autenticação foi executado |
 | 5 | **Seu próprio servidor** — construa o backend com `createRebaseBackend` e monte os grupos de rotas que desejar, ou incorpore apenas o driver no Express, Fastify ou `http` puro | Cada grupo de rotas, no caminho que você escolher, e qual processo inicia os timers; no nível mais baixo, apenas o adaptador de dados e o realtime | Com apenas o driver: tudo o mais, desde rotas de autenticação e armazenamento até cron e a API administrativa | Você chama cada etapa que o `initializeRebaseBackend` fazia por você |
 | 6 | **`rebase eject`** | O ponto de entrada e o `Dockerfile`, no seu repositório | — | **As atualizações de runtime da plataforma deixam de chegar a este projeto.** CORS, configuração de autenticação, armazenamento e desligamento tornam-se sua responsabilidade |
 
@@ -182,21 +182,21 @@ gerado no SDK; os chamadores a acessam com `client.functions.invoke(...)` ou com
 
 ## 4. Suas próprias rotas e middlewares
 
-**Escopo:** a aplicação Hono, antes de o Rebase tocá-la.
+**Escopo:** a aplicação Hono, antes de o Corabase tocá-la.
 
 O `initializeRebaseBackend` recebe a aplicação que você passa para ele, de modo que qualquer coisa registrada
-nessa aplicação *antes* de chamá-lo executa antes de todos os roteadores do Rebase — consulte
+nessa aplicação *antes* de chamá-lo executa antes de todos os roteadores do Corabase — consulte
 [Ordem de Registro de Rotas](/docs/backend/custom-functions#route-registration-order)
 para ver o formato. Um grupo de rotas que você mesmo monta a partir de `backend.routes` (degrau 5)
 não é uma dessas rotas: ele carrega seu próprio middleware de autenticação.
 
 :::caution[Nenhum middleware de autenticação foi executado ali]
-Uma rota registrada dessa forma está **fora** de qualquer roteador do Rebase, portanto
+Uma rota registrada dessa forma está **fora** de qualquer roteador do Corabase, portanto
 `getDriver(c)` não estará definido e nada terá verificado um token. Proteja-a com
 `requireAuth` importado de **`@rebasepro/server`** — a raiz do pacote — que
 verifica o token por conta própria, e depois use `requireAdmin` ou `requireScope` da mesma
 importação para decidir o que o chamador pode fazer. Os guards exportados de
-`@rebasepro/server/functions` leem uma identidade que um roteador do Rebase já
+`@rebasepro/server/functions` leem uma identidade que um roteador do Corabase já
 resolveu, e respondem com 500 em vez de fingir que uma existe.
 :::
 
@@ -206,8 +206,8 @@ arquivo, daqui a meses — fica desprotegida. Coloque os guards no slot de middl
 da própria rota.
 
 **O que não pode alcançar:** a identidade, o driver com escopo e o envelope de erro
-— a menos que você mesmo configure cada um. Tudo o que um roteador do Rebase fornece a um handler é
-algo que um roteador do Rebase executou.
+— a menos que você mesmo configure cada um. Tudo o que um roteador do Corabase fornece a um handler é
+algo que um roteador do Corabase executou.
 
 ## 5. Seu próprio servidor
 
@@ -237,7 +237,7 @@ o envelope de erro ficam a seu cargo ao montar os grupos um a um.
 Um passo ainda mais adiante: `@rebasepro/server-postgres` é agnóstico a frameworks: ele
 depende apenas do Drizzle e do `http.Server` do Node e de nada mais, de modo que você pode incorporar
 o driver de dados e o realtime no Express, Fastify ou Node puro e deixar o
-servidor do Rebase inteiramente de fora.
+servidor do Corabase inteiramente de fora.
 
 → [Integração de Servidor Customizado](/docs/backend/custom-server)
 
@@ -315,7 +315,7 @@ era a única alternativa viável.
 
 ## Relacionados
 
-- [Estendendo o Rebase (frontend)](/docs/frontend/extending) — a mesma escada para o painel administrativo
+- [Estendendo o Corabase (frontend)](/docs/frontend/extending) — a mesma escada para o painel administrativo
 - [Hooks de tabela](/docs/collections/callbacks)
 - [Hooks globais](/docs/backend/hooks)
 - [Funções Customizadas](/docs/backend/custom-functions)

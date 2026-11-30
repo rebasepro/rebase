@@ -3,6 +3,7 @@
   "version": "0.38.1",
   "description": "Audit Row-Level Security on any PostgreSQL database — finds tables served without RLS, permissive tautologies, unqualified columns in policy subqueries, RLS-bypassing views and unprotected junction tables. Read-only.",
   "keywords": [
+    "corabase",
     "postgres",
     "postgresql",
     "rls",
@@ -13,7 +14,7 @@
     "supabase",
     "policy"
   ],
-  "homepage": "https://rebase.pro",
+  "homepage": "https://corabase.dev",
   "bugs": {
     "url": "https://github.com/rebasepro/rebase/issues"
   },
@@ -23,7 +24,7 @@
     "directory": "packages/rls-check"
   },
   "license": "MIT",
-  "author": "rebase.pro",
+  "author": "corabase.dev",
   "main": "./dist/index.es.js",
   "module": "./dist/index.es.js",
   "types": "./dist/index.d.ts",

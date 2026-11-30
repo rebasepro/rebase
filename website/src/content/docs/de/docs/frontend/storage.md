@@ -1,5 +1,5 @@
 ---
-sourceHash: 11a70a4f7a976bf5
+sourceHash: 7388f52715d2a5f1
 title: Storage & Datei-Uploads
 sidebar_label: Storage & Datei-Uploads
 description: Fügen Sie Ihren Collections Datei-Upload-Felder hinzu, verwalten Sie Dateien programmatisch und leiten Sie Uploads an verschiedene Storage-Backends weiter.
@@ -7,7 +7,7 @@ description: Fügen Sie Ihren Collections Datei-Upload-Felder hinzu, verwalten S
 
 ## Übersicht
 
-Rebase bietet integrierte Unterstützung für Datei-Uploads in Collection-Formularen:
+Corabase bietet integrierte Unterstützung für Datei-Uploads in Collection-Formularen:
 
 - **Drag-and-Drop**-Datei-Upload-Felder
 - **Bildvorschauen** in Formularen und Tabellenzellen
@@ -60,7 +60,7 @@ import type { RebaseStorageSource } from "@rebasepro/app";
 | `transport` | `"server" \| "direct"` | `"server"` leitet Anfragen über das Backend weiter; `"direct"` lädt direkt über den Browser hoch |
 | `source` | `StorageSource` | Client-seitige `StorageSource`-Implementierung (erforderlich für den `"direct"`-Transport) |
 
-Das System ermittelt automatisch die korrekte Quelle pro Property – Collection-Properties mit `storageSource: "firebase"` verwenden die passende direkte Quelle, während Properties ohne `storageSource` (oder mit `transport: "server"`) über das Rebase-Backend weitergeleitet werden.
+Das System ermittelt automatisch die korrekte Quelle pro Property – Collection-Properties mit `storageSource: "firebase"` verwenden die passende direkte Quelle, während Properties ohne `storageSource` (oder mit `transport: "server"`) über das Corabase-Backend weitergeleitet werden.
 
 ## useStorageSource-Hook
 

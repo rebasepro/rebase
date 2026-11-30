@@ -1,5 +1,5 @@
 /**
- * A BaaS backend, exactly as the docs describe it: point Rebase at a database
+ * A BaaS backend, exactly as the docs describe it: point Corabase at a database
  * and it serves an API.
  *
  * No `as never` casts anywhere — the point is that the published types accept

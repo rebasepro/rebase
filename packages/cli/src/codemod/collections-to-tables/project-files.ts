@@ -663,7 +663,7 @@ function scanSources(root: string, configDir: string, skip: ReadonlySet<string>,
 
 /**
  * The modules of `config/` that are the project's own: everything but what
- * Rebase read — `config/collections`, the wiring the run moves to `backend/`
+ * Corabase read — `config/collections`, the wiring the run moves to `backend/`
  * (`resources.ts`, `storage.ts`, `generated/register.ts`), the package's index,
  * declarations and package files. 0.31 stops reading `config/collections`, not
  * `config/`: these stay where they are, importable as before.
@@ -834,7 +834,7 @@ export function exportedNamesOf(text: string): Set<string> {
  * file:line, since the codemod cannot rewrite an assertion:
  *
  * - an import of a name `config/index.ts` no longer exports (`collections`,
- *   `storageAuthorize`, … — the re-exports of what Rebase read), relative, through
+ *   `storageAuthorize`, … — the re-exports of what Corabase read), relative, through
  *   a path alias, or by the config package's name;
  * - a file that reads `config/collections` as TEXT (`readFileSync`, `readdirSync`,
  *   a path built with `path.join(…, "config", "collections")`): a test asserting
@@ -896,7 +896,7 @@ export function findLegacyConfigReads(
             if (lost.length > 0) {
                 steps.push({
                     title: `Replace what ${relative} imports from config/index.ts`,
-                    detail: `${lost.join("; ")} — config/index.ts no longer exports ${lost.length > 1 ? "these" : "this"}: it re-exported what Rebase read (the collections, storageAuthorize), which is gone or moved. Read the tables from backend/schema (\`compileTables\` for their descriptors), presentation from frontend/src/cms, storageAuthorize from backend/storage. The codemod cannot rewrite what a test asserts about them.`,
+                    detail: `${lost.join("; ")} — config/index.ts no longer exports ${lost.length > 1 ? "these" : "this"}: it re-exported what Corabase read (the collections, storageAuthorize), which is gone or moved. Read the tables from backend/schema (\`compileTables\` for their descriptors), presentation from frontend/src/cms, storageAuthorize from backend/storage. The codemod cannot rewrite what a test asserts about them.`,
                     file: relative
                 });
             }
@@ -925,7 +925,7 @@ function specifierStem(fromFile: string, specifier: string): string {
 }
 
 /**
- * `config/index.ts` without its re-exports of what Rebase read
+ * `config/index.ts` without its re-exports of what Corabase read
  * (`export { collections } from "./collections"`, `export { storageAuthorize }
  * from "./storage"`), so the package keeps exporting the project's own modules.
  * Undefined when nothing but comments would be left: the index goes too.

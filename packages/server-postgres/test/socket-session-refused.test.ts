@@ -181,7 +181,7 @@ describe("the SDK in a Node script", () => {
 
         expect(stdout).toEqual([]);
         expect(warnings.join("\n")).not.toMatch(/connected without auth/i);
-        const refused = warnings.filter(line => line.startsWith("[Rebase] Realtime"));
+        const refused = warnings.filter(line => line.startsWith("[Corabase] Realtime"));
         expect(refused).toHaveLength(1);
         expect(refused[0]).toMatch(/refused this session/);
         expect(refused[0]).toContain("SESSION_REVOKED");
@@ -198,6 +198,6 @@ describe("the SDK in a Node script", () => {
         });
 
         expect(refusal.code).toBe("ACCOUNT_DISABLED");
-        expect(warnings.filter(line => line.startsWith("[Rebase] Realtime"))[0]).toContain("ACCOUNT_DISABLED");
+        expect(warnings.filter(line => line.startsWith("[Corabase] Realtime"))[0]).toContain("ACCOUNT_DISABLED");
     });
 });

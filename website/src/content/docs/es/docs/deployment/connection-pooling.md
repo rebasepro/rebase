@@ -1,5 +1,5 @@
 ---
-sourceHash: 4561f107537e7ada
+sourceHash: 7440f5ca0c4bbcdc
 title: Pool de conexiones
 sidebar_label: Pool de conexiones
 description: El servicio pgbouncer que incluye el archivo compose autohospedado para clientes que no pueden mantener una conexión, y qué deja de funcionar mediante el pooling de transacciones a través de su puerto.
@@ -29,7 +29,7 @@ Mantén la suma de `PGBOUNCER_POOL_SIZE` de todos los poolers holgadamente por d
 
 ## Qué cambia con el pooling de transacciones
 
-Un cliente en el pool retiene una conexión del servidor durante la duración de una transacción y luego la devuelve, que es lo que permite que 500 clientes compartan 20 conexiones. Hay tres cosas que dejan de funcionar a través de ese puerto, y cada una de ellas es algo que el propio Rebase utiliza, razón exacta por la cual el runtime se conecta directamente y este puerto queda reservado para otros clientes:
+Un cliente en el pool retiene una conexión del servidor durante la duración de una transacción y luego la devuelve, que es lo que permite que 500 clientes compartan 20 conexiones. Hay tres cosas que dejan de funcionar a través de ese puerto, y cada una de ellas es algo que el propio Corabase utiliza, razón exacta por la cual el runtime se conecta directamente y este puerto queda reservado para otros clientes:
 
 - **`LISTEN`/`NOTIFY`.** [Realtime](/docs/backend/realtime/) se basa en esto, y un listener necesita una conexión que perdure más allá de una transacción. `LISTEN` es *aceptado* a través del pooler: responde a `LISTEN`, y luego nunca llega ninguna notificación.
 - **Estado de la sesión**: `SET` (a diferencia de `SET LOCAL`), bloqueos consultivos (advisory locks) mantenidos entre sentencias, cursores `WITH HOLD`, tablas temporales. La siguiente transacción puede recaer en una conexión de servidor diferente, la cual no verá nada de esto. Ambos casos fallan de la misma manera poco intuitiva: con un solo cliente inactivo el estado suele seguir ahí, por lo que funciona mientras realizas pruebas y deja de funcionar bajo la concurrencia para la cual introdujiste el pooler.

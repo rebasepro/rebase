@@ -73,7 +73,7 @@ async function imageForLocalClient(): Promise<string> {
 }
 
 /**
- * A database shaped like a Rebase project's, with the rows and types a COPY
+ * A database shaped like a Corabase project's, with the rows and types a COPY
  * and an INSERT spell differently: tabs, newlines, backslashes and quotes,
  * NULL beside the empty string, arrays, jsonb, bytea, an enum, identity
  * columns (one GENERATED ALWAYS, which an INSERT may only fill with OVERRIDING

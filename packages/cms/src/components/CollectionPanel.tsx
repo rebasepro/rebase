@@ -219,7 +219,7 @@ export type CollectionPanelOptions = {
 };
 
 /**
- * A high-level, reusable wrapper for embedding a Rebase collection view
+ * A high-level, reusable wrapper for embedding a Corabase collection view
  * inside custom pages (dashboards, home pages, entity detail views, etc.).
  *
  * Usage inside the CMS, by registered slug:

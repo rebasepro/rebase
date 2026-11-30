@@ -87,7 +87,7 @@ const INCLUDED_TRAFFIC_GB = 20_000;
 
 /**
  * User files go in an S3-compatible bucket, not on the server's NVMe — which is
- * how Rebase's storage layer is actually deployed, and how anyone self-hosting
+ * how Corabase's storage layer is actually deployed, and how anyone self-hosting
  * 100 GB of uploads would really do it.
  *
  * An earlier version put files on the VPS disk. It looked conservative and was
@@ -184,8 +184,8 @@ const EN: Record<string, string> = {
     "ehc.read.dominant": "Almost all of that is <b class=\"text-tone-200\">%1</b> — %2 of a %3 bill. Egress and per-user pricing are where managed platforms and European VPS plans genuinely diverge; the rest is close enough not to matter.",
     "ehc.bar.managed": "Managed",
     "ehc.bar.box": "Your box",
-    "ehc.ceiling": "<b class=\"text-tone-200\">The sliders stop here on purpose.</b> Past roughly this size you are no longer choosing between a box and a plan — you want object storage for the files, a replica so a single machine is not the whole company, and someone whose job that is. That is a real architecture and Rebase runs on it, but a two-column figure could not compare it to anything honestly, so it does not pretend to.",
-    "ehc.footnote": "The right-hand column is sized from the sliders — disk for the database plus 30% headroom and 20 GB for the system, RAM to cache a quarter of the database, a vCPU per 50k monthly actives — and the <b class=\"text-tone-400\">same rule sizes the compute add-on on the left</b>, so neither column gets to run this workload on hardware that could not hold it. Files sit in an S3-compatible bucket rather than on that disk, which is how Rebase's storage layer is deployed in practice. Those shapes and rates are indicative, not a quote. Dollars and euros are shown as they are billed and not converted — we are not going to track FX on a marketing page, and at present rates it does not change the shape. <a href=\"%1\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-tone-400 underline decoration-tone-700 underline-offset-2 hover:text-primary\">Supabase's published prices</a> are the source for the left column; check your own provider for the right one. <b class=\"text-tone-400\">Firebase is not modelled here on purpose:</b> Firestore bills per document read, and nobody can tell you how many reads an app you have not written yet will do. That unpredictability is a cost too, it just does not fit in a slider."
+    "ehc.ceiling": "<b class=\"text-tone-200\">The sliders stop here on purpose.</b> Past roughly this size you are no longer choosing between a box and a plan — you want object storage for the files, a replica so a single machine is not the whole company, and someone whose job that is. That is a real architecture and Corabase runs on it, but a two-column figure could not compare it to anything honestly, so it does not pretend to.",
+    "ehc.footnote": "The right-hand column is sized from the sliders — disk for the database plus 30% headroom and 20 GB for the system, RAM to cache a quarter of the database, a vCPU per 50k monthly actives — and the <b class=\"text-tone-400\">same rule sizes the compute add-on on the left</b>, so neither column gets to run this workload on hardware that could not hold it. Files sit in an S3-compatible bucket rather than on that disk, which is how Corabase's storage layer is deployed in practice. Those shapes and rates are indicative, not a quote. Dollars and euros are shown as they are billed and not converted — we are not going to track FX on a marketing page, and at present rates it does not change the shape. <a href=\"%1\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-tone-400 underline decoration-tone-700 underline-offset-2 hover:text-primary\">Supabase's published prices</a> are the source for the left column; check your own provider for the right one. <b class=\"text-tone-400\">Firebase is not modelled here on purpose:</b> Firestore bills per document read, and nobody can tell you how many reads an app you have not written yet will do. That unpredictability is a cost too, it just does not fit in a slider."
 };
 
 export const EU_HOSTING_COST_STRINGS = Object.keys(EN);
@@ -367,7 +367,7 @@ export function EuHostingCostDemo({ s = {}, lang = "en" }: { s?: Record<string, 
                         <div className="mb-5 flex items-baseline justify-between gap-3">
                             <span className="text-sm font-semibold text-tone-200">{T("ehc.box.title")}</span>
                             <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] text-primary ring-1 ring-inset ring-primary/20">
-                                Rebase
+                                Corabase
                             </span>
                         </div>
 

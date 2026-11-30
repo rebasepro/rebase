@@ -1,13 +1,13 @@
 ---
-sourceHash: 26f6f53fc55b88dc
-title: Rebase erweitern
-sidebar_label: Rebase erweitern
+sourceHash: 7b184bd2f66df9a1
+title: Corabase erweitern
+sidebar_label: Corabase erweitern
 description: Ein Entscheidungsleitfaden zur Auswahl des richtigen Erweiterungsmechanismus – Plugins, Slots, Komponenten-Overrides, Entity Views, Aktionen und mehr.
 ---
 
 ## Übersicht
 
-Rebase bietet rund ein Dutzend Erweiterungsmechanismen – Plugins, Slots, Komponenten-Overrides, Entity Views, Aktionen, benutzerdefinierte Felder und mehr. Jeder zielt auf einen anderen Scope ab (anwendungsweit, pro Collection, pro Entity, pro Property) und auf einen anderen Teil der Benutzeroberfläche.
+Corabase bietet rund ein Dutzend Erweiterungsmechanismen – Plugins, Slots, Komponenten-Overrides, Entity Views, Aktionen, benutzerdefinierte Felder und mehr. Jeder zielt auf einen anderen Scope ab (anwendungsweit, pro Collection, pro Entity, pro Property) und auf einen anderen Teil der Benutzeroberfläche.
 
 Dieser Leitfaden hilft Ihnen, den richtigen Mechanismus für Ihren Anwendungsfall auszuwählen, und verlinkt anschließend auf die jeweilige detaillierte Referenz.
 
@@ -15,7 +15,7 @@ Dieser Leitfaden hilft Ihnen, den richtigen Mechanismus für Ihren Anwendungsfal
 Hinter jedem der folgenden Mechanismen steckt im Grunde dasselbe: eine React-Komponente, die an einer bestimmten Stelle platziert wird. [Customizing the Admin](/docs/frontend/customizing) erklärt dieses Modell auf einer einzigen Seite – Bausteine, Hooks, Platzierungsorte – mit erprobten Rezepten für ein Einstellungen-Singleton, benutzerspezifische Einstellungen, eine Bulk-Aktion, eine Kalenderansicht, ein Dashboard und einen benutzerdefinierten Login-Bildschirm. Lesen Sie dies zuerst; kommen Sie hierher zurück, um den Ort auszuwählen.
 :::
 
-Alles hier bezieht sich auf das **Admin-Panel**. Für den Server – das Einschränken von Lesezugriffen, das Hinzufügen einer Route, das Einbetten des Treibers in Ihren eigenen Prozess, `rebase eject` – siehe [Rebase doesn't do X](/docs/backend/extending), eine entsprechende Tabelle für das Backend.
+Alles hier bezieht sich auf das **Admin-Panel**. Für den Server – das Einschränken von Lesezugriffen, das Hinzufügen einer Route, das Einbetten des Treibers in Ihren eigenen Prozess, `rebase eject` – siehe [Corabase doesn't do X](/docs/backend/extending), eine entsprechende Tabelle für das Backend.
 
 ## Entscheidungstabelle
 
@@ -235,7 +235,7 @@ Wenn das, was Sie ändern möchten, das Verhalten des Servers betrifft und nicht
 | Dafür sorgen, dass die Suche Teilstrings findet *und* Akzente ignoriert | `search.mode: "hybrid"` | [Search](/docs/backend/search) |
 | Die vollständige Kontrolle über den Serverprozess übernehmen | Benutzerdefinierter Server, dann `rebase eject` | [Extending the server](/docs/backend/extending) |
 
-→ [Rebase doesn't do X](/docs/backend/extending)
+→ [Corabase doesn't do X](/docs/backend/extending)
 
 ## Zusammenfassung der Rangfolge
 

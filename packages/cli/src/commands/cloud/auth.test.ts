@@ -142,10 +142,10 @@ describe("login in a directory whose link names the control plane", () => {
     });
 
     it("signs in to the platform's own control plane when a link names it", async () => {
-        linkedTo("https://app.rebase.pro");
+        linkedTo("https://app.corabase.dev");
 
         await expect(loginCommand(argv("login"))).rejects.toThrow("__exit_1");
 
-        expect(requests).toEqual(["https://app.rebase.pro/api/auth/login"]);
+        expect(requests).toEqual(["https://app.corabase.dev/api/auth/login"]);
     });
 });

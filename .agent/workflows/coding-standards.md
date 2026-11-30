@@ -1,9 +1,9 @@
 ---
 description: Strict TypeScript coding standards and type-safety rules
 ---
-# Rebase Coding Standards and TypeScript Rules
+# Corabase Coding Standards and TypeScript Rules
 
-When contributing to the Rebase monorepo, you MUST adhere strictly to the following engineering standards.
+When contributing to the Corabase monorepo, you MUST adhere strictly to the following engineering standards.
 
 ## 1. NEVER Use `as any` (ZERO TOLERANCE)
 - **Lazy casting is forbidden**: Do NOT use `as any` to bypass the TypeScript compiler. It defeats the entire purpose of a strongly-typed framework.
@@ -27,14 +27,14 @@ When contributing to the Rebase monorepo, you MUST adhere strictly to the follow
 - Treat `RebaseBackendConfig` and similar orchestrating structures as first-class schemas. Avoid abstracting them too far unless strictly bounded by Generics.
 
 ## 3. Secure by Default, Delegation by Choice
-- Rebase acts as a true Backend-as-a-Service (BaaS).
+- Corabase acts as a true Backend-as-a-Service (BaaS).
 - **Secure by default**: All data routes require authentication unless the developer explicitly opts out with `requireAuth: false`. This prevents accidental public exposure when no Postgres RLS policies exist.
 - **Delegation to RLS is opt-in**: Developers who want anonymous access must explicitly set `auth.requireAuth: false`, acknowledging that access control is fully delegated to Postgres RLS policies. The middleware still scopes the connection for an anonymous caller, so RLS policies can evaluate the request.
 - **Fail closed**: The raw unscoped driver is never exposed to request handlers. Every code path is either scoped to the caller or rejects with an error. Silent fallbacks to unscoped access are forbidden.
 - **Do not re-scope by hand.** `context.data` inside a table hook is *already* user-scoped on a user request. `context.driver.withAuth(user)` exists and is declared, but it answers a problem that does not exist here; reach for it only when you know why `context.data` is wrong for your case.
 
 ## 4. Strict ES Modules (ESM) Only (NO `require`)
-- **No dynamic `require()` statements**: Rebase handles monorepo build tools, Vite, and ESM environments. Using inline `require("@rebasepro/...")` inside logic blocks will trigger critical `ReferenceError: require is not defined` errors.
+- **No dynamic `require()` statements**: Corabase handles monorepo build tools, Vite, and ESM environments. Using inline `require("@rebasepro/...")` inside logic blocks will trigger critical `ReferenceError: require is not defined` errors.
 - **Top-level Imports Only**: Always use standard ES modules `import { Target } from "module"` syntax at the top of your files.
 - If importing causes circular dependency issues, you must fix the architectural pattern (e.g. inject dependencies via constructors or refactor shared logic) rather than cheating with a dynamic `require()`.
 
@@ -68,13 +68,13 @@ When contributing to the Rebase monorepo, you MUST adhere strictly to the follow
 - **A `@deprecated` tag is not history.** It says what a public name *is* today: still working, and replaced by another. Write it per §12 and keep the story of how the name came to be replaced out of it.
 
 ## 11. NO POLLING FOR DATA SYNC (Use Realtime Sync)
-- **Zero Tolerance for REST Polling**: Never use `setInterval` or background polling loops (`setInterval(fetchProjects, 5000)`) in React components to get live database updates. Rebase is built around a WebSocket real-time sync engine.
+- **Zero Tolerance for REST Polling**: Never use `setInterval` or background polling loops (`setInterval(fetchProjects, 5000)`) in React components to get live database updates. Corabase is built around a WebSocket real-time sync engine.
 - **Use Subscriptions**: Always use `rebaseClient.data.<slug>.listen()` — or `.listenById()` to track one row — for live data. Use `rebaseClient.data.table("<slug>")` when the slug is dynamic. It streams inserts, updates and deletes, respecting Postgres RLS rules.
 - **Graceful Fallback**: Wrap subscription calls in support checks (e.g., `if (posts.listen)`) to handle environments where WebSockets are unavailable and fallback gracefully to one-time REST requests.
 - **RPC Telemetry Polling**: Telemetry or metrics endpoints (which run custom server-side RPC functions) can be polled, but only when their respective tab/component is actively visible in the UI to minimize server overhead.
 
 ## 12. Deprecate Public API, Delete Internal Names
-Rebase is past its public beta, so other people's code calls it. Breaking changes are allowed; breaking a caller without warning is not.
+Corabase is past its public beta, so other people's code calls it. Breaking changes are allowed; breaking a caller without warning is not.
 
 - **What counts as public**: anything exported from a package entry (`@rebasepro/*`, root or subpath), a config option, prop or plugin key a user writes, a CLI command or flag, and a wire form (a route, a header, a frame).
 - **A public removal or rename keeps a thin alias.** The old name stays and delegates to the new one. It is never a second implementation:
@@ -91,7 +91,7 @@ Rebase is past its public beta, so other people's code calls it. Breaking change
 
   - The JSDoc `@deprecated` line names the replacement, so the editor strikes the old name through and says what to write.
   - At runtime it calls `warnDeprecated(key, message)` from `@rebasepro/common`, which prints once per process per key. Key it `<package>.<name>`; the message names the replacement.
-  - A deprecated type, prop or plugin key that has no call site of its own warns where Rebase reads it (for example, `<Rebase>` warns once per plugin that sets a deprecated hook).
+  - A deprecated type, prop or plugin key that has no call site of its own warns where Corabase reads it (for example, `<Rebase>` warns once per plugin that sets a deprecated hook).
 - **Do not change what an existing public name means.** If behaviour must change, add a new name with the new behaviour and deprecate the old one. A change that cannot take a new name goes under `### Changed` in the CHANGELOG, saying what callers will see.
 - **An alias gets a test.** One test proves the old name still works and warns exactly once.
 - **The CHANGELOG gets a `### Deprecated` entry** for every alias, naming its replacement.

@@ -1,13 +1,13 @@
 ---
-sourceHash: 3d9958fb7e16f02e
+sourceHash: 3b4ee9f71fd7f45d
 title: Frontend-Übersicht
 sidebar_label: Frontend
-description: "Erstellen und passen Sie das Panel an — Rebase CMS und Rebase Studio — mit React: Controller, Scaffold, Routing und Ansichten."
+description: "Erstellen und passen Sie das Panel an — Corabase CMS und Corabase Studio — mit React: Controller, Scaffold, Routing und Ansichten."
 ---
 
 ## Übersicht
 
-Das Rebase-Frontend ist ein **React-Framework**, das Ihr Admin-Panel rendert. Es
+Das Corabase-Frontend ist ein **React-Framework**, das Ihr Admin-Panel rendert. Es
 liest die Tabellen aus, die das Backend bereitstellt, und generiert daraus
 ohne Konfiguration die Navigation, Tabellen, Formulare und Routen (siehe
 [Tables in the CMS](/docs/collections/)). Was Sie hinzufügen, ist das, was sich unterscheidet.
@@ -117,9 +117,9 @@ bezeichnet immer nur eine einzige Collection:
 Wie das Panel auf die Tabellen wartet und was es anzeigt, wenn sie nicht
 geladen werden können, finden Sie unter [Tables in the CMS](/docs/collections/#loading-and-errors).
 
-## Der Rebase-Provider
+## Der Corabase-Provider
 
-`<Rebase>` ist der Root-Provider, der alle Rebase-Funktionen für Kindkomponenten über den Kontext verfügbar macht. Er akzeptiert:
+`<Rebase>` ist der Root-Provider, der alle Corabase-Funktionen für Kindkomponenten über den Kontext verfügbar macht. Er akzeptiert:
 
 Alle dreiundzwanzig Props im Detail — die Tabelle listete zuvor zehn auf, und zwei davon
 waren Props, die die Komponente nie gelesen hat:
@@ -148,7 +148,7 @@ waren Props, die die Komponente nie gelesen hat:
 | `entityActions` | Entity-Aktionen, verfügbar für jede Tabelle, die deren `key` in ihren `entityActions` angibt |
 | `effectiveRoleController` | Simuliert eine andere Rolle, während der Entwicklungsmodus aktiv ist |
 | `simulateAccess` | Zeigt „Zugriff simulieren“, das Administrator-Steuerelement, das jede Datenansicht als Rolle, Benutzer oder Dienstschlüssel schreibgeschützt gegen die echten Row-Level-Security-Richtlinien ausführt. Deaktiviert, sofern nicht `true` |
-| `modeController` | Übergibt Rebase den Hell-/Dunkelmodus der Host-App; Rebase fasst dann `<html>`, `prefers-color-scheme` oder localStorage niemals an — siehe [Styling](#styling) |
+| `modeController` | Übergibt Corabase den Hell-/Dunkelmodus der Host-App; Corabase fasst dann `<html>`, `prefers-color-scheme` oder localStorage niemals an — siehe [Styling](#styling) |
 | `translations` | Überschreibt oder erweitert beliebige UI-Strings, zugeordnet nach Locale — siehe [Translations](/docs/frontend/i18n) |
 | `components` | Ersetzt integrierte Komponenten — siehe [Component Overrides](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->
@@ -239,7 +239,7 @@ Routen des Admins einzubetten, erstellt der leichtere `CollectionsProvider` stat
 [Panels in a page of your own](/docs/frontend/panels).
 
 Jede Schicht kann für sich allein verwendet werden. `<RebaseAuthGate>` allein schützt Ihre eigene App
-hinter dem Login von Rebase. Tauschen Sie `<RebaseLayout>` gegen Ihre eigene Komponente aus, um das
+hinter dem Login von Corabase. Tauschen Sie `<RebaseLayout>` gegen Ihre eigene Komponente aus, um das
 Routing beizubehalten und das Chrome-Design zu entfernen; lassen Sie auch `<RebaseRouteDefs>` weg, und Sie bauen
 die Routen selbst aus den Komponenten in
 [Scaffold Components](#scaffold-components) auf.
@@ -417,10 +417,10 @@ Um eine Ansicht unter **Studio** statt im CMS zu platzieren, übergeben Sie sie 
 
 ## Styling
 
-Rebase verwendet **Tailwind CSS v4** und unterstützt Hell-/Dunkelmodi. Passen Sie das Styling an über:
+Corabase verwendet **Tailwind CSS v4** und unterstützt Hell-/Dunkelmodi. Passen Sie das Styling an über:
 
 - **Benutzerdefinierte CSS-Properties** — Design-Tokens überschreiben
-- **`<Rebase modeController>`** — Rebase den Hell-/Dunkelmodus Ihrer App übergeben
+- **`<Rebase modeController>`** — Corabase den Hell-/Dunkelmodus Ihrer App übergeben
 - **Tailwind-Konfiguration** — Standardmäßige Tailwind-Anpassung
 
 ```css
@@ -443,7 +443,7 @@ unmountet, entfernt es die hinzugefügte `dark`-Klasse wieder; eine Klasse, die 
 bleibt bestehen.
 
 Wenn Ihre App
-bereits über ein Theme verfügt, übergeben Sie es als `modeController`. Rebase liest `mode` daraus,
+bereits über ein Theme verfügt, übergeben Sie es als `modeController`. Corabase liest `mode` daraus,
 ruft dessen `setMode` über seinen eigenen Theme-Umschalter auf und fasst `<html>`,
 `prefers-color-scheme` oder localStorage niemals an:
 

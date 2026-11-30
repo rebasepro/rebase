@@ -7,11 +7,11 @@ import type { TenantSource } from "../types/tenancy";
  *
  * - `"admin-only"` — RLS on, and only the admin baseline policy: the `admin`
  *   role and the server's own code reach rows; every other caller gets none.
- * - `"external"` — Postgres enforces RLS, and the policies live outside Rebase
- *   (SQL migrations, Supabase, Terraform, a DBA). Rebase emits no RLS/policy
+ * - `"external"` — Postgres enforces RLS, and the policies live outside Corabase
+ *   (SQL migrations, Supabase, Terraform, a DBA). Corabase emits no RLS/policy
  *   DDL for the table and verifies `relrowsecurity = true` at boot.
  * - `"unmanaged"` — no Postgres RLS on this table; access is enforced by the
- *   application (auth, scopes, hooks, custom routes). Rebase emits no RLS/policy
+ *   application (auth, scopes, hooks, custom routes). Corabase emits no RLS/policy
  *   DDL for the table and serves it with a boot notice.
  * - `"inherit"` — the `defaultRls` exported from `backend/schema/index.ts`.
  *   Refused when that export is missing.

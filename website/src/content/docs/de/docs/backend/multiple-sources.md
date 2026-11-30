@@ -1,5 +1,5 @@
 ---
-sourceHash: 26b5051f902a5fa7
+sourceHash: da80d083b797a5bd
 title: Mehrere Datenbanken und Buckets
 sidebar_label: Mehrere Quellen
 description: Tabellen an verschiedene Datenbanken und Storage-Spalten an verschiedene Buckets weiterleiten und jede einzelne über die Umgebung konfigurieren.
@@ -188,7 +188,7 @@ REBASE_DRIVER__ANALYTICS=@rebasepro/server-postgres
 ```
 
 Der Treiber wird anhand der deklarierten `engine` ausgewählt – `postgres` ist die Engine,
-für die Rebase einen Server-Treiber bereitstellt, und die einzige, an die eine Tabelle weitergeleitet werden kann –,
+für die Corabase einen Server-Treiber bereitstellt, und die einzige, an die eine Tabelle weitergeleitet werden kann –,
 und `REBASE_DRIVER__<KEY>` überschreibt ihn für einen eigenen Treiber. Eine Firestore-Datenbank
 ist keine Backend-Ressource: Das CMS liest sie aus dem Browser über
 [`defineFirestoreCollection`](/docs/frontend/firebase/).
@@ -203,7 +203,7 @@ die Sie manuell setzen, wird niemals überschrieben.
 Tabellen und Row-Level-Security-Policies werden **pro Quelle** bereitgestellt: Eine Tabelle,
 die an `analytics` weitergeleitet wird, erhält ihre Tabelle und ihre Policies in der Analytics-Datenbank.
 
-Auf Rebase Cloud müssen Sie ebenfalls nichts davon festlegen: siehe [Auf Rebase Cloud](#auf-rebase-cloud).
+Auf Corabase Cloud müssen Sie ebenfalls nichts davon festlegen: siehe [Auf Corabase Cloud](#auf-corabase-cloud).
 
 ### Storage
 
@@ -403,9 +403,9 @@ Rollout verschwindet, sodass ein ungebundenes Bucket ungebunden bleibt und mit 5
 - [Storage-Konfiguration](/docs/backend/storage/) – Dasselbe Schema für Buckets
 - [Umgebung & Konfiguration](/docs/getting-started/configuration/) – Die `__SUFFIX`-Konvention, die eine Quelle an ihre Variablen bindet
 
-## Auf Rebase Cloud
+## Auf Corabase Cloud
 
-Das verwaltete PostgreSQL eines Projekts auf [Rebase Cloud](/docs/deployment/cloud/) ist ein
+Das verwaltete PostgreSQL eines Projekts auf [Corabase Cloud](/docs/deployment/cloud/) ist ein
 **Datenbankserver**, und es enthält jede Datenbank, die das Projekt deklariert. Beim nächsten Deploy nach
 `export const analytics = database("analytics")` erstellt die Plattform auf diesem Server eine Datenbank
 namens `analytics` und bindet sie als `DATABASE_URL__ANALYTICS` an Ihre App – dieselbe Variable, die ein
@@ -435,7 +435,7 @@ eigenen Datenbankserver mitbringt, werden darauf keine Datenbanken erstellt; set
 jede eine `DATABASE_URL__<KEY>`.
 
 Buckets funktionieren genauso. Sobald der Standard-Bucket des Projekts auf
-[Rebase Storage](/docs/deployment/rebase-storage/) läuft, erhält jedes `bucket("media")` beim nächsten
+[Corabase Storage](/docs/deployment/rebase-storage/) läuft, erhält jedes `bucket("media")` beim nächsten
 Deploy einen eigenen Bucket und Schlüssel, gebunden als `S3_BUCKET__MEDIA` und die übrigen
 `__MEDIA`-Variablen. Gespeicherte Bytes werden pro Projekt über alle seine Buckets hinweg gemessen.
 Eigene Buckets binden Sie jeweils mit `rebase cloud storage attach --source <key>` an.

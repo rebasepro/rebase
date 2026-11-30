@@ -124,7 +124,7 @@ const CASES: Case[] = [
         }))
     },
     {
-        name: "policy-always-true: Rebase-managed, so the rule changes",
+        name: "policy-always-true: Corabase-managed, so the rule changes",
         check: "policy-always-true",
         apply: "rebase-config",
         snap: reachable(snapshot({
@@ -260,10 +260,10 @@ const CASES: Case[] = [
         })
     },
     {
-        name: "rls-enabled-not-forced: on Rebase, never FORCE",
+        name: "rls-enabled-not-forced: on Corabase, never FORCE",
         check: "rls-enabled-not-forced",
         apply: "manual",
-        keepsFinding: "Rebase relies on the owner's exemption; the fix is how the API connects, not FORCE.",
+        keepsFinding: "Corabase relies on the owner's exemption; the fix is how the API connects, not FORCE.",
         snap: snapshot({
             platform: "rebase",
             exposedRoles: ["PUBLIC", "rebase_user"],
@@ -379,7 +379,7 @@ describe("remediation invariants", () => {
         for (const token of (remediation.sql ?? "").match(/<[a-z_]+>/g) ?? []) expect(tokens.has(token)).toBe(true);
     });
 
-    it.each(all)("$c.name: the Rebase side is a rule or says why not", ({ remediation }) => {
+    it.each(all)("$c.name: the Corabase side is a rule or says why not", ({ remediation }) => {
         const { rebase } = remediation;
         expect(rebase.note.length).toBeGreaterThan(0);
         if (rebase.applicable) {
@@ -392,8 +392,8 @@ describe("remediation invariants", () => {
         }
     });
 
-    it("never offers SQL for a policy Rebase re-makes at boot", () => {
-        const managed = all.filter(({ c }) => c.name.includes("Rebase-managed"));
+    it("never offers SQL for a policy Corabase re-makes at boot", () => {
+        const managed = all.filter(({ c }) => c.name.includes("Corabase-managed"));
         expect(managed.length).toBeGreaterThan(0);
         for (const { remediation } of managed) {
             expect(remediation.sql).toBeNull();
@@ -401,7 +401,7 @@ describe("remediation invariants", () => {
         }
     });
 
-    it("never suggests FORCE on a Rebase database", () => {
+    it("never suggests FORCE on a Corabase database", () => {
         const [{ remediation }] = all.filter(({ c }) => c.name.includes("never FORCE"));
         expect(remediation.sql ?? "").not.toContain("FORCE");
     });

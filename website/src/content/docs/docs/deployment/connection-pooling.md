@@ -41,7 +41,7 @@ database's `max_connections` — the runtime is drawing from the same budget.
 
 A pooled client holds a server connection for the length of a transaction and
 then gives it back, which is what lets 500 clients share 20 connections. Three
-things stop working through that port, and each is something Rebase itself uses
+things stop working through that port, and each is something Corabase itself uses
 — which is exactly why the runtime connects directly and this port is for other
 callers:
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f4e506f40edca18
+sourceHash: 7d3ae3f3075d49a8
 title: Inicio de sesión de dispositivos
 sidebar_label: Inicio de sesión de dispositivos
 description: "Permite que una terminal u otro dispositivo sin navegador inicie sesión a través de uno: un código corto, un enlace y la aprobación de un usuario autenticado. La concesión de autorización de dispositivos de RFC 8628, tal como la usa rebase cloud login."
@@ -10,7 +10,7 @@ contraseña en ellos es algo que conviene evitar. El inicio de sesión de dispos
 navegador donde la persona ya ha iniciado sesión: el dispositivo muestra un código corto
 y un enlace, la persona lo aprueba allí y el dispositivo recibe una
 sesión como respuesta. Sigue el RFC 8628, la concesión de autorización de dispositivos de OAuth 2.0; es
-la forma en que `rebase cloud login` inicia sesión en Rebase Cloud.
+la forma en que `rebase cloud login` inicia sesión en Corabase Cloud.
 
 ```ts
 auth: {

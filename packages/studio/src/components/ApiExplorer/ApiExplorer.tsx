@@ -24,9 +24,9 @@ import { LoadFailureView } from "../load-failure-view";
 const UNREADABLE_SPEC: LoadFailure = { kind: "unavailable", detail: "", retryable: true };
 
 /**
- * Custom-built API Explorer for Rebase Studio.
+ * Custom-built API Explorer for Corabase Studio.
  * No external dependencies — renders the OpenAPI spec natively
- * with deep integration into the Rebase auth system.
+ * with deep integration into the Corabase auth system.
  */
 export function ApiExplorer() {
     const apiConfig = useApiConfig();

@@ -436,10 +436,10 @@ const RLSEditorInspector = ({ apiUrl: _apiUrl = "" }: { apiUrl?: string }) => {
                                                 </SidebarSection>
                                             )}
 
-                                            {/* ── Rebase Internal ── */}
+                                            {/* ── Corabase Internal ── */}
                                             {categorizedTables.internal.length > 0 && (
                                                 <SidebarSection
-                                                    title="Rebase Internal"
+                                                    title="Corabase Internal"
                                                     icon={<LockIcon size={12} className="text-text-disabled dark:text-text-disabled-dark"/>}
                                                     expanded={expandedSections.internal ?? false}
                                                     onToggle={() => setExpandedSections(prev => ({ ...prev, internal: !(prev.internal ?? false) }))}

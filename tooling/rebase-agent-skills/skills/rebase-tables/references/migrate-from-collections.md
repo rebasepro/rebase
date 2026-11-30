@@ -149,7 +149,7 @@ meet:
   never rewritten by the codemod.
 - **Refresh the project's agent skills** — `rebase skills install --agent <found>`
   (`--force` for edited files), when the project holds installed skills.
-- **The project's own modules in `config/` stay.** Rebase reads nothing from
+- **The project's own modules in `config/` stay.** Corabase reads nothing from
   `config/` any more, but does not forbid it: the codemod removes only
   `config/collections` and the wiring it moves to `backend/` (`resources.ts`,
   `storage.ts`, `generated/register.ts`, their re-exports in `config/index.ts`),
@@ -274,7 +274,7 @@ For reading old code, issues and blog posts:
 ## The agent skills
 
 The skill that taught collections, `rebase-collections`, is now `rebase-tables`.
-`rebase skills install` replaces it: the installer removes a Rebase skill the
+`rebase skills install` replaces it: the installer removes a Corabase skill the
 package no longer ships (one it recorded, or a `rebase-collections` body still
 carrying its own name) and keeps anything you wrote or edited.
 

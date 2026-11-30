@@ -88,7 +88,7 @@ export interface FoldableApp {
     host?: string;
     /** SPA fallback, defaulted to `true`. */
     spa: boolean;
-    /** Where this app mounts the Rebase CMS, if it does. */
+    /** Where this app mounts the Corabase CMS, if it does. */
     cms?: string;
     /** Paths a custom function answers instead of the build. */
     routes?: RebaseStaticRoute[];
