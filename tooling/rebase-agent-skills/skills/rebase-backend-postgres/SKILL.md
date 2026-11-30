@@ -550,8 +550,12 @@ A project has no `drizzle.config.ts` and runs no `drizzle-kit`: do not create on
 - **Only tables declared in `backend/schema` (and their many-to-many junctions) are in
   scope.** Every other table is excluded from the diff, so Atlas never drops it;
   the `rebase` schema (auth tables, RLS helpers, Atlas's revision table) is never
-  touched. If the database cannot be read to build that list, the command fails
-  rather than plan without it.
+  touched, nor is any other schema no declared table lives in (another app's, a
+  Supabase database's `storage` / `realtime` / `extensions`, empty ones too): it is
+  excluded whole, so no push plans `DROP SCHEMA … CASCADE`. An enum or domain type
+  an excluded table uses is left alone unless a declared table uses it too. If the
+  database cannot be read to build those lists, the command fails rather than plan
+  without them.
 
 ### SQL a table cannot express: `backend/sql/`
 

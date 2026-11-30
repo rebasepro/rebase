@@ -217,6 +217,14 @@ const [saved] = await rebase.data.saves.updateWhere(
 `upsert(row, { where: { score: ['<', score] } })` (`ON CONFLICT DO UPDATE …
 WHERE`). Both resolve to `undefined` when the stored row was kept.
 
+**An `undefined` filter value is an error, not a skipped condition.** In
+`where`, a `logical` leaf, or an include's `where` / `logical`, `["!=", uid]`
+with `uid` unset is refused with `INVALID_FILTER` before any request (listings,
+counts, aggregates, `updateWhere` / `deleteWhere`, `listen*`), and the server
+answers a condition with no value `400 INVALID_FILTER_VALUE` (a hook returning
+`["==", context.user?.uid]` included: write `?? null`). Omit the key to skip
+it; compare with `null` or use `is-null` to match NULL.
+
 **Several counts are one aggregate:** give each `{ fn: 'count', as: 'live',
 where: { … } }` (`FILTER (WHERE …)`). Case-insensitive membership is
 `{ 'lower(artist)': ['in', names] }`, not an OR of `ilike`s.

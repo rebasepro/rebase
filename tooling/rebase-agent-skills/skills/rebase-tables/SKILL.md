@@ -171,7 +171,7 @@ TypeScript that the frontend can `import type` from.
 | Key | What it does |
 |---|---|
 | `columns` | **Required.** `col.*` builders by key, in physical order. At least one is `.primaryKey()`: there is no implicit `id`. |
-| `rls` | **Required.** `"admin-only"`, `"inherit"`, or a non-empty list of rules. See [Row-level security](#row-level-security-rls). |
+| `rls` | **Required.** `"admin-only"`, `"external"`, `"unmanaged"`, `"inherit"`, or a non-empty list of rules. See [Row-level security](#row-level-security-rls). |
 | `relations` | `rel.*` builders by relation name. See [Relations](#relations). |
 | `slug` | The name in the API, the SDK and in scopes. The table's name when omitted. |
 | `table` | The SQL table name, when it differs from the name. |
@@ -501,8 +501,14 @@ out is a type error, and the compiler refuses a table without a usable posture.
 | `rls` | Means |
 |---|---|
 | `"admin-only"` | RLS on, only the admin baseline: the `admin` role and server code reach rows. The posture to start with until you have decided. |
-| `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`; refused when there is none. |
+| `"external"` | Postgres enforces RLS, with policies managed outside Rebase (SQL migrations, Supabase, Terraform, a DBA). Rebase writes no RLS or policy DDL for the table and never prunes its policies (`--prune-policies`); boot and `rebase doctor` still check that RLS is enabled on it. |
+| `"unmanaged"` | No Postgres RLS: the app enforces access (sign-in, roles, scopes, hooks). Rebase writes no RLS or policy DDL, serves the table without withholding it, and names it once at boot. Refused on `defineAuthTable` and with `rlsRequired: true`. |
+| `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`; refused when there is none. `defaultRls` may be `"admin-only"`, `"external"`, `"unmanaged"` or a list of rules. |
 | a list of rules | The policies to generate. `[]` is refused. |
+
+`"external"` and `"unmanaged"` generate no policies, so the compiler refuses
+either one with `tenant` (tenant isolation is a policy Rebase writes) or with
+`defaultPolicies: true`.
 
 ```ts
 import { defineTable, col } from "@rebasepro/server/schema";
@@ -887,7 +893,8 @@ export const postsCms = customizeTable<typeof posts>("posts", {
   every field key, every enum value and each option's applicability are checked
   against the table. One type argument, even when the slug differs from the name.
 - **`fields.<key>`** takes a column key or a relation name. Every field: `name`,
-  `description`, `hidden`, `hiddenInForm`, `disabled`, `readOnly`, `Field`,
+  `description`, `hidden`, `hiddenInForm`, `secondary` (into a collapsed "More
+  properties" group), `disabled`, `readOnly`, `Field`,
   `Preview`, `Filter`, `columnWidth`, `filledByServer`, `span` (1–4 of the form
   grid), `customProps`, `conditions`, `dynamicProps`. Text: `multiline`,
   `markdown`, `previewAsTag`, `clearable`, `urlPreview`, `referenceTo`. Closed

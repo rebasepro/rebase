@@ -5,7 +5,7 @@ description: Guide for using and customizing the Rebase Studio developer tools l
 
 # Rebase Studio
 
-Rebase Studio (`@rebasepro/studio`) is the developer tools layer for Rebase. It provides 15 built-in tools — Tables, SQL Console, JS Console, RLS Editor, Storage browser, Cron Jobs manager, Schema Visualizer, Branches manager, Backups, Database, API Explorer, Webhooks, Logs Explorer, Users & Roles, and API Keys — accessible via the "Studio" mode toggle in the sidebar or standalone via `<RebaseStudioApp />`.
+Rebase Studio (`@rebasepro/studio`) is the developer tools layer for Rebase. It provides 15 built-in tools — Tables, SQL Console, JS Console, RLS Editor, Storage browser, Cron Jobs manager, Schema Visualizer, Branches manager, Backups, Database, API Explorer, Webhooks, Logs Explorer, Roles, and API Keys — accessible via the "Studio" mode toggle in the sidebar or standalone via `<RebaseStudioApp />`.
 
 ## Overview
 
@@ -100,14 +100,14 @@ The Studio ships 15 built-in dev tools, all **lazy-loaded** (code-split) so they
 | `"api"` | `ApiExplorer` | API Explorer | API | `BookOpen` | Interactive API documentation with live request testing |
 | `"webhooks"` | `WebhooksView` | Webhooks | API | `Webhook` | Configure and test database webhooks triggered on row changes |
 | `"logs"` | `LogsExplorer` | Logs Explorer | Database | `Activity` | Real-time system, query, and authentication logs |
-| `"users"` | `UsersAndRolesView` | Users & Roles | Access Control | `Users` | Manage user accounts, roles, and zero-code RBAC scopes |
+| `"roles"` | `RolesView` | Roles | Access Control | `Shield` | The roles users hold and the scopes each grants: the declared ones, read-only, and the ones made at runtime, which it creates, edits and deletes. Accounts are the users collection, not a Studio tool. `"users"`, its old name, still works with a console warning, and `/users` redirects to `/roles` |
 | `"api-keys"` | `ApiKeysView` | API Keys | Access Control | `KeyRound` | Create and manage scoped service API keys |
 
 > **IMPORTANT FOR AGENTS:** There is no `"schema"` tool. The Studio's visual collection editor was removed: a table's schema is `defineTable` in `backend/schema/`, and its admin layout is `customizeTable` in `frontend/src/cms/` plus `ui-config.json`. Edit those files; do not look for an editor to drive. A database-first project with no `backend/schema` uses the **Tables** tool, which runs the DDL against the database itself.
 
 ### Enabling/Disabling Tools
 
-By default, **all 14 tools** are enabled. Use the `tools` prop on `<RebaseStudio>` to selectively enable a subset:
+By default, **all 15 tools** are enabled. Use the `tools` prop on `<RebaseStudio>` to selectively enable a subset:
 
 ```tsx
 // Enable all tools (default behavior — both are equivalent)
@@ -118,19 +118,20 @@ By default, **all 14 tools** are enabled. Use the `tools` prop on `<RebaseStudio
 <RebaseStudio tools={["sql", "rls", "storage"]} />
 
 // Enable everything except branches
-<RebaseStudio tools={["tables", "sql", "js", "rls", "storage", "cron", "schema-visualizer", "backups", "database", "api", "webhooks", "logs", "users", "api-keys"]} />
+<RebaseStudio tools={["tables", "sql", "js", "rls", "storage", "cron", "schema-visualizer", "backups", "database", "api", "webhooks", "logs", "roles", "api-keys"]} />
 ```
 
 The `tools` prop accepts an array of tool key strings:
 
 ```typescript
 type ToolKey = "tables" | "sql" | "js" | "rls" | "storage" | "cron"
-    | "schema-visualizer" | "branches" | "backups" | "database" | "api" | "webhooks" | "logs" | "users" | "api-keys";
+    | "schema-visualizer" | "branches" | "backups" | "database" | "api" | "webhooks" | "logs" | "roles" | "api-keys"
+    | "users"; // old name of "roles": still accepted, warns once
 
 // Default when tools is undefined:
 const DEFAULT_TOOLS: ToolKey[] = [
     "tables", "sql", "js", "rls", "storage", "cron", "schema-visualizer",
-    "branches", "backups", "database", "api", "webhooks", "logs", "users", "api-keys"
+    "branches", "backups", "database", "api", "webhooks", "logs", "roles", "api-keys"
 ];
 ```
 
@@ -381,7 +382,7 @@ interface NavigationGroupMapping {
 ```typescript
 interface RebaseStudioConfig {
     tools?: ("tables" | "sql" | "js" | "rls" | "storage" | "cron"
-        | "schema-visualizer" | "branches" | "backups" | "database" | "api" | "webhooks" | "logs" | "users" | "api-keys")[];
+        | "schema-visualizer" | "branches" | "backups" | "database" | "api" | "webhooks" | "logs" | "roles" | "users" | "api-keys")[];
     homePage?: ReactNode;
     devViews?: AppView[];  // Your own Studio tools, added beside the built-in ones
 }
@@ -419,7 +420,7 @@ every tool enabled:
 | Compute | JS Console, Cron Jobs |
 | Storage | Storage |
 | API | API Explorer, Webhooks |
-| Access Control | Users & Roles, API Keys |
+| Access Control | Roles, API Keys |
 
 Sections follow that order; a `devViews` group not in it is appended after, and
 a view with no `group` lands in "Tools".

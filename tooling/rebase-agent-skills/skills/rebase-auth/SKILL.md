@@ -111,6 +111,16 @@ hash, `roles`, verification state…), always adds a self-read policy and an
 admin-only write gate on the privilege columns, and takes an `auth` block for
 the access model and the admin hooks. A project has at most one.
 
+Declaring it is optional. With no `defineAuthTable`, built-in auth keeps its
+users in `rebase.users` and the server serves that table as the auth table:
+users are a collection in the admin, readable and writable by admins only,
+whether the project declares its tables or they are read from the database. If
+the project has another table called `users` that is not the auth table,
+`rebase.users` is not served and the boot says to declare the users table under
+another slug. To add columns, roles or hooks, declare it (the scaffold's
+`backend/schema/users.ts`, or `rebase schema introspect --users`). A backend
+whose `auth` is an `AuthAdapter` serves no users table of its own.
+
 ```typescript
 // backend/schema/members.ts
 import { defineAuthTable, col } from "@rebasepro/server/schema";
@@ -280,8 +290,12 @@ When an OAuth user signs in via `POST /api/auth/{provider}`:
 A provider that verified the address, a magic link, an email code or a password
 reset proves the address and verifies the account. On an unverified account, the first such proof removes the password
 (a reset sets the new one) and every linked identity whose provider did not
-verify that address, and ends every session, before it marks the account
-verified — so whoever made an account for someone else's address keeps no way in. Accounts created with
+verify that address, and ends every session (device sign-ins approved but not yet
+collected included), revokes every personal API key on the account, removes every
+MFA factor and its recovery codes, and cancels a pending change of address, before
+it marks the account verified — so whoever made an account for someone else's
+address keeps no way in. A verification link followed from the account's own live
+session keeps all of them. Accounts created with
 `POST /api/admin/users` are stored verified. A custom auth repository without
 `unlinkUserIdentity` refuses such a proof with `409 UNVERIFIED_IDENTITIES`.
 
@@ -1285,7 +1299,7 @@ A role nobody declares (e.g. `editor`) holds no admin-plane scope but still mean
 | `/api/admin/api-keys` | `keys:read` (GET) / `keys:write` — never an API key |
 | SQL editor / branches over the socket | `database:read` (catalogue, list) / `database:write` (`EXECUTE_SQL`, create/delete branch) |
 
-`GET /api/admin/roles` → `{ roles: RoleSummary[] }` (`admin` + declared roles with their scopes); `client.admin.listRoles()`. Role CRUD (`createRole`/`updateRole`/`deleteRole`, `isAdmin`/`defaultPermissions`/`collectionPermissions`) no longer exists — roles are declared in code. A missing scope anywhere → `403 SCOPE_MISSING` with `details.requiredScope`.
+`GET /api/admin/roles` → `{ roles: RoleSummary[] }` (`admin`, the declared roles with source `"code"`, and the roles made at runtime); `client.admin.listRoles()`. Beside the declared roles, a project on built-in auth keeps roles made at runtime in `rebase.roles` (Studio's Roles tool, or `POST/PUT/DELETE /api/admin/roles`, which need `users:write`). The rules: a declared role wins — it grants what the code says even where a row shares its name, and cannot be created, edited or replaced through `/api/admin/roles`; the caller must hold every scope the role lists, before and after the change (`403 ROLE_EXCEEDS_CALLER`; an admin holds every scope); a runtime role lists only scopes that exist and no data-plane scope, and a stored row's other scopes grant nothing (the boot says so). The old role-CRUD shape (`isAdmin`/`defaultPermissions`/`collectionPermissions`) no longer exists. A missing scope anywhere → `403 SCOPE_MISSING` with `details.requiredScope`.
 
 ---
 
