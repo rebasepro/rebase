@@ -56,8 +56,12 @@ Everything that says "primary" moves with it: filled buttons, links, checked che
 ```tsx
 <Rebase
     client={client}
+    authController={authController}
     theme={{ accent: "#16a34a", background: "#f7f7f5", contrast: "normal" }}
 >
+    <RebaseAuth/>
+    <RebaseShell title="My App"/>
+</Rebase>
 ```
 
 | Key | What it sets |
