@@ -145,7 +145,7 @@ const { roles } = await client.admin.listRoles();
 ## Roles made at runtime
 
 Beside the roles declared in code, a project on built-in auth can keep roles in
-its database, in `rebase.roles`: made in the Studio's Users & roles, or with
+its database, in `rebase.roles`: made in the Studio's Roles tool, or with
 `POST /api/admin/roles`. Each is a name and the scopes it grants, and one may be
 the role every new registrant gets.
 
