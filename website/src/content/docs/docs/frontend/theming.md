@@ -49,6 +49,25 @@ Everything that says "primary" moves with it: filled buttons, links, checked che
 
 `--color-secondary` and `--color-on-secondary` work the same way. The admin barely uses secondary — it is there for your own UI.
 
+### From three values: the `theme` prop
+
+`<Rebase>` can derive the brand colour, the neutral ramp, the surfaces and the hairlines from up to three values instead, with no stylesheet:
+
+```tsx
+<Rebase
+    client={client}
+    theme={{ accent: "#16a34a", background: "#f7f7f5", contrast: "normal" }}
+>
+```
+
+| Key | What it sets |
+|---|---|
+| `accent` | The brand colour, as a hex string. `#0070F4` when omitted. |
+| `background` | A base colour whose hue and lightness tint the neutral ramp and the surfaces. Optional. |
+| `contrast` | `"normal"` (the default) or `"high"`, for stronger hairlines and text steps. |
+
+Every value is worked out in OKLCH and kept inside sRGB, and `--color-on-primary` is chosen to read on the accent. The result is a `<style data-rebase-theme>` element with the light and dark tokens, added to the document head while `<Rebase>` is mounted. `deriveRebaseTheme` and `buildThemeStyleSheet` from `@rebasepro/ui` give you the same tokens and stylesheet outside `<Rebase>`.
+
 ## Fonts
 
 The admin sets body copy in `--font-sans`, headings in `--font-headers` and measured values (ids, timestamps, code) in `--font-mono`. Install the font, import it once, and point the token at it:

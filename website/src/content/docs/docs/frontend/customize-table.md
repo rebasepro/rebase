@@ -287,6 +287,7 @@ changes.
 | `description` | `string` | Help text under the field. |
 | `hidden` | `boolean` | Kept out of the table, list and card views, and off the record: its form and its read view. Still read and written by the API. |
 | `hiddenInForm` | `boolean` | Kept off the record (its form and its read view). Still in the views. |
+| `secondary` | `boolean` | Moved into a collapsed "More properties" group at the end of the form, unless a form section places it. The group opens by itself when one of its fields has a validation error. |
 | `disabled` | `boolean \| { disabledMessage?, clearOnDisabled? }` | The control is greyed out. `disabledMessage` says why, beside it; `clearOnDisabled` clears the value when it becomes disabled. |
 | `readOnly` | `boolean` | The value is drawn as text, with no control. |
 | `Field` | `Component` | Replaces the form control. The component itself. See [Custom fields](/docs/frontend/custom-fields/). |
