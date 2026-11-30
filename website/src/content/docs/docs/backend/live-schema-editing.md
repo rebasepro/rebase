@@ -40,7 +40,7 @@ of edits, each naming its table by slug. The type is `TablePatch`, from
 | `renameColumn` `{ key, to, column }` | renames the key, keeping the SQL column |
 | `removeColumn` `{ key }`, `moveColumn` `{ key, before? }` | removes or reorders a column |
 | `addRelation`, `changeRelation` `{ name, relation }`, `removeRelation` `{ name }` | a `rel.*` entry; the relation's `target` is a slug |
-| `setRls` `{ rls }` | the posture: `"admin-only"`, `"inherit"` or a list of rules |
+| `setRls` `{ rls }` | the posture: `"admin-only"`, `"external"`, `"unmanaged"`, `"inherit"` or a list of rules |
 | `addRule` `{ rule, index? }`, `replaceRule` `{ index, rule }`, `removeRule` `{ index }` | one rule of the list |
 | `setOption` `{ option, value }` | `description`, `tenant`, `softDelete`, `history`, `search`, `indexes`, `strictWrites`, `defaultPolicies` or `metadata`; `null` removes it |
 

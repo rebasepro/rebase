@@ -40,17 +40,24 @@ the compiler without a usable posture is refused. See
 release covers `defaultSecurityRules` and `disableDefaultPolicies`.
 :::
 
-## The three postures
+## The postures
 
 | `rls` | Means |
 |---|---|
 | `"admin-only"` | Row-level security on, and only the admin baseline policies: the `admin` role and the server's own code reach rows. Every other caller gets no rows, and their writes are refused. |
+| `"external"` | Postgres enforces row-level security with policies managed outside Rebase: SQL migrations, Supabase, Terraform, a DBA. Rebase writes no RLS or policy DDL for the table and never prunes its policies; boot and `rebase doctor` still check that RLS is enabled on it. |
+| `"unmanaged"` | No row-level security in Postgres: the app enforces access with sign-in, roles, scopes and hooks. Rebase writes no RLS or policy DDL, serves the table, and names it once at boot. Refused on the users table and with `rlsRequired: true`. |
 | `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`. Refused when there is none. |
 | a list of rules | The policies to generate, one or more. `[]` is refused: write `"admin-only"` to lock a table to admins. |
 
 `"admin-only"` is the posture to start a table with when you have not decided
 who should see it yet. Nothing is exposed until you write the rules that expose
 it.
+
+`"external"` and `"unmanaged"` generate no policies, so a table that says either
+cannot also set `tenant` (tenant isolation is a policy Rebase generates) or
+`defaultPolicies: true`. [Another tool owns the schema](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)
+shows when to use each.
 
 ### `defaultRls`
 
@@ -377,7 +384,7 @@ A table cannot become reachable by accident:
 
 - **In the editor**, `rls` is required and `[]` is not a valid value.
 - **When the module loads**, `defineTable` throws when `rls` is missing, empty
-  or not one of the three postures, so JavaScript and casts are caught too.
+  or not one of the postures, so JavaScript and casts are caught too.
 - **When the schema is compiled** — `rebase db generate`, `rebase db push`,
   `rebase doctor` and server boot — the schema is refused for `"inherit"`
   without a `defaultRls`, `"admin-only"` with `defaultPolicies: false`, and a
