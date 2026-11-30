@@ -13,6 +13,13 @@
       "lastSeen": "2026-11-28T13:17:41.617Z",
       "pagedAt": null,
       "pr": null
+    },
+    "ci:corabase:main": {
+      "title": "CI on main failed at 14b66804e8 (run 46532306566 in corabase/corabase, the pre-rename repo name). Logs unreachable: GitHub API redirect to renamed repo is blocked by proxy and the repo is out of scope. Not urgent, not paged. Likely same failures as ci:rebase:main entry.",
+      "firstSeen": "2026-11-30T23:19:48Z",
+      "lastSeen": "2026-11-30T23:19:48Z",
+      "pagedAt": null,
+      "pr": null
     }
   }
 }
