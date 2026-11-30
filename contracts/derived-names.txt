@@ -20,7 +20,7 @@
 # collections and must describe the same database.
 #
 # One documented exception: `schema` lines are push-only. Boot does create
-# its schemas, but in the applier (ensure-collection-tables.ts, the
+# its schemas, but in the applier (ensure-tables.ts, the
 # `CREATE SCHEMA IF NOT EXISTS` before the plan runs) rather than in the
 # plan this renders. Any OTHER push-only or boot-only line is a defect.
 #
@@ -33,9 +33,10 @@
 # written to `triggers.sql` and never planned by the boot. The boot plans it
 # now: an ADDED boot producer on an unchanged name.
 #
-# Every line is rendered twice — from the collection fixture and from the
-# same fixture lifted into `defineTable` and lowered (what `backend/schema`
-# goes through) — and the gate refuses to render when the two differ.
+# Every line is rendered from the collection fixture lifted into
+# `defineTable` and compiled — the compiled tables every door hands the
+# planner. (Until 0.31 it was rendered from the collections as well, and
+# the gate refused to render when the two differed; they never did.)
 #
 # Moved on purpose (2026-11-12): the `<table>_{insert,update,delete}_<sha7>`
 # policies of the fixture's bare `access: "authenticated"` rule (categories,
@@ -172,13 +173,9 @@ legacy-column public.categories_products.category_id <- categorie_id
 legacy-column public.products_statuses.status_id <- statuse_id
 materialized-view public.product_rollups_rebase_rows [boot,push]
 policy public.accounts.accounts_default_admin_read (permissive select) [boot,push]
-policy public.accounts.accounts_default_admin_read_ar_42cd1fe0 (permissive select) [boot]
 policy public.accounts.accounts_default_admin_write_delete (permissive delete) [boot,push]
-policy public.accounts.accounts_default_admin_write_delete_ar_cf9ca8f8 (permissive delete) [boot]
 policy public.accounts.accounts_default_admin_write_insert (permissive insert) [boot,push]
-policy public.accounts.accounts_default_admin_write_insert_ar_ba596a97 (permissive insert) [boot]
 policy public.accounts.accounts_default_admin_write_update (permissive update) [boot,push]
-policy public.accounts.accounts_default_admin_write_update_ar_4585cca3 (permissive update) [boot]
 policy public.accounts.accounts_default_self_read (permissive select) [boot,push]
 policy public.accounts.accounts_require_admin_write_delete (restrictive delete) [boot,push]
 policy public.accounts.accounts_require_admin_write_insert (restrictive insert) [boot,push]

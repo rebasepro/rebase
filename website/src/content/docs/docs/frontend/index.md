@@ -148,6 +148,7 @@ were props the component never read:
 | `effectiveRoleController` | Simulate a different role while dev mode is on |
 | `simulateAccess` | Show "Simulate access", the administrator's control that runs every data view as a role, a user or a service key, read-only, against the real row-level security policies. Off unless `true` |
 | `modeController` | Hand Corabase the host app's light/dark mode; Corabase then never touches `<html>`, `prefers-color-scheme` or localStorage — see [Styling](#styling) |
+| `theme` | Theme the admin from three values: `accent`, `background` and `contrast`; the rest of the palette is derived — see [Theming](/docs/frontend/theming/#from-three-values-the-theme-prop) |
 | `translations` | Override or extend any UI string, keyed by locale — see [Translations](/docs/frontend/i18n) |
 | `components` | Replace built-in components — see [Component Overrides](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->

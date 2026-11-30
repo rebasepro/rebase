@@ -47,6 +47,9 @@ function registeredTools() {
     // Each push is `{ slug: "x", …, group: "Group", … }` across several lines.
     for (const m of source.matchAll(/views\.push\(\{\s*slug:\s*"([a-z-]+)",([\s\S]*?)\}\);/g)) {
         const [, slug, body] = m;
+        // A hidden view is an old address kept for links (`users` → `roles`),
+        // not a tool: it has no tab, no group and no row in the table.
+        if (/\bhideFromNavigation:\s*true\b/.test(body)) continue;
         const group = body.match(/\bgroup:\s*"([^"]+)"/)?.[1]
             ?? labels.get(body.match(/\bgroup:\s*t\("([a-z_]+)"\)/)?.[1] ?? "");
         if (!group) throw new Error(`no group found for the "${slug}" tool`);

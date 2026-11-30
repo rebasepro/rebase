@@ -147,36 +147,6 @@ REVOKE SELECT ON "public"."todo_counts" FROM "authenticated";",
 }
 `;
 
-exports[`remediation per check id > 'policy-always-true: Corabase-managed, s…' 1`] = `
-{
-  "key": "policy-always-true:public.posts:posts_select_841c287",
-  "remediation": {
-    "alternatives": [],
-    "apply": "rebase-config",
-    "caveats": [
-      "Policy "posts_select_841c287" is compiled by Corabase from a table's \`rls\` and dropped and re-created on every boot, so an ALTER POLICY would be undone at the next restart. Change the rule, then redeploy or run \`rebase db push\`. A table that says \`rls: "inherit"\` takes \`defaultRls\` from backend/schema/index.ts — a stock scaffold's unfiltered read rule lives there.",
-    ],
-    "placeholders": [],
-    "rebase": {
-      "applicable": true,
-      "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`rebase db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. https://corabase.dev/docs/collections/security-rules",
-      "rls": "[
-    { operation: "select", ownerField: "author_id" }
-]",
-      "snippet": "// The table definition for public.posts (backend/schema/ in a Corabase project)
-defineTable("posts", {
-    // …columns, relations and the rest stay as they are…
-    rls: [
-        { operation: "select", ownerField: "author_id" }
-    ]
-});",
-    },
-    "sql": null,
-    "summary": "Replace the rule that compiles to policy "posts_select_841c287" on public.posts — an \`access: "public"\` rule, or a raw \`using: "true"\` — with one scoped to the row's owner.",
-  },
-}
-`;
-
 exports[`remediation per check id > 'policy-always-true: Corabase-managed,…' 1`] = `
 {
   "key": "policy-always-true:public.posts:posts_select_841c287",
@@ -617,28 +587,6 @@ exports[`remediation per check id > 'rls-enabled-not-forced: an exposed ro…' 1
     "sql": "ALTER TABLE "public"."todos" FORCE ROW LEVEL SECURITY;
 REVOKE "app_owner" FROM "anon";",
     "summary": "Set FORCE ROW LEVEL SECURITY on public.todos so its policies apply to the owner app_owner, and take that role away from anon.",
-  },
-}
-`;
-
-exports[`remediation per check id > 'rls-enabled-not-forced: on Corabase, ne…' 1`] = `
-{
-  "key": "rls-enabled-not-forced:public.todos",
-  "remediation": {
-    "alternatives": [],
-    "apply": "manual",
-    "caveats": [
-      "The finding stays until FORCE is set; on a Corabase database run rls-check with --skip rls-enabled-not-forced once the API is confirmed to connect as rebase_user.",
-    ],
-    "placeholders": [],
-    "rebase": {
-      "applicable": false,
-      "note": "Not an \`rls\` setting. Corabase never sets FORCE: it runs every API request as rebase_user, which does not own the tables it declares, so the owner's exemption never reaches a caller.",
-      "rls": null,
-      "snippet": null,
-    },
-    "sql": null,
-    "summary": "Do not FORCE row-level security on public.todos: Corabase's privileged writes run as the owner rebase_owner and depend on its exemption. Make sure nothing untrusted connects as, or is a member of, that role.",
   },
 }
 `;

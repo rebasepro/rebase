@@ -96,6 +96,7 @@ export const PROPERTY_ADMIN_DESTINATIONS: Readonly<Record<string, Destination>> 
     previewProperties: "previewFields",
     readOnly: "readOnly",
     renderInForm: "renderInForm",
+    secondary: "secondary",
     sortable: "sortable",
     span: "span",
     spreadChildren: "spreadChildren",

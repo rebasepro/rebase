@@ -176,7 +176,7 @@ export const MultiSelect = React.forwardRef<
                 setOpenSelectedSnapshot((prev) => (isPopoverOpen ? prev : [...selectedValues]));
             }
             setIsPopoverOpen(open ?? false);
-            // eslint-disable-next-line react-hooks/exhaustive-deps
+            // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the controlled `open` prop only; the selection is snapshotted at that moment on purpose, so a toggle during an open session does not re-run it
         }, [open]);
 
         // Reorder children stably: items that were selected when the popover

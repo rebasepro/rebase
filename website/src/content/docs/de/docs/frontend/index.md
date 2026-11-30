@@ -1,5 +1,5 @@
 ---
-sourceHash: 3b4ee9f71fd7f45d
+sourceHash: 86ffc6780d2084ee
 title: Frontend-Übersicht
 sidebar_label: Frontend
 description: "Erstellen und passen Sie das Panel an — Corabase CMS und Corabase Studio — mit React: Controller, Scaffold, Routing und Ansichten."
@@ -149,6 +149,7 @@ waren Props, die die Komponente nie gelesen hat:
 | `effectiveRoleController` | Simuliert eine andere Rolle, während der Entwicklungsmodus aktiv ist |
 | `simulateAccess` | Zeigt „Zugriff simulieren“, das Administrator-Steuerelement, das jede Datenansicht als Rolle, Benutzer oder Dienstschlüssel schreibgeschützt gegen die echten Row-Level-Security-Richtlinien ausführt. Deaktiviert, sofern nicht `true` |
 | `modeController` | Übergibt Corabase den Hell-/Dunkelmodus der Host-App; Corabase fasst dann `<html>`, `prefers-color-scheme` oder localStorage niemals an — siehe [Styling](#styling) |
+| `theme` | Das Admin-Theme aus drei Werten: `accent`, `background` und `contrast`; der Rest der Palette wird daraus abgeleitet — siehe [Theming](/docs/frontend/theming/#from-three-values-the-theme-prop) |
 | `translations` | Überschreibt oder erweitert beliebige UI-Strings, zugeordnet nach Locale — siehe [Translations](/docs/frontend/i18n) |
 | `components` | Ersetzt integrierte Komponenten — siehe [Component Overrides](/docs/frontend/component-overrides) |
 <!-- rebase-props:end -->

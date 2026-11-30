@@ -2,35 +2,35 @@
     "targets": {
         "app/frontend/dist": {
             "chunks": {
-                "rebase-core": 555053,
-                "rebase-ui": 276887,
-                "index": 233102,
-                "vendor-react-dom": 178415,
-                "rebase-client": 118135,
-                "vendor-dnd": 49884,
-                "vendor-lucide": 16528,
+                "rebase-core": 560285,
+                "rebase-ui": 329016,
+                "index": 246134,
+                "vendor-react-dom": 178416,
+                "rebase-client": 119247,
+                "vendor-dnd": 49885,
+                "vendor-lucide": 19083,
                 "rebase-common": 2584,
                 "rolldown-runtime": 1084,
-                "useSidePanel": 663,
-                "vendor-react-router": 358,
+                "useSidePanel": 664,
+                "vendor-react-router": 359,
                 "identity": 145
             },
-            "totalBytes": 1432838,
-            "totalGzipBytes": 448518
+            "totalBytes": 1506902,
+            "totalGzipBytes": 470611
         },
         "sdk-minimal": {
             "chunks": {
-                "sdk-minimal": 139403
+                "sdk-minimal": 140487
             },
-            "totalBytes": 139403,
-            "totalGzipBytes": 42188
+            "totalBytes": 140487,
+            "totalGzipBytes": 42457
         },
         "cms-shell": {
             "chunks": {
-                "cms-shell": 771395
+                "cms-shell": 839367
             },
-            "totalBytes": 771395,
-            "totalGzipBytes": 255585
+            "totalBytes": 839367,
+            "totalGzipBytes": 276708
         }
     }
 }
